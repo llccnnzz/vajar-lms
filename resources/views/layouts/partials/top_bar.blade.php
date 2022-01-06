@@ -57,7 +57,7 @@
                     <a href="#!" class="text-reset notification-item">
                         <div class="d-flex">
                             <div class="flex-shrink-0 me-3">
-                                <img src="assets/images/users/avatar-3.jpg" class="rounded-circle avatar-sm" alt="user-pic">
+                                <img src="{{ asset('assets/images/users/avatar-3.jpg')}}" class="rounded-circle avatar-sm" alt="user-pic">
                             </div>
                             <div class="flex-grow-1">
                                 <h6 class="mb-1">James Lemire</h6>
@@ -104,7 +104,7 @@
                     <a href="#!" class="text-reset notification-item">
                         <div class="d-flex">
                             <div class="flex-shrink-0 me-3">
-                                <img src="assets/images/users/avatar-6.jpg" class="rounded-circle avatar-sm" alt="user-pic">
+                                <img src="{{ asset('assets/images/users/avatar-6.jpg')}}" class="rounded-circle avatar-sm" alt="user-pic">
                             </div>
                             <div class="flex-grow-1">
                                 <h6 class="mb-1">Salena Layfield</h6>
@@ -137,7 +137,7 @@
                 <a class="dropdown-item" href="apps-contacts-profile.html"><i class="mdi mdi-face-profile font-size-16 align-middle me-1"></i> Profile</a>
                 <a class="dropdown-item" href="auth-lock-screen.html"><i class="mdi mdi-lock font-size-16 align-middle me-1"></i> Lock Screen</a>
                 <div class="dropdown-divider"></div>
-                <a class="dropdown-item" href="auth-logout.html"><i class="mdi mdi-logout font-size-16 align-middle me-1"></i> Logout</a>
+                <a class="dropdown-item" href="{{ route('auth.logout') }}" data-toggle="confirm" data-message="Yakin ingin keluar?" data-redirect="true"><i class="mdi mdi-logout font-size-16 align-middle me-1"></i> Logout</a>
             </div>
         </div>
 

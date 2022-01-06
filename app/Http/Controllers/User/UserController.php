@@ -4,6 +4,8 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\User;
+use DataTables;
 
 class UserController extends Controller
 {
@@ -15,10 +17,21 @@ class UserController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Users'
+            'title' => 'Users',
+            'mods' => 'user'
         ];
 
         return view($this->defaultLayout, $data);
+    }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getData()
+    {
+        return DataTables::of(User::query())->make(true);
     }
 
     /**

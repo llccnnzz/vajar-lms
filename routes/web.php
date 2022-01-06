@@ -18,8 +18,9 @@ use App\Http\Controllers\User\UserController;
 
 Route::get('/', [AuthController::class, 'index'])->middleware('guest')->name('auth');
 Route::post('/auth/check', [AuthController::class, 'login'])->middleware('guest')->name('auth.check');
+Route::get('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
-Route::prefix('administrator')->group(function(){
+Route::prefix('administrator')->middleware('auth')->group(function(){
 
     // Dashboard
     Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function(){
@@ -29,6 +30,7 @@ Route::prefix('administrator')->group(function(){
     // Users
     Route::prefix('users')->middleware('can:read-users')->group(function(){
         Route::get('', [UserController::class, 'index'])->name('users');
+        Route::get('getData', [UserController::class, 'getData'])->name('users.getData');
     });
 
 });

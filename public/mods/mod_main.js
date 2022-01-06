@@ -6,20 +6,74 @@ if('serviceWorker' in navigator){
 }
 
 // main
-$(function(){
-    
+const mainAct = () => {
+
     $('form[data-request="ajax"]')
         .unbind()
         .on('submit', submitForm)
 
     $('a[data-toggle="ajax"]')
         .unbind()
-        .on('click', (e) => {
+        .on('click', function(e){
             e.preventDefault()
-            pushState(e.target.href)
+            pushState($(this).attr('href'))
         })
 
-})
+    $('button[data-toggle="ajax"]')
+        .unbind()
+        .on('click', function(e){
+            e.preventDefault()
+            var target = $(this).data('target')
+            pushState(target)
+        })
+
+    $('a[data-toggle="confirm"]')
+        .unbind()
+        .on('click', function(e){
+            e.preventDefault()
+            var msg = $(this).data('message'),
+                redirect = $(this).data('redirect'),
+                url = $(this).attr('href')
+
+            swal.fire({
+                title: 'Warning!',
+                icon: 'warning',
+                text: msg,
+                showConfirmButton: true,
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No',
+                confirmButtonColor: '#de4035',
+            }).then((res) => {
+                if(res.isConfirmed){
+                    if(redirect) window.location.assign(url)
+                    else pushState(url)
+                }
+            })
+        })
+
+    $('button[data-toggle="confirm"]')
+        .unbind()
+        .on('click', function(e){
+            e.preventDefault()
+            var msg = $(this).data('message'),
+                redirect = $(this).data('redirect'),
+                url = $(this).data('target')
+
+            swal.fire({
+                title: 'Warning!',
+                icon: 'question',
+                text: msg,
+                showConfirmButton: true,
+                showCancelButton: true
+            }).then((res) => {
+                if(res.isConfirmed){
+                    if(redirect) window.location.assign(url)
+                    else pushState(url)
+                }
+            })
+        })
+}
 
 
 /*
@@ -48,12 +102,13 @@ const pushState = (url) => {
 
 const handleLocation = async () => {
     const route = window.location.href
-    const html = await fetch(route, {
+    const res = await fetch(route, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
-    }).then(data => data.text())
-    document.querySelector('v-render').innerHTML = html
+    })
+    if(await res.status == 401) window.location.reload()
+    else $('v-render').html(await res.text())
 }
 
 const submitForm = async (e) => {
@@ -179,3 +234,5 @@ if($('v-render').length) {
 
     handleLocation()
 }
+
+mainAct()

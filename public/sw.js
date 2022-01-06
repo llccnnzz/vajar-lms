@@ -19,7 +19,9 @@ var assets = [
     'assets/libs/admin-resources/jquery.vectormap/maps/jquery-jvectormap-world-mill-en.js',
     'assets/js/app.js',
     'error/fallback',
-    'assets/images/error-img.png'
+    'assets/images/error-img.png',
+    'assets/libs/sweetalert2/sweetalert2.min.css',
+    
 ]
 
 self.addEventListener('activate', (evt) => {
