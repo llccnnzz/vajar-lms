@@ -16,21 +16,21 @@
 @yield('content')
 
 <script>
-    document.title = "{{ $title .' | E - Learning' }}";
-    
-    if(!window.jQuery){
+    document.title = "{{ $title . ' | ' . getSetting('web_name') }}";
+
+    if (!window.jQuery) {
         document.body.innerHTML = "";
         window.location.reload();
     }
 </script>
 
-@if(isset($mods))
-    @if(is_array($mods))
-        @foreach($mods as $m)
-            <script src="{{ asset('mods/mod_'. $m .'.js') }}"></script>
+@if (isset($mods))
+    @if (is_array($mods))
+        @foreach ($mods as $m)
+            <script src="{{ asset('mods/mod_' . $m . '.js') }}"></script>
         @endforeach
     @else
-        <script src="{{ asset('mods/mod_'. $mods .'.js') }}"></script>
+        <script src="{{ asset('mods/mod_' . $mods . '.js') }}"></script>
     @endif
 @endif
 

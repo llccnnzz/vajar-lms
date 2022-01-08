@@ -1,30 +1,44 @@
 @extends('layouts.ajax')
 
 @section('breadcrumb')
-<ol class="breadcrumb">
-    <li class="breadcrumb-item">E - Learning</li>
-    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" data-toggle="ajax">Dashboard</a></li>
-    <li class="breadcrumb-item active">Users</li>
-</ol>
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">E - Learning</li>
+        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" data-toggle="ajax">Dashboard</a></li>
+        <li class="breadcrumb-item active">Users</li>
+    </ol>
 @endsection
 
 @section('content')
 
-<div class="mb-3 text-end">
-    <button class="btn btn-primary"><i class="fa fa-plus"></i> Tambah User</button>
-</div>
 
-<div class="card shadow-sm mb-3">
-    <div class="card-body">
-        <table id="dataTable" class="table table-bordered table-striped" data-url="{{ route('users.getData') }}" width="100%">
-            <thead>
-                <th>No.</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th></th>
-            </thead>
-        </table>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="mb-4">
+                <div class="text-end">
+                    <button class="btn btn-light waves-effect waves-light"><i class="fa fa-plus"></i> Tambah User</button>
+                </div>
+            </div>
+            <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"
+                style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"
+                data-url="{{ route('users.getData') }}" width="100%">
+                <thead>
+                    <th style="width: 30px;">
+                        <div class="form-check font-size-16">
+                            <input type="checkbox" name="check" class="form-check-input" id="checkAll">
+                            <label class="form-check-label" for="checkAll"></label>
+                        </div>
+                    </th>
+                    <th>ID Chat Channel</th>
+                    <th>Nama User</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Online</th>
+                    <th>Status</th>
+                    <th></th>
+                </thead>
+            </table>
+        </div><!-- end card-body -->
     </div>
-</div>
 
 @endsection

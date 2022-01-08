@@ -27,22 +27,28 @@ class AuthController extends Controller
         ]);
 
         try {
-            $checkUsername = User::where('username', $request->username)->count();
+            $checkUsername = User::where('username', $request->username)->first();
 
             // check username
-            if($checkUsername > 0){
-                // check authentication
-                if(Auth::attempt(['username' => $request->username, 'password' => $request->password])){
-                    return response()->json([
-                        'message' => 'Success! Login success'
-                    ]);
+            if($checkUsername->count() > 0){
+                if($checkUsername->is_active == true) {
+                    // check authentication
+                    if(Auth::attempt(['username' => $request->username, 'password' => $request->password])){
+                        return response()->json([
+                            'message' => 'Success! Login success'
+                        ]);
+                    } else {
+                        return response()->json([
+                            'message' => 'invalid authentication',
+                            'errors' => [
+                                'password' => ['Wrong password']
+                            ]
+                        ], 422);
+                    }
                 } else {
                     return response()->json([
-                        'message' => 'invalid authentication',
-                        'errors' => [
-                            'password' => ['Wrong password']
-                        ]
-                    ], 422);
+                        'message' => 'Opps! Akun anda telah dinon-aktifkan',
+                    ], 500);
                 }
             } else {
                 return response()->json([

@@ -16,7 +16,22 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PermissionSeeder::class,
             RoleSeeder::class,
+            CoreCompetenceSeeder::class,
+            DegreeSeeder::class,
+            MajorSeeder::class,
+            StudyYearSeeder::class,
+            ClassGroupSeeder::class,
+            StudentSeeder::class,
+            TeacherSeeder::class,
             UserSeeder::class,
+            SubjectSeeder::class,
+            HolidaySettingSeeder::class,
+            ShiftSeeder::class,
+            StudentClassSeeder::class,
+            CourseSeeder::class,
+            BasicCompetenceSeeder::class,
+            SettingSeeder::class,
+            
         ]);
     }
 }

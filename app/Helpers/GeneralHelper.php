@@ -1,0 +1,86 @@
+<?php
+
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Spatie\Permission\Models\Role;
+use Illuminate\Support\Facades\Auth;
+use Vinkla\Hashids\Facades\Hashids;
+use Carbon\Carbon;
+
+if (!function_exists('getInfoLogin')) {
+    function getInfoLogin()
+    {
+        $user = Auth::user();
+        return $user;
+    }
+}
+
+if (!function_exists('hashId')) {
+    function hashId($id, $type = 'encode')
+    {
+        if ($type === 'encode') {
+            return Hashids::encode($id);
+        } else {
+            return Hashids::decode($id);
+        }
+    }
+}
+
+if (!function_exists('stripCharacter')) {
+    function stripCharacter($input)
+    {
+        return preg_replace("/[^0-9]/", "", $input);
+    }
+}
+
+if (!function_exists('stripCurrencyRequest')) {
+    function stripCurrencyRequest(Request $request, $currencyKey)
+    {
+        foreach ($currencyKey as $key => $crky) {
+            if ($request->has($crky)) {
+                $request->merge([$crky => $request->has($crky) ? stripCharacter($request[$crky]) : null]);
+            }
+        }
+
+        return $request;
+    }
+}
+
+if (!function_exists('generateRandomName')) {
+    function generateRandomName($uploadedFile)
+    {
+        $origNameSplitted = explode('.', $uploadedFile->getClientOriginalName());
+        unset($origNameSplitted[count($origNameSplitted) - 1]);
+        return join('.', $origNameSplitted) . '_' . rand(10, 99) . '.' . $uploadedFile->getClientOriginalExtension();
+    }
+
+    if (!function_exists('getSetting')) {
+        function getSetting($name)
+        {
+            $result = Setting::where('options', $name)->first();
+            return $result ? $result->value : null;
+        }
+    }
+
+    if (!function_exists('getAuthPermissions')) {
+        function getAuthPermissions()
+        {
+            $permissionsName = auth()->user()->getAllPermissions()->map(function($perm) {
+                return $perm->name;
+            });
+            return implode(',', $permissionsName->toArray());
+        }
+    }
+
+
+    if (!function_exists('generateKey')) {
+        function generateKey($text)
+        {
+            $key = strtolower(str_replace(' ', '_', $text));
+            return $key;
+        }
+    }
+
+}
+

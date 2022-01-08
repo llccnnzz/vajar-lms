@@ -18,8 +18,24 @@ class RoleSeeder extends Seeder
             'name' => 'Developer',
             'guard_name' => 'web'
         ]);
+        $administrator = Role::create([
+            'name' => 'Administrator',
+            'guard_name' => 'web'
+        ]);
+        $teacher = Role::create([
+            'name' => 'Guru',
+            'guard_name' => 'web'
+        ]);
+        $student = Role::create([
+            'name' => 'Siswa',
+            'guard_name' => 'web'
+        ]);
 
         $developer->givePermissionTo([
+            'read-dashboard',
+            'read-users', 'create-users', 'update-users', 'delete-users'
+        ]);
+        $administrator->givePermissionTo([
             'read-dashboard',
             'read-users', 'create-users', 'update-users', 'delete-users'
         ]);

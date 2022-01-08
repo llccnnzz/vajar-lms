@@ -21,10 +21,14 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
+        'userable_type',
+        'userable_id',
         'name',
         'email',
         'password',
         'username',
+        'chat_channel',
+        'last_login'
     ];
 
     protected $appends = [
