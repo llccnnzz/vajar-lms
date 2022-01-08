@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UserRequest;
 use Illuminate\Http\Request;
 use App\Models\User;
+use Spatie\Permission\Models\Role;
 use DataTables;
 use Vinkla\Hashids\Facades\Hashids;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
@@ -49,7 +52,14 @@ class UserController extends Controller
      */
     public function create()
     {
-        //
+        $data = [
+            'title' => 'Tambah Users',
+            'mods' => 'user',
+            'action' => route('users.store'),
+            'roles' => Role::where('name', '!=', 'Developer')->get()
+        ];
+
+        return view($this->defaultLayout('user.form'), $data);
     }
 
     /**
@@ -58,9 +68,22 @@ class UserController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(UserRequest $request)
     {
-        //
+        try {
+            $request->merge(['password' => Hash::make($request->password)]);
+            $user = User::create($request->only('name', 'email', 'username', 'password'));
+            $user->assignRole($request->role);
+
+            return response()->json([
+                'message' => 'Data telah ditambahkan'
+            ]);
+        } catch(Exception $e){
+            return response()->json([
+                'message' => $e->getMessage(),
+                'trace' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -80,9 +103,17 @@ class UserController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit(User $user)
     {
-        //
+        $data = [
+            'title' => 'Edit Users',
+            'mods' => 'user',
+            'action' => route('users.update', $user->hashid),
+            'roles' => Role::where('name', '!=', 'Developer')->get(),
+            'value' => $user
+        ];
+
+        return view($this->defaultLayout('user.form'), $data);
     }
 
     /**
@@ -92,9 +123,21 @@ class UserController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(UserRequest $request, User $user)
     {
-        //
+        try {
+            $user->update($request->only('name', 'email', 'username', 'is_active'));
+            $user->syncRoles($request->role);
+
+            return response()->json([
+                'message' => 'Data telah diupdate'
+            ]);
+        } catch(Exception $e){
+            return response()->json([
+                'message' => $e->getMessage(),
+                'trace' => $e->getTrace
+            ]);
+        }
     }
 
     /**
@@ -103,8 +146,19 @@ class UserController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(User $user)
     {
-        //
+        try {
+            $user->delete();
+
+            return response()->json([
+                'message' => 'Data telah dihapus'
+            ]);
+        } catch(Exception $e){
+            return response()->json([
+                'message' => $e->getMessage(),
+                'trace' => $e->getTrace()
+            ]);
+        }
     }
 }

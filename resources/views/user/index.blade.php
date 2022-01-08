@@ -10,14 +10,14 @@
 
 @section('content')
 
-
-
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <div class="mb-4">
+                @can('create-users')
                 <div class="text-end">
-                    <button class="btn btn-light waves-effect waves-light"><i class="fa fa-plus"></i> Tambah User</button>
+                    <button class="btn btn-light waves-effect waves-light" data-toggle="ajax" data-target="{{ route('users.create') }}"><i class="fa fa-plus"></i> Tambah User</button>
                 </div>
+                @endcan
             </div>
             <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"
                 style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"

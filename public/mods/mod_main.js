@@ -60,6 +60,80 @@ const mainAct = () => {
 
             pushState(url)
         })
+
+    $('a[data-toggle="delete"]')
+        .unbind()
+        .on('click', function(e){
+            e.preventDefault()
+            confirmDelete(this)
+        })
+
+    $('button[data-toggle="delete"]')
+        .unbind()
+        .on('click', function(e){
+            e.preventDefault()
+            confirmDelete(this)
+        })
+}
+
+const confirmDelete = (el) => {
+    let id = $(el).data('id'),
+        url = `${window.location.href}/${id}/delete`
+
+    swal.fire({
+        title: 'Delete?',
+        icon: 'question',
+        text: 'Data yang dihapus tidak dapat dikembalikan',
+        showConfirmButton: true,
+        showCancelButton: true,
+        confirmButtonText: 'Yes, delete it',
+        cancelButtonText: 'No'
+    }).then((res) => {
+        if(res.isConfirmed){
+            swal.fire({
+                title: 'Processing',
+                html: 'Please Wait...',
+                allowEscapekey: false,
+                allowOutsideClick: false,
+                didOpen: () => {
+                    swal.showLoading()
+                }
+            })
+
+            fetch(url, {
+                method: 'delete',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            })
+            .then(fetchRes => fetchRes.json().then(data => ({status: fetchRes.status, response: data})))
+            .then(res => {
+                swal.close()
+                
+                if(res.status == 200){
+                    $('.modal').modal('hide')
+                    $('.modal-backdrop').remove()
+                    $('body').removeClass('modal-open')
+                    showToast('success', res.response.message)
+            
+                    if(tableDataTable == null){
+                        handleLocation()
+                    } else {
+                        tableDataTable.ajax.reload()
+                    }
+                } else {
+                    if(res.status == 422){
+                        showInvalid(res.response.errors)
+                    } else if(res.status == 500){
+                        showToast('warning', res.response.message)
+                    } else {
+                        showToast('danger', 'Opps! Terjadi kesalahan')
+                    }
+                }
+            })
+        }
+    })
 }
 
 const confirmAct = (el) => {
@@ -121,6 +195,7 @@ const handleLocation = () => {
     .then(res => {
         if(res.status == 401) window.location.reload()
         else $('v-render').html(res.response)
+        mainAct()
     })
 }
 
@@ -158,7 +233,6 @@ const submitForm = async (e) => {
         }
     } else {
         if(data.status == 422){
-            console.log(data.response.errors)
             showInvalid(data.response.errors)
         } else if(data.status == 500){
             showToast('warning', data.response.message)
@@ -197,6 +271,7 @@ const showToast = (type, msg) => {
 
     if(el != null){
         new bootstrap.Toast(el).show()
+        console.log(el)
     } else {
         console.error('toast type is not null')
     }
@@ -249,3 +324,9 @@ if($('v-render').length) {
 }
 
 mainAct()
+
+window.userPermissions = [];
+
+if ($('meta[name="user-permissions"]').length) {
+    window.userPermissions = $('meta[name="user-permissions"]').attr('content').split(',');
+}

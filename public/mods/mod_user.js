@@ -73,13 +73,17 @@ initDataTable('#dataTable', [{
         mRender: function (data) {
             var render = ``
 
-            render += `
-                <button class="btn btn-outline-primary mx-1" data-toggle="edit" data-id="${data}"><i class="fa fa-edit"></i></button>
-            `
+            if(userPermissions.includes('update-users')){
+                render += `
+                    <button class="btn btn-outline-primary mx-1" data-toggle="edit" data-id="${data}"><i class="fa fa-edit"></i></button>
+                `
+            }
 
-            render += `
-                <button class="btn btn-outline-danger mx-1" data-toggle="delete" data-id="${data}"><i class="fa fa-trash"></i></button>
-            `
+            if(userPermissions.includes('delete-users')){
+                render += `
+                    <button class="btn btn-outline-danger mx-1" data-toggle="delete" data-id="${data}"><i class="fa fa-trash"></i></button>
+                `
+            }
 
             return render
         }
