@@ -31,50 +31,58 @@ const mainAct = () => {
         .unbind()
         .on('click', function(e){
             e.preventDefault()
-            var msg = $(this).data('message'),
-                redirect = $(this).data('redirect'),
-                url = $(this).attr('href')
-
-            swal.fire({
-                title: 'Warning!',
-                icon: 'warning',
-                text: msg,
-                showConfirmButton: true,
-                showCancelButton: true,
-                confirmButtonText: 'Yes',
-                cancelButtonText: 'No',
-                confirmButtonColor: '#de4035',
-            }).then((res) => {
-                if(res.isConfirmed){
-                    if(redirect) window.location.assign(url)
-                    else pushState(url)
-                }
-            })
+            confirmAct(this)
         })
 
     $('button[data-toggle="confirm"]')
         .unbind()
         .on('click', function(e){
             e.preventDefault()
-            var msg = $(this).data('message'),
-                redirect = $(this).data('redirect'),
-                url = $(this).data('target')
+            confirmAct(this)
+        })
 
-            swal.fire({
-                title: 'Warning!',
-                icon: 'question',
-                text: msg,
-                showConfirmButton: true,
-                showCancelButton: true
-            }).then((res) => {
-                if(res.isConfirmed){
-                    if(redirect) window.location.assign(url)
-                    else pushState(url)
-                }
-            })
+    $('a[data-toggle="edit"]')
+        .unbind()
+        .on('click', function(e){
+            e.preventDefault()
+            var id = $(this).data('id')
+                url = `${window.location.href}/${id}/edit`
+
+            pushState(url)
+        })
+
+    $('button[data-toggle="edit"]')
+        .unbind()
+        .on('click', function(e){
+            e.preventDefault()
+            var id = $(this).data('id')
+                url = `${window.location.href}/${id}/edit`
+
+            pushState(url)
         })
 }
 
+const confirmAct = (el) => {
+    var msg = $(el).data('message'),
+        redirect = $(el).data('redirect'),
+        url = $(el).attr('href')
+
+    swal.fire({
+        title: 'Warning!',
+        icon: 'warning',
+        text: msg,
+        showConfirmButton: true,
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No',
+        confirmButtonColor: '#de4035',
+    }).then((res) => {
+        if(res.isConfirmed){
+            if(redirect) window.location.assign(url)
+            else pushState(url)
+        }
+    })
+}
 
 /*
     function - function
@@ -100,15 +108,20 @@ const pushState = (url) => {
     handleLocation()
 }
 
-const handleLocation = async () => {
+const handleLocation = () => {
     const route = window.location.href
-    const res = await fetch(route, {
+    Pace.start
+
+    fetch(route, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
         }
     })
-    if(await res.status == 401) window.location.reload()
-    else $('v-render').html(await res.text())
+    .then(fetchRes => fetchRes.text().then(data => ({status: fetchRes.status, response: data})))
+    .then(res => {
+        if(res.status == 401) window.location.reload()
+        else $('v-render').html(res.response)
+    })
 }
 
 const submitForm = async (e) => {
@@ -217,11 +230,11 @@ const initDataTable = (el, columns = [], drawCallback) => {
     })
 
     table.on('responsive-display', () => {
-
+        mainAct()
     })
 
     table.on('draw.dt', () => {
-
+        mainAct()
     })
     window.tableDataTable = table
 
