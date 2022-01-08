@@ -161,4 +161,22 @@ class UserController extends Controller
             ]);
         }
     }
+
+    public function updateStatus(User $user)
+    {
+        try {
+            $user->update([
+                'is_active' => !$user->is_active
+            ]);
+
+            return response()->json([
+                'message' => 'Data telah diupdate'
+            ]);
+        } catch(Exception $e){
+            return response()->json([
+                'message' => $e->getMessage(),
+                'trace' => $e->getTrace()
+            ]);
+        }
+    }
 }

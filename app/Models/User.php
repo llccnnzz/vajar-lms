@@ -28,7 +28,8 @@ class User extends Authenticatable
         'password',
         'username',
         'chat_channel',
-        'last_login'
+        'last_login',
+        'is_active'
     ];
 
     protected $appends = [

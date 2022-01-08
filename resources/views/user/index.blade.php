@@ -15,6 +15,7 @@
             <div class="mb-4">
                 @can('create-users')
                 <div class="text-end">
+                    <button class="btn btn-danger mx-1 d-none" id="bulkDelete"><i class="fa fa-trash"></i> Delete</button>
                     <button class="btn btn-light waves-effect waves-light" data-toggle="ajax" data-target="{{ route('users.create') }}"><i class="fa fa-plus"></i> Tambah User</button>
                 </div>
                 @endcan

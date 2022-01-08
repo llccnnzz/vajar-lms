@@ -74,6 +74,38 @@ const mainAct = () => {
             e.preventDefault()
             confirmDelete(this)
         })
+
+    $('#checkAll').click(function(){
+        if($('#checkAll:checkbox:checked').length){
+            $('.bulk-delete:checkbox').prop('checked', true)
+            $('#bulkDelete').removeClass('d-none')
+        } else {
+            $('.bulk-delete:checkbox').prop('checked', false)
+            $('#bulkDelete').addClass('d-none')
+        }
+    })
+
+    $('.bulk-delete').click(function(){
+        if($('.bulk-delete:checkbox:checked').length == $('.bulk-delete:checkbox').length){
+            $('#checkAll:checkbox').prop('checked', true)
+            $('#bulkDelete').removeClass('d-none')
+        } else {
+            if($('.bulk-delete:checkbox:checked').length > 0){
+                $('#checkAll:checkbox').prop('checked', false)
+                $('#bulkDelete').removeClass('d-none')
+            } else {
+                $('#checkAll:checkbox').prop('checked', false)
+                $('#bulkDelete').addClass('d-none')
+            }
+        }
+    })
+
+    $('#bulkDelete')
+        .unbind()
+        .on('click', function(e){
+            e.preventDefault()
+
+        })
 }
 
 const confirmDelete = (el) => {
@@ -110,7 +142,7 @@ const confirmDelete = (el) => {
             .then(fetchRes => fetchRes.json().then(data => ({status: fetchRes.status, response: data})))
             .then(res => {
                 swal.close()
-                
+
                 if(res.status == 200){
                     $('.modal').modal('hide')
                     $('.modal-backdrop').remove()
@@ -271,7 +303,6 @@ const showToast = (type, msg) => {
 
     if(el != null){
         new bootstrap.Toast(el).show()
-        console.log(el)
     } else {
         console.error('toast type is not null')
     }
