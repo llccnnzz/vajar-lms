@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use DataTables;
+use Vinkla\Hashids\Facades\Hashids;
 
 class UserController extends Controller
 {
@@ -31,7 +32,14 @@ class UserController extends Controller
      */
     public function getData()
     {
-        return DataTables::of(User::query())->make(true);
+        return DataTables::of(User::whereHas('roles', function ($q) {
+            $q->where('name', '!=', 'Developer');
+        })->with('roles')->get())
+        ->addColumn('role_name', function ($data) {
+            return $data->roles->first()->name;
+        })->addColumn('hashid', function ($data) {
+            return Hashids::encode($data->id);
+        })->make();
     }
 
     /**

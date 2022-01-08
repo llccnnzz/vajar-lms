@@ -1,13 +1,13 @@
 <ul class="metismenu list-unstyled" id="side-menu">
-    <li class="menu-title" data-key="t-menu">Menu</li>
-    
+    <li class="menu-title" data-key="t-menu">Home</li>
+
     <li>
         <a href="{{ route('dashboard') }}" data-toggle="ajax">
             <i data-feather="home"></i>
             <span data-key="t-dashboard">Dashboard</span>
         </a>
     </li>
-    
+
     <li class="menu-title" data-key="t-application">Application</li>
 
     <li>
