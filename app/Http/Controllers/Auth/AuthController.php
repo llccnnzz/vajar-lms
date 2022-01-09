@@ -27,13 +27,16 @@ class AuthController extends Controller
         ]);
 
         try {
-            $checkUsername = User::where('username', $request->username)->first();
+            $checkUsername = User::where('username', $request->username);
 
             // check username
             if($checkUsername->count() > 0){
-                if($checkUsername->is_active == true) {
+                if($checkUsername->first()->is_active == true) {
                     // check authentication
                     if(Auth::attempt(['username' => $request->username, 'password' => $request->password])){
+                        $checkUsername->last_login = date('Y-m-d H:i:s');
+                        $checkUsername->is_online = true;
+                        $checkUsername->save();
                         return response()->json([
                             'message' => 'Success! Login success'
                         ]);
@@ -68,6 +71,8 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        Auth::user()->is_online = false;
+        Auth::user()->save();
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

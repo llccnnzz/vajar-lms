@@ -31,8 +31,15 @@ initDataTable('#dataTable', [{
         data: 'name',
         mRender: function (data, type, row) {
             return `
-                <strong>${row.name}</strong> <br> 
-                <span class="small">${row.username}</span>`
+            <div class="row">
+                <div class="col-md-2">
+                    <img src="${$('meta[name="base-url"]').attr('content')}/assets/images/users/${row.picture}" alt="" class="avatar-sm rounded-circle me-2">
+                </div>
+                <div class="col-md-10">
+                    <strong>${row.name}</strong><br>
+                    <span class="small">${row.username}</span>
+                </div>
+            </div>`
         }
     },
     {
@@ -73,13 +80,13 @@ initDataTable('#dataTable', [{
         mRender: function (data) {
             var render = ``
 
-            if(userPermissions.includes('update-users')){
+            if (userPermissions.includes('update-users')) {
                 render += `
                     <button class="btn btn-outline-primary mx-1" data-toggle="edit" data-id="${data}"><i class="fa fa-edit"></i></button>
                 `
             }
 
-            if(userPermissions.includes('delete-users')){
+            if (userPermissions.includes('delete-users')) {
                 render += `
                     <button class="btn btn-outline-danger mx-1" data-toggle="delete" data-id="${data}"><i class="fa fa-trash"></i></button>
                 `
@@ -108,12 +115,15 @@ function updateStatus(id) {
             'X-Requested-With': 'XMLHttpRequest'
         }
     })
-    .then(fetchRes => fetchRes.json().then(data => ({status: fetchRes.status, response: data})))
+    .then(fetchRes => fetchRes.json().then(data => ({
+        status: fetchRes.status,
+        response: data
+    })))
     .then(res => {
         swal.close()
-        
-        if(res.status == 200){
-            if(tableDataTable == null){
+
+        if (res.status == 200) {
+            if (tableDataTable == null) {
                 handleLocation()
             } else {
                 tableDataTable.ajax.reload()

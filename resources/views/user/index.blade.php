@@ -1,10 +1,9 @@
 @extends('layouts.ajax')
-
 @section('breadcrumb')
     <ol class="breadcrumb">
-        <li class="breadcrumb-item">E - Learning</li>
+        <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
         <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" data-toggle="ajax">Dashboard</a></li>
-        <li class="breadcrumb-item active">Users</li>
+        <li class="breadcrumb-item active">{{ $title }}</li>
     </ol>
 @endsection
 
@@ -14,10 +13,11 @@
         <div class="card-body">
             <div class="mb-4">
                 @can('create-users')
-                <div class="text-end">
-                    <button class="btn btn-danger mx-1 d-none" id="bulkDelete"><i class="fa fa-trash"></i> Delete</button>
-                    <button class="btn btn-light waves-effect waves-light" data-toggle="ajax" data-target="{{ route('users.create') }}"><i class="fa fa-plus"></i> Tambah User</button>
-                </div>
+                    <div class="text-end">
+                        <button class="btn btn-danger mx-1 d-none" id="bulkDelete"><i class="fa fa-trash"></i> Delete</button>
+                        <button class="btn btn-light waves-effect waves-light" data-toggle="ajax"
+                            data-target="{{ route('users.create') }}"><i class="fa fa-plus"></i> Tambah User</button>
+                    </div>
                 @endcan
             </div>
             <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"

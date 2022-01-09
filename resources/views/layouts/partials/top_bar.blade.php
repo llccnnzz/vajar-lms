@@ -36,7 +36,7 @@
                 <i data-feather="sun" class="icon-lg layout-mode-light"></i>
             </button>
         </div>
-        <div class="dropdown d-none d-sm-inline-block">
+        <div class="dropdown d-sm-inline-block">
             <button type="button" class="btn header-item" id="">
                 <i data-feather="calendar" class="icon-lg"></i>
             </button>
@@ -154,7 +154,7 @@
                         class="mdi mdi-lock font-size-16 align-middle me-1"></i> Password</a>
                 <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="{{ route('auth.logout') }}" data-toggle="confirm"
-                    data-message="Yakin ingin keluar?" data-redirect="true"><i
+                    data-message="Apakah anda yakin ingin keluar?" data-redirect="true"><i
                         class="mdi mdi-logout font-size-16 align-middle me-1"></i> Logout</a>
             </div>
         </div>

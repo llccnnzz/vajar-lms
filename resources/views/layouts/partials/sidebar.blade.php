@@ -1,15 +1,37 @@
 <ul class="metismenu list-unstyled" id="side-menu">
     <li class="menu-title" data-key="t-menu">Home</li>
-
     <li>
         <a href="{{ route('dashboard') }}" data-toggle="ajax">
             <i data-feather="home"></i>
             <span data-key="t-dashboard">Dashboard</span>
         </a>
     </li>
-
     <li class="menu-title" data-key="t-application">Application</li>
-
+    <li>
+        <a href="javascript: void(0)" class="has-arrow">
+            <i data-feather="grid"></i>
+            <span data-key="t-master-data">Master Data</span>
+        </a>
+        <ul class="submenu" aria-expanded="false">
+            <li><a href="#" data-toggle="ajax">Data Jurusan</a></li>
+            <li><a href="#" data-toggle="ajax">Data Kelas</a></li>
+            <li><a href="#" data-toggle="ajax">Data Tahun Ajaran</a></li>
+            <li><a href="#" data-toggle="ajax">Data Guru</a></li>
+            <li><a href="#" data-toggle="ajax">Data Siswa</a></li>
+            <li><a href="#" data-toggle="ajax">Data Mata Pelajaran</a></li>
+            <li><a href="#" data-toggle="ajax">Data Shift</a></li>
+            <li><a href="#" data-toggle="ajax">Data Kelas Siswa</a></li>
+        </ul>
+    </li>
+    <li>
+        <a href="javascript: void(0)" class="has-arrow">
+            <i data-feather="bookmark"></i>
+            <span data-key="t-course">Course</span>
+        </a>
+        <ul class="submenu" aria-expanded="false">
+            <li><a href="#" data-toggle="ajax">Course Berjalan</a></li>
+        </ul>
+    </li>
     <li>
         <a href="javascript: void(0)" class="has-arrow">
             <i data-feather="user"></i>
@@ -17,8 +39,17 @@
         </a>
         <ul class="submenu" aria-expanded="false">
             <li><a href="{{ route('users') }}" data-toggle="ajax">Users</a></li>
-            <li><a href="b.html" data-toggle="ajax">Roles</a></li>
+            <li><a href="#" data-toggle="ajax">Roles</a></li>
         </ul>
     </li>
-
+    <li>
+        <a href="javascript: void(0)" class="has-arrow">
+            <i data-feather="settings"></i>
+            <span data-key="t-settings">Settings</span>
+        </a>
+        <ul class="submenu" aria-expanded="false">
+            <li><a href="#" data-toggle="ajax">Pengaturan</a></li>
+            <li><a href="#" data-toggle="ajax">Hari Libur</a></li>
+        </ul>
+    </li>
 </ul>

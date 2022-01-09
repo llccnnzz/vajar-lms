@@ -1,8 +1,8 @@
 // registered serviceWorker
-if('serviceWorker' in navigator){
+if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js')
-    .then((reg) => console.log('Service worker registered', reg))
-    .catch((err) => console.log('Service worker not registered', err))
+        .then((reg) => console.log('Service worker registered', reg))
+        .catch((err) => console.log('Service worker not registered', err))
 }
 
 // main
@@ -14,14 +14,14 @@ const mainAct = () => {
 
     $('a[data-toggle="ajax"]')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
             pushState($(this).attr('href'))
         })
 
     $('button[data-toggle="ajax"]')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
             var target = $(this).data('target')
             pushState(target)
@@ -29,54 +29,73 @@ const mainAct = () => {
 
     $('a[data-toggle="confirm"]')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
+            var msg = $(this).data('message'),
+                redirect = $(this).data('redirect'),
+                url = $(this).attr('href')
+
+            swal.fire({
+                title: 'Warning!',
+                icon: 'warning',
+                text: msg,
+                showConfirmButton: true,
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'No',
+                // confirmButtonColor: '#de4035',
+            }).then((res) => {
+                if (res.isConfirmed) {
+                    if (redirect) window.location.assign(url)
+                    else pushState(url)
+                }
+            })
             confirmAct(this)
         })
 
     $('button[data-toggle="confirm"]')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
             confirmAct(this)
         })
 
     $('a[data-toggle="edit"]')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
             var id = $(this).data('id')
-                url = `${window.location.href}/${id}/edit`
+            url = `${window.location.href}/${id}/edit`
 
             pushState(url)
         })
 
     $('button[data-toggle="edit"]')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
             var id = $(this).data('id')
-                url = `${window.location.href}/${id}/edit`
+            url = `${window.location.href}/${id}/edit`
 
             pushState(url)
         })
 
     $('a[data-toggle="delete"]')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
             confirmDelete(this)
         })
 
     $('button[data-toggle="delete"]')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
             confirmDelete(this)
         })
 
-    $('#checkAll').click(function(){
-        if($('#checkAll:checkbox:checked').length){
+    $('#checkAll').click(function () {
+        if ($('#checkAll:checkbox:checked').length) {
             $('.bulk-delete:checkbox').prop('checked', true)
             $('#bulkDelete').removeClass('d-none')
         } else {
@@ -85,12 +104,12 @@ const mainAct = () => {
         }
     })
 
-    $('.bulk-delete').click(function(){
-        if($('.bulk-delete:checkbox:checked').length == $('.bulk-delete:checkbox').length){
+    $('.bulk-delete').click(function () {
+        if ($('.bulk-delete:checkbox:checked').length == $('.bulk-delete:checkbox').length) {
             $('#checkAll:checkbox').prop('checked', true)
             $('#bulkDelete').removeClass('d-none')
         } else {
-            if($('.bulk-delete:checkbox:checked').length > 0){
+            if ($('.bulk-delete:checkbox:checked').length > 0) {
                 $('#checkAll:checkbox').prop('checked', false)
                 $('#bulkDelete').removeClass('d-none')
             } else {
@@ -102,7 +121,7 @@ const mainAct = () => {
 
     $('#bulkDelete')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
             var hashids = [],
                 url = `${window.location.href}/multipleDelete`
@@ -161,7 +180,7 @@ const confirmDelete = (el) => {
         url = `${window.location.href}/${id}/delete`
 
     swal.fire({
-        title: 'Delete?',
+        title: 'Hapus Item ?',
         icon: 'question',
         text: 'Data yang dihapus tidak dapat dikembalikan',
         showConfirmButton: true,
@@ -169,7 +188,7 @@ const confirmDelete = (el) => {
         confirmButtonText: 'Yes, delete it',
         cancelButtonText: 'No'
     }).then((res) => {
-        if(res.isConfirmed){
+        if (res.isConfirmed) {
             swal.fire({
                 title: 'Processing',
                 html: 'Please Wait...',
@@ -181,37 +200,40 @@ const confirmDelete = (el) => {
             })
 
             fetch(url, {
-                method: 'delete',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                }
-            })
-            .then(fetchRes => fetchRes.json().then(data => ({status: fetchRes.status, response: data})))
-            .then(res => {
-                swal.close()
+                    method: 'delete',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    }
+                })
+                .then(fetchRes => fetchRes.json().then(data => ({
+                    status: fetchRes.status,
+                    response: data
+                })))
+                .then(res => {
+                    swal.close()
 
-                if(res.status == 200){
-                    $('.modal').modal('hide')
-                    $('.modal-backdrop').remove()
-                    $('body').removeClass('modal-open')
-                    showToast('success', res.response.message)
-            
-                    if(tableDataTable == null){
-                        handleLocation()
+                    if (res.status == 200) {
+                        $('.modal').modal('hide')
+                        $('.modal-backdrop').remove()
+                        $('body').removeClass('modal-open')
+                        showToast('success', res.response.message)
+
+                        if (tableDataTable == null) {
+                            handleLocation()
+                        } else {
+                            tableDataTable.ajax.reload()
+                        }
                     } else {
-                        tableDataTable.ajax.reload()
+                        if (res.status == 422) {
+                            showInvalid(res.response.errors)
+                        } else if (res.status == 500) {
+                            showToast('warning', res.response.message)
+                        } else {
+                            showToast('danger', 'Opps! Terjadi kesalahan')
+                        }
                     }
-                } else {
-                    if(res.status == 422){
-                        showInvalid(res.response.errors)
-                    } else if(res.status == 500){
-                        showToast('warning', res.response.message)
-                    } else {
-                        showToast('danger', 'Opps! Terjadi kesalahan')
-                    }
-                }
-            })
+                })
         }
     })
 }
@@ -231,8 +253,8 @@ const confirmAct = (el) => {
         cancelButtonText: 'No',
         confirmButtonColor: '#de4035',
     }).then((res) => {
-        if(res.isConfirmed){
-            if(redirect) window.location.assign(url)
+        if (res.isConfirmed) {
+            if (redirect) window.location.assign(url)
             else pushState(url)
         }
     })
@@ -258,7 +280,7 @@ const route = (event) => {
 }
 
 const pushState = (url) => {
-    if(url != window.location.href) window.history.pushState({},  null, url)
+    if (url != window.location.href) window.history.pushState({}, null, url)
     handleLocation()
 }
 
@@ -267,16 +289,19 @@ const handleLocation = () => {
     Pace.start
 
     fetch(route, {
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
-        }
-    })
-    .then(fetchRes => fetchRes.text().then(data => ({status: fetchRes.status, response: data})))
-    .then(res => {
-        if(res.status == 401) window.location.reload()
-        else $('v-render').html(res.response)
-        mainAct()
-    })
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(fetchRes => fetchRes.text().then(data => ({
+            status: fetchRes.status,
+            response: data
+        })))
+        .then(res => {
+            if (res.status == 401) window.location.reload()
+            else $('v-render').html(res.response)
+            mainAct()
+        })
 }
 
 const submitForm = async (e) => {
@@ -297,24 +322,24 @@ const submitForm = async (e) => {
         .html(oldHTMLButton)
         .removeAttr('disabled')
 
-    if(data.status == 200){
+    if (data.status == 200) {
         $('.modal').modal('hide')
         $('.modal-backdrop').remove()
         $('body').removeClass('modal-open')
         showToast('success', data.response.message)
 
-        if($(e.target).data('redirect')){
+        if ($(e.target).data('redirect')) {
             window.location.assign($(e.target).data('success-callback'))
         } else {
             let callback = $(e.target).data('success-callback')
 
-            if(typeof callback != 'undefined') pushState(callback)
+            if (typeof callback != 'undefined') pushState(callback)
             tableDataTable.ajax.reload()
         }
     } else {
-        if(data.status == 422){
+        if (data.status == 422) {
             showInvalid(data.response.errors)
-        } else if(data.status == 500){
+        } else if (data.status == 500) {
             showToast('warning', data.response.message)
         } else {
             showToast('danger', 'Opps! Terjadi kesalahan')
@@ -324,7 +349,7 @@ const submitForm = async (e) => {
 
 const generateFormBody = (form) => {
     const formData = new FormData()
-    form.forEach((val, key)  => {
+    form.forEach((val, key) => {
         formData.append(key, val)
     })
 
@@ -341,15 +366,18 @@ const sendFormRequest = async (req, formData) => {
         body: generateFormBody(formData)
     })
 
-    return {status: await fetchRes.status, response: await fetchRes.json()}
+    return {
+        status: await fetchRes.status,
+        response: await fetchRes.json()
+    }
 }
 
 const showToast = (type, msg) => {
     var el = (type == 'primary' ? '#toast-primary' : (type == 'success' ? '#toast-success' : (type == 'warning' ? '#toast-warning' : (type == 'danger' ? '#toast-danger' : null))))
-    
+
     $('.toast-body').html(msg)
 
-    if(el != null){
+    if (el != null) {
         new bootstrap.Toast(el).show()
     } else {
         console.error('toast type is not null')
@@ -357,7 +385,7 @@ const showToast = (type, msg) => {
 }
 
 const showInvalid = (errorMessages) => {
-    for(errorField in errorMessages){
+    for (errorField in errorMessages) {
         $(`<div class="invalid-feedback">${errorMessages[errorField][0]}</div>`)
             .insertAfter(`.form-control[name="${errorField}"]`)
         $(`.form-control[name="${errorField}"]`).addClass('is-invalid')
@@ -395,7 +423,7 @@ const initDataTable = (el, columns = [], drawCallback) => {
     return table
 }
 
-if($('v-render').length) {
+if ($('v-render').length) {
     window.onpopstate = handleLocation
     window.route = route
 
