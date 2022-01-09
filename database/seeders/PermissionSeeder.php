@@ -31,6 +31,8 @@ class PermissionSeeder extends Seeder
             'read-class-groups', 'create-class-groups', 'update-class-groups', 'delete-class-groups',
             # Study Years Permission
             'read-study-years', 'create-study-years', 'update-study-years', 'delete-study-years',
+            # Subject Permission
+            'read-subjects', 'create-subjects', 'update-subjects', 'delete-subjects',
         ]);
 
         $this->insertPermission($webPermission);

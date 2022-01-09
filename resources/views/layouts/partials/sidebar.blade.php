@@ -25,7 +25,9 @@
                 @endcan
                 <li><a href="#" data-toggle="ajax">Data Guru</a></li>
                 <li><a href="#" data-toggle="ajax">Data Siswa</a></li>
-                <li><a href="#" data-toggle="ajax">Data Mata Pelajaran</a></li>
+                @can('read-subjects')
+                    <li><a href="{{ route('subjects') }}" data-toggle="ajax">Data Mata Pelajaran</a></li>
+                @endcan
                 <li><a href="#" data-toggle="ajax">Data Shift</a></li>
                 <li><a href="#" data-toggle="ajax">Data Kelas Siswa</a></li>
             </ul>

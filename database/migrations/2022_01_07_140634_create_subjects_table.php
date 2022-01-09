@@ -16,6 +16,7 @@ class CreateSubjectsTable extends Migration
         Schema::create('subjects', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('major_id')->nullable();
+            $table->unsignedBigInteger('degree_id')->nullable();
             $table->string('code')->unique();
             $table->string('name');
             $table->double('grade');
@@ -23,6 +24,7 @@ class CreateSubjectsTable extends Migration
             $table->softDeletes();
             $table->timestamps();
             $table->foreign('major_id')->references('id')->on('majors')->onUpdate('cascade')->onDelete('restrict');
+            $table->foreign('degree_id')->references('id')->on('degrees')->onUpdate('cascade')->onDelete('restrict');
         });
     }
 

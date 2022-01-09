@@ -6,6 +6,7 @@ use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Major\MajorController;
 use App\Http\Controllers\StudyYear\StudyYearController;
+use App\Http\Controllers\Subject\SubjectController;
 use App\Http\Controllers\User\UserController;
 
 /*
@@ -84,6 +85,16 @@ Route::prefix('administrator')->middleware('auth')->group(function(){
         Route::delete('{studyYear}/delete', [StudyYearController::class, 'destroy'])->middleware('can:delete-study-years')->name('study-years.delete');
         Route::get('{studyYear}/updateSemester', [StudyYearController::class, 'updateSemester'])->middleware('can:update-study-years')->name('study-years.updateSemester');
         Route::get('{studyYear}/updateStatus', [StudyYearController::class, 'updateStatus'])->middleware('can:update-study-years')->name('study-years.updateStatus');
+    });
+    // Subjects
+    Route::prefix('subjects')->middleware('can:read-subjects')->group(function(){
+        Route::get('', [SubjectController::class, 'index'])->name('subjects');
+        Route::get('getData', [SubjectController::class, 'getData'])->name('subjects.getData');
+        Route::post('store', [SubjectController::class, 'store'])->middleware('can:create-subjects')->name('subjects.store');
+        Route::get('{subject}/show', [SubjectController::class, 'show'])->middleware('can:update-subjects')->name('subjects.edit');
+        Route::post('{subject}/update', [SubjectController::class, 'update'])->middleware('can:update-subjects')->name('subjects.update');
+        Route::delete('{subject}/delete', [SubjectController::class, 'destroy'])->middleware('can:delete-subjects')->name('subjects.delete');
+        Route::get('{subject}/updateStatus', [SubjectController::class, 'updateStatus'])->middleware('can:update-subjects')->name('subjects.updateStatus');
     });
 
 });
