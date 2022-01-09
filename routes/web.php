@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Major\MajorController;
+use App\Http\Controllers\StudyYear\StudyYearController;
 use App\Http\Controllers\User\UserController;
 
 /*
@@ -72,6 +73,17 @@ Route::prefix('administrator')->middleware('auth')->group(function(){
         Route::post('{classGroup}/update', [ClassGroupController::class, 'update'])->middleware('can:update-class-groups')->name('class-groups.update');
         Route::delete('{classGroup}/delete', [ClassGroupController::class, 'destroy'])->middleware('can:delete-class-groups')->name('class-groups.delete');
         Route::get('{classGroup}/updateStatus', [ClassGroupController::class, 'updateStatus'])->middleware('can:update-class-groups')->name('class-groups.updateStatus');
+    });
+    // Study year
+    Route::prefix('study-years')->middleware('can:read-study-years')->group(function(){
+        Route::get('', [StudyYearController::class, 'index'])->name('study-years');
+        Route::get('getData', [StudyYearController::class, 'getData'])->name('study-years.getData');
+        Route::post('store', [StudyYearController::class, 'store'])->middleware('can:create-study-years')->name('study-years.store');
+        Route::get('{studyYear}/show', [StudyYearController::class, 'show'])->middleware('can:update-study-years')->name('study-years.edit');
+        Route::post('{studyYear}/update', [StudyYearController::class, 'update'])->middleware('can:update-study-years')->name('study-years.update');
+        Route::delete('{studyYear}/delete', [StudyYearController::class, 'destroy'])->middleware('can:delete-study-years')->name('study-years.delete');
+        Route::get('{studyYear}/updateSemester', [StudyYearController::class, 'updateSemester'])->middleware('can:update-study-years')->name('study-years.updateSemester');
+        Route::get('{studyYear}/updateStatus', [StudyYearController::class, 'updateStatus'])->middleware('can:update-study-years')->name('study-years.updateStatus');
     });
 
 });

@@ -16,8 +16,8 @@ class CreateStudyYearsTable extends Migration
         Schema::create('study_years', function (Blueprint $table) {
             $table->id();
             $table->year('year')->unique();
-            $table->integer('semester');
-            $table->boolean('status');
+            $table->integer('semester')->default(1);
+            $table->boolean('status')->default(false);
             $table->timestamps();
         });
     }

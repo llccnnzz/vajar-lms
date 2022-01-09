@@ -38,6 +38,7 @@ class RoleSeeder extends Seeder
             'change-permissions',
             'read-roles',
             'read-class-groups', 'create-class-groups', 'update-class-groups', 'delete-class-groups',
+            'read-study-years', 'create-study-years', 'update-study-years', 'delete-study-years',
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
@@ -45,6 +46,7 @@ class RoleSeeder extends Seeder
             'read-majors', 'create-majors', 'update-majors', 'delete-majors',   
             'change-permissions',
             'read-roles',
+            'read-class-groups', 'create-class-groups', 'update-class-groups', 'delete-class-groups',
             'read-study-years', 'create-study-years', 'update-study-years', 'delete-study-years',
         ]);
     }
