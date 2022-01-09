@@ -9,13 +9,16 @@
 
 @section('content')
 
-    <div class="card mb-3">
+    <div class="card shadow-sm mb-3">
         <div class="card-body">
             <div class="mb-4">
-                <div class="text-end">
-                    <button class="btn btn-light waves-effect waves-light"><i class="bx bx-plus me-1"></i> Tambah User
-                        Baru</button>
-                </div>
+                @can('create-users')
+                    <div class="text-end">
+                        <button class="btn btn-danger mx-1 d-none" id="bulkDelete"><i class="fa fa-trash"></i> Delete</button>
+                        <button class="btn btn-light waves-effect waves-light" data-toggle="ajax"
+                            data-target="{{ route('users.create') }}"><i class="fa fa-plus"></i> Tambah User</button>
+                    </div>
+                @endcan
             </div>
             <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"
                 style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"

@@ -9,6 +9,7 @@
     <meta content="Themesbrand" name="author" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="base-url" content="{{ url('/') }}">
+    <meta name="user-permissions" content="{!! getAuthPermissions() !!}">
     <!-- App favicon -->
     <link rel="shortcut icon" href="{{ asset('assets/images/' . getSetting('favicon')) }}">
 
