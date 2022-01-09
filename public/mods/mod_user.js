@@ -123,3 +123,20 @@ function updateStatus(id) {
         }
     })
 }
+
+$('#role')
+    .unbind()
+    .on('change', function(e){
+        let val = $(this).val()
+
+        if(val == 'Guru'){
+            $('.form-teacher').removeClass('d-none')
+            $('.form-student').addClass('d-none')
+        } else if(val == 'Siswa'){
+            $('.form-student').removeClass('d-none')
+            $('.form-teacher').addClass('d-none')
+        } else {
+            $('.form-teacher').addClass('d-none')
+            $('.form-student').addClass('d-none')
+        }
+    })

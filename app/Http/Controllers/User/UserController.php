@@ -5,6 +5,8 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
 use Illuminate\Http\Request;
+use App\Models\Student;
+use App\Models\Teacher;
 use App\Models\User;
 use Spatie\Permission\Models\Role;
 use DataTables;
@@ -56,7 +58,9 @@ class UserController extends Controller
             'title' => 'Tambah Users',
             'mods' => 'user',
             'action' => route('users.store'),
-            'roles' => Role::where('name', '!=', 'Developer')->get()
+            'roles' => Role::where('name', '!=', 'Developer')->get(),
+            'students' => Student::all(),
+            'teachers' => Teacher::all()
         ];
 
         return view($this->defaultLayout('user.form'), $data);
@@ -110,6 +114,8 @@ class UserController extends Controller
             'mods' => 'user',
             'action' => route('users.update', $user->hashid),
             'roles' => Role::where('name', '!=', 'Developer')->get(),
+            'students' => Student::all(),
+            'teachers' => Teacher::all(),
             'value' => $user
         ];
 

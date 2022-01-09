@@ -104,7 +104,55 @@ const mainAct = () => {
         .unbind()
         .on('click', function(e){
             e.preventDefault()
+            var hashids = [],
+                url = `${window.location.href}/multipleDelete`
 
+            $.each('.bulk-delete:checkbox:checked', (key, val) => {
+                hashids.push($(val).val())
+            })
+
+            swal.fire({
+                title: 'Delete?',
+                icon: 'question',
+                text: 'Data yang dihapus tidak dapat dikembalikan',
+                showConfirmButton: false,
+                showCancelButton: false,
+                confirmButtonText: 'Yes, delete it',
+                cancelButtonText: 'No'
+            }).then(res => {
+                if(res.isConfirmed){
+                    swal.fire({
+                        title: 'Processing',
+                        html: 'Loading...',
+                        allowEscapekey: false,
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            swal.showLoading()
+                        }
+                    })
+
+                    fetch(url, {
+                        method: 'delete',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        },
+                        body: {hashid: hashid}
+                    })
+                    .then(fetchRes => fetchRes.json().then(data => ({stataus: fetchRes.status, response: data})))
+                    .then(res => {
+                        swal.close()
+
+                        if(res.status == 200){
+                            showToast('success', res.response.message)
+                            if(tableDataTable == null) handleLocation()
+                            else tableDataTable.ajax.reload()
+                        } else {
+                            showToast('waning', res.response.message)
+                        }
+                    })
+                }
+            })
         })
 }
 

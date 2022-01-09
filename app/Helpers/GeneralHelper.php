@@ -66,10 +66,12 @@ if (!function_exists('generateRandomName')) {
     if (!function_exists('getAuthPermissions')) {
         function getAuthPermissions()
         {
-            $permissionsName = auth()->user()->getAllPermissions()->map(function($perm) {
-                return $perm->name;
-            });
-            return implode(',', $permissionsName->toArray());
+            if(Auth::check()){
+                $permissionsName = auth()->user()->getAllPermissions()->map(function($perm) {
+                    return $perm->name;
+                });
+                return implode(',', $permissionsName->toArray());
+            }
         }
     }
 

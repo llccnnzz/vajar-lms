@@ -50,10 +50,28 @@
                 </div>
                 <div class="form-group mb-3">
                     <label for="">Role <span class="text-danger">*</span></label>
-                    <select name="role" class="form-control">
+                    <select name="role" id="role" class="form-control">
                         <option value="">Pilih Role</option>
                         @foreach($roles as $role)
                             <option value="{{ $role->name }}" {{ isset($value) && $value->roles[0]->name == $role->name ? 'selected' : '' }}>{{ $role->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="form-group mb-3 form-student d-none">
+                    <label for="">Siswa <span class="text-danger">*</span></label>
+                    <select name="student" id="" class="form-control select2">
+                        <option value="">Pilih Siswa</option>
+                        @foreach($students as $student)
+                            <option value="{{ $student->hashid }}">{{ $student->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="form-group mb-3 form-teacher d-none">
+                    <label for="">Guru <span class="text-danger">*</span></label>
+                    <select name="guru" id="" class="form-control select2">
+                        <option value="">Pilih Guru</option>
+                        @foreach($teachers as $teacher)
+                            <option value="{{ $teacher->hashid }}">{{ $teacher->name }}</option>
                         @endforeach
                     </select>
                 </div>
