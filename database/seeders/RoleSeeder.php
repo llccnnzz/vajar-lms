@@ -33,11 +33,17 @@ class RoleSeeder extends Seeder
 
         $developer->givePermissionTo([
             'read-dashboard',
-            'read-users', 'create-users', 'update-users', 'delete-users'
+            'read-users', 'create-users', 'update-users', 'delete-users',
+            'read-majors', 'create-majors', 'update-majors', 'delete-majors',
+            'change-permissions',
+            'read-roles',
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
-            'read-users', 'create-users', 'update-users', 'delete-users'
+            'read-users', 'create-users', 'update-users', 'delete-users',
+            'read-majors', 'create-majors', 'update-majors', 'delete-majors',   
+            'change-permissions',
+            'read-roles',
         ]);
     }
 }

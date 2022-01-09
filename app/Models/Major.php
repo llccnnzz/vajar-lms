@@ -10,4 +10,5 @@ use Mtvs\EloquentHashids\HashidRouting;
 class Major extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
+    protected $guarded = [];
 }

@@ -19,9 +19,14 @@ class PermissionSeeder extends Seeder
         $webPermission = collect([
             # Dashboard Permission
             'read-dashboard',
-
             # Users Permission
-            'read-users', 'create-users', 'update-users', 'delete-users'
+            'read-users', 'create-users', 'update-users', 'delete-users',
+            # Majors Permission
+            'read-majors', 'create-majors', 'update-majors', 'delete-majors',
+            # Change Permission
+            'change-permissions',
+            # Roles Permission
+            'read-roles',
         ]);
 
         $this->insertPermission($webPermission);

@@ -82,13 +82,13 @@ initDataTable('#dataTable', [{
 
             if (userPermissions.includes('update-users')) {
                 render += `
-                    <button class="btn btn-outline-primary mx-1" data-toggle="edit" data-id="${data}"><i class="fa fa-edit"></i></button>
+                    <button class="btn btn-sm btn-primary waves-effect waves-light" data-toggle="edit" data-id="${data}"><i class="bx bx-edit-alt"></i></button>
                 `
             }
 
             if (userPermissions.includes('delete-users')) {
                 render += `
-                    <button class="btn btn-outline-danger mx-1" data-toggle="delete" data-id="${data}"><i class="fa fa-trash"></i></button>
+                    <button class="btn btn-sm btn-danger waves-effect waves-light" data-toggle="delete" data-id="${data}"><i class="bx bx-trash"></i></button>
                 `
             }
 
@@ -111,38 +111,38 @@ function updateStatus(id) {
     })
 
     fetch(url, {
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
-        }
-    })
-    .then(fetchRes => fetchRes.json().then(data => ({
-        status: fetchRes.status,
-        response: data
-    })))
-    .then(res => {
-        swal.close()
-
-        if (res.status == 200) {
-            if (tableDataTable == null) {
-                handleLocation()
-            } else {
-                tableDataTable.ajax.reload()
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
             }
-        } else {
-            showToast('warning', res.response.message)
-        }
-    })
+        })
+        .then(fetchRes => fetchRes.json().then(data => ({
+            status: fetchRes.status,
+            response: data
+        })))
+        .then(res => {
+            swal.close()
+
+            if (res.status == 200) {
+                if (tableDataTable == null) {
+                    handleLocation()
+                } else {
+                    tableDataTable.ajax.reload()
+                }
+            } else {
+                showToast('warning', res.response.message)
+            }
+        })
 }
 
 $('#role')
     .unbind()
-    .on('change', function(e){
+    .on('change', function (e) {
         let val = $(this).val()
 
-        if(val == 'Guru'){
+        if (val == 'Guru') {
             $('.form-teacher').removeClass('d-none')
             $('.form-student').addClass('d-none')
-        } else if(val == 'Siswa'){
+        } else if (val == 'Siswa') {
             $('.form-student').removeClass('d-none')
             $('.form-teacher').addClass('d-none')
         } else {
