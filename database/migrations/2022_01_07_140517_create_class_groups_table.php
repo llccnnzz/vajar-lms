@@ -19,7 +19,7 @@ class CreateClassGroupsTable extends Migration
             $table->unsignedBigInteger('major_id');
             $table->string('code')->unique();
             $table->string('name');
-            $table->boolean('status');
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
     }

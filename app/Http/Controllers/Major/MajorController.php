@@ -30,7 +30,7 @@ class MajorController extends Controller
      */
     public function getData()
     {
-        return DataTables::of(Major::query())
+        return DataTables::of(Major::orderBy('created_at', 'DESC')->get())
         ->addColumn('hashid', function ($data) {
             return Hashids::encode($data->id);
         })->make();

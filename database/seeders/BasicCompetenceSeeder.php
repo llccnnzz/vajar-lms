@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\BasicCompetence;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class BasicCompetenceSeeder extends Seeder
@@ -20,24 +21,28 @@ class BasicCompetenceSeeder extends Seeder
                 'course_id' => 1,
                 'semester' => 1,
                 'name' => 'Mengenal dan menggunakan Bahasa Pemrograman',
+                'created_at' => Carbon::now(),
             ], 
             [
                 'core_competence_id' => 1,
                 'course_id' => 1,
                 'semester' => 1,
                 'name' => 'Menerapkan prinsip dasar-dasar pemrograman',
+                'created_at' => Carbon::now(),
             ], 
             [
                 'core_competence_id' => 1,
                 'course_id' => 1,
                 'semester' => 2,
                 'name' => 'Menganalisis dan menyelesaikan masalah pemrograman',
+                'created_at' => Carbon::now(),
             ], 
             [
                 'core_competence_id' => 1,
                 'course_id' => 1,
                 'semester' => 2,
                 'name' => 'Membuat aplikasi sederhana dengan menggunakan bahasa C++',
+                'created_at' => Carbon::now(),
             ], 
         ]);
     }

@@ -10,6 +10,10 @@
                 <form action="{{ $action }}" method="post" data-request="ajax"
                     data-success-callback="{{ route('majors') }}">
                     <div class="modal-body">
+                        <div class="alert alert-info alert-border-left alert-dismissible fade show mb-3" role="alert">
+                            <i class="mdi mdi-alert-circle-outline align-middle me-3"></i><strong>Info</strong>: Jurusan
+                            yang telah dibuat akan otomatis aktif.
+                        </div>
                         <div class="form-group mb-3">
                             <label for="">Nama Jurusan <span class="text-danger">*</span></label>
                             <input type="text" name="name" id="name" class="form-control" placeholder="Nama Jurusan"

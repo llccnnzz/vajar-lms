@@ -7,7 +7,7 @@
         </a>
     </li>
     <li class="menu-title" data-key="t-application">Application</li>
-    @canany(['create-majors'])
+    @canany(['create-majors', 'read-class-groups'])
         <li>
             <a href="javascript: void(0)" class="has-arrow">
                 <i data-feather="grid"></i>
@@ -17,7 +17,9 @@
                 @can('create-majors')
                     <li><a href="{{ route('majors') }}" data-toggle="ajax">Data Jurusan</a></li>
                 @endcan
-                <li><a href="#" data-toggle="ajax">Data Kelas</a></li>
+                @can('read-class-groups')
+                    <li><a href="{{ route('class-groups') }}" data-toggle="ajax">Data Kelas</a></li>
+                @endcan
                 <li><a href="#" data-toggle="ajax">Data Tahun Ajaran</a></li>
                 <li><a href="#" data-toggle="ajax">Data Guru</a></li>
                 <li><a href="#" data-toggle="ajax">Data Siswa</a></li>

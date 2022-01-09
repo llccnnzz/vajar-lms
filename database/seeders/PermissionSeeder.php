@@ -27,6 +27,10 @@ class PermissionSeeder extends Seeder
             'change-permissions',
             # Roles Permission
             'read-roles',
+            # Class Gropus Permission
+            'read-class-groups', 'create-class-groups', 'update-class-groups', 'delete-class-groups',
+            # Study Years Permission
+            'read-study-years', 'create-study-years', 'update-study-years', 'delete-study-years',
         ]);
 
         $this->insertPermission($webPermission);

@@ -12,19 +12,21 @@
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <div class="mb-4">
-                @can('create-majors')
-                    <div class="text-end">
+                <div class="text-end">
+                    @can('delete-majors')
                         <button class="btn btn-danger mx-1 d-none" id="bulkDelete"><i class="fa fa-trash-alt"></i> Delete</button>
+                    @endcan
+                    @can('create-majors')
                         <button class="btn btn-light add waves-effect waves-light" data-bs-toggle="modal"
                             data-bs-target="#myModal"><i class="fa fa-plus"></i> Tambah Jurusan
                             Baru</button>
-                    </div>
-                @endcan
+                    @endcan
+                </div>
             </div>
             <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"
                 style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"
                 data-url="{{ route('majors.getData') }}" width="100%">
-                <thead>
+                <thead class="table-light">
                     <th style="width: 30px;">
                         <div class="form-check font-size-16">
                             <input type="checkbox" name="check" class="form-check-input" id="checkAll">

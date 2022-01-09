@@ -20,6 +20,7 @@ class CreateSkillAssessmentsTable extends Migration
             $table->enum('attachment_type', ['file', 'link']);
             $table->string('attachment');
             $table->tinyText('comment')->nullable();
+            $table->double('grade');
             $table->double('point')->nullable();
             $table->double('score')->nullable();
             $table->double('rating')->nullable();

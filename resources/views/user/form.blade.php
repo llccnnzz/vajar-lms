@@ -59,7 +59,7 @@
                     </div>
                     <div class="form-group mb-3">
                         <label for="">Role <span class="text-danger">*</span></label>
-                        <select name="role" id="role" class="form-control">
+                        <select name="role" id="role" class="form-control js-choices">
                             <option value="">Pilih Role</option>
                             @foreach ($roles as $role)
                                 <option value="{{ $role->name }}"
@@ -70,7 +70,7 @@
                     </div>
                     <div class="form-group mb-3 form-student d-none">
                         <label for="">Siswa <span class="text-danger">*</span></label>
-                        <select name="student" id="" class="form-control select2">
+                        <select name="student" id="student" class="form-control js-choices">
                             <option value="">Pilih Siswa</option>
                             @foreach ($students as $student)
                                 <option value="{{ $student->hashid }}">{{ $student->name }}</option>
@@ -79,7 +79,7 @@
                     </div>
                     <div class="form-group mb-3 form-teacher d-none">
                         <label for="">Guru <span class="text-danger">*</span></label>
-                        <select name="guru" id="" class="form-control select2">
+                        <select name="teacher" id="teacher" class="form-control js-choices">
                             <option value="">Pilih Guru</option>
                             @foreach ($teachers as $teacher)
                                 <option value="{{ $teacher->hashid }}">{{ $teacher->name }}</option>

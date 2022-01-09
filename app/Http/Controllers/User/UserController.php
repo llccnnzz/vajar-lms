@@ -39,7 +39,7 @@ class UserController extends Controller
     {
         return DataTables::of(User::whereHas('roles', function ($q) {
             $q->where('name', '!=', 'Developer');
-        })->with('roles')->get())
+        })->with('roles')->orderBy('created_at', 'DESC')->get())
         ->addColumn('role_name', function ($data) {
             return $data->roles->first()->name;
         })->addColumn('hashid', function ($data) {

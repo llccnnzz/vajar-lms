@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\CoreCompetence;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class CoreCompetenceSeeder extends Seeder
@@ -18,12 +19,14 @@ class CoreCompetenceSeeder extends Seeder
             [
                 'code' => 3,
                 'key' => 'pengetahuan',
-                'name' => 'Pengetahuan'
+                'name' => 'Pengetahuan',
+                'created_at' => Carbon::now(),
             ],
             [
                 'code' => 4,
                 'key' => 'keterampilan',
-                'name' => 'Keterampilan'
+                'name' => 'Keterampilan',
+                'created_at' => Carbon::now(),
             ]
         ]);
     }

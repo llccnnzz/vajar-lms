@@ -10,4 +10,15 @@ use Mtvs\EloquentHashids\HashidRouting;
 class ClassGroup extends Model
 {
      use HasFactory, HasHashid, HashidRouting;
+     protected $guarded = [];
+
+     public function degree()
+     {
+           return $this->belongsTo(Degree::class);
+     }
+
+     public function major()
+     {
+           return $this->belongsTo(Major::class);
+     }
 }

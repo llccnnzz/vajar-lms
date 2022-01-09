@@ -11,4 +11,9 @@ class Major extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
     protected $guarded = [];
+
+    public function classGroup()
+    {
+        return $this->hasMany(ClassGroup::class);
+    }
 }
