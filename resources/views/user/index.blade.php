@@ -1,22 +1,20 @@
 @extends('layouts.ajax')
-
 @section('breadcrumb')
     <ol class="breadcrumb">
-        <li class="breadcrumb-item">E - Learning</li>
+        <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
         <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" data-toggle="ajax">Dashboard</a></li>
-        <li class="breadcrumb-item active">Users</li>
+        <li class="breadcrumb-item active">{{ $title }}</li>
     </ol>
 @endsection
 
 @section('content')
 
-
-
-    <div class="card shadow-sm mb-3">
+    <div class="card mb-3">
         <div class="card-body">
             <div class="mb-4">
                 <div class="text-end">
-                    <button class="btn btn-light waves-effect waves-light"><i class="fa fa-plus"></i> Tambah User</button>
+                    <button class="btn btn-light waves-effect waves-light"><i class="bx bx-plus me-1"></i> Tambah User
+                        Baru</button>
                 </div>
             </div>
             <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"

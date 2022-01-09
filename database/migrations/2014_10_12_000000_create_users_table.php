@@ -17,6 +17,7 @@ class CreateUsersTable extends Migration
             $table->id();
             $table->string('userable_type')->nullable();
             $table->unsignedBigInteger('userable_id')->nullable();
+            $table->string('picture')->nullable()->default('default.png');
             $table->string('name');
             $table->string('email')->unique();
             $table->string('username')->unique();

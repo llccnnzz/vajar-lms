@@ -31,8 +31,15 @@ initDataTable('#dataTable', [{
         data: 'name',
         mRender: function (data, type, row) {
             return `
-                <strong>${row.name}</strong> <br> 
-                <span class="small">${row.username}</span>`
+            <div class="row">
+                <div class="col-md-2">
+                    <img src="${$('meta[name="base-url"]').attr('content')}/assets/images/users/${row.picture}" alt="" class="avatar-sm rounded-circle me-2">
+                </div>
+                <div class="col-md-10">
+                    <strong>${row.name}</strong><br>
+                    <span class="small">${row.username}</span>
+                </div>
+            </div>`
         }
     },
     {
@@ -75,7 +82,7 @@ initDataTable('#dataTable', [{
 
             render += `
                <button type="button" class="btn btn-sm btn-primary waves-effect waves-light">
-                <i class="bx bx-edit font-size-16 align-middle"></i>
+                <i class="bx bx-edit-alt font-size-16 align-middle"></i>
                 </button>`
             render += `
                <button type="button" class="btn btn-danger btn-sm waves-effect waves-light">

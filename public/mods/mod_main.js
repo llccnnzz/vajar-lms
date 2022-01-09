@@ -1,8 +1,8 @@
 // registered serviceWorker
-if('serviceWorker' in navigator){
+if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js')
-    .then((reg) => console.log('Service worker registered', reg))
-    .catch((err) => console.log('Service worker not registered', err))
+        .then((reg) => console.log('Service worker registered', reg))
+        .catch((err) => console.log('Service worker not registered', err))
 }
 
 // main
@@ -14,14 +14,14 @@ const mainAct = () => {
 
     $('a[data-toggle="ajax"]')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
             pushState($(this).attr('href'))
         })
 
     $('button[data-toggle="ajax"]')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
             var target = $(this).data('target')
             pushState(target)
@@ -29,7 +29,7 @@ const mainAct = () => {
 
     $('a[data-toggle="confirm"]')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
             var msg = $(this).data('message'),
                 redirect = $(this).data('redirect'),
@@ -43,10 +43,10 @@ const mainAct = () => {
                 showCancelButton: true,
                 confirmButtonText: 'Yes',
                 cancelButtonText: 'No',
-                confirmButtonColor: '#de4035',
+                // confirmButtonColor: '#de4035',
             }).then((res) => {
-                if(res.isConfirmed){
-                    if(redirect) window.location.assign(url)
+                if (res.isConfirmed) {
+                    if (redirect) window.location.assign(url)
                     else pushState(url)
                 }
             })
@@ -54,7 +54,7 @@ const mainAct = () => {
 
     $('button[data-toggle="confirm"]')
         .unbind()
-        .on('click', function(e){
+        .on('click', function (e) {
             e.preventDefault()
             var msg = $(this).data('message'),
                 redirect = $(this).data('redirect'),
@@ -67,8 +67,8 @@ const mainAct = () => {
                 showConfirmButton: true,
                 showCancelButton: true
             }).then((res) => {
-                if(res.isConfirmed){
-                    if(redirect) window.location.assign(url)
+                if (res.isConfirmed) {
+                    if (redirect) window.location.assign(url)
                     else pushState(url)
                 }
             })
@@ -96,7 +96,7 @@ const route = (event) => {
 }
 
 const pushState = (url) => {
-    if(url != window.location.href) window.history.pushState({},  null, url)
+    if (url != window.location.href) window.history.pushState({}, null, url)
     handleLocation()
 }
 
@@ -107,7 +107,7 @@ const handleLocation = async () => {
             'X-Requested-With': 'XMLHttpRequest'
         }
     })
-    if(await res.status == 401) window.location.reload()
+    if (await res.status == 401) window.location.reload()
     else $('v-render').html(await res.text())
 }
 
@@ -129,25 +129,25 @@ const submitForm = async (e) => {
         .html(oldHTMLButton)
         .removeAttr('disabled')
 
-    if(data.status == 200){
+    if (data.status == 200) {
         $('.modal').modal('hide')
         $('.modal-backdrop').remove()
         $('body').removeClass('modal-open')
         showToast('success', data.response.message)
 
-        if($(e.target).data('redirect')){
+        if ($(e.target).data('redirect')) {
             window.location.assign($(e.target).data('success-callback'))
         } else {
             let callback = $(e.target).data('success-callback')
 
-            if(typeof callback != 'undefined') pushState(callback)
+            if (typeof callback != 'undefined') pushState(callback)
             tableDataTable.ajax.reload()
         }
     } else {
-        if(data.status == 422){
+        if (data.status == 422) {
             console.log(data.response.errors)
             showInvalid(data.response.errors)
-        } else if(data.status == 500){
+        } else if (data.status == 500) {
             showToast('warning', data.response.message)
         } else {
             showToast('danger', 'Opps! Terjadi kesalahan')
@@ -157,7 +157,7 @@ const submitForm = async (e) => {
 
 const generateFormBody = (form) => {
     const formData = new FormData()
-    form.forEach((val, key)  => {
+    form.forEach((val, key) => {
         formData.append(key, val)
     })
 
@@ -174,15 +174,18 @@ const sendFormRequest = async (req, formData) => {
         body: generateFormBody(formData)
     })
 
-    return {status: await fetchRes.status, response: await fetchRes.json()}
+    return {
+        status: await fetchRes.status,
+        response: await fetchRes.json()
+    }
 }
 
 const showToast = (type, msg) => {
     var el = (type == 'primary' ? '#toast-primary' : (type == 'success' ? '#toast-success' : (type == 'warning' ? '#toast-warning' : (type == 'danger' ? '#toast-danger' : null))))
-    
+
     $('.toast-body').html(msg)
 
-    if(el != null){
+    if (el != null) {
         new bootstrap.Toast(el).show()
     } else {
         console.error('toast type is not null')
@@ -190,7 +193,7 @@ const showToast = (type, msg) => {
 }
 
 const showInvalid = (errorMessages) => {
-    for(errorField in errorMessages){
+    for (errorField in errorMessages) {
         $(`<div class="invalid-feedback">${errorMessages[errorField][0]}</div>`)
             .insertAfter(`.form-control[name="${errorField}"]`)
         $(`.form-control[name="${errorField}"]`).addClass('is-invalid')
@@ -228,7 +231,7 @@ const initDataTable = (el, columns = [], drawCallback) => {
     return table
 }
 
-if($('v-render').length) {
+if ($('v-render').length) {
     window.onpopstate = handleLocation
     window.route = route
 
