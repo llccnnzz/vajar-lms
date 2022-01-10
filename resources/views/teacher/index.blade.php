@@ -18,7 +18,7 @@
                     @endcan
                     @can('create-teacher')
                         <button class="btn btn-light add waves-effect waves-light" data-bs-toggle="modal"
-                            data-bs-target="#myModal"><i class="fa fa-plus"></i> Tambah Jurusan
+                            data-bs-target="#myModal"><i class="fa fa-plus"></i> Tambah Guru
                             Baru</button>
                     @endcan
                 </div>
@@ -41,5 +41,5 @@
             </table>
         </div><!-- end card-body -->
     </div>
-    {{-- @include('teacher.partials.form') --}}
+    @include('teacher.partials.form')
 @endsection

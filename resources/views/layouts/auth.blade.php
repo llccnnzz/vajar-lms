@@ -69,4 +69,7 @@
 <script src="{{ asset('assets/js/pages/pass-addon.init.js') }}"></script>
 <script src="{{ asset('mods/mod_main.js') }}"></script>
 
+{{-- dropzone --}}
+<script src="{{asset('assets/libs/dropzone/min/dropzone.min.js')}}"></script>
+
 @endsection

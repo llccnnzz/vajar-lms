@@ -69,10 +69,11 @@ Route::prefix('administrator')->middleware('auth')->group(function(){
         Route::get('', [TeacherController::class, 'index'])->name('teacher');
         Route::get('getData', [TeacherController::class, 'getData'])->name('teacher.getData');
         Route::post('store', [TeacherController::class, 'store'])->middleware('can:create-teacher')->name('teacher.store');
-        Route::get('{major}/show', [TeacherController::class, 'show'])->middleware('can:update-teacher')->name('teacher.edit');
-        Route::post('{major}/update', [TeacherController::class, 'update'])->middleware('can:update-teacher')->name('teacher.update');
-        Route::delete('{major}/delete', [TeacherController::class, 'destroy'])->middleware('can:delete-teacher')->name('teacher.delete');
-        Route::get('{major}/updateStatus', [TeacherController::class, 'updateStatus'])->middleware('can:update-teacher')->name('teacher.updateStatus');
+        Route::get('{teacher}/show', [TeacherController::class, 'show'])->middleware('can:update-teacher')->name('teacher.edit');
+        Route::get('{teacher}/detail', [TeacherController::class, 'show'])->middleware('can:detail-teacher')->name('teacher.detail');
+        Route::post('{teacher}/update', [TeacherController::class, 'update'])->middleware('can:update-teacher')->name('teacher.update');
+        Route::delete('{teacher}/delete', [TeacherController::class, 'destroy'])->middleware('can:delete-teacher')->name('teacher.delete');
+        Route::get('{teacher}/updateStatus', [TeacherController::class, 'updateStatus'])->middleware('can:update-teacher')->name('teacher.updateStatus');
     });
 
     // Class groups

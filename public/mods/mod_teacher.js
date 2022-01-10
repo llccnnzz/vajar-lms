@@ -44,6 +44,12 @@ initDataTable('#dataTable', [{
             `
         }
 
+        if (userPermissions.includes('detail-teacher')) {
+            render += `
+                <button class="btn btn-sm btn-warning waves-effect edit waves-light" data-id="${data}"><i class="bx bx-edit-alt"></i></button>
+            `
+        }
+
         if (userPermissions.includes('delete-teacher')) {
             render += `
                 <button class="btn btn-sm btn-danger waves-effect waves-light" data-toggle="delete" data-id="${data}"><i class="bx bx-trash"></i></button>
@@ -57,7 +63,7 @@ initDataTable('#dataTable', [{
 $('.edit').on('click', function () {
     resetInvalid();
     var id = $(this).data('id')
-    $('#myModal .modal-title').html('Edit Jurusan');
+    $('#myModal .modal-title').html('Edit Guru');
     $('#myModal form').attr('action', `${window.location.href}/${id}/update`);
     //fetches data from the server
     fetch(`${window.location.href}/${id}/show`)
@@ -118,6 +124,6 @@ fetch(url, {
 
 $('.add').on('click', function () {
 resetInvalid();
-$('#myModal .modal-title').html('Tambah Jurusan Baru');
+$('#myModal .modal-title').html('Tambah Guru Baru');
 $('#myModal form').attr('action', `${window.location.href}/store`);
 })
