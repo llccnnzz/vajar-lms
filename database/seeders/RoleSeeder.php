@@ -42,7 +42,8 @@ class RoleSeeder extends Seeder
         $administrator->givePermissionTo([
             'read-dashboard',
             'read-users', 'create-users', 'update-users', 'delete-users',
-            'read-majors', 'create-majors', 'update-majors', 'delete-majors',   
+            'read-majors', 'create-majors', 'update-majors', 'delete-majors',
+            'read-teacher', 'create-teacher', 'update-teacher', 'delete-teacher',
             'change-permissions',
             'read-roles',
             'read-study-years', 'create-study-years', 'update-study-years', 'delete-study-years',

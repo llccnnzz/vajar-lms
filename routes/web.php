@@ -2,10 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\ClassGroup\ClassGroupController;
-use App\Http\Controllers\Dashboard\DashboardController;
-use App\Http\Controllers\Major\MajorController;
 use App\Http\Controllers\User\UserController;
+use App\Http\Controllers\Major\MajorController;
+use App\Http\Controllers\Teacher\TeacherController;
+use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\ClassGroup\ClassGroupController;
 
 /*
 |--------------------------------------------------------------------------
@@ -63,6 +64,17 @@ Route::prefix('administrator')->middleware('auth')->group(function(){
         Route::delete('{major}/delete', [MajorController::class, 'destroy'])->middleware('can:delete-majors')->name('majors.delete');
         Route::get('{major}/updateStatus', [MajorController::class, 'updateStatus'])->middleware('can:update-majors')->name('majors.updateStatus');
     });
+
+    Route::prefix('teacher')->middleware('can:read-teacher')->group(function(){
+        Route::get('', [TeacherController::class, 'index'])->name('teacher');
+        Route::get('getData', [TeacherController::class, 'getData'])->name('teacher.getData');
+        Route::post('store', [TeacherController::class, 'store'])->middleware('can:create-teacher')->name('teacher.store');
+        Route::get('{major}/show', [TeacherController::class, 'show'])->middleware('can:update-teacher')->name('teacher.edit');
+        Route::post('{major}/update', [TeacherController::class, 'update'])->middleware('can:update-teacher')->name('teacher.update');
+        Route::delete('{major}/delete', [TeacherController::class, 'destroy'])->middleware('can:delete-teacher')->name('teacher.delete');
+        Route::get('{major}/updateStatus', [TeacherController::class, 'updateStatus'])->middleware('can:update-teacher')->name('teacher.updateStatus');
+    });
+
     // Class groups
     Route::prefix('class-groups')->middleware('can:read-class-groups')->group(function(){
         Route::get('', [ClassGroupController::class, 'index'])->name('class-groups');

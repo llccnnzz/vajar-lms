@@ -23,6 +23,8 @@ class PermissionSeeder extends Seeder
             'read-users', 'create-users', 'update-users', 'delete-users',
             # Majors Permission
             'read-majors', 'create-majors', 'update-majors', 'delete-majors',
+            # Teacher Permission
+            'read-teacher', 'create-teacher', 'update-teacher', 'delete-teacher',
             # Change Permission
             'change-permissions',
             # Roles Permission

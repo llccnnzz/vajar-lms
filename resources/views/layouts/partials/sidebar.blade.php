@@ -22,7 +22,9 @@
                 @endcan
                 <li><a href="#" data-toggle="ajax">Data Tahun Ajaran</a></li>
                 <li><a href="#" data-toggle="ajax">Data Guru</a></li>
-                <li><a href="#" data-toggle="ajax">Data Siswa</a></li>
+                @can('create-teacher')
+                    <li><a href="{{route('teacher')}}" data-toggle="ajax">Data Siswa</a></li>
+                @endcan
                 <li><a href="#" data-toggle="ajax">Data Mata Pelajaran</a></li>
                 <li><a href="#" data-toggle="ajax">Data Shift</a></li>
                 <li><a href="#" data-toggle="ajax">Data Kelas Siswa</a></li>
