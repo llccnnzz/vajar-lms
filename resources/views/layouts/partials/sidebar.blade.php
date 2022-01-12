@@ -1,12 +1,16 @@
 <ul class="metismenu list-unstyled" id="side-menu">
-    <li class="menu-title" data-key="t-menu">Home</li>
+    @canany(['read-dashboard'])
+        <li class="menu-title" data-key="t-menu">Home</li>
+    @endcanany
     <li>
         <a href="{{ route('dashboard') }}" data-toggle="ajax">
             <i data-feather="home"></i>
             <span data-key="t-dashboard">Dashboard</span>
         </a>
     </li>
-    <li class="menu-title" data-key="t-application">Application</li>
+    @canany(['create-majors', 'read-class-groups', 'read-study-years'])
+        <li class="menu-title" data-key="t-application">Application</li>
+    @endcanany
     @canany(['create-majors', 'read-class-groups', 'read-study-years'])
         <li>
             <a href="javascript: void(0)" class="has-arrow">
