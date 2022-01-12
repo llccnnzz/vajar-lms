@@ -9,6 +9,10 @@ use App\Http\Controllers\Setting\SettingController;
 use App\Http\Controllers\StudyYear\StudyYearController;
 use App\Http\Controllers\Subject\SubjectController;
 use App\Http\Controllers\User\UserController;
+use App\Http\Controllers\Major\MajorController;
+use App\Http\Controllers\Teacher\TeacherController;
+use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\ClassGroup\ClassGroupController;
 
 /*
 |--------------------------------------------------------------------------
@@ -97,6 +101,18 @@ Route::middleware('maintenance')->group(function () {
             Route::post('{subject}/update', [SubjectController::class, 'update'])->middleware('can:update-subjects')->name('subjects.update');
             Route::delete('{subject}/delete', [SubjectController::class, 'destroy'])->middleware('can:delete-subjects')->name('subjects.delete');
             Route::get('{subject}/updateStatus', [SubjectController::class, 'updateStatus'])->middleware('can:update-subjects')->name('subjects.updateStatus');
+        });
+      
+      
+        Route::prefix('teacher')->middleware('can:read-teacher')->group(function(){
+            Route::get('', [TeacherController::class, 'index'])->name('teacher');
+            Route::get('getData', [TeacherController::class, 'getData'])->name('teacher.getData');
+            Route::post('store', [TeacherController::class, 'store'])->middleware('can:create-teacher')->name('teacher.store');
+            Route::get('{teacher}/show', [TeacherController::class, 'show'])->middleware('can:update-teacher')->name('teacher.edit');
+            Route::get('{teacher}/detail', [TeacherController::class, 'show'])->middleware('can:detail-teacher')->name('teacher.detail');
+            Route::post('{teacher}/update', [TeacherController::class, 'update'])->middleware('can:update-teacher')->name('teacher.update');
+            Route::delete('{teacher}/delete', [TeacherController::class, 'destroy'])->middleware('can:delete-teacher')->name('teacher.delete');
+            Route::get('{teacher}/updateStatus', [TeacherController::class, 'updateStatus'])->middleware('can:update-teacher')->name('teacher.updateStatus');
         });
         // Settings
         Route::prefix('settings')->middleware('can:read-settings')->group(function(){

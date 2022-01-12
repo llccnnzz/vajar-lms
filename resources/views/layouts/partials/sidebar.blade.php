@@ -23,7 +23,9 @@
                 @can('read-study-years')
                     <li><a href="{{ route('study-years') }}" data-toggle="ajax">Data Tahun Ajaran</a></li>
                 @endcan
-                <li><a href="#" data-toggle="ajax">Data Guru</a></li>
+                @can('read-teacher')
+                    <li><a href="{{ route('teacher') }}" data-toggle="ajax">Data Guru</a></li>
+                @endcan
                 <li><a href="#" data-toggle="ajax">Data Siswa</a></li>
                 @can('read-subjects')
                     <li><a href="{{ route('subjects') }}" data-toggle="ajax">Data Mata Pelajaran</a></li>

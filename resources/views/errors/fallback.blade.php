@@ -1,8 +1,5 @@
 <!doctype html>
 <html lang="en">
-
-<head>
-
     <meta charset="utf-8" />
     <title>500 Error | {{ getSetting('web_name') }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -60,7 +57,7 @@
     <script src="{{ asset('assets/libs/feather-icons/feather.min.js') }}"></script>
     <!-- pace js -->
     <script src="{{ asset('assets/libs/pace-js/pace.min.js') }}"></script>
+    <script src="{{asset('assets/libs/dropzone/min/dropzone.min.js')}}"></script>
 
-</body>
-
+    </body>
 </html>
