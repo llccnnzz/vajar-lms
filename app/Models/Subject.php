@@ -10,4 +10,15 @@ use Mtvs\EloquentHashids\HashidRouting;
 class Subject extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
+    protected $guarded = [];
+
+    public function major()
+    {
+        return $this->belongsTo(Major::class);
+    }
+
+    public function degree()
+    {
+        return $this->belongsTo(Degree::class);
+    }
 }

@@ -25,15 +25,15 @@ class SettingSeeder extends Seeder
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
-            [
-                'groups' => 'General',
-                'options' => 'web_url',
-                'label' => 'Web URL',
-                'value' => 'http://127.0.0.1:8000',
-                'is_default' => true,
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now()
-            ],
+            // [
+            //     'groups' => 'General',
+            //     'options' => 'web_url',
+            //     'label' => 'Web URL',
+            //     'value' => 'http://127.0.0.1:8000',
+            //     'is_default' => true,
+            //     'created_at' => Carbon::now(),
+            //     'updated_at' => Carbon::now()
+            // ],
             [
                 'groups' => 'General',
                 'options' => 'web_description',
@@ -82,7 +82,7 @@ class SettingSeeder extends Seeder
             [
                 'groups' => 'General',
                 'options' => 'phone',
-                'label' => 'Phone',
+                'label' => 'Telepon',
                 'value' => '085642746374',
                 'is_default' => true,
                 'created_at' => Carbon::now(),

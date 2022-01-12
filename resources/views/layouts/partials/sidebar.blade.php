@@ -7,7 +7,7 @@
         </a>
     </li>
     <li class="menu-title" data-key="t-application">Application</li>
-    @canany(['create-majors', 'read-class-groups'])
+    @canany(['create-majors', 'read-class-groups', 'read-study-years'])
         <li>
             <a href="javascript: void(0)" class="has-arrow">
                 <i data-feather="grid"></i>
@@ -20,12 +20,16 @@
                 @can('read-class-groups')
                     <li><a href="{{ route('class-groups') }}" data-toggle="ajax">Data Kelas</a></li>
                 @endcan
-                <li><a href="#" data-toggle="ajax">Data Tahun Ajaran</a></li>
+                @can('read-study-years')
+                    <li><a href="{{ route('study-years') }}" data-toggle="ajax">Data Tahun Ajaran</a></li>
+                @endcan
                 @can('read-teacher')
                     <li><a href="{{ route('teacher') }}" data-toggle="ajax">Data Guru</a></li>
                 @endcan
                 <li><a href="#" data-toggle="ajax">Data Siswa</a></li>
-                <li><a href="#" data-toggle="ajax">Data Mata Pelajaran</a></li>
+                @can('read-subjects')
+                    <li><a href="{{ route('subjects') }}" data-toggle="ajax">Data Mata Pelajaran</a></li>
+                @endcan
                 <li><a href="#" data-toggle="ajax">Data Shift</a></li>
                 <li><a href="#" data-toggle="ajax">Data Kelas Siswa</a></li>
             </ul>
@@ -54,14 +58,18 @@
             </ul>
         </li>
     @endcanany
-    <li>
-        <a href="javascript: void(0)" class="has-arrow">
-            <i data-feather="settings"></i>
-            <span data-key="t-settings">Settings</span>
-        </a>
-        <ul class="submenu" aria-expanded="false">
-            <li><a href="#" data-toggle="ajax">Pengaturan</a></li>
-            <li><a href="#" data-toggle="ajax">Hari Libur</a></li>
-        </ul>
-    </li>
+    @canany(['read-settings'])
+        <li>
+            <a href="javascript: void(0)" class="has-arrow">
+                <i data-feather="settings"></i>
+                <span data-key="t-settings">Settings</span>
+            </a>
+            <ul class="submenu" aria-expanded="false">
+                @can('read-settings')
+                    <li><a href="{{ route('settings') }}" data-toggle="ajax">Pengaturan</a></li>
+                @endcan
+                <li><a href="#" data-toggle="ajax">Hari Libur</a></li>
+            </ul>
+        </li>
+    @endcanany
 </ul>

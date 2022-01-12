@@ -14,7 +14,7 @@ use Yajra\DataTables\DataTables;
 
 class ClassGroupController extends Controller
 {
-        public function index()
+    public function index()
     {
         $data = [
             'title' => 'Kelas',

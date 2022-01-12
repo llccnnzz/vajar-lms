@@ -72,8 +72,10 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::user()->is_online = false;
-        Auth::user()->save();
+        if(Auth::user()) {
+            Auth::user()->is_online = false;
+            Auth::user()->save();
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

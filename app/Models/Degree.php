@@ -15,4 +15,8 @@ class Degree extends Model
      {
           return $this->hasMany(ClassGroup::class);
      }
+     public function subject()
+     {
+          return $this->hasMany(Subject::class);
+     }
 }
