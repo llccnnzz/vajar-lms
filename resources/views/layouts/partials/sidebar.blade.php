@@ -56,14 +56,18 @@
             </ul>
         </li>
     @endcanany
-    <li>
-        <a href="javascript: void(0)" class="has-arrow">
-            <i data-feather="settings"></i>
-            <span data-key="t-settings">Settings</span>
-        </a>
-        <ul class="submenu" aria-expanded="false">
-            <li><a href="#" data-toggle="ajax">Pengaturan</a></li>
-            <li><a href="#" data-toggle="ajax">Hari Libur</a></li>
-        </ul>
-    </li>
+    @canany(['read-settings'])
+        <li>
+            <a href="javascript: void(0)" class="has-arrow">
+                <i data-feather="settings"></i>
+                <span data-key="t-settings">Settings</span>
+            </a>
+            <ul class="submenu" aria-expanded="false">
+                @can('read-settings')
+                    <li><a href="{{ route('settings') }}" data-toggle="ajax">Pengaturan</a></li>
+                @endcan
+                <li><a href="#" data-toggle="ajax">Hari Libur</a></li>
+            </ul>
+        </li>
+    @endcanany
 </ul>
