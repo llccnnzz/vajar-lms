@@ -21,8 +21,8 @@
                     <li><a href="{{ route('class-groups') }}" data-toggle="ajax">Data Kelas</a></li>
                 @endcan
                 <li><a href="#" data-toggle="ajax">Data Tahun Ajaran</a></li>
-                @can('create-teacher')
-                <li><a href="{{route('teacher')}}" data-toggle="ajax">Data Guru</a></li>
+                @can('read-teacher')
+                    <li><a href="{{ route('teacher') }}" data-toggle="ajax">Data Guru</a></li>
                 @endcan
                 <li><a href="#" data-toggle="ajax">Data Siswa</a></li>
                 <li><a href="#" data-toggle="ajax">Data Mata Pelajaran</a></li>
