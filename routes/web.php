@@ -9,10 +9,7 @@ use App\Http\Controllers\Setting\SettingController;
 use App\Http\Controllers\StudyYear\StudyYearController;
 use App\Http\Controllers\Subject\SubjectController;
 use App\Http\Controllers\User\UserController;
-use App\Http\Controllers\Major\MajorController;
 use App\Http\Controllers\Teacher\TeacherController;
-use App\Http\Controllers\Dashboard\DashboardController;
-use App\Http\Controllers\ClassGroup\ClassGroupController;
 
 /*
 |--------------------------------------------------------------------------
@@ -103,7 +100,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{subject}/updateStatus', [SubjectController::class, 'updateStatus'])->middleware('can:update-subjects')->name('subjects.updateStatus');
         });
       
-      
+        //   Teachers
         Route::prefix('teacher')->middleware('can:read-teacher')->group(function(){
             Route::get('', [TeacherController::class, 'index'])->name('teacher');
             Route::get('getData', [TeacherController::class, 'getData'])->name('teacher.getData');

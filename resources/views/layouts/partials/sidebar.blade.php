@@ -8,10 +8,10 @@
             <span data-key="t-dashboard">Dashboard</span>
         </a>
     </li>
-    @canany(['create-majors', 'read-class-groups', 'read-study-years'])
+    @canany(['create-majors', 'read-class-groups', 'read-study-years', 'read-teacher', 'read-subjects'])
         <li class="menu-title" data-key="t-application">Application</li>
     @endcanany
-    @canany(['create-majors', 'read-class-groups', 'read-study-years'])
+    @canany(['create-majors', 'read-class-groups', 'read-study-years', 'read-teacher', 'read-subjects'])
         <li>
             <a href="javascript: void(0)" class="has-arrow">
                 <i data-feather="grid"></i>
