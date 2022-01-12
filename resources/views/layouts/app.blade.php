@@ -221,4 +221,6 @@
     <script src="{{ asset('assets/js/app.js') }}"></script>
     <script src="{{ asset('mods/mod_main.js') }}"></script>
 
+    <script src="{{asset('assets/libs/dropzone/min/dropzone.min.js')}}"></script>
+
 @endsection
