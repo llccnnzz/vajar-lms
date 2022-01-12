@@ -16,7 +16,7 @@
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Nomor Identitas <span class="text-danger">*</span></label>
-                            <input type="text" name="short_name" id="short_name" class="form-control"
+                            <input type="text" name="identity_number" id="identity_number" class="form-control"
                                 placeholder="Nomor Identitas" autocomplete="off">
                         </div>
                         <div class="form-group mb-3">
@@ -26,7 +26,7 @@
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Jenis Kelamin <span class="text-danger">*</span></label>
-                            <select class="form-select" type="text" name="name">
+                            <select class="form-select" id="gender" type="text" name="name">
                                 <option>Pilih..</option>
                                 <option>Laki-Laki</option>
                                 <option>Perempuan</option>
@@ -34,43 +34,43 @@
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Nomor Telepon <span class="text-danger">*</span></label>
-                            <input type="text" name="name" id="name" class="form-control" placeholder="Nama Guru"
+                            <input type="text" name="phone_number" id="phone_number" class="form-control" placeholder="Nama Guru"
                                 autocomplete="off">
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Email <span class="text-danger">*</span></label>
-                            <input type="text" name="name" id="name" class="form-control" placeholder="Nama Guru"
+                            <input type="text" name="email" id="email" class="form-control" placeholder="Nama Guru"
                                 autocomplete="off">
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Tempat Lahir <span class="text-danger">*</span></label>
-                            <input type="text" name="name" id="name" class="form-control" placeholder="Nama Guru"
+                            <input type="text" name="bithplace" id="bithplace" class="form-control" placeholder="Nama Guru"
                                 autocomplete="off">
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Tanggal Lahir <span class="text-danger">*</span></label>
-                            <input class="form-control" type="date" value="2019-08-19" id="example-date-input">
+                            <input class="form-control" type="date" value="2019-08-19" name="birthdate" id="birthdate">
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Alamat <span class="text-danger">*</span></label>
-                            <input type="text" name="name" id="name" class="form-control" placeholder="Nama Guru"
+                            <input type="text" name="address" id="address" class="form-control" placeholder="Nama Guru"
                                 autocomplete="off">
                         </div>
 
                         <div class="form-group mb-3">
                             <label for="">Tahun Masuk <span class="text-danger">*</span></label>
-                            <input type="text" name="name" id="name" class="form-control" placeholder="Nama Guru"
+                            <input type="text" name="year_of_entry" id="year_of_entry" class="form-control" placeholder="Nama Guru"
                                 autocomplete="off">
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Pendidikan Terakhir <span class="text-danger">*</span></label>
-                            <input type="text" name="name" id="name" class="form-control" placeholder="Nama Guru"
+                            <input type="text" name="last_education" id="last_education" class="form-control" placeholder="Nama Guru"
                                 autocomplete="off">
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Foto <span class="text-danger">*</span></label>
                                 <div class="fallback">
-                                    <input name="file" type="file" multiple="multiple">
+                                    <input name="picture" id="picture" type="file" multiple="multiple">
                                 </div>
                                 <div class="dz-message needsclick">
                                     <div class="mb-3">
@@ -80,9 +80,6 @@
                                     <h5>Drop files here or click to upload.</h5>
                                 </div>
                         </div>
-
-
-
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary waves-effect"
