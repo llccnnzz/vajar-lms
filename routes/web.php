@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Major\MajorController;
+use App\Http\Controllers\Role\RoleController;
 use App\Http\Controllers\Setting\SettingController;
 use App\Http\Controllers\StudentClass\CreateStudentClassController;
 use App\Http\Controllers\StudentClass\StudentClassController;
@@ -12,7 +13,6 @@ use App\Http\Controllers\StudyYear\StudyYearController;
 use App\Http\Controllers\Subject\SubjectController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Teacher\TeacherController;
-use App\Models\StudentClass;
 
 /*
 |--------------------------------------------------------------------------
@@ -50,7 +50,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('', [DashboardController::class, 'index'])->name('dashboard');
         });
 
-        // Users or
+        // Users 
         Route::prefix('users')->middleware('can:read-users')->group(function () {
             Route::get('', [UserController::class, 'index'])->name('users');
             Route::get('getData', [UserController::class, 'getData'])->name('users.getData');
@@ -61,6 +61,15 @@ Route::middleware('maintenance')->group(function () {
             Route::delete('{user}/delete', [UserController::class, 'destroy'])->middleware('can:delete-users')->name('users.delete');
             Route::get('{user}/updateStatus', [UserController::class, 'updateStatus'])->middleware('can:update-users')->name('users.updateStatus');
         });
+
+        // Roles
+        Route::prefix('roles')->middleware('can:read-roles')->group(function () {
+            Route::get('/', [RoleController::class, 'index'])->name('roles');
+            Route::get('/getData', [RoleController::class, 'getData'])->name('roles.getData');
+            Route::get('/{role}/change-permission', [RoleController::class, 'show'])->name('roles.change-permission')->middleware('can:change-permissions');
+            Route::post('/{role}/update-permission', [RoleController::class, 'changePermission'])->name('roles.update-permission')->middleware('can:change-permissions');
+        });
+
         // Majors
         Route::prefix('majors')->middleware('can:read-majors')->group(function () {
             Route::get('', [MajorController::class, 'index'])->name('majors');

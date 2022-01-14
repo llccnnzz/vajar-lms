@@ -78,11 +78,11 @@
     <li>
         <a href="javascript: void(0)" class="has-arrow">
             <i data-feather="user-check"></i>
-            <span data-key="t-presence">Presensi</span>
+            <span data-key="t-attendace">Presensi</span>
         </a>
         <ul class="submenu" aria-expanded="false">
-            <li><a href="#" data-toggle="ajax"></a>Presensi Siswa</li>
-            <li><a href="#" data-toggle="ajax"></a>Presensi Guru</li>
+            <li><a href="#" data-toggle="ajax">Presensi Siswa</a></li>
+            <li><a href="#" data-toggle="ajax">Presensi Guru</a></li>
         </ul>
     </li>
     <li>
@@ -91,8 +91,8 @@
             <span data-key="t-student-scores">Nilai Siswa</span>
         </a>
         <ul class="submenu" aria-expanded="false">
-            <li><a href="#" data-toggle="ajax"></a>Nilai Tugas Siswa</li>
-            <li><a href="#" data-toggle="ajax"></a>Nilai Semester Siswa</li>
+            <li><a href="#" data-toggle="ajax">Nilai Tugas Siswa</a></li>
+            <li><a href="#" data-toggle="ajax">Nilai Semester Siswa</a></li>
         </ul>
     </li>
     <li>
@@ -111,7 +111,9 @@
                 @can('read-users')
                     <li><a href="{{ route('users') }}" data-toggle="ajax">Users</a></li>
                 @endcan
-                <li><a href="#" data-toggle="ajax">Roles</a></li>
+                @can('read-roles')
+                    <li><a href="{{ route('roles') }}" data-toggle="ajax">Roles</a></li>
+                @endcan
             </ul>
         </li>
     @endcanany
