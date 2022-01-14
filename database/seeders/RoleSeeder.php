@@ -41,6 +41,7 @@ class RoleSeeder extends Seeder
             'read-class-groups', 'create-class-groups', 'update-class-groups', 'delete-class-groups',
             'read-study-years', 'create-study-years', 'update-study-years', 'delete-study-years',
             'read-subjects', 'create-subjects', 'update-subjects', 'delete-subjects',
+            'read-student-classes', 'create-student-classes', 'update-student-classes', 'delete-student-classes',
             'read-settings', 'update-settings',
         ]);
         $administrator->givePermissionTo([
@@ -53,6 +54,7 @@ class RoleSeeder extends Seeder
             'read-class-groups', 'create-class-groups', 'update-class-groups', 'delete-class-groups',
             'read-study-years', 'create-study-years', 'update-study-years', 'delete-study-years',
             'read-subjects', 'create-subjects', 'update-subjects', 'delete-subjects',
+            'read-student-classes', 'create-student-classes', 'update-student-classes', 'delete-student-classes',
             'read-settings', 'update-settings',
         ]);
     }

@@ -55,12 +55,14 @@
             <span data-key="t-shift">Shift</span>
         </a>
     </li>
-    <li>
-        <a href="{{ route('dashboard') }}" data-toggle="ajax">
-            <i data-feather="server"></i>
-            <span data-key="t-class">Kelas Siswa</span>
-        </a>
-    </li>
+    @can('read-student-classes')
+        <li>
+            <a href="{{ route('student-classes') }}" data-toggle="ajax">
+                <i data-feather="server"></i>
+                <span data-key="t-class">Kelas Siswa</span>
+            </a>
+        </li>
+    @endcan
     <li>
         <a href="{{ route('dashboard') }}" data-toggle="ajax">
             <i data-feather="book-open"></i>

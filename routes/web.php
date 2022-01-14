@@ -6,10 +6,13 @@ use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Major\MajorController;
 use App\Http\Controllers\Setting\SettingController;
+use App\Http\Controllers\StudentClass\CreateStudentClassController;
+use App\Http\Controllers\StudentClass\StudentClassController;
 use App\Http\Controllers\StudyYear\StudyYearController;
 use App\Http\Controllers\Subject\SubjectController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Teacher\TeacherController;
+use App\Models\StudentClass;
 
 /*
 |--------------------------------------------------------------------------
@@ -30,25 +33,25 @@ Route::prefix('auth')->group(function () {
     Route::get('logout', [AuthController::class, 'logout'])->name('auth.logout');
 
     // Route::prefix('forgot-password')->middleware('guest')->group(function () {
-        //     Route::get('', [ForgotPasswordController::class, 'index'])->name('forgot-password.index');
-        //     Route::post('', [ForgotPasswordController::class, 'sendVerificationMail']);
-        // });
+    //     Route::get('', [ForgotPasswordController::class, 'index'])->name('forgot-password.index');
+    //     Route::post('', [ForgotPasswordController::class, 'sendVerificationMail']);
+    // });
 
-        // Route::prefix('reset-password')->middleware('guest')->group(function () {
-            //     Route::get('{token}', [ResetPasswordController::class, 'index'])->name('reset-password.index');
-            //     Route::post('{token}', [ResetPasswordController::class, 'resetPassword']);
-            // });
-        });
+    // Route::prefix('reset-password')->middleware('guest')->group(function () {
+    //     Route::get('{token}', [ResetPasswordController::class, 'index'])->name('reset-password.index');
+    //     Route::post('{token}', [ResetPasswordController::class, 'resetPassword']);
+    // });
+});
 Route::middleware('maintenance')->group(function () {
-    Route::prefix('administrator')->middleware('auth')->group(function(){
+    Route::prefix('administrator')->middleware('auth')->group(function () {
 
         // Dashboard
-        Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function(){
+        Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
             Route::get('', [DashboardController::class, 'index'])->name('dashboard');
         });
 
         // Users or
-        Route::prefix('users')->middleware('can:read-users')->group(function(){
+        Route::prefix('users')->middleware('can:read-users')->group(function () {
             Route::get('', [UserController::class, 'index'])->name('users');
             Route::get('getData', [UserController::class, 'getData'])->name('users.getData');
             Route::get('create', [UserController::class, 'create'])->middleware('can:create-users')->name('users.create');
@@ -59,7 +62,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{user}/updateStatus', [UserController::class, 'updateStatus'])->middleware('can:update-users')->name('users.updateStatus');
         });
         // Majors
-        Route::prefix('majors')->middleware('can:read-majors')->group(function(){
+        Route::prefix('majors')->middleware('can:read-majors')->group(function () {
             Route::get('', [MajorController::class, 'index'])->name('majors');
             Route::get('getData', [MajorController::class, 'getData'])->name('majors.getData');
             Route::post('store', [MajorController::class, 'store'])->middleware('can:create-majors')->name('majors.store');
@@ -69,7 +72,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{major}/updateStatus', [MajorController::class, 'updateStatus'])->middleware('can:update-majors')->name('majors.updateStatus');
         });
         // Class groups
-        Route::prefix('class-groups')->middleware('can:read-class-groups')->group(function(){
+        Route::prefix('class-groups')->middleware('can:read-class-groups')->group(function () {
             Route::get('', [ClassGroupController::class, 'index'])->name('class-groups');
             Route::get('getData', [ClassGroupController::class, 'getData'])->name('class-groups.getData');
             Route::post('store', [ClassGroupController::class, 'store'])->middleware('can:create-class-groups')->name('class-groups.store');
@@ -79,7 +82,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{classGroup}/updateStatus', [ClassGroupController::class, 'updateStatus'])->middleware('can:update-class-groups')->name('class-groups.updateStatus');
         });
         // Study year
-        Route::prefix('study-years')->middleware('can:read-study-years')->group(function(){
+        Route::prefix('study-years')->middleware('can:read-study-years')->group(function () {
             Route::get('', [StudyYearController::class, 'index'])->name('study-years');
             Route::get('getData', [StudyYearController::class, 'getData'])->name('study-years.getData');
             Route::post('store', [StudyYearController::class, 'store'])->middleware('can:create-study-years')->name('study-years.store');
@@ -90,7 +93,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{studyYear}/updateStatus', [StudyYearController::class, 'updateStatus'])->middleware('can:update-study-years')->name('study-years.updateStatus');
         });
         // Subjects
-        Route::prefix('subjects')->middleware('can:read-subjects')->group(function(){
+        Route::prefix('subjects')->middleware('can:read-subjects')->group(function () {
             Route::get('', [SubjectController::class, 'index'])->name('subjects');
             Route::get('getData', [SubjectController::class, 'getData'])->name('subjects.getData');
             Route::post('store', [SubjectController::class, 'store'])->middleware('can:create-subjects')->name('subjects.store');
@@ -99,9 +102,25 @@ Route::middleware('maintenance')->group(function () {
             Route::delete('{subject}/delete', [SubjectController::class, 'destroy'])->middleware('can:delete-subjects')->name('subjects.delete');
             Route::get('{subject}/updateStatus', [SubjectController::class, 'updateStatus'])->middleware('can:update-subjects')->name('subjects.updateStatus');
         });
+        // Student Class
+        Route::prefix('student-classes')->middleware('can:read-student-classes')->group(function () {
+            Route::get('', [StudentClassController::class, 'index'])->name('student-classes');
+            Route::get('getData', [StudentClassController::class, 'getData'])->name('student-classes.getData');
+            Route::get('{classGroup}/get-student-class', [StudentClassController::class, 'getStudentClass'])->name('student-classes.getStudentClass');
+            Route::post('store', [StudentClassController::class, 'store'])->middleware('can:create-student-classes')->name('student-classes.store');
+            Route::get('{classGroup}/show', [StudentClassController::class, 'show'])->middleware('can:update-student-classes')->name('student-classes.edit');
+            Route::post('{classGroup}/update', [StudentClassController::class, 'update'])->middleware('can:update-student-classes')->name('student-classes.update');
+            Route::delete('{classGroup}/delete', [StudentClassController::class, 'destroy'])->middleware('can:delete-student-classes')->name('student-classes.delete');
+            Route::get('{classGroup}/updateStatus', [StudentClassController::class, 'updateStatus'])->middleware('can:update-student-classes')->name('subjects.updateStatus');
+
+            Route::prefix('{classGroup}/students')->group(function () {
+                Route::get('', [CreateStudentClassController::class, 'index'])->middleware('can:create-student-classes')->name('student-classes.students');
+                Route::get('getData', [CreateStudentClassController::class, 'getData'])->name('student-classes.students.getData');
+            });
+        });
 
         //   Teachers
-        Route::prefix('teacher')->middleware('can:read-teacher')->group(function(){
+        Route::prefix('teacher')->middleware('can:read-teacher')->group(function () {
             Route::get('', [TeacherController::class, 'index'])->name('teacher');
             Route::get('getData', [TeacherController::class, 'getData'])->name('teacher.getData');
             Route::post('store', [TeacherController::class, 'store'])->middleware('can:create-teacher')->name('teacher.store');
@@ -112,20 +131,19 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{teacher}/updateStatus', [TeacherController::class, 'updateStatus'])->middleware('can:update-teacher')->name('teacher.updateStatus');
         });
         // Settings
-        Route::prefix('settings')->middleware('can:read-settings')->group(function(){
+        Route::prefix('settings')->middleware('can:read-settings')->group(function () {
             Route::get('', [SettingController::class, 'index'])->name('settings');
             Route::get('{setting}/edit', [SettingController::class, 'edit'])->middleware('can:update-settings')->name('settings.edit');
             Route::post('{setting}/update', [SettingController::class, 'update'])->middleware('can:update-settings')->name('settings.update');
             Route::get('{setting}/updateStatus', [SettingController::class, 'updateStatus'])->middleware('can:update-settings')->name('settings.updateStatus');
         });
-
     });
 });
 
-Route::get('/error/fallback', function(){
+Route::get('/error/fallback', function () {
     return view('errors.fallback');
 });
 
-Route::get('maintenance', function(){
+Route::get('maintenance', function () {
     return view('errors.maintenance');
 })->name('maintenance');
