@@ -7,7 +7,7 @@ use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Major\MajorController;
 use App\Http\Controllers\Role\RoleController;
 use App\Http\Controllers\Setting\SettingController;
-use App\Http\Controllers\StudentClass\CreateStudentClassController;
+use App\Http\Controllers\StudentClass\DetailStudentClassController;
 use App\Http\Controllers\StudentClass\StudentClassController;
 use App\Http\Controllers\StudyYear\StudyYearController;
 use App\Http\Controllers\Subject\SubjectController;
@@ -123,8 +123,10 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{classGroup}/updateStatus', [StudentClassController::class, 'updateStatus'])->middleware('can:update-student-classes')->name('subjects.updateStatus');
 
             Route::prefix('{classGroup}/students')->group(function () {
-                Route::get('', [CreateStudentClassController::class, 'index'])->middleware('can:create-student-classes')->name('student-classes.students');
-                Route::get('getData', [CreateStudentClassController::class, 'getData'])->name('student-classes.students.getData');
+                Route::get('', [DetailStudentClassController::class, 'index'])->middleware('can:create-student-classes')->name('student-classes.students');
+                Route::get('getData', [DetailStudentClassController::class, 'getData'])->name('student-classes.students.getData');
+                Route::get('getStudents', [DetailStudentClassController::class, 'getStudents'])->name('student-classes.students.getStudents');
+                Route::delete('{studentClass}/delete', [DetailStudentClassController::class, 'destroy'])->middleware('can:delete-student-classes')->name('student-classes.students.delete');
             });
         });
 

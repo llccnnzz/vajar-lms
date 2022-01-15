@@ -27,7 +27,8 @@
                     <button class="btn btn-light waves-effect waves-light" data-toggle="ajax"
                         data-target="{{ route('student-classes') }}"><i class="fa fa-arrow-left"></i> Kembali</button>
                     @can('create-student-classes')
-                        <button class="btn btn-light waves-effect waves-light"><i class="fa fa-plus"></i> Tambahkan
+                        <button type="button" class="btn btn-light waves-effect waves-light add-student"><i
+                                class="fa fa-plus"></i> Tambahkan
                             Siswa</button>
                     @endcan
                 </div>
@@ -55,5 +56,5 @@
             </table>
         </div><!-- end card-body -->
     </div>
-
+    @include('student_class.partials.form_add')
 @endsection

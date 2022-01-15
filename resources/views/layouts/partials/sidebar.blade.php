@@ -76,14 +76,10 @@
         </a>
     </li>
     <li>
-        <a href="javascript: void(0)" class="has-arrow">
+        <a href="{{ route('dashboard') }}" data-toggle="ajax">
             <i data-feather="user-check"></i>
-            <span data-key="t-attendace">Presensi</span>
+            <span data-key="t-attendace">Presensi Siswa</span>
         </a>
-        <ul class="submenu" aria-expanded="false">
-            <li><a href="#" data-toggle="ajax">Presensi Siswa</a></li>
-            <li><a href="#" data-toggle="ajax">Presensi Guru</a></li>
-        </ul>
     </li>
     <li>
         <a href="javascript: void(0)" class="has-arrow">

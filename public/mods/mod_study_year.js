@@ -183,6 +183,7 @@ function updateStatus(id) {
                 }
             } else {
                 showToast('warning', res.response.message)
+                tableDataTable.ajax.reload()
             }
         })
 }

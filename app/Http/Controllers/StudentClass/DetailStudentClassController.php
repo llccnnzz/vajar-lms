@@ -5,17 +5,18 @@ namespace App\Http\Controllers\StudentClass;
 use App\Http\Controllers\Controller;
 use App\Models\ClassGroup;
 use App\Models\StudentClass;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\Facades\DataTables;
 
-class CreateStudentClassController extends Controller
+class DetailStudentClassController extends Controller
 {
     public function index(ClassGroup $classGroup)
     {
         $data = [
             'title' => 'Siswa Kelas ' . $classGroup->degree->degree . ' ' . $classGroup->name,
-            'mods' => 'add_student_to_class',
+            'mods' => 'student_class_detail',
             'action' => route('student-classes.store'),
             'classGroup' => $classGroup
         ];
@@ -53,5 +54,26 @@ class CreateStudentClassController extends Controller
             ->addColumn('hashid', function ($data) {
                 return Hashids::encode($data->id);
             })->make();
+    }
+
+    public function destroy(ClassGroup $classGroup, StudentClass $studentClass)
+    {
+        try {
+            $studentClass->delete();
+            return response()->json([
+                'message' => 'Data telah dihapus'
+            ]);
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data tidak dapat dihapus karena sudah digunakan'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTrace()
+                ]);
+            }
+        }
     }
 }

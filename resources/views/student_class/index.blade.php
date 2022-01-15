@@ -29,5 +29,5 @@
             </table>
         </div><!-- end card-body -->
     </div>
-    @include('student_class.student_class')
+    @include('student_class.partials.student_class')
 @endsection
