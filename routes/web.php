@@ -3,7 +3,10 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
+use App\Http\Controllers\Dashboard\AdminDashboardController;
 use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Dashboard\StudentDashboardController;
+use App\Http\Controllers\Dashboard\TeacherDashboardController;
 use App\Http\Controllers\Major\MajorController;
 use App\Http\Controllers\Role\RoleController;
 use App\Http\Controllers\Setting\SettingController;
@@ -43,11 +46,14 @@ Route::prefix('auth')->group(function () {
     // });
 });
 Route::middleware('maintenance')->group(function () {
+    // Dashboard
+    Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
+        Route::get('', [DashboardController::class, 'checkRoute'])->name('dashboard');
+    });
     Route::prefix('administrator')->middleware('auth')->group(function () {
-
         // Dashboard
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
-            Route::get('', [DashboardController::class, 'index'])->name('dashboard');
+            Route::get('', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
         });
 
         // Users 
@@ -147,6 +153,17 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{setting}/edit', [SettingController::class, 'edit'])->middleware('can:update-settings')->name('settings.edit');
             Route::post('{setting}/update', [SettingController::class, 'update'])->middleware('can:update-settings')->name('settings.update');
             Route::get('{setting}/updateStatus', [SettingController::class, 'updateStatus'])->middleware('can:update-settings')->name('settings.updateStatus');
+        });
+    });
+
+    Route::prefix('teacher')->middleware('auth')->group(function () {
+        Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
+            Route::get('', [TeacherDashboardController::class, 'index'])->name('teachers.dashboard');
+        });
+    });
+    Route::prefix('student')->middleware('auth')->group(function () {
+        Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
+            Route::get('', [StudentDashboardController::class, 'index'])->name('students.dashboard');
         });
     });
 });

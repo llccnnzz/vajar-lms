@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Setting;
+use App\Models\Student;
 use App\Models\StudyYear;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -89,6 +90,19 @@ if (!function_exists('generateRandomName')) {
         {
             $studyYear = StudyYear::where('status', true)->first();
             return $studyYear;
+        }
+    }
+    if (!function_exists('getStudentInfo')) {
+        function getStudentInfo()
+        {
+            $student = Student::where('id', getInfoLogin()->userable->id)
+                ->with('studentClass', function ($query) {
+                    $query->where('study_year_id', getStudyYear()->id);
+                    $query->with('classGroup.degree', 'classGroup.course');
+                })
+                ->with(['major'])
+                ->first();
+            return $student;
         }
     }
 }

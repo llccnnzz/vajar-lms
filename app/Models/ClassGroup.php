@@ -25,4 +25,9 @@ class ClassGroup extends Model
       {
             return $this->hasMany(StudentClass::class);
       }
+
+      public function course()
+      {
+            return $this->hasMany(Course::class);
+      }
 }

@@ -9,19 +9,17 @@
         </header>
 
         <!-- ========== Left Sidebar Start ========== -->
-        <div class="vertical-menu">
-
-            <div data-simplebar class="h-100">
-
-                <!--- Sidemenu -->
-                <div id="sidebar-menu">
-                    @include('layouts.partials.sidebar')
+        @unlessrole('Siswa')
+            <div class="vertical-menu">
+                <div data-simplebar class="h-100">
+                    <!--- Sidemenu -->
+                    <div id="sidebar-menu">
+                        @include('layouts.partials.sidebar')
+                    </div>
+                    <!-- Sidemenu End -->
                 </div>
-                <!-- Sidemenu End -->
-
             </div>
-
-        </div>
+        @endunlessrole
         <!-- ========= Left Sidebar End ========== -->
 
         <!-- ============================================================== -->
@@ -221,6 +219,6 @@
     <script src="{{ asset('assets/js/app.js') }}"></script>
     <script src="{{ asset('mods/mod_main.js') }}"></script>
 
-    <script src="{{asset('assets/libs/dropzone/min/dropzone.min.js')}}"></script>
+    <script src="{{ asset('assets/libs/dropzone/min/dropzone.min.js') }}"></script>
 
 @endsection

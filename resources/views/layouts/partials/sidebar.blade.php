@@ -4,127 +4,169 @@
     @endcanany
     @can('read-dashboard')
         <li>
-            <a href="{{ route('dashboard') }}" data-toggle="ajax">
-                <i data-feather="home"></i>
-                <span data-key="t-dashboard">Dashboard</span>
-            </a>
+            @role('Guru')
+                <a href="{{ route('teachers.dashboard') }}" data-toggle="ajax">
+                    <i data-feather="home"></i>
+                    <span data-key="t-dashboard">Dashboard</span>
+                </a>
+            @endrole
+            @role('Siswa')
+                <a href="{{ route('students.dashboard') }}" data-toggle="ajax">
+                    <i data-feather="home"></i>
+                    <span data-key="t-dashboard">Dashboard</span>
+                </a>
+            @endrole
+            @unlessrole('Siswa|Guru')
+                <a href="{{ route('admin.dashboard') }}" data-toggle="ajax">
+                    <i data-feather="home"></i>
+                    <span data-key="t-dashboard">Dashboard</span>
+                </a>
+            @endunlessrole
         </li>
     @endcan
-    @canany(['create-majors', 'read-class-groups', 'read-teacher'])
-        <li class="menu-title" data-key="t-application">Application</li>
-    @endcanany
-    @canany(['create-majors', 'read-class-groups', 'read-teacher'])
+
+    <li class="menu-title" data-key="t-application">Application</li>
+    @unlessrole('Guru|Siswa')
+        @canany(['create-majors', 'read-class-groups', 'read-teacher'])
+            <li>
+                <a href="javascript: void(0)" class="has-arrow">
+                    <i data-feather="grid"></i>
+                    <span data-key="t-master-data">Master Data</span>
+                </a>
+                <ul class="submenu" aria-expanded="false">
+                    @can('create-majors')
+                        <li><a href="{{ route('majors') }}" data-toggle="ajax">Data Jurusan</a></li>
+                    @endcan
+                    @can('read-class-groups')
+                        <li><a href="{{ route('class-groups') }}" data-toggle="ajax">Data Kelas</a></li>
+                    @endcan
+                    @can('read-teacher')
+                        <li><a href="{{ route('teacher') }}" data-toggle="ajax">Data Guru</a></li>
+                    @endcan
+                    <li><a href="#" data-toggle="ajax">Data Siswa</a></li>
+                </ul>
+            </li>
+        @endcanany
+        @canany(['read-subjects', 'read-study-years'])
+            <li>
+                <a href="javascript: void(0)" class="has-arrow">
+                    <i data-feather="bookmark"></i>
+                    <span data-key="t-lessons">Pelajaran</span>
+                </a>
+                <ul class="submenu" aria-expanded="false">
+                    @can('read-subjects')
+                        <li><a href="{{ route('subjects') }}" data-toggle="ajax">Mata Pelajaran</a></li>
+                    @endcan
+                    @can('read-study-years')
+                        <li><a href="{{ route('study-years') }}" data-toggle="ajax">Tahun Ajaran</a></li>
+                    @endcan
+                </ul>
+            </li>
+        @endcanany
+        <li>
+            <a href="#" data-toggle="ajax">
+                <i data-feather="clock"></i>
+                <span data-key="t-shift">Shift</span>
+            </a>
+        </li>
+        @can('read-student-classes')
+            <li>
+                <a href="{{ route('student-classes') }}" data-toggle="ajax">
+                    <i data-feather="server"></i>
+                    <span data-key="t-class">Kelas Siswa</span>
+                </a>
+            </li>
+        @endcan
+        <li>
+            <a href="#" data-toggle="ajax">
+                <i data-feather="book-open"></i>
+                <span data-key="t-course">Course</span>
+            </a>
+        </li>
+        <li>
+            <a href="#" data-toggle="ajax">
+                <i data-feather="briefcase"></i>
+                <span data-key="t-library">Library</span>
+            </a>
+        </li>
+        <li>
+            <a href="#" data-toggle="ajax">
+                <i data-feather="user-check"></i>
+                <span data-key="t-attendace">Presensi Siswa</span>
+            </a>
+        </li>
         <li>
             <a href="javascript: void(0)" class="has-arrow">
-                <i data-feather="grid"></i>
-                <span data-key="t-master-data">Master Data</span>
+                <i data-feather="award"></i>
+                <span data-key="t-student-scores">Nilai Siswa</span>
             </a>
             <ul class="submenu" aria-expanded="false">
-                @can('create-majors')
-                    <li><a href="{{ route('majors') }}" data-toggle="ajax">Data Jurusan</a></li>
-                @endcan
-                @can('read-class-groups')
-                    <li><a href="{{ route('class-groups') }}" data-toggle="ajax">Data Kelas</a></li>
-                @endcan
-                @can('read-teacher')
-                    <li><a href="{{ route('teacher') }}" data-toggle="ajax">Data Guru</a></li>
-                @endcan
-                <li><a href="#" data-toggle="ajax">Data Siswa</a></li>
+                <li><a href="#" data-toggle="ajax">Nilai Tugas Siswa</a></li>
+                <li><a href="#" data-toggle="ajax">Nilai Semester Siswa</a></li>
             </ul>
         </li>
-    @endcanany
-    @canany(['read-subjects', 'read-study-years'])
         <li>
-            <a href="javascript: void(0)" class="has-arrow">
+            <a href="#" data-toggle="ajax">
+                <i data-feather="volume-2"></i>
+                <span data-key="t-announcement">Pengumuman</span>
+            </a>
+        </li>
+        @canany(['read-users', 'read-roles'])
+            <li>
+                <a href="javascript: void(0)" class="has-arrow">
+                    <i data-feather="user"></i>
+                    <span data-key="t-management-users">Management Users</span>
+                </a>
+                <ul class="submenu" aria-expanded="false">
+                    @can('read-users')
+                        <li><a href="{{ route('users') }}" data-toggle="ajax">Users</a></li>
+                    @endcan
+                    @can('read-roles')
+                        <li><a href="{{ route('roles') }}" data-toggle="ajax">Roles</a></li>
+                    @endcan
+                </ul>
+            </li>
+        @endcanany
+        @canany(['read-settings'])
+            <li>
+                <a href="javascript: void(0)" class="has-arrow">
+                    <i data-feather="settings"></i>
+                    <span data-key="t-settings">Settings</span>
+                </a>
+                <ul class="submenu" aria-expanded="false">
+                    @can('read-settings')
+                        <li><a href="{{ route('settings') }}" data-toggle="ajax">Setup Aplikasi</a></li>
+                    @endcan
+                    <li><a href="#" data-toggle="ajax"> Setup Hari Libur</a></li>
+                </ul>
+            </li>
+        @endcanany
+    @endunlessrole
+
+    @role('Guru')
+        <li>
+            <a href="#" data-toggle="ajax">
                 <i data-feather="bookmark"></i>
-                <span data-key="t-lessons">Pelajaran</span>
+                <span data-key="t-teacher-lessons">Mata Pelajaran</span>
             </a>
-            <ul class="submenu" aria-expanded="false">
-                @can('read-subjects')
-                    <li><a href="{{ route('subjects') }}" data-toggle="ajax">Mata Pelajaran</a></li>
-                @endcan
-                @can('read-study-years')
-                    <li><a href="{{ route('study-years') }}" data-toggle="ajax">Tahun Ajaran</a></li>
-                @endcan
-            </ul>
         </li>
-    @endcanany
-    <li>
-        <a href="{{ route('dashboard') }}" data-toggle="ajax">
-            <i data-feather="clock"></i>
-            <span data-key="t-shift">Shift</span>
-        </a>
-    </li>
-    @can('read-student-classes')
         <li>
-            <a href="{{ route('student-classes') }}" data-toggle="ajax">
-                <i data-feather="server"></i>
-                <span data-key="t-class">Kelas Siswa</span>
+            <a href="#" data-toggle="ajax">
+                <i data-feather="book-open"></i>
+                <span data-key="t-teacher-work-book">Buku Kerja</span>
             </a>
         </li>
-    @endcan
-    <li>
-        <a href="{{ route('dashboard') }}" data-toggle="ajax">
-            <i data-feather="book-open"></i>
-            <span data-key="t-course">Course</span>
-        </a>
-    </li>
-    <li>
-        <a href="{{ route('dashboard') }}" data-toggle="ajax">
-            <i data-feather="briefcase"></i>
-            <span data-key="t-library">Library</span>
-        </a>
-    </li>
-    <li>
-        <a href="{{ route('dashboard') }}" data-toggle="ajax">
-            <i data-feather="user-check"></i>
-            <span data-key="t-attendace">Presensi Siswa</span>
-        </a>
-    </li>
-    <li>
-        <a href="javascript: void(0)" class="has-arrow">
-            <i data-feather="award"></i>
-            <span data-key="t-student-scores">Nilai Siswa</span>
-        </a>
-        <ul class="submenu" aria-expanded="false">
-            <li><a href="#" data-toggle="ajax">Nilai Tugas Siswa</a></li>
-            <li><a href="#" data-toggle="ajax">Nilai Semester Siswa</a></li>
-        </ul>
-    </li>
-    <li>
-        <a href="{{ route('dashboard') }}" data-toggle="ajax">
-            <i data-feather="volume-2"></i>
-            <span data-key="t-announcement">Pengumuman</span>
-        </a>
-    </li>
-    @canany(['read-users', 'read-roles'])
         <li>
-            <a href="javascript: void(0)" class="has-arrow">
-                <i data-feather="user"></i>
-                <span data-key="t-management-users">Management Users</span>
+            <a href="#" data-toggle="ajax">
+                <i data-feather="user-check"></i>
+                <span data-key="t-teacher-attendace">Absensi</span>
             </a>
-            <ul class="submenu" aria-expanded="false">
-                @can('read-users')
-                    <li><a href="{{ route('users') }}" data-toggle="ajax">Users</a></li>
-                @endcan
-                @can('read-roles')
-                    <li><a href="{{ route('roles') }}" data-toggle="ajax">Roles</a></li>
-                @endcan
-            </ul>
         </li>
-    @endcanany
-    @canany(['read-settings'])
         <li>
-            <a href="javascript: void(0)" class="has-arrow">
-                <i data-feather="settings"></i>
-                <span data-key="t-settings">Settings</span>
+            <a href="#" data-toggle="ajax">
+                <i data-feather="bar-chart-2"></i>
+                <span data-key="t-teacher-progress">Progress Anda</span>
             </a>
-            <ul class="submenu" aria-expanded="false">
-                @can('read-settings')
-                    <li><a href="{{ route('settings') }}" data-toggle="ajax">Setup Aplikasi</a></li>
-                @endcan
-                <li><a href="#" data-toggle="ajax"> Setup Hari Libur</a></li>
-            </ul>
         </li>
-    @endcanany
+    @endrole
 </ul>

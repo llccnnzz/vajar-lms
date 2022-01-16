@@ -2,7 +2,7 @@
     <div class="d-flex">
         <!-- LOGO -->
         <div class="navbar-brand-box">
-            <a href="index.html" class="logo logo-dark">
+            <a href="#" class="logo logo-dark">
                 <span class="logo-sm">
                     <img src="{{ asset('assets/images/' . getSetting('logo')) }}" alt="" height="28">
                 </span>
@@ -12,7 +12,7 @@
                 </span>
             </a>
 
-            <a href="index.html" class="logo logo-light">
+            <a href="#" class="logo logo-light">
                 <span class="logo-sm">
                     <img src="{{ asset('assets/images/' . getSetting('logo')) }}" alt="" height="28">
                 </span>
@@ -23,9 +23,11 @@
             </a>
         </div>
 
-        <button type="button" class="btn btn-sm px-3 font-size-16 header-item" id="vertical-menu-btn">
-            <i class="fa fa-fw fa-bars"></i>
-        </button>
+        @unlessrole('Siswa')
+            <button type="button" class="btn btn-sm px-3 font-size-16 header-item" id="vertical-menu-btn">
+                <i class="fa fa-fw fa-bars"></i>
+            </button>
+        @endunlessrole
     </div>
 
     <div class="d-flex">

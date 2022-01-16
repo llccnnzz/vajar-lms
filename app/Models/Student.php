@@ -16,4 +16,9 @@ class Student extends Model
     {
         return $this->hasMany(StudentClass::class);
     }
+
+    public function major()
+    {
+        return $this->belongsTo(Major::class);
+    }
 }
