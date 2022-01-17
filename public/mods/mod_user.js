@@ -7,7 +7,7 @@ initDataTable('#dataTable', [{
             return `
                 <td>
                     <div class="form-check font-size-16">
-                        <input type="checkbox" class="form-check-input bulk-delete">
+                        <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
                         <label class="form-check-label"></label> 
                     </div> 
                 </td>`
@@ -150,3 +150,24 @@ $('#role')
             $('.form-student').addClass('d-none')
         }
     })
+
+
+    if(typeof drEvent === 'undefined'){
+        const drEvent = $('#input-file-now').dropify();
+        
+        drEvent.on('dropify.beforeClear', function(event, element){
+            return swal.fire({
+                title: 'Question?',
+                type: 'question',
+                text: "Do you really want to delete \"" + element.file.name + "\" ?"
+            })
+        });
+        
+        drEvent.on('dropify.afterClear', function(event, element){
+            swal.fire({
+                title: 'Success',
+                type: 'success',
+                text: 'File deleted'
+            })
+        });
+    }

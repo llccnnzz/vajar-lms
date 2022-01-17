@@ -47,6 +47,7 @@ Route::prefix('auth')->group(function () {
     //     Route::post('{token}', [ResetPasswordController::class, 'resetPassword']);
     // });
 });
+
 Route::middleware('maintenance')->group(function () {
     // Dashboard
     Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
@@ -68,6 +69,8 @@ Route::middleware('maintenance')->group(function () {
             Route::post('{user}/update', [UserController::class, 'update'])->middleware('can:update-users')->name('users.update');
             Route::delete('{user}/delete', [UserController::class, 'destroy'])->middleware('can:delete-users')->name('users.delete');
             Route::get('{user}/updateStatus', [UserController::class, 'updateStatus'])->middleware('can:update-users')->name('users.updateStatus');
+            Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->middleware('can:update-users')->name('users.update-password');
+            Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->middleware('can:update-users')->name('users.postUpdatePassword');
         });
 
         // Roles
@@ -181,6 +184,7 @@ Route::middleware('maintenance')->group(function () {
             });
         });
     });
+
     Route::prefix('student')->middleware('auth')->group(function () {
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
             Route::get('', [StudentDashboardController::class, 'index'])->name('students.dashboard');

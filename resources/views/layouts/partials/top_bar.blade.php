@@ -158,7 +158,7 @@
                 @if (!getClassroomInfo())
                     <a class="dropdown-item" href="apps-contacts-profile.html"><i
                             class="mdi mdi-account font-size-16 align-middle me-1"></i> Profile</a>
-                    <a class="dropdown-item" href="auth-lock-screen.html"><i
+                    <a class="dropdown-item" href="{{ route('users.update-password', Hashids::encode(getInfoLogin()->id)) }}"><i
                             class="mdi mdi-lock font-size-16 align-middle me-1"></i> Password</a>
                     <div class="dropdown-divider"></div>
                     <a class="dropdown-item" href="{{ route('auth.logout') }}" data-toggle="confirm"
