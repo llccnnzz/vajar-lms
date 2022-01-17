@@ -19,6 +19,7 @@ class CreateCoursesTable extends Migration
             $table->unsignedBigInteger('teacher_id');
             $table->unsignedBigInteger('subject_id');
             $table->unsignedBigInteger('study_year_id');
+            $table->string('thumbnail')->nullable()->default('default-course.png');
             $table->integer('semester');
             $table->integer('number_of_meetings')->default(0);
             $table->tinyText('description')->nullable();

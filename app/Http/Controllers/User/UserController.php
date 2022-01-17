@@ -23,7 +23,7 @@ class UserController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Users',
+            'title' => 'User',
             'mods' => 'user'
         ];
 
@@ -39,7 +39,7 @@ class UserController extends Controller
     {
         return DataTables::of(User::whereHas('roles', function ($q) {
             $q->where('name', '!=', 'Developer');
-        })->with('roles')->get())
+        })->with('roles')->orderBy('created_at', 'DESC')->get())
         ->addColumn('role_name', function ($data) {
             return $data->roles->first()->name;
         })->addColumn('hashid', function ($data) {
@@ -55,7 +55,7 @@ class UserController extends Controller
     public function create()
     {
         $data = [
-            'title' => 'Tambah Users',
+            'title' => 'Tambah User',
             'mods' => 'user',
             'action' => route('users.store'),
             'roles' => Role::where('name', '!=', 'Developer')->get(),
@@ -110,7 +110,7 @@ class UserController extends Controller
     public function edit(User $user)
     {
         $data = [
-            'title' => 'Edit Users',
+            'title' => 'Edit User',
             'mods' => 'user',
             'action' => route('users.update', $user->hashid),
             'roles' => Role::where('name', '!=', 'Developer')->get(),

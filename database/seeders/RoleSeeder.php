@@ -33,11 +33,33 @@ class RoleSeeder extends Seeder
 
         $developer->givePermissionTo([
             'read-dashboard',
-            'read-users', 'create-users', 'update-users', 'delete-users'
+            'read-users', 'create-users', 'update-users', 'delete-users',
+            'read-majors', 'create-majors', 'update-majors', 'delete-majors',
+            'read-teacher', 'create-teacher', 'update-teacher', 'delete-teacher',
+            'change-permissions',
+            'read-roles',
+            'read-class-groups', 'create-class-groups', 'update-class-groups', 'delete-class-groups',
+            'read-study-years', 'create-study-years', 'update-study-years', 'delete-study-years',
+            'read-subjects', 'create-subjects', 'update-subjects', 'delete-subjects',
+            'read-student-classes', 'create-student-classes', 'update-student-classes', 'delete-student-classes',
+            'read-settings', 'update-settings',
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
-            'read-users', 'create-users', 'update-users', 'delete-users'
+            'read-users', 'create-users', 'update-users', 'delete-users',
+            'read-majors', 'create-majors', 'update-majors', 'delete-majors',
+            'read-teacher', 'create-teacher', 'update-teacher', 'delete-teacher',
+            'read-class-groups', 'create-class-groups', 'update-class-groups', 'delete-class-groups',
+            'read-study-years', 'create-study-years', 'update-study-years', 'delete-study-years',
+            'read-subjects', 'create-subjects', 'update-subjects', 'delete-subjects',
+            'read-student-classes', 'create-student-classes', 'update-student-classes', 'delete-student-classes',
+            'read-settings', 'update-settings',
+        ]);
+        $student->givePermissionTo([
+            'read-dashboard',
+        ]);
+        $teacher->givePermissionTo([
+            'read-dashboard',
         ]);
     }
 }

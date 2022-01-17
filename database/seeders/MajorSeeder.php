@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Major;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class MajorSeeder extends Seeder
@@ -18,32 +19,38 @@ class MajorSeeder extends Seeder
             [
                 'name' => 'Rekayasa Perangkat Lunak',
                 'short_name' => 'RPL',
-                'status' => true
+                'status' => true,
+                'created_at' => Carbon::now(),
             ],
             [
                 'name' => 'Teknik Komputer Jaringan',
                 'short_name' => 'TKJ',
-                'status' => true
+                'status' => true,
+                'created_at' => Carbon::now(),
             ],
             [
                 'name' => 'Teknik Elektronika Industri',
                 'short_name' => 'TEI',
-                'status' => true
+                'status' => true,
+                'created_at' => Carbon::now(),
             ],
             [
                 'name' => 'Teknik Elektronika',
                 'short_name' => 'TE',
-                'status' => true
+                'status' => true,
+                'created_at' => Carbon::now(),
             ],
             [
                 'name' => 'Teknik Kendaraan Ringan',
                 'short_name' => 'TKR',
-                'status' => true
+                'status' => true,
+                'created_at' => Carbon::now(),
             ],
             [
                 'name' => 'Administrasi Perkantoran',
                 'short_name' => 'AP',
-                'status' => true
+                'status' => true,
+                'created_at' => Carbon::now(),
             ],
         ]);
     }

@@ -6,6 +6,7 @@ use App\Models\Student;
 use App\Models\Teacher;
 use Illuminate\Database\Seeder;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
@@ -21,13 +22,15 @@ class UserSeeder extends Seeder
             'name' => 'Developer',
             'email' => 'root@gmail.com',
             'username' => 'root',
-            'password' => Hash::make('root')
+            'password' => Hash::make('root'),
+            'created_at' => Carbon::now(),
         ]);
         $administrator = User::create([
             'name' => 'Administrator',
             'email' => 'admin@gmail.com',
             'username' => 'admin',
-            'password' => Hash::make('admin')
+            'password' => Hash::make('admin'),
+            'created_at' => Carbon::now(),
         ]);
 
         $student = User::insert([
@@ -37,7 +40,8 @@ class UserSeeder extends Seeder
                 'name' => 'Ridho Pijak Imana',
                 'email' => 'ridho@gmail.com',
                 'username' => 'ridho',
-                'password' => Hash::make('siswa')
+                'password' => Hash::make('siswa'),
+                'created_at' => Carbon::now(),
             ],
             [
                 'userable_type' => Student::class,
@@ -45,7 +49,8 @@ class UserSeeder extends Seeder
                 'name' => 'Sindy Rahayu',
                 'email' => 'sindy@gmail.com',
                 'username' => 'sindy',
-                'password' => Hash::make('siswa')
+                'password' => Hash::make('siswa'),
+                'created_at' => Carbon::now(),
             ],
             [
                 'userable_type' => Student::class,
@@ -53,7 +58,8 @@ class UserSeeder extends Seeder
                 'name' => 'Dimas Anggara',
                 'email' => 'dimas@gmail.com',
                 'username' => 'dimas',
-                'password' => Hash::make('siswa')
+                'password' => Hash::make('siswa'),
+                'created_at' => Carbon::now(),
             ],
             [
                 'userable_type' => Student::class,
@@ -61,7 +67,8 @@ class UserSeeder extends Seeder
                 'name' => 'Edy Saputra',
                 'email' => 'edysaputra@gmail.com',
                 'username' => 'edysaputra',
-                'password' => Hash::make('siswa')
+                'password' => Hash::make('siswa'),
+                'created_at' => Carbon::now(),
             ],
             [
                 'userable_type' => Student::class,
@@ -69,7 +76,8 @@ class UserSeeder extends Seeder
                 'name' => 'Niki Lestari',
                 'email' => 'niki@gmail.com',
                 'username' => 'niki',
-                'password' => Hash::make('siswa')
+                'password' => Hash::make('siswa'),
+                'created_at' => Carbon::now(),
             ],
             [
                 'userable_type' => Student::class,
@@ -77,7 +85,8 @@ class UserSeeder extends Seeder
                 'name' => 'Riko Dermawan',
                 'email' => 'riko@gmail.com',
                 'username' => 'riko',
-                'password' => Hash::make('siswa')
+                'password' => Hash::make('siswa'),
+                'created_at' => Carbon::now(),
             ],
         ]);
         $teacher = User::insert([
@@ -87,7 +96,8 @@ class UserSeeder extends Seeder
                 'name' => 'Suyono, S.Kom',
                 'email' => 'suyono@gmail.com',
                 'username' => 'suyono',
-                'password' => Hash::make('guru')
+                'password' => Hash::make('guru'),
+                'created_at' => Carbon::now(),
             ],
             [
                 'userable_type' => Teacher::class,
@@ -95,7 +105,8 @@ class UserSeeder extends Seeder
                 'name' => 'Edy Pramono, S.Pd., M.Kom',
                 'email' => 'edypram@gmail.com',
                 'username' => 'edypram',
-                'password' => Hash::make('guru')
+                'password' => Hash::make('guru'),
+                'created_at' => Carbon::now(),
             ],
             [
                 'userable_type' => Teacher::class,
@@ -103,7 +114,8 @@ class UserSeeder extends Seeder
                 'name' => 'Rina Indrawati, S.T',
                 'email' => 'rina@gmail.com',
                 'username' => 'rina',
-                'password' => Hash::make('guru')
+                'password' => Hash::make('guru'),
+                'created_at' => Carbon::now(),
             ],
             [
                 'userable_type' => Teacher::class,
@@ -111,7 +123,8 @@ class UserSeeder extends Seeder
                 'name' => 'Sri Rahayu, S.Pd',
                 'email' => 'sri@gmail.com',
                 'username' => 'sri',
-                'password' => Hash::make('guru')
+                'password' => Hash::make('guru'),
+                'created_at' => Carbon::now(),
             ],
         ]);
 

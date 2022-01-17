@@ -10,4 +10,13 @@ use Mtvs\EloquentHashids\HashidRouting;
 class Degree extends Model
 {
      use HasFactory, HasHashid, HashidRouting;
+
+     public function classGroup()
+     {
+          return $this->hasMany(ClassGroup::class);
+     }
+     public function subject()
+     {
+          return $this->hasMany(Subject::class);
+     }
 }

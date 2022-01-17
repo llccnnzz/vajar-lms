@@ -131,7 +131,7 @@ const mainAct = () => {
             })
 
             swal.fire({
-                title: 'Delete?',
+                title: 'Hapus Item ?',
                 icon: 'question',
                 text: 'Data yang dihapus tidak dapat dikembalikan',
                 showConfirmButton: false,
@@ -139,7 +139,7 @@ const mainAct = () => {
                 confirmButtonText: 'Yes, delete it',
                 cancelButtonText: 'No'
             }).then(res => {
-                if(res.isConfirmed){
+                if (res.isConfirmed) {
                     swal.fire({
                         title: 'Processing',
                         html: 'Loading...',
@@ -151,25 +151,30 @@ const mainAct = () => {
                     })
 
                     fetch(url, {
-                        method: 'delete',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                        },
-                        body: {hashid: hashid}
-                    })
-                    .then(fetchRes => fetchRes.json().then(data => ({stataus: fetchRes.status, response: data})))
-                    .then(res => {
-                        swal.close()
+                            method: 'delete',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                            },
+                            body: {
+                                hashid: hashid
+                            }
+                        })
+                        .then(fetchRes => fetchRes.json().then(data => ({
+                            stataus: fetchRes.status,
+                            response: data
+                        })))
+                        .then(res => {
+                            swal.close()
 
-                        if(res.status == 200){
-                            showToast('success', res.response.message)
-                            if(tableDataTable == null) handleLocation()
-                            else tableDataTable.ajax.reload()
-                        } else {
-                            showToast('waning', res.response.message)
-                        }
-                    })
+                            if (res.status == 200) {
+                                showToast('success', res.response.message)
+                                if (tableDataTable == null) handleLocation()
+                                else tableDataTable.ajax.reload()
+                            } else {
+                                showToast('waning', res.response.message)
+                            }
+                        })
                 }
             })
         })

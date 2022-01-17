@@ -20,6 +20,7 @@ class CreateKnowledgeAssessmentsTable extends Migration
             $table->enum('attachment_type', ['file', 'link']);
             $table->string('attachment');
             $table->tinyText('comment')->nullable();
+            $table->double('grade');
             $table->double('score')->nullable();
             $table->double('remedial')->nullable();
             $table->boolean('is_finished');

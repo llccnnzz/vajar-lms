@@ -10,4 +10,11 @@ use Mtvs\EloquentHashids\HashidRouting;
 class Teacher extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
+
+    protected $guarded = [];
+
+    public function course()
+    {
+        return $this->hasMany(Course::class);
+    }
 }

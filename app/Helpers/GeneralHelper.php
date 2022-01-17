@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Setting;
+use App\Models\Student;
+use App\Models\StudyYear;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
@@ -66,8 +68,8 @@ if (!function_exists('generateRandomName')) {
     if (!function_exists('getAuthPermissions')) {
         function getAuthPermissions()
         {
-            if(Auth::check()){
-                $permissionsName = auth()->user()->getAllPermissions()->map(function($perm) {
+            if (Auth::check()) {
+                $permissionsName = auth()->user()->getAllPermissions()->map(function ($perm) {
                     return $perm->name;
                 });
                 return implode(',', $permissionsName->toArray());
@@ -83,6 +85,24 @@ if (!function_exists('generateRandomName')) {
             return $key;
         }
     }
-
+    if (!function_exists('getStudyYear')) {
+        function getStudyYear()
+        {
+            $studyYear = StudyYear::where('status', true)->first();
+            return $studyYear;
+        }
+    }
+    if (!function_exists('getStudentInfo')) {
+        function getStudentInfo()
+        {
+            $student = Student::where('id', getInfoLogin()->userable->id)
+                ->with('studentClass', function ($query) {
+                    $query->where('study_year_id', getStudyYear()->id);
+                    $query->with('classGroup.degree', 'classGroup.course');
+                })
+                ->with(['major'])
+                ->first();
+            return $student;
+        }
+    }
 }
-

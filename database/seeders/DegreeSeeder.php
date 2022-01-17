@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Degree;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class DegreeSeeder extends Seeder
@@ -17,15 +18,18 @@ class DegreeSeeder extends Seeder
         Degree::insert([
             [
                 'degree' => 'X',
-                'number' => 10
+                'number' => 10,
+                'created_at' => Carbon::now(),
             ],
             [
                 'degree' => 'XI',
-                'number' => 11
+                'number' => 11,
+                'created_at' => Carbon::now(),
             ],
             [
                 'degree' => 'XII',
-                'number' => 12
+                'number' => 12,
+                'created_at' => Carbon::now(),
             ]
         ]);
     }

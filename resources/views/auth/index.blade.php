@@ -121,7 +121,7 @@
                                                     <div class="mt-4 pt-3 pb-5">
                                                         <div class="d-flex align-items-start">
                                                             <div class="flex-shrink-0">
-                                                                <img src="assets/images/users/avatar-1.jpg"
+                                                                <img src="{{ asset('assets/images/users/avatar-1.jpg') }}"
                                                                     class="avatar-md img-fluid rounded-circle" alt="...">
                                                             </div>
                                                             <div class="flex-grow-1 ms-3 mb-4">

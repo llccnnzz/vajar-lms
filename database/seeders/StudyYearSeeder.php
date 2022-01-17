@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\StudyYear;
+use Carbon\Carbon;
 
 class StudyYearSeeder extends Seeder
 {
@@ -17,7 +18,8 @@ class StudyYearSeeder extends Seeder
         StudyYear::create([
             'year' => '2022',
             'semester' => 1,
-            'status' => true
+            'status' => true,
+            'created_at' => Carbon::now(),
         ]);
     }
 }

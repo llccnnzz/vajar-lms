@@ -10,4 +10,10 @@ use Mtvs\EloquentHashids\HashidRouting;
 class Shift extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
+    protected $guarded = [];
+
+    public function studentClass()
+    {
+        return $this->hasMany(StudentClass::class);
+    }
 }

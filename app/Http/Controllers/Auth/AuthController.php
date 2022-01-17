@@ -34,9 +34,10 @@ class AuthController extends Controller
                 if($checkUsername->first()->is_active == true) {
                     // check authentication
                     if(Auth::attempt(['username' => $request->username, 'password' => $request->password])){
-                        $checkUsername->last_login = date('Y-m-d H:i:s');
-                        $checkUsername->is_online = true;
-                        $checkUsername->save();
+                        $user = Auth::user();
+                        $user->last_login = date('Y-m-d H:i:s');
+                        $user->is_online = true;
+                        $user->save();
                         return response()->json([
                             'message' => 'Success! Login success'
                         ]);
@@ -71,8 +72,10 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::user()->is_online = false;
-        Auth::user()->save();
+        if(Auth::user()) {
+            Auth::user()->is_online = false;
+            Auth::user()->save();
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

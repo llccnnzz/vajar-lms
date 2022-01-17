@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Shift;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class ShiftSeeder extends Seeder
@@ -21,6 +22,7 @@ class ShiftSeeder extends Seeder
             'start_exit' => '14:30:00',
             'start_time_exit' => '15:00:00',
             'last_time_exit' => '17:00:00',
+            'created_at' => Carbon::now(),
         ]);
     }
 }

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Student;
+use Carbon\Carbon;
 
 class StudentSeeder extends Seeder
 {
@@ -28,7 +29,8 @@ class StudentSeeder extends Seeder
                 'parent_phone_number' => '087635524516',
                 'picture' => 'default.png',
                 'address' => 'Banyuwangi',
-                'status' => true
+                'status' => true,
+                'created_at' => Carbon::now(),
             ],
             [
                 'major_id' => 1,
@@ -43,7 +45,8 @@ class StudentSeeder extends Seeder
                 'parent_phone_number' => '087635524516',
                 'picture' => 'default.png',
                 'address' => 'Rogojampi',
-                'status' => true
+                'status' => true,
+                'created_at' => Carbon::now(),
             ],
             [
                 'major_id' => 1,
@@ -58,7 +61,8 @@ class StudentSeeder extends Seeder
                 'parent_phone_number' => '087635524516',
                 'picture' => 'default.png',
                 'address' => 'Songgon',
-                'status' => true
+                'status' => true,
+                'created_at' => Carbon::now(),
             ],
             [
                 'major_id' => 2,
@@ -73,7 +77,8 @@ class StudentSeeder extends Seeder
                 'parent_phone_number' => '087635524516',
                 'picture' => 'default.png',
                 'address' => 'Songgon',
-                'status' => true
+                'status' => true,
+                'created_at' => Carbon::now(),
             ],
             [
                 'major_id' => 2,
@@ -88,7 +93,8 @@ class StudentSeeder extends Seeder
                 'parent_phone_number' => '087635524516',
                 'picture' => 'default.png',
                 'address' => 'Blimbingsari',
-                'status' => true
+                'status' => true,
+                'created_at' => Carbon::now(),
             ],
             [
                 'major_id' => 3,
@@ -103,7 +109,8 @@ class StudentSeeder extends Seeder
                 'parent_phone_number' => '087635524516',
                 'picture' => 'default.png',
                 'address' => 'Banyuwangi',
-                'status' => true
+                'status' => true,
+                'created_at' => Carbon::now(),
             ],
         ]);
     }

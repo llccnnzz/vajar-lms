@@ -19,16 +19,34 @@ class PermissionSeeder extends Seeder
         $webPermission = collect([
             # Dashboard Permission
             'read-dashboard',
-
             # Users Permission
-            'read-users', 'create-users', 'update-users', 'delete-users'
+            'read-users', 'create-users', 'update-users', 'delete-users',
+            # Majors Permission
+            'read-majors', 'create-majors', 'update-majors', 'delete-majors',
+            # Teacher Permission
+            'read-teacher', 'create-teacher', 'update-teacher', 'delete-teacher',
+            # Change Permission
+            'change-permissions',
+            # Roles Permission
+            'read-roles',
+            # Class Gropus Permission
+            'read-class-groups', 'create-class-groups', 'update-class-groups', 'delete-class-groups',
+            # Study Years Permission
+            'read-study-years', 'create-study-years', 'update-study-years', 'delete-study-years',
+            # Subject Permission
+            'read-subjects', 'create-subjects', 'update-subjects', 'delete-subjects',
+            # Student Classes Permission
+            'read-student-classes', 'create-student-classes', 'update-student-classes', 'delete-student-classes',
+            # Setting Permission
+            'read-settings', 'update-settings',
         ]);
 
         $this->insertPermission($webPermission);
     }
 
-    private function insertPermission(Collection $permissions, $guardName = 'web'){
-        Permission::insert($permissions->map(function($permission) use ($guardName){
+    private function insertPermission(Collection $permissions, $guardName = 'web')
+    {
+        Permission::insert($permissions->map(function ($permission) use ($guardName) {
             return [
                 'name' => $permission,
                 'guard_name' => $guardName,

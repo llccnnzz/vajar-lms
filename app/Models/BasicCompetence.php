@@ -10,4 +10,10 @@ use Mtvs\EloquentHashids\HashidRouting;
 class BasicCompetence extends Model
 {
      use HasFactory, HasHashid, HashidRouting;
+     protected $guarded = [];
+
+     public function course()
+     {
+          return $this->belongsTo(Course::class);
+     }
 }

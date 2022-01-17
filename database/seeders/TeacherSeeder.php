@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Teacher;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class TeacherSeeder extends Seeder
@@ -28,6 +29,7 @@ class TeacherSeeder extends Seeder
                 'picture' => 'default.png',
                 'status' => true,
                 'last_education' => 'S1',
+                'created_at' => Carbon::now(),
             ],
             [
                 'identity_number' => '200302123456789',
@@ -42,6 +44,7 @@ class TeacherSeeder extends Seeder
                 'picture' => 'default.png',
                 'status' => true,
                 'last_education' => 'S2',
+                'created_at' => Carbon::now(),
             ],
             [
                 'identity_number' => '200302123456790',
@@ -56,6 +59,7 @@ class TeacherSeeder extends Seeder
                 'picture' => 'default.png',
                 'status' => true,
                 'last_education' => 'S1',
+                'created_at' => Carbon::now(),
             ],
             [
                 'identity_number' => '300302123456789',
@@ -70,6 +74,7 @@ class TeacherSeeder extends Seeder
                 'picture' => 'default.png',
                 'status' => true,
                 'last_education' => 'S1',
+                'created_at' => Carbon::now(),
             ],
         ]);
     }
