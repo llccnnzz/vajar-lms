@@ -178,7 +178,8 @@
                 </a>
             </li>
             <li>
-                <a href="#" data-toggle="ajax">
+                <a href="{{ route('classroom.student-incidents', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                    data-toggle="ajax">
                     <i data-feather="alert-triangle"></i>
                     <span data-key="t-teacher-student-incident">Kejadian Siswa</span>
                 </a>

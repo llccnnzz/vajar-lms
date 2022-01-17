@@ -164,7 +164,7 @@ const mainAct = () => {
                         })))
                         .then(res => {
                             swal.close()
-                            
+
                             if (res.status == 200) {
                                 showToast('success', res.response.message)
                                 if (tableDataTable == null) handleLocation()
@@ -178,8 +178,8 @@ const mainAct = () => {
         })
 
     $('.select2').select2()
-    
-    if($('.js-choices').length){
+
+    if ($('.js-choices').length) {
         $.each($('.js-choices'), (key, val) => {
             new Choices(val)
         })

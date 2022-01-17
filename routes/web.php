@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Classroom\ClassroomController;
+use App\Http\Controllers\Classroom\Student\StudentIncidentController;
 use App\Http\Controllers\Classroom\Student\StudentListController;
 use App\Http\Controllers\Dashboard\AdminDashboardController;
 use App\Http\Controllers\Dashboard\DashboardController;
@@ -53,7 +54,7 @@ Route::middleware('maintenance')->group(function () {
     Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
         Route::get('', [DashboardController::class, 'checkRoute'])->name('dashboard');
     });
-    Route::prefix('administrator')->middleware('auth')->group(function () {
+    Route::prefix('administrator')->middleware(['auth', 'role:Administrator|Developer'])->group(function () {
         // Dashboard
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
             Route::get('', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
@@ -161,7 +162,7 @@ Route::middleware('maintenance')->group(function () {
         });
     });
 
-    Route::prefix('teacher')->middleware('auth')->group(function () {
+    Route::prefix('teacher')->middleware(['auth', 'role:Guru'])->group(function () {
         Route::middleware('teacher')->group(function () {
             Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
                 Route::get('', [TeacherDashboardController::class, 'index'])->name('teachers.dashboard');
@@ -176,16 +177,25 @@ Route::middleware('maintenance')->group(function () {
             Route::prefix('{course}')->group(function () {
                 // Home
                 Route::get('home', [ClassroomController::class, 'index'])->name('classroom.home');
-                // Student Lisr
+                // Student List
                 Route::prefix('students')->group(function () {
                     Route::get('', [StudentListController::class, 'index'])->name('classroom.students');
                     Route::get('getData', [StudentListController::class, 'getData'])->name('classroom.students.getData');
+                });
+                // Student Incident
+                Route::prefix('student-incidents')->group(function () {
+                    Route::get('', [StudentIncidentController::class, 'index'])->name('classroom.student-incidents');
+                    Route::get('getData', [StudentIncidentController::class, 'getData'])->name('classroom.student-incidents.getData');
+                    Route::post('', [StudentIncidentController::class, 'store'])->name('classroom.student-incidents.store');
+                    Route::get('{studentIncident}/show', [StudentIncidentController::class, 'show'])->name('classroom.student-incidents.show');
+                    Route::post('{studentIncident}/update', [StudentIncidentController::class, 'update'])->name('classroom.student-incidents.update');
+                    Route::delete('{studentIncident}/delete', [StudentIncidentController::class, 'destroy'])->name('classroom.student-incidents.delete');
                 });
             });
         });
     });
 
-    Route::prefix('student')->middleware('auth')->group(function () {
+    Route::prefix('student')->middleware(['auth', 'role:Siswa'])->group(function () {
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
             Route::get('', [StudentDashboardController::class, 'index'])->name('students.dashboard');
         });

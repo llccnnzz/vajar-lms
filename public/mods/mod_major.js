@@ -118,6 +118,7 @@ function updateStatus(id) {
 
 $('.add').on('click', function () {
     resetInvalid();
+    $('#myModal form').trigger('reset');
     $('#myModal .modal-title').html('Tambah Jurusan Baru');
     $('#myModal form').attr('action', `${window.location.href}/store`);
 })

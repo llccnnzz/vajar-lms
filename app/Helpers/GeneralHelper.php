@@ -115,4 +115,10 @@ if (!function_exists('generateRandomName')) {
             return $classroom;
         }
     }
+    if (!function_exists('localDateFormat')) {
+        function localDateFormat($date)
+        {
+            return Carbon::parse($date)->locale('id')->isoFormat('dddd, D MMMM Y');
+        }
+    }
 }

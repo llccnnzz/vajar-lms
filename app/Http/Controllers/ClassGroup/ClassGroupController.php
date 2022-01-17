@@ -35,15 +35,15 @@ class ClassGroupController extends Controller
     public function getData()
     {
         return DataTables::of(ClassGroup::with(['degree', 'major'])->orderBy('created_at', 'DESC')->get())
-        ->addColumn('degree', function ($data) {
-            return $data->degree->degree;
-        })
-        ->addColumn('major', function ($data) {
-            return $data->major->name;
-        })
-        ->addColumn('hashid', function ($data) {
-            return Hashids::encode($data->id);
-        })->make();
+            ->addColumn('degree', function ($data) {
+                return $data->degree->degree;
+            })
+            ->addColumn('major', function ($data) {
+                return $data->major->name;
+            })
+            ->addColumn('hashid', function ($data) {
+                return Hashids::encode($data->id);
+            })->make();
     }
 
     /**
@@ -60,8 +60,8 @@ class ClassGroupController extends Controller
             return response()->json([
                 'message' => 'Data telah ditambahkan'
             ]);
-        } catch(QueryException $e){
-            if($e->getCode() == '23000'){
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
                 return response()->json([
                     'message' => 'Kode kelas tersebut sudah ada!',
                     'errors' => [
@@ -85,11 +85,11 @@ class ClassGroupController extends Controller
      */
     public function show(ClassGroup $classGroup)
     {
-         try {
+        try {
             return response()->json([
                 'data' => $classGroup
             ]);
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getMessage()
@@ -112,8 +112,8 @@ class ClassGroupController extends Controller
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
-        } catch(QueryException $e){
-            if($e->getCode() == '23000'){
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
                 return response()->json([
                     'message' => 'Kode kelas tersebut sudah ada!',
                     'errors' => [
@@ -142,8 +142,8 @@ class ClassGroupController extends Controller
             return response()->json([
                 'message' => 'Data telah dihapus'
             ]);
-        } catch(QueryException $e){
-            if($e->getCode() == '23000'){
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
                 return response()->json([
                     'message' => 'Data tidak dapat dihapus karena sudah digunakan'
                 ], 500);
@@ -165,7 +165,7 @@ class ClassGroupController extends Controller
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()

@@ -33,4 +33,9 @@ class Course extends Model
      {
           return $this->hasMany(BasicCompetence::class);
      }
+
+     public function studentIncident()
+     {
+          return $this->hasMany(StudentIncident::class);
+     }
 }
