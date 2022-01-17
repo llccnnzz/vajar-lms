@@ -6,9 +6,9 @@
         <li>
             @role('Guru')
                 @if (session()->get('course'))
-                    <a href="{{ route('teachers.dashboard') }}" data-toggle="ajax">
+                    <a href="{{ route('classroom.home', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
                         <i data-feather="home"></i>
-                        <span data-key="t-dashboard">Kelas</span>
+                        <span data-key="t-dashboard">Home</span>
                     </a>
                 @else
                     <a href="{{ route('teachers.dashboard') }}" data-toggle="ajax">
@@ -190,7 +190,8 @@
                 </a>
             </li>
             <li>
-                <a href="#" data-toggle="ajax">
+                <a href="{{ route('classroom.students', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                    data-toggle="ajax">
                     <i data-feather="users"></i>
                     <span data-key="t-teacher-student-lists">Daftar Siswa Kelas</span>
                 </a>

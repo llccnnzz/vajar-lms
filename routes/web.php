@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Classroom\ClassroomController;
+use App\Http\Controllers\Classroom\Student\StudentListController;
 use App\Http\Controllers\Dashboard\AdminDashboardController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\StudentDashboardController;
@@ -166,8 +167,18 @@ Route::middleware('maintenance')->group(function () {
         });
         Route::get('{course}', [ClassroomController::class, 'signinClassroom'])->name('classroom.signin');
         Route::get('', [ClassroomController::class, 'signoutClassroom'])->name('classroom.signout');
+
+        // Classroom
         Route::prefix('classroom')->middleware('classroom.auth')->group(function () {
-            Route::get('{course}/home', [ClassroomController::class, 'index'])->name('classroom.home');
+            Route::prefix('{course}')->group(function () {
+                // Home
+                Route::get('home', [ClassroomController::class, 'index'])->name('classroom.home');
+                // Student Lisr
+                Route::prefix('students')->group(function () {
+                    Route::get('', [StudentListController::class, 'index'])->name('classroom.students');
+                    Route::get('getData', [StudentListController::class, 'getData'])->name('classroom.students.getData');
+                });
+            });
         });
     });
     Route::prefix('student')->middleware('auth')->group(function () {

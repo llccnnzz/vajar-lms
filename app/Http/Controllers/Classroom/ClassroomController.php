@@ -13,7 +13,7 @@ class ClassroomController extends Controller
     public function index(Course $course)
     {
         $data = [
-            'title' => 'Kelas',
+            'title' => 'Home',
             'course' => $course,
             'mods' => 'classroom',
         ];
