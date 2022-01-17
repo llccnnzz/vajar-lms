@@ -5,10 +5,18 @@
     @can('read-dashboard')
         <li>
             @role('Guru')
-                <a href="{{ route('teachers.dashboard') }}" data-toggle="ajax">
-                    <i data-feather="home"></i>
-                    <span data-key="t-dashboard">Dashboard</span>
-                </a>
+                @if (session()->get('course'))
+                    <a href="{{ route('teachers.dashboard') }}" data-toggle="ajax">
+                        <i data-feather="home"></i>
+                        <span data-key="t-dashboard">Kelas</span>
+                    </a>
+                @else
+                    <a href="{{ route('teachers.dashboard') }}" data-toggle="ajax">
+                        <i data-feather="home"></i>
+                        <span data-key="t-dashboard">Dashboard</span>
+                    </a>
+
+                @endif
             @endrole
             @role('Siswa')
                 <a href="{{ route('students.dashboard') }}" data-toggle="ajax">
@@ -144,29 +152,97 @@
     @endunlessrole
 
     @role('Guru')
-        <li>
-            <a href="#" data-toggle="ajax">
-                <i data-feather="bookmark"></i>
-                <span data-key="t-teacher-lessons">Mata Pelajaran</span>
-            </a>
-        </li>
-        <li>
-            <a href="#" data-toggle="ajax">
-                <i data-feather="book-open"></i>
-                <span data-key="t-teacher-work-book">Buku Kerja</span>
-            </a>
-        </li>
-        <li>
-            <a href="#" data-toggle="ajax">
-                <i data-feather="user-check"></i>
-                <span data-key="t-teacher-attendace">Absensi</span>
-            </a>
-        </li>
-        <li>
-            <a href="#" data-toggle="ajax">
-                <i data-feather="bar-chart-2"></i>
-                <span data-key="t-teacher-progress">Progress Anda</span>
-            </a>
-        </li>
+        @if (session()->get('course'))
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="video"></i>
+                    <span data-key="t-teacher-video-conference">Video Conference</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="calendar"></i>
+                    <span data-key="t-teacher-attendance">Absensi Kelas</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="briefcase"></i>
+                    <span data-key="t-teacher-basic-comptence">Kompetensi Dasar</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="file-text"></i>
+                    <span data-key="t-teacher-lesson-plan">RPP</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="alert-triangle"></i>
+                    <span data-key="t-teacher-student-incident">Kejadian Siswa</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="book-open"></i>
+                    <span data-key="t-teacher-materials">Materi / Bahan Ajar</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="users"></i>
+                    <span data-key="t-teacher-student-lists">Daftar Siswa Kelas</span>
+                </a>
+            </li>
+            <li>
+                <a href="javascript: void(0)" class="has-arrow">
+                    <i data-feather="clipboard"></i>
+                    <span data-key="t-teacher-score">Penilaian</span>
+                </a>
+                <ul class="submenu" aria-expanded="false">
+                    <li><a href="#" data-toggle="ajax"> Pengetahuan</a></li>
+                    <li><a href="#" data-toggle="ajax"> Keterampilan</a></li>
+                    <li><a href="#" data-toggle="ajax"> Semester</a></li>
+                </ul>
+            </li>
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="monitor"></i>
+                    <span data-key="t-teacher-activity">Monitor Aktifitas</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="settings"></i>
+                    <span data-key="t-teacher-settings">Pengaturan Kelas</span>
+                </a>
+            </li>
+        @else
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="bookmark"></i>
+                    <span data-key="t-teacher-lessons">Mata Pelajaran</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="book-open"></i>
+                    <span data-key="t-teacher-work-book">Buku Kerja</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="user-check"></i>
+                    <span data-key="t-teacher-attendace">Absensi</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" data-toggle="ajax">
+                    <i data-feather="bar-chart-2"></i>
+                    <span data-key="t-teacher-progress">Progress Anda</span>
+                </a>
+            </li>
+        @endif
     @endrole
 </ul>

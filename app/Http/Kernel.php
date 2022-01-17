@@ -67,5 +67,7 @@ class Kernel extends HttpKernel
         'permission' => \Spatie\Permission\Middlewares\PermissionMiddleware::class,
         'role_or_permission' => \Spatie\Permission\Middlewares\RoleOrPermissionMiddleware::class,
         'maintenance' => \App\Http\Middleware\MaintenanceModeMiddleware::class,
+        'classroom.auth' => \App\Http\Middleware\ClassroomAuthentication::class,
+        'teacher' => \App\Http\Middleware\RedirectIfClassroomAuthenticated::class,
     ];
 }

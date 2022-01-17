@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
-use App\Models\StudentClass;
 use Illuminate\Http\Request;
 
 class TeacherDashboardController extends Controller
@@ -14,6 +13,7 @@ class TeacherDashboardController extends Controller
         $data = [
             'title' => 'Dashboard',
             'courses' => $this->getCourse(),
+            'mods' => 'teacher_dashboard'
         ];
 
         return view($this->defaultLayout('dashboard.index'), $data);
@@ -27,5 +27,23 @@ class TeacherDashboardController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
         return $course;
+    }
+
+    public function openClass(Course $course)
+    {
+        try {
+            $course->update([
+                'status' => 'open'
+            ]);
+            return \response()->json([
+                'status' => 'success',
+                'message' => 'Kelas berhasil dibuka'
+            ], 200);
+        } catch (\Exception $e) {
+            return \response()->json([
+                'message' => $e->getMessage(),
+                'trace' => $e->getTrace()
+            ], 500);
+        }
     }
 }

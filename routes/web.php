@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
+use App\Http\Controllers\Classroom\ClassroomController;
 use App\Http\Controllers\Dashboard\AdminDashboardController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\StudentDashboardController;
@@ -170,8 +171,16 @@ Route::middleware('maintenance')->group(function () {
     });
 
     Route::prefix('teacher')->middleware('auth')->group(function () {
-        Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
-            Route::get('', [TeacherDashboardController::class, 'index'])->name('teachers.dashboard');
+        Route::middleware('teacher')->group(function () {
+            Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
+                Route::get('', [TeacherDashboardController::class, 'index'])->name('teachers.dashboard');
+            });
+            Route::get('{course}/class-open', [TeacherDashboardController::class, 'openClass'])->name('teachers.open-class');
+        });
+        Route::get('{course}', [ClassroomController::class, 'signinClassroom'])->name('classroom.signin');
+        Route::get('', [ClassroomController::class, 'signoutClassroom'])->name('classroom.signout');
+        Route::prefix('classroom')->middleware('classroom.auth')->group(function () {
+            Route::get('{course}/home', [ClassroomController::class, 'index'])->name('classroom.home');
         });
     });
 

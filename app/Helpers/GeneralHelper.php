@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Course;
 use App\Models\Setting;
 use App\Models\Student;
 use App\Models\StudyYear;
@@ -9,6 +10,7 @@ use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Auth;
 use Vinkla\Hashids\Facades\Hashids;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Session;
 
 if (!function_exists('getInfoLogin')) {
     function getInfoLogin()
@@ -103,6 +105,14 @@ if (!function_exists('generateRandomName')) {
                 ->with(['major'])
                 ->first();
             return $student;
+        }
+    }
+    if (!function_exists('getClassroomInfo')) {
+        function getClassroomInfo()
+        {
+            $id = !Session::has('course') ? null : session()->get('course')->id;
+            $classroom = Course::where('id', $id)->with(['classGroup.degree', 'teacher', 'subject', 'studyYear', 'classGroup.major'])->first();
+            return $classroom;
         }
     }
 }
