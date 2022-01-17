@@ -75,8 +75,19 @@ class UserController extends Controller
     public function store(UserRequest $request)
     {
         try {
-            $request->merge(['password' => Hash::make($request->password)]);
-            $user = User::create($request->only('name', 'email', 'username', 'password'));
+            if($request->role == 'Guru'){
+                $userable_type = Teacher::class;
+                $userable_id = Hashids::decode($request->teacher)[0];
+            } elseif($request->role == 'Siswa'){
+                $userable_type = Student::class;
+                $userable_id = Hashids::decode($request->student)[0];
+            } else {
+                $userable_type = null;
+                $userable_id = null;
+            }
+
+            $request->merge(['password' => Hash::make($request->password), 'userable_type' => $userable_type, 'userable_id' => $userable_id]);
+            $user = User::create($request->only('userable_type', 'userable_id', 'name', 'email', 'username', 'password'));
             $user->assignRole($request->role);
 
             return response()->json([
@@ -188,6 +199,21 @@ class UserController extends Controller
 
     public function multipleDelete(Request $request)
     {
-        return dd($request->hashid);
+        try {
+            $id = [];
+            foreach($request->hashid as $hashid){
+                array_push($id, Hashids::decode($hashid));
+            }
+            User::destroy($id);
+
+            return response()->json([
+                'message' => 'Data telah dihapus'
+            ]);
+        } catch(Exception $e){
+            return response()->json([
+                'message' => $e->getMessage(),
+                'trace' => $e->getTrace()
+            ], 500);
+        }
     }
 }

@@ -86,6 +86,10 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="form-group">
+                        <label for="">Images <span class="text-danger">*</span></label>
+                        <input type="file" name="file" id="input-file-now" class="dropify" />
+                    </div>
                 </div>
                 <div class="card-footer text-end">
                     <button class="btn btn-light waves-effect waves-light mx-1" data-toggle="ajax"

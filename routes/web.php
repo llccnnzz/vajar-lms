@@ -166,7 +166,7 @@ Route::middleware('maintenance')->group(function () {
         Route::post('{user}/update', [UserController::class, 'update'])->name('users.update');
         Route::delete('{user}/delete', [UserController::class, 'destroy'])->name('users.delete');
         Route::get('{user}/updateStatus', [UserController::class, 'updateStatus'])->name('users.updateStatus');
-        Route::delete('multipleDelete', [UserController::class, 'multipleDelete'])->name('users.multipleDelete');
+        Route::post('multipleDelete', [UserController::class, 'multipleDelete'])->name('users.multipleDelete');
     });
 
     Route::prefix('teacher')->middleware('auth')->group(function () {
@@ -174,7 +174,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('', [TeacherDashboardController::class, 'index'])->name('teachers.dashboard');
         });
     });
-    
+
     Route::prefix('student')->middleware('auth')->group(function () {
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
             Route::get('', [StudentDashboardController::class, 'index'])->name('students.dashboard');

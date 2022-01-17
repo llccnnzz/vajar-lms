@@ -48,7 +48,9 @@ class UserRequest extends FormRequest
                 'required_with:password',
                 'same:password',
             ],
-            'role' => 'required'
+            'role' => 'required',
+            'teacher' => $this->role == 'Guru' ? 'required' : 'nullable',
+            'student' => $this->role == 'Siswa' ? 'required' : 'nullable',
         ];
     }
 }
