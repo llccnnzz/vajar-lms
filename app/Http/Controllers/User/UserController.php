@@ -263,4 +263,43 @@ class UserController extends Controller
             ], 500);
         }
     }
+
+    public function updatePassword(User $user)
+    {
+        $data = [
+            'title' => 'Update Password',
+            'action' => route('users.postUpdatePassword', Hashids::encode($user->id))
+        ];
+
+        return view($this->defaultLayout('user.update-password'), $data);
+    }
+
+    public function postUpdatePassword(User $user, Request $request){
+        $request->validate([
+            'old_password' => 'required',
+            'new_password' => 'required',
+            'confirm_new_password' => 'required|required_with:password|same:password'
+        ]);
+
+        try {
+            if(Hash::check($request->old_password, $user->password)){
+                $user->update([
+                    'password' => Hash::make($request->new_password)
+                ]);
+
+                return response()->json([
+                    'message' => 'Data telah diupdate'
+                ]);
+            } else {
+                return response()->json([
+                    'message' => 'Password lama tidak sesuai'
+                ], 500);
+            }
+        } catch(Exception $e){
+            return response()->json([
+                'message' => $e->getMessage(),
+                'trace' => $e->getTrace()
+            ], 500);
+        }
+    }
 }
