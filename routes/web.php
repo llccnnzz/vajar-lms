@@ -37,6 +37,7 @@ Route::prefix('administrator')->middleware('auth')->group(function(){
         Route::post('{user}/update', [UserController::class, 'update'])->name('users.update');
         Route::delete('{user}/delete', [UserController::class, 'destroy'])->name('users.delete');
         Route::get('{user}/updateStatus', [UserController::class, 'updateStatus'])->name('users.updateStatus');
+        Route::delete('multipleDelete', [UserController::class, 'multipleDelete'])->name('users.multipleDelete');
     });
 
 });

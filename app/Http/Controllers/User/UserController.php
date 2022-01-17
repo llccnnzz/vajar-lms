@@ -185,4 +185,9 @@ class UserController extends Controller
             ]);
         }
     }
+
+    public function multipleDelete(Request $request)
+    {
+        return dd($request->hashid);
+    }
 }
