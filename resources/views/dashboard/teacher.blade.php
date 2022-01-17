@@ -274,14 +274,16 @@
 
                                                 <div>
                                                     @if ($item->status == 'open')
-                                                        <button
-                                                            class="btn btn-primary waves-effect wafes-primary mx-1 w-100"
-                                                            type="submit"><i class="bx bx-home"></i> Masuk
-                                                            Kelas</button>
+                                                        <a href="{{ route('classroom.signin', ['course' => hashId($item->id)]) }} "
+                                                            class="btn btn-primary waves-effect wafes-primary mx-1 w-100">
+                                                            <i class="bx bx-home"></i>
+                                                            Masuk Kelas
+                                                        </a>
                                                     @elseif ($item->status == 'not_active')
                                                         <button
-                                                            class="btn btn-success waves-effect wafes-primary mx-1 w-100"
-                                                            type="submit"><i class="bx bx-lock-open"></i> Buka
+                                                            class="btn btn-success waves-effect wafes-primary mx-1 w-100 open-class"
+                                                            type="button" data-id="{{ hashId($item->id) }}"><i
+                                                                class="bx bx-lock-open"></i> Buka
                                                             Kelas</button>
                                                     @else
                                                         <button
