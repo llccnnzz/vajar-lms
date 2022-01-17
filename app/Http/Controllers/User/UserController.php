@@ -12,6 +12,7 @@ use Spatie\Permission\Models\Role;
 use DataTables;
 use Vinkla\Hashids\Facades\Hashids;
 use Illuminate\Support\Facades\Hash;
+use File;
 
 class UserController extends Controller
 {
@@ -86,8 +87,18 @@ class UserController extends Controller
                 $userable_id = null;
             }
 
-            $request->merge(['password' => Hash::make($request->password), 'userable_type' => $userable_type, 'userable_id' => $userable_id]);
-            $user = User::create($request->only('userable_type', 'userable_id', 'name', 'email', 'username', 'password'));
+            if($request->hasFile('file')){
+                $path = public_path('assets/images/users');
+                $file = $request->file('file');
+                $filename = 'users_'. rand(0, 999999999);
+                $filename .= '_'. rand(0, 9999999999) .'.'. $file->getClientOriginalExtension();
+                $file->move($path, $filename);
+            } else {
+                $filename = 'default.png';
+            }
+
+            $request->merge(['password' => Hash::make($request->password), 'userable_type' => $userable_type, 'userable_id' => $userable_id, 'picture' => $filename]);
+            $user = User::create($request->only('userable_type', 'userable_id', 'picture', 'name', 'email', 'username', 'password'));
             $user->assignRole($request->role);
 
             return response()->json([
@@ -143,7 +154,32 @@ class UserController extends Controller
     public function update(UserRequest $request, User $user)
     {
         try {
-            $user->update($request->only('name', 'email', 'username', 'is_active'));
+            if($request->role == 'Guru'){
+                $userable_type = Teacher::class;
+                $userable_id = Hashids::decode($request->teacher)[0];
+            } elseif($request->role == 'Siswa'){
+                $userable_type = Student::class;
+                $userable_id = Hashids::decode($request->student)[0];
+            } else {
+                $userable_type = null;
+                $userable_id = null;
+            }
+
+            if($request->hasFile('file')){
+                $path = public_path('assets/images/users');
+                if(file_exists($path .'/'. $user->picture) && $user->picture != 'default.png'){
+                    File::delete($path .'/'. $user->picture);
+                }
+                $file = $request->file('file');
+                $filename = 'users_'. rand(0, 999999999);
+                $filename .= '_'. rand(0, 9999999999) .'.'. $file->getClientOriginalExtension();
+                $file->move($path, $filename);
+            } else {
+                $filename = 'default.png';
+            }
+
+            $request->merge(['userable_type' => $userable_type, 'userable_id' => $userable_id, 'picture' => $filename]);
+            $user->update($request->only('userable_type', 'userable_id', 'picture', 'name', 'email', 'username', 'is_active'));
             $user->syncRoles($request->role);
 
             return response()->json([
@@ -166,6 +202,10 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         try {
+            $path = public_path('assets/images/users');
+            if(file_exists($path .'/'. $user->picture) && $user->picture != 'default.png'){
+                File::delete($path .'/'. $user->picture);
+            }
             $user->delete();
 
             return response()->json([
@@ -203,6 +243,13 @@ class UserController extends Controller
             $id = [];
             foreach($request->hashid as $hashid){
                 array_push($id, Hashids::decode($hashid));
+            }
+
+            $user = User::whereIn('id', $id);
+            foreach($user as $u){
+                if(file_exists(public_path('assets/images/users/'.$u->picture)) && $u->picture != 'default.png'){
+                    File::delete(public_path('assets/images/users/'. $u->picture));
+                }
             }
             User::destroy($id);
 

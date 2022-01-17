@@ -14,7 +14,7 @@
     <div class="col-md-6 col-sm-10 col-12">
         <div class="card shadow-sm mb-3">
             <form action="{{ $action }}" method="post" data-request="ajax"
-                data-success-callback="{{ route('users') }}">
+                data-success-callback="{{ route('users') }}" enctype="multipart/form-data">
                 <div class="card-body">
                     <div class="form-group mb-3">
                         <label for="">Nama Lengkap <span class="text-danger">*</span></label>
@@ -87,7 +87,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="">Images <span class="text-danger">*</span></label>
+                        <label for="">Images</label>
                         <input type="file" name="file" id="input-file-now" class="dropify" />
                     </div>
                 </div>

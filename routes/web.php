@@ -46,6 +46,7 @@ Route::prefix('auth')->group(function () {
     //     Route::post('{token}', [ResetPasswordController::class, 'resetPassword']);
     // });
 });
+
 Route::middleware('maintenance')->group(function () {
     // Dashboard
     Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
@@ -155,19 +156,6 @@ Route::middleware('maintenance')->group(function () {
             Route::post('{setting}/update', [SettingController::class, 'update'])->middleware('can:update-settings')->name('settings.update');
             Route::get('{setting}/updateStatus', [SettingController::class, 'updateStatus'])->middleware('can:update-settings')->name('settings.updateStatus');
         });
-    });
-
-    // Users
-    Route::prefix('users')->middleware('can:read-users')->group(function(){
-        Route::get('', [UserController::class, 'index'])->name('users');
-        Route::get('getData', [UserController::class, 'getData'])->name('users.getData');
-        Route::get('create', [UserController::class, 'create'])->name('users.create');
-        Route::post('store', [UserController::class, 'store'])->name('users.store');
-        Route::get('{user}/edit', [UserController::class, 'edit'])->name('users.edit');
-        Route::post('{user}/update', [UserController::class, 'update'])->name('users.update');
-        Route::delete('{user}/delete', [UserController::class, 'destroy'])->name('users.delete');
-        Route::get('{user}/updateStatus', [UserController::class, 'updateStatus'])->name('users.updateStatus');
-        Route::post('multipleDelete', [UserController::class, 'multipleDelete'])->name('users.multipleDelete');
     });
 
     Route::prefix('teacher')->middleware('auth')->group(function () {
