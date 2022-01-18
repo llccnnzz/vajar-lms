@@ -11,4 +11,9 @@ class StudyYear extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
     protected $guarded = [];
+
+    public function course()
+    {
+        return $this->hasMany(Course::class);
+    }
 }

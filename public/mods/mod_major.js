@@ -7,7 +7,7 @@ initDataTable('#dataTable', [{
             return `
                 <td>
                     <div class="form-check font-size-16">
-                        <input type="checkbox" class="form-check-input bulk-delete">
+                        <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
                         <label class="form-check-label"></label> 
                     </div> 
                 </td>`
@@ -118,6 +118,7 @@ function updateStatus(id) {
 
 $('.add').on('click', function () {
     resetInvalid();
+    $('#myModal form').trigger('reset');
     $('#myModal .modal-title').html('Tambah Jurusan Baru');
     $('#myModal form').attr('action', `${window.location.href}/store`);
 })

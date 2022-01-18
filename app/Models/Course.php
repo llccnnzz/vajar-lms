@@ -10,4 +10,32 @@ use Mtvs\EloquentHashids\HashidRouting;
 class Course extends Model
 {
      use HasFactory, HasHashid, HashidRouting;
+     protected $guarded = [];
+
+     public function classGroup()
+     {
+          return $this->belongsTo(ClassGroup::class);
+     }
+     public function teacher()
+     {
+          return $this->belongsTo(Teacher::class);
+     }
+     public function subject()
+     {
+          return $this->belongsTo(Subject::class);
+     }
+     public function studyYear()
+     {
+          return $this->belongsTo(StudyYear::class);
+     }
+
+     public function basicComptence()
+     {
+          return $this->hasMany(BasicCompetence::class);
+     }
+
+     public function studentIncident()
+     {
+          return $this->hasMany(StudentIncident::class);
+     }
 }

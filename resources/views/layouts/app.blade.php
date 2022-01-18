@@ -9,19 +9,17 @@
         </header>
 
         <!-- ========== Left Sidebar Start ========== -->
-        <div class="vertical-menu">
-
-            <div data-simplebar class="h-100">
-
-                <!--- Sidemenu -->
-                <div id="sidebar-menu">
-                    @include('layouts.partials.sidebar')
+        @unlessrole('Siswa')
+            <div class="vertical-menu">
+                <div data-simplebar class="h-100">
+                    <!--- Sidemenu -->
+                    <div id="sidebar-menu">
+                        @include('layouts.partials.sidebar')
+                    </div>
+                    <!-- Sidemenu End -->
                 </div>
-                <!-- Sidemenu End -->
-
             </div>
-
-        </div>
+        @endunlessrole
         <!-- ========= Left Sidebar End ========== -->
 
         <!-- ============================================================== -->
@@ -209,6 +207,11 @@
     <script src="{{ asset('assets/libs/admin-resources/jquery.vectormap/maps/jquery-jvectormap-world-mill-en.js') }}">
     </script>
     <script src="{{ asset('assets/libs/sweetalert2/sweetalert2.all.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/select2/select2.full.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/choices.js/public/assets/scripts/choices.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/dropify/js/dropify.min.js') }}"></script>
+    <!-- datepicker js -->
+    <script src="{{ asset('assets/libs/flatpickr/flatpickr.min.js') }}"></script>
 
     <!-- Required datatable js -->
     <script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
@@ -221,6 +224,6 @@
     <script src="{{ asset('assets/js/app.js') }}"></script>
     <script src="{{ asset('mods/mod_main.js') }}"></script>
 
-    <script src="{{asset('assets/libs/dropzone/min/dropzone.min.js')}}"></script>
+    <script src="{{ asset('assets/libs/dropzone/min/dropzone.min.js') }}"></script>
 
 @endsection

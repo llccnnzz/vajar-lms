@@ -13,4 +13,8 @@ class Teacher extends Model
 
     protected $guarded = [];
 
+    public function course()
+    {
+        return $this->hasMany(Course::class);
+    }
 }

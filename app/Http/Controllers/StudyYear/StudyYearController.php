@@ -12,7 +12,7 @@ use Yajra\DataTables\DataTables;
 
 class StudyYearController extends Controller
 {
-        public function index()
+    public function index()
     {
         $data = [
             'title' => 'Tahun Ajaran',
@@ -31,9 +31,9 @@ class StudyYearController extends Controller
     public function getData()
     {
         return DataTables::of(StudyYear::orderBy('created_at', 'DESC')->get())
-        ->addColumn('hashid', function ($data) {
-            return Hashids::encode($data->id);
-        })->make();
+            ->addColumn('hashid', function ($data) {
+                return Hashids::encode($data->id);
+            })->make();
     }
 
     /**
@@ -49,8 +49,8 @@ class StudyYearController extends Controller
             return response()->json([
                 'message' => 'Data telah ditambahkan'
             ]);
-        } catch(QueryException $e){
-            if($e->getCode() == '23000'){
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
                 return response()->json([
                     'message' => 'Tahun tersebut sudah ada!',
                     'errors' => [
@@ -74,11 +74,11 @@ class StudyYearController extends Controller
      */
     public function show(StudyYear $studyYear)
     {
-         try {
+        try {
             return response()->json([
                 'data' => $studyYear
             ]);
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getMessage()
@@ -100,8 +100,8 @@ class StudyYearController extends Controller
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
-        } catch(QueryException $e){
-            if($e->getCode() == '23000'){
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
                 return response()->json([
                     'message' => 'Tahun tersebut sudah ada!',
                     'errors' => [
@@ -126,7 +126,7 @@ class StudyYearController extends Controller
     public function destroy(StudyYear $studyYear)
     {
         try {
-            if($studyYear->status == true) {
+            if ($studyYear->status == true) {
                 return response()->json([
                     'message' => 'Tahun ajaran yang aktif tidak bisa dihapus'
                 ], 500);
@@ -136,8 +136,8 @@ class StudyYearController extends Controller
                     'message' => 'Data telah dihapus'
                 ]);
             }
-        } catch(QueryException $e){
-            if($e->getCode() == '23000'){
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
                 return response()->json([
                     'message' => 'Data tidak dapat dihapus karena sudah digunakan'
                 ], 500);
@@ -157,10 +157,20 @@ class StudyYearController extends Controller
             $studyYear->update([
                 'status' => !$studyYear->status
             ]);
-            return response()->json([
-                'message' => 'Data telah diupdate'
-            ]);
-        } catch(Exception $e){
+            $studyYearCheck = StudyYear::where('status', true)->first();
+            if (!$studyYearCheck) {
+                $studyYear->update([
+                    'status' => true
+                ]);
+                return response()->json([
+                    'message' => 'Opps! Minimal harus ada satu tahun ajaran yang aktif'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => 'Data telah diupdate'
+                ]);
+            }
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()
@@ -176,11 +186,41 @@ class StudyYearController extends Controller
             return response()->json([
                 'message' => 'Data telah diupdate'
             ], 200);
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()
             ]);
+        }
+    }
+    public function multipleDelete(Request $request)
+    {
+        try {
+            $id = [];
+            foreach ($request->hashid as $hashid) {
+                $studyYearCheck = StudyYear::where('id', Hashids::decode($hashid)[0])->first();
+                if ($studyYearCheck->status == true) {
+                    return response()->json([
+                        'message' => 'Tahun ajaran yang aktif tidak bisa dihapus'
+                    ], 500);
+                }
+                array_push($id, Hashids::decode($hashid));
+            }
+            StudyYear::destroy($id);
+            return response()->json([
+                'message' => 'Data telah dihapus'
+            ]);
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data tidak dapat dihapus karena sudah digunakan'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTrace()
+                ]);
+            }
         }
     }
 }
