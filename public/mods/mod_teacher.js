@@ -75,7 +75,8 @@ $('.edit').on('click', function () {
             if (res.status == 200) {
                 $('#myModal').modal('show')
                 $('#myModal').find('#name').val(res.data.data.name)
-                $('#myModal').find('#short_name').val(res.data.data.short_name)
+                $('#myModal').find('#identity_number').val(res.data.data.identity_number)
+                $('#myModal').find('#identity_number').val(res.data.data.identity_number)
             } else {
                 showToast('success', res.response.message)
             }
