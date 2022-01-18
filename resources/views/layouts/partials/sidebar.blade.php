@@ -185,7 +185,8 @@
                 </a>
             </li>
             <li>
-                <a href="#" data-toggle="ajax">
+                <a href="{{ route('classroom.teaching-materials', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                    data-toggle="ajax">
                     <i data-feather="book-open"></i>
                     <span data-key="t-teacher-materials">Materi / Bahan Ajar</span>
                 </a>

@@ -13,6 +13,7 @@ use DataTables;
 use Vinkla\Hashids\Facades\Hashids;
 use Illuminate\Support\Facades\Hash;
 use File;
+use Illuminate\Database\QueryException;
 
 class UserController extends Controller
 {
@@ -41,11 +42,11 @@ class UserController extends Controller
         return DataTables::of(User::whereHas('roles', function ($q) {
             $q->where('name', '!=', 'Developer');
         })->with('roles')->orderBy('created_at', 'DESC')->get())
-        ->addColumn('role_name', function ($data) {
-            return $data->roles->first()->name;
-        })->addColumn('hashid', function ($data) {
-            return Hashids::encode($data->id);
-        })->make();
+            ->addColumn('role_name', function ($data) {
+                return $data->roles->first()->name;
+            })->addColumn('hashid', function ($data) {
+                return Hashids::encode($data->id);
+            })->make();
     }
 
     /**
@@ -76,10 +77,10 @@ class UserController extends Controller
     public function store(UserRequest $request)
     {
         try {
-            if($request->role == 'Guru'){
+            if ($request->role == 'Guru') {
                 $userable_type = Teacher::class;
                 $userable_id = Hashids::decode($request->teacher)[0];
-            } elseif($request->role == 'Siswa'){
+            } elseif ($request->role == 'Siswa') {
                 $userable_type = Student::class;
                 $userable_id = Hashids::decode($request->student)[0];
             } else {
@@ -87,11 +88,11 @@ class UserController extends Controller
                 $userable_id = null;
             }
 
-            if($request->hasFile('file')){
+            if ($request->hasFile('file')) {
                 $path = public_path('assets/images/users');
                 $file = $request->file('file');
-                $filename = 'users_'. rand(0, 999999999);
-                $filename .= '_'. rand(0, 9999999999) .'.'. $file->getClientOriginalExtension();
+                $filename = 'users_' . rand(0, 999999999);
+                $filename .= '_' . rand(0, 9999999999) . '.' . $file->getClientOriginalExtension();
                 $file->move($path, $filename);
             } else {
                 $filename = 'default.png';
@@ -104,7 +105,7 @@ class UserController extends Controller
             return response()->json([
                 'message' => 'Data telah ditambahkan'
             ]);
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getMessage()
@@ -154,10 +155,10 @@ class UserController extends Controller
     public function update(UserRequest $request, User $user)
     {
         try {
-            if($request->role == 'Guru'){
+            if ($request->role == 'Guru') {
                 $userable_type = Teacher::class;
                 $userable_id = Hashids::decode($request->teacher)[0];
-            } elseif($request->role == 'Siswa'){
+            } elseif ($request->role == 'Siswa') {
                 $userable_type = Student::class;
                 $userable_id = Hashids::decode($request->student)[0];
             } else {
@@ -165,14 +166,14 @@ class UserController extends Controller
                 $userable_id = null;
             }
 
-            if($request->hasFile('file')){
+            if ($request->hasFile('file')) {
                 $path = public_path('assets/images/users');
-                if(file_exists($path .'/'. $user->picture) && $user->picture != 'default.png'){
-                    File::delete($path .'/'. $user->picture);
+                if (file_exists($path . '/' . $user->picture) && $user->picture != 'default.png') {
+                    File::delete($path . '/' . $user->picture);
                 }
                 $file = $request->file('file');
-                $filename = 'users_'. rand(0, 999999999);
-                $filename .= '_'. rand(0, 9999999999) .'.'. $file->getClientOriginalExtension();
+                $filename = 'users_' . rand(0, 999999999);
+                $filename .= '_' . rand(0, 9999999999) . '.' . $file->getClientOriginalExtension();
                 $file->move($path, $filename);
             } else {
                 $filename = 'default.png';
@@ -185,7 +186,7 @@ class UserController extends Controller
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace
@@ -203,19 +204,25 @@ class UserController extends Controller
     {
         try {
             $path = public_path('assets/images/users');
-            if(file_exists($path .'/'. $user->picture) && $user->picture != 'default.png'){
-                File::delete($path .'/'. $user->picture);
+            if (file_exists($path . '/' . $user->picture) && $user->picture != 'default.png') {
+                File::delete($path . '/' . $user->picture);
             }
             $user->delete();
 
             return response()->json([
                 'message' => 'Data telah dihapus'
             ]);
-        } catch(Exception $e){
-            return response()->json([
-                'message' => $e->getMessage(),
-                'trace' => $e->getTrace()
-            ]);
+        } catch (Exception $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data tidak dapat dihapus karena sudah digunakan'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTrace()
+                ]);
+            }
         }
     }
 
@@ -229,7 +236,7 @@ class UserController extends Controller
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()
@@ -241,14 +248,14 @@ class UserController extends Controller
     {
         try {
             $id = [];
-            foreach($request->hashid as $hashid){
+            foreach ($request->hashid as $hashid) {
                 array_push($id, Hashids::decode($hashid));
             }
 
             $user = User::whereIn('id', $id);
-            foreach($user as $u){
-                if(file_exists(public_path('assets/images/users/'.$u->picture)) && $u->picture != 'default.png'){
-                    File::delete(public_path('assets/images/users/'. $u->picture));
+            foreach ($user as $u) {
+                if (file_exists(public_path('assets/images/users/' . $u->picture)) && $u->picture != 'default.png') {
+                    File::delete(public_path('assets/images/users/' . $u->picture));
                 }
             }
             User::destroy($id);
@@ -256,11 +263,17 @@ class UserController extends Controller
             return response()->json([
                 'message' => 'Data telah dihapus'
             ]);
-        } catch(Exception $e){
-            return response()->json([
-                'message' => $e->getMessage(),
-                'trace' => $e->getTrace()
-            ], 500);
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data tidak dapat dihapus karena sudah digunakan'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTrace()
+                ]);
+            }
         }
     }
 
@@ -274,7 +287,8 @@ class UserController extends Controller
         return view($this->defaultLayout('user.update-password'), $data);
     }
 
-    public function postUpdatePassword(User $user, Request $request){
+    public function postUpdatePassword(User $user, Request $request)
+    {
         $request->validate([
             'old_password' => 'required',
             'new_password' => 'required',
@@ -282,7 +296,7 @@ class UserController extends Controller
         ]);
 
         try {
-            if(Hash::check($request->old_password, $user->password)){
+            if (Hash::check($request->old_password, $user->password)) {
                 $user->update([
                     'password' => Hash::make($request->new_password)
                 ]);
@@ -295,7 +309,7 @@ class UserController extends Controller
                     'message' => 'Password lama tidak sesuai'
                 ], 500);
             }
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()

@@ -14,7 +14,7 @@ use Yajra\DataTables\DataTables;
 
 class SubjectController extends Controller
 {
-        public function index()
+    public function index()
     {
         $data = [
             'title' => 'Mata Pelajaran',
@@ -35,15 +35,15 @@ class SubjectController extends Controller
     public function getData()
     {
         return DataTables::of(Subject::with(['major', 'degree'])->orderBy('created_at', 'DESC')->get())
-        ->addColumn('major', function ($data) {
-            return isset($data->major) ? $data->major->name : 'Semua Jurusan';
-        })
-        ->addColumn('degree', function ($data) {
-            return isset($data->degree) ? $data->degree->degree : 'Semua Angkatan';
-        })
-        ->addColumn('hashid', function ($data) {
-            return Hashids::encode($data->id);
-        })->make();
+            ->addColumn('major', function ($data) {
+                return isset($data->major) ? $data->major->name : 'Semua Jurusan';
+            })
+            ->addColumn('degree', function ($data) {
+                return isset($data->degree) ? $data->degree->degree : 'Semua Angkatan';
+            })
+            ->addColumn('hashid', function ($data) {
+                return Hashids::encode($data->id);
+            })->make();
     }
 
     /**
@@ -60,8 +60,8 @@ class SubjectController extends Controller
             return response()->json([
                 'message' => 'Data telah ditambahkan'
             ]);
-        } catch(QueryException $e){
-             if($e->getCode() == '23000'){
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
                 return response()->json([
                     'message' => 'Kode kelas tersebut sudah ada!',
                     'errors' => [
@@ -85,11 +85,11 @@ class SubjectController extends Controller
      */
     public function show(Subject $subject)
     {
-         try {
+        try {
             return response()->json([
                 'data' => $subject
             ]);
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getMessage()
@@ -112,8 +112,8 @@ class SubjectController extends Controller
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
-        } catch(QueryException $e){
-            if($e->getCode() == '23000'){
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
                 return response()->json([
                     'message' => 'Kode kelas tersebut sudah ada!',
                     'errors' => [
@@ -142,8 +142,8 @@ class SubjectController extends Controller
             return response()->json([
                 'message' => 'Data telah dihapus'
             ]);
-        } catch(QueryException $e){
-            if($e->getCode() == '23000'){
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
                 return response()->json([
                     'message' => 'Data tidak dapat dihapus karena sudah digunakan'
                 ], 500);
@@ -165,11 +165,36 @@ class SubjectController extends Controller
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()
             ]);
+        }
+    }
+
+    public function multipleDelete(Request $request)
+    {
+        try {
+            $id = [];
+            foreach ($request->hashid as $hashid) {
+                array_push($id, Hashids::decode($hashid));
+            }
+            Subject::destroy($id);
+            return response()->json([
+                'message' => 'Data telah dihapus'
+            ]);
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data tidak dapat dihapus karena sudah digunakan'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTrace()
+                ]);
+            }
         }
     }
 }

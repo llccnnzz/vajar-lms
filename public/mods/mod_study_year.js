@@ -7,7 +7,7 @@ initDataTable('#dataTable', [{
             return `
                 <td>
                     <div class="form-check font-size-16">
-                        <input type="checkbox" class="form-check-input bulk-delete">
+                        <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
                         <label class="form-check-label"></label> 
                     </div> 
                 </td>`
