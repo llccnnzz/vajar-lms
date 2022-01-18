@@ -39,6 +39,8 @@ class PermissionSeeder extends Seeder
             'read-student-classes', 'create-student-classes', 'update-student-classes', 'delete-student-classes',
             # Setting Permission
             'read-settings', 'update-settings',
+            # Announcement
+            'read-announcements', 'create-announcements', 'update-announcements', 'delete-announcements',
         ]);
 
         $this->insertPermission($webPermission);

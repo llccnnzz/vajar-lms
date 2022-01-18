@@ -113,12 +113,14 @@
                 <li><a href="#" data-toggle="ajax">Nilai Semester Siswa</a></li>
             </ul>
         </li>
-        <li>
-            <a href="#" data-toggle="ajax">
-                <i data-feather="volume-2"></i>
-                <span data-key="t-announcement">Pengumuman</span>
-            </a>
-        </li>
+        @can('read-announcements')
+            <li>
+                <a href="{{ route('announcements') }}" data-toggle="ajax">
+                    <i data-feather="volume-2"></i>
+                    <span data-key="t-announcement">Pengumuman</span>
+                </a>
+            </li>
+        @endcan
         @canany(['read-users', 'read-roles'])
             <li>
                 <a href="javascript: void(0)" class="has-arrow">

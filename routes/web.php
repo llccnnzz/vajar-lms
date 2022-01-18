@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Announcement\AnnouncementController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
@@ -129,6 +130,17 @@ Route::middleware('maintenance')->group(function () {
             Route::post('multipleDelete', [SubjectController::class, 'multipleDelete'])->middleware('can:delete-subjects')->name('subjects.bulk-delete');
             Route::delete('{subject}/delete', [SubjectController::class, 'destroy'])->middleware('can:delete-subjects')->name('subjects.delete');
             Route::get('{subject}/updateStatus', [SubjectController::class, 'updateStatus'])->middleware('can:update-subjects')->name('subjects.updateStatus');
+        });
+        // Announcement
+        Route::prefix('announcements')->middleware('can:read-announcements')->group(function () {
+            Route::get('', [AnnouncementController::class, 'index'])->name('announcements');
+            Route::get('getData', [AnnouncementController::class, 'getData'])->name('announcements.getData');
+            Route::post('store', [AnnouncementController::class, 'store'])->middleware('can:create-announcements')->name('announcements.store');
+            Route::get('{announcement}/show', [AnnouncementController::class, 'show'])->middleware('can:update-announcements')->name('announcements.edit');
+            Route::post('{announcement}/update', [AnnouncementController::class, 'update'])->middleware('can:update-announcements')->name('announcements.update');
+            Route::post('multipleDelete', [AnnouncementController::class, 'multipleDelete'])->middleware('can:delete-announcements')->name('announcements.bulk-delete');
+            Route::delete('{announcement}/delete', [AnnouncementController::class, 'destroy'])->middleware('can:delete-announcements')->name('announcements.delete');
+            Route::get('{announcement}/updateStatus', [AnnouncementController::class, 'updateStatus'])->middleware('can:update-announcements')->name('announcements.updateStatus');
         });
         // Student Class
         Route::prefix('student-classes')->middleware('can:read-student-classes')->group(function () {
