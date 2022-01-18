@@ -123,19 +123,19 @@ const mainAct = () => {
         .unbind()
         .on('click', function (e) {
             e.preventDefault()
-            var hashids = [],
+            var formData = new FormData(),
                 url = `${window.location.href}/multipleDelete`
 
-            $.each('.bulk-delete:checkbox:checked', (key, val) => {
-                hashids.push($(val).val())
+            $.each($('.bulk-delete:checkbox:checked'), (key, val) => {
+                formData.append('hashid[]', $(val).val())
             })
 
             swal.fire({
                 title: 'Hapus Item ?',
                 icon: 'question',
                 text: 'Data yang dihapus tidak dapat dikembalikan',
-                showConfirmButton: false,
-                showCancelButton: false,
+                showConfirmButton: true,
+                showCancelButton: true,
                 confirmButtonText: 'Yes, delete it',
                 cancelButtonText: 'No'
             }).then(res => {
@@ -151,17 +151,15 @@ const mainAct = () => {
                     })
 
                     fetch(url, {
-                            method: 'delete',
+                            method: 'post',
                             headers: {
                                 'X-Requested-With': 'XMLHttpRequest',
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },
-                            body: {
-                                hashid: hashid
-                            }
+                            body: formData
                         })
                         .then(fetchRes => fetchRes.json().then(data => ({
-                            stataus: fetchRes.status,
+                            status: fetchRes.status,
                             response: data
                         })))
                         .then(res => {
@@ -172,12 +170,20 @@ const mainAct = () => {
                                 if (tableDataTable == null) handleLocation()
                                 else tableDataTable.ajax.reload()
                             } else {
-                                showToast('waning', res.response.message)
+                                showToast('warning', res.response.message)
                             }
                         })
                 }
             })
         })
+
+    $('.select2').select2()
+
+    if ($('.js-choices').length) {
+        $.each($('.js-choices'), (key, val) => {
+            new Choices(val)
+        })
+    }
 }
 
 const confirmDelete = (el) => {
@@ -391,9 +397,19 @@ const showToast = (type, msg) => {
 
 const showInvalid = (errorMessages) => {
     for (errorField in errorMessages) {
-        $(`<div class="invalid-feedback">${errorMessages[errorField][0]}</div>`)
-            .insertAfter(`.form-control[name="${errorField}"]`)
-        $(`.form-control[name="${errorField}"]`).addClass('is-invalid')
+        if ($(`.js-choices[name="${errorField}`).length) {
+            $(`.form-control[name="${errorField}"]`)
+                .parent()
+                .parent()
+                .append(
+                    `<div class="invalid-feedback d-block">${errorMessages[errorField]}</div>`
+                );
+            $(`.form-control[name="${errorField}"]`).addClass("is-invalid");
+        } else {
+            $(`<div class="invalid-feedback">${errorMessages[errorField][0]}</div>`)
+                .insertAfter(`.form-control[name="${errorField}"]`)
+            $(`.form-control[name="${errorField}"]`).addClass('is-invalid')
+        }
     }
 }
 

@@ -1,12 +1,16 @@
 <?php
 
+use App\Models\Course;
 use App\Models\Setting;
+use App\Models\Student;
+use App\Models\StudyYear;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Auth;
 use Vinkla\Hashids\Facades\Hashids;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Session;
 
 if (!function_exists('getInfoLogin')) {
     function getInfoLogin()
@@ -66,8 +70,8 @@ if (!function_exists('generateRandomName')) {
     if (!function_exists('getAuthPermissions')) {
         function getAuthPermissions()
         {
-            if(Auth::check()){
-                $permissionsName = auth()->user()->getAllPermissions()->map(function($perm) {
+            if (Auth::check()) {
+                $permissionsName = auth()->user()->getAllPermissions()->map(function ($perm) {
                     return $perm->name;
                 });
                 return implode(',', $permissionsName->toArray());
@@ -83,6 +87,38 @@ if (!function_exists('generateRandomName')) {
             return $key;
         }
     }
-
+    if (!function_exists('getStudyYear')) {
+        function getStudyYear()
+        {
+            $studyYear = StudyYear::where('status', true)->first();
+            return $studyYear;
+        }
+    }
+    if (!function_exists('getStudentInfo')) {
+        function getStudentInfo()
+        {
+            $student = Student::where('id', getInfoLogin()->userable->id)
+                ->with('studentClass', function ($query) {
+                    $query->where('study_year_id', getStudyYear()->id);
+                    $query->with('classGroup.degree', 'classGroup.course');
+                })
+                ->with(['major'])
+                ->first();
+            return $student;
+        }
+    }
+    if (!function_exists('getClassroomInfo')) {
+        function getClassroomInfo()
+        {
+            $id = !Session::has('course') ? null : session()->get('course')->id;
+            $classroom = Course::where('id', $id)->with(['classGroup.degree', 'teacher', 'subject', 'studyYear', 'classGroup.major'])->first();
+            return $classroom;
+        }
+    }
+    if (!function_exists('localDateFormat')) {
+        function localDateFormat($date)
+        {
+            return Carbon::parse($date)->locale('id')->isoFormat('dddd, D MMMM Y');
+        }
+    }
 }
-

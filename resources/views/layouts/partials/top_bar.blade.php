@@ -2,7 +2,7 @@
     <div class="d-flex">
         <!-- LOGO -->
         <div class="navbar-brand-box">
-            <a href="index.html" class="logo logo-dark">
+            <a href="#" class="logo logo-dark">
                 <span class="logo-sm">
                     <img src="{{ asset('assets/images/' . getSetting('logo')) }}" alt="" height="28">
                 </span>
@@ -12,7 +12,7 @@
                 </span>
             </a>
 
-            <a href="index.html" class="logo logo-light">
+            <a href="#" class="logo logo-light">
                 <span class="logo-sm">
                     <img src="{{ asset('assets/images/' . getSetting('logo')) }}" alt="" height="28">
                 </span>
@@ -23,9 +23,11 @@
             </a>
         </div>
 
-        <button type="button" class="btn btn-sm px-3 font-size-16 header-item" id="vertical-menu-btn">
-            <i class="fa fa-fw fa-bars"></i>
-        </button>
+        @unlessrole('Siswa')
+            <button type="button" class="btn btn-sm px-3 font-size-16 header-item" id="vertical-menu-btn">
+                <i class="fa fa-fw fa-bars"></i>
+            </button>
+        @endunlessrole
     </div>
 
     <div class="d-flex">
@@ -141,21 +143,33 @@
         <div class="dropdown d-inline-block">
             <button type="button" class="btn header-item bg-soft-light border-start border-end"
                 id="page-header-user-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <img class="rounded-circle header-profile-user"
-                    src="{{ asset('assets/images/users/' . getInfoLogin()->picture) }}" alt="Header Avatar">
-                <span class="d-none d-xl-inline-block ms-1 fw-medium">{{ getInfoLogin()->name }}</span>
+                @if (!getClassroomInfo())
+                    <img class="rounded-circle header-profile-user"
+                        src="{{ asset('assets/images/users/' . getInfoLogin()->picture) }}" alt="Header Avatar">
+                    <span class="d-none d-xl-inline-block ms-1 fw-medium">{{ getInfoLogin()->name }}</span>
+                @else
+                    <span
+                        class="d-none d-xl-inline-block ms-1 fw-medium">{{ getClassroomInfo()->classGroup->degree->degree . ' ' . getClassroomInfo()->classGroup->name . '_' . getClassroomInfo()->subject->name }}</span>
+                @endif
                 <i class="mdi mdi-chevron-down d-none d-xl-inline-block"></i>
             </button>
             <div class="dropdown-menu dropdown-menu-end">
                 <!-- item-->
-                <a class="dropdown-item" href="apps-contacts-profile.html"><i
-                        class="mdi mdi-account font-size-16 align-middle me-1"></i> Profile</a>
-                <a class="dropdown-item" href="auth-lock-screen.html"><i
-                        class="mdi mdi-lock font-size-16 align-middle me-1"></i> Password</a>
-                <div class="dropdown-divider"></div>
-                <a class="dropdown-item" href="{{ route('auth.logout') }}" data-toggle="confirm"
-                    data-message="Apakah anda yakin ingin keluar?" data-redirect="true"><i
-                        class="mdi mdi-logout font-size-16 align-middle me-1"></i> Logout</a>
+                @if (!getClassroomInfo())
+                    <a class="dropdown-item" href="apps-contacts-profile.html"><i
+                            class="mdi mdi-account font-size-16 align-middle me-1"></i> Profile</a>
+                    <a class="dropdown-item" href="{{ route('users.update-password', Hashids::encode(getInfoLogin()->id)) }}"><i
+                            class="mdi mdi-lock font-size-16 align-middle me-1"></i> Password</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="{{ route('auth.logout') }}" data-toggle="confirm"
+                        data-message="Apakah anda yakin ingin keluar?" data-redirect="true"><i
+                            class="mdi mdi-logout font-size-16 align-middle me-1"></i> Logout</a>
+                @else
+                    <a class="dropdown-item" href="#"><i class="mdi mdi-account font-size-16 align-middle me-1"></i>
+                        Pengaturan Kelas</a>
+                    <a class="dropdown-item" href="{{ route('classroom.signout') }}"><i
+                            class="mdi mdi-logout font-size-16 align-middle me-1"></i> Keluar Kelas</a>
+                @endif
             </div>
         </div>
 

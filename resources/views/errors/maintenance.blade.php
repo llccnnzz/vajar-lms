@@ -33,7 +33,7 @@
                 <div class="col-lg-12">
                     <div class="text-center mb-5">
                         <h1 class="display-1 fw-semibold">Opps!</h1>
-                        <h4 class="text-uppercase">Maaf ya, kami sedang maintenance nihh, Cek lagi nanti ya..</h4>
+                        <h4 class="text-uppercase">Kami sedang maintenance, Cek lagi nanti ya..</h4>
                     </div>
                 </div>
             </div>

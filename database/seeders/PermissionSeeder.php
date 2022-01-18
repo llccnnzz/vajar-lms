@@ -35,15 +35,20 @@ class PermissionSeeder extends Seeder
             'read-study-years', 'create-study-years', 'update-study-years', 'delete-study-years',
             # Subject Permission
             'read-subjects', 'create-subjects', 'update-subjects', 'delete-subjects',
+            # Student Classes Permission
+            'read-student-classes', 'create-student-classes', 'update-student-classes', 'delete-student-classes',
             # Setting Permission
             'read-settings', 'update-settings',
+            # Announcement
+            'read-announcements', 'create-announcements', 'update-announcements', 'delete-announcements',
         ]);
 
         $this->insertPermission($webPermission);
     }
 
-    private function insertPermission(Collection $permissions, $guardName = 'web'){
-        Permission::insert($permissions->map(function($permission) use ($guardName){
+    private function insertPermission(Collection $permissions, $guardName = 'web')
+    {
+        Permission::insert($permissions->map(function ($permission) use ($guardName) {
             return [
                 'name' => $permission,
                 'guard_name' => $guardName,

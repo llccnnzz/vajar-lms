@@ -21,4 +21,9 @@ class Subject extends Model
     {
         return $this->belongsTo(Degree::class);
     }
+
+    public function course()
+    {
+        return $this->hasMany(Course::class);
+    }
 }
