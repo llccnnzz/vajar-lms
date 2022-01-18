@@ -14,8 +14,8 @@
         <div class="card-body">
             <div class="mb-4">
                 <div class="text-end">
-                    <button class="btn btn-light add waves-effect waves-light" data-bs-toggle="modal"
-                        data-bs-target="#myModal"><i class="fa fa-file-excel"></i> Cetak Excel</button>
+                    <a href="{{ route('classroom.students.export-excel', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        class="btn btn-light add waves-effect waves-light"><i class="fa fa-file-excel"></i> Cetak Excel</a>
                 </div>
             </div>
             <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"

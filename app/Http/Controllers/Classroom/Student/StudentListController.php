@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Classroom\Student;
 
+use App\Exports\Classroom\StudentExport;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\StudentClass;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
+use Maatwebsite\Excel\Facades\Excel;
 
 class StudentListController extends Controller
 {
@@ -49,5 +51,13 @@ class StudentListController extends Controller
             ->addColumn('hashid', function ($data) {
                 return Hashids::encode($data->id);
             })->make();
+    }
+
+    public function exportExcel(Course $course)
+    {
+        $data = StudentClass::where(['class_group_id' => $course->class_group_id, 'study_year_id' => getStudyYear()->id])
+            ->with(['student', 'classGroup.degree'])
+            ->orderBy('created_at', 'DESC')->get();
+        return Excel::download(new StudentExport($data), 'Daftar Siswa Kelas.xlsx');
     }
 }

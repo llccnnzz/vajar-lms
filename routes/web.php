@@ -188,6 +188,7 @@ Route::middleware('maintenance')->group(function () {
                 Route::prefix('students')->group(function () {
                     Route::get('', [StudentListController::class, 'index'])->name('classroom.students');
                     Route::get('getData', [StudentListController::class, 'getData'])->name('classroom.students.getData');
+                    Route::get('excel', [StudentListController::class, 'exportExcel'])->name('classroom.students.export-excel');
                 });
                 // Student Incident
                 Route::prefix('student-incidents')->group(function () {
