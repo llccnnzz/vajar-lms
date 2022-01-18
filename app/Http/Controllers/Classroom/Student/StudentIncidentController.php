@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Classroom\Student;
 
+use App\Exports\Classroom\StudentIncidentExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StudentIncidentRequest;
 use App\Models\Course;
@@ -10,6 +11,7 @@ use App\Models\StudentIncident;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
+use Maatwebsite\Excel\Facades\Excel;
 use Yajra\DataTables\DataTables;
 
 class StudentIncidentController extends Controller
@@ -118,5 +120,13 @@ class StudentIncidentController extends Controller
                 ]);
             }
         }
+    }
+
+    public function exportExcel(Course $course)
+    {
+        $data = StudentIncident::where(['course_id' => $course->id])
+            ->with('student')
+            ->orderBy('created_at', 'DESC')->get();
+        return Excel::download(new StudentIncidentExport($data), 'Daftar Kejadian Siswa Kelas.xlsx');
     }
 }
