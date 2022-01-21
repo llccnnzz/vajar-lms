@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Classroom\ClassroomController;
+use App\Http\Controllers\Classroom\Setting\ClassroomSettingController;
 use App\Http\Controllers\Classroom\Studen\StudentIncidentController as AppStudentIncidentController;
 use App\Http\Controllers\Classroom\Student\StudentIncidentController;
 use App\Http\Controllers\Classroom\Student\StudentListController;
@@ -221,6 +222,12 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('{studentIncident}/show', [TeachingMaterialController::class, 'show'])->name('classroom.teaching-materials.show');
                     Route::post('{studentIncident}/update', [TeachingMaterialController::class, 'update'])->name('classroom.teaching-materials.update');
                     Route::delete('{studentIncident}/delete', [TeachingMaterialController::class, 'destroy'])->name('classroom.teaching-materials.delete');
+                });
+
+                // Classroom Setting
+                Route::prefix('settings')->group(function () {
+                    Route::get('', [ClassroomSettingController::class, 'index'])->name('classroom.settings');
+                    Route::post('update', [ClassroomSettingController::class, 'update'])->name('classroom.settings.update');
                 });
             });
         });

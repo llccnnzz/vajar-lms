@@ -218,7 +218,8 @@
                 </a>
             </li>
             <li>
-                <a href="#" data-toggle="ajax">
+                <a href="{{ route('classroom.settings', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                    data-toggle="ajax">
                     <i data-feather="settings"></i>
                     <span data-key="t-teacher-settings">Pengaturan Kelas</span>
                 </a>
