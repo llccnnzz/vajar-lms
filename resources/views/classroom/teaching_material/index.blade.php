@@ -20,7 +20,7 @@
             </div>
             <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"
                 style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"
-                data-url="{{ route('classroom.student-incidents.getData', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                data-url="{{ route('classroom.teaching-materials.getData', ['course' => hashId(getClassroomInfo()->id)]) }}"
                 width="100%">
                 <thead class="table-light">
                     <th>No</th>
@@ -35,4 +35,5 @@
             </table>
         </div><!-- end card-body -->
     </div>
+    @include('classroom.teaching_material.partials.form')
 @endsection

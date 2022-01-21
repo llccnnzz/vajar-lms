@@ -49,7 +49,7 @@ class StudentIncidentController extends Controller
     public function store(StudentIncidentRequest $request, Course $course)
     {
         try {
-            $request->merge(['course_id' => $course->id, 'student_id' => $request->student]);
+            $request->merge(['course_id' => $course->id, 'student_id' => Hashids::decode($request->student)[0]]);
             $studentIncident = StudentIncident::create($request->only('course_id', 'student_id', 'incident', 'attitude_item', 'attitude_value', 'follow_up', 'date'));
             return response()->json([
                 'message' => 'Data telah ditambahkan'
@@ -79,7 +79,7 @@ class StudentIncidentController extends Controller
     public function update(Course $course, StudentIncidentRequest $request, StudentIncident $studentIncident)
     {
         try {
-            $request->merge(['course_id' => $course->id, 'student_id' => $request->student]);
+            $request->merge(['course_id' => $course->id, 'student_id' => Hashids::decode($request->student)[0]]);
             $studentIncident->update($request->only('course_id', 'student_id', 'incident', 'attitude_item', 'attitude_value', 'follow_up', 'date'));
             return response()->json([
                 'message' => 'Data telah diupdate'
