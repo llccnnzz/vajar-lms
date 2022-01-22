@@ -46,7 +46,7 @@ initDataTable('#dataTable', [{
 
             if (userPermissions.includes('read-teacher')) {
                 render += `
-                <button class="btn btn-sm btn-warning waves-effect waves-light" title="detail" data-id="${data}"><i class="bx bxs-user-detail"></i></button>
+                <button class="btn btn-sm btn-warning waves-effect detail waves-light" title="detail" data-id="${data}"><i class="bx bxs-user-detail"></i></button>
             `
             }
 
@@ -59,7 +59,8 @@ initDataTable('#dataTable', [{
             return render
         }
     }
-], function () {
+],
+function () {
     $('.edit').on('click', function () {
         resetInvalid();
         var id = $(this).data('id')
@@ -74,8 +75,46 @@ initDataTable('#dataTable', [{
             .then(res => {
                 if (res.status == 200) {
                     $('#myModal').modal('show')
+                    $('#myModal').find('#identity_number').val(res.data.data.identity_number)
                     $('#myModal').find('#name').val(res.data.data.name)
-                    $('#myModal').find('#short_name').val(res.data.data.short_name)
+                    $('#myModal').find('#phone_number').val(res.data.data.phone_number)
+                    $('#myModal').find('#email').val(res.data.data.email)
+                    $('#myModal').find('#birthplace').val(res.data.data.birthplace)
+                    $('#myModal').find('#address').val(res.data.data.address)
+                    $('#myModal').find('#last_education').val(res.data.data.last_education)
+
+                } else {
+                    showToast('success', res.response.message)
+                }
+            }).catch(function (error) {
+                console.log(error)
+            })
+    })
+},
+
+function () {
+    $('.detail').on('click', function () {
+        resetInvalid();
+        var id = $(this).data('id')
+        $('#myModal .modal-title').html('Detail Guru');
+        $('#myModal form').attr('action', `${window.location.href}/${id}/detail`);
+        //fetches data from the server
+        fetch(`${window.location.href}/${id}/show`)
+            .then(fetchRes => fetchRes.json().then(data => ({
+                data: data,
+                status: fetchRes.status
+            })))
+            .then(res => {
+                if (res.status == 200) {
+                    $('#myModal').modal('show')
+                    $('#myModal').find('#identity_number').val(res.data.data.identity_number)
+                    $('#myModal').find('#name').val(res.data.data.name)
+                    $('#myModal').find('#phone_number').val(res.data.data.phone_number)
+                    $('#myModal').find('#email').val(res.data.data.email)
+                    $('#myModal').find('#birthplace').val(res.data.data.birthplace)
+                    $('#myModal').find('#address').val(res.data.data.address)
+                    $('#myModal').find('#last_education').val(res.data.data.last_education)
+
                 } else {
                     showToast('success', res.response.message)
                 }
@@ -84,6 +123,7 @@ initDataTable('#dataTable', [{
             })
     })
 });
+
 
 function updateStatus(id) {
     var url = `${window.location.href}/${id}/updateStatus`
