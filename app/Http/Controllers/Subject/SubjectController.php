@@ -55,7 +55,7 @@ class SubjectController extends Controller
     public function store(SubjectRequest $request)
     {
         try {
-            $request->merge(['degree_id' => $request->degree == 'all' ? null : $request->degree, 'major_id' => $request->major == 'all' ? null : $request->major]);
+            $request->merge(['degree_id' => $request->degree == 'all' ? null : Hashids::decode($request->degree)[0], 'major_id' => $request->major == 'all' ? null : Hashids::decode($request->major)[0]]);
             $subject = Subject::create($request->only('major_id', 'degree_id', 'code', 'name', 'grade'));
             return response()->json([
                 'message' => 'Data telah ditambahkan'
@@ -107,7 +107,7 @@ class SubjectController extends Controller
     public function update(SubjectRequest $request, Subject $subject)
     {
         try {
-            $request->merge(['degree_id' => $request->degree == 'all' ? null : $request->degree, 'major_id' => $request->major == 'all' ? null : $request->major]);
+            $request->merge(['degree_id' => $request->degree == 'all' ? null : Hashids::decode($request->degree)[0], 'major_id' => $request->major == 'all' ? null : Hashids::decode($request->major)[0]]);
             $subject->update($request->only('major_id', 'degree_id', 'code', 'name', 'grade'));
             return response()->json([
                 'message' => 'Data telah diupdate'

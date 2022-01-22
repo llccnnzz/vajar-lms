@@ -23,7 +23,7 @@ class CreateCoursesTable extends Migration
             $table->integer('semester');
             $table->integer('number_of_meetings')->default(0);
             $table->tinyText('description')->nullable();
-            $table->enum('status', ['not_active', 'open', 'close']);
+            $table->enum('status', ['open', 'close']);
             $table->timestamps();
             $table->foreign('class_group_id')->references('id')->on('class_groups')->onUpdate('cascade')->onDelete('restrict');
             $table->foreign('teacher_id')->references('id')->on('teachers')->onUpdate('cascade')->onDelete('restrict');

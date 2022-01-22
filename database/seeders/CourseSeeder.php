@@ -46,7 +46,7 @@ class CourseSeeder extends Seeder
                 'semester' => 1,
                 'number_of_meetings' => 16,
                 'description' => 'Kelas Matematika Kelas 10 RPL-A',
-                'status' => 'not_active',
+                'status' => 'close',
                 'created_at' => Carbon::now(),
             ],
             [
@@ -79,7 +79,7 @@ class CourseSeeder extends Seeder
                 'semester' => 1,
                 'number_of_meetings' => 16,
                 'description' => 'Kelas Pendidikan Agama Kelas 10 TKJ-A',
-                'status' => 'not_active',
+                'status' => 'close',
                 'created_at' => Carbon::now(),
             ],
         ]);

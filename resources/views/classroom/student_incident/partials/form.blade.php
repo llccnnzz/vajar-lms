@@ -20,7 +20,7 @@
                             <select name="student" id="student" class="form-control">
                                 <option value="">Pilih Siswa</option>
                                 @foreach ($students as $item)
-                                    <option value="{{ $item->student->id }}">{{ $item->student->name }}
+                                    <option value="{{ hashId($item->student->id) }}">{{ $item->student->name }}
                                     </option>
                                 @endforeach
                             </select>

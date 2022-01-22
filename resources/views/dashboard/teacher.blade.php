@@ -279,17 +279,12 @@
                                                             <i class="bx bx-home"></i>
                                                             Masuk Kelas
                                                         </a>
-                                                    @elseif ($item->status == 'not_active')
+                                                    @elseif ($item->status == 'close')
                                                         <button
                                                             class="btn btn-success waves-effect wafes-primary mx-1 w-100 open-class"
                                                             type="button" data-id="{{ hashId($item->id) }}"><i
                                                                 class="bx bx-lock-open"></i> Buka
                                                             Kelas</button>
-                                                    @else
-                                                        <button
-                                                            class="btn btn-danger waves-effect wafes-primary mx-1 w-100"
-                                                            type="button"><i class="bx bx-play"></i> Kelas
-                                                            Ditutup</button>
                                                     @endif
                                                 </div>
                                             </div>
