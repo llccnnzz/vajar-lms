@@ -31,7 +31,10 @@
                                     @csrf
                                     <div class="mb-3">
                                         <label class="form-label">Email</label>
-                                        <input name="email" type="text" class="form-control" id="email" placeholder="Enter email">
+                                        <input name="email" type="text" class="form-control @error('email') is-invalid @enderror" id="email" placeholder="Enter email">
+                                        @error('email')
+                                            <small class="invalid-feedback">{{ $message }}</small>
+                                        @enderror
                                     </div>
                                     <div class="mb-3 mt-4">
                                         <button class="btn btn-primary w-100 waves-effect waves-light" type="submit">Reset</button>

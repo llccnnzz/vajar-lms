@@ -24,11 +24,17 @@
                                     @csrf
                                     <div class="mb-3">
                                         <label class="form-label">New Password</label>
-                                        <input name="password" type="password" class="form-control" id="password" placeholder="Enter password">
+                                        <input name="password" type="password" class="form-control @error('password') is-invalid @enderror" id="password" placeholder="Enter password">
+                                        @error('password')
+                                            <small class="invalid-feedback">{{ $message }}</small>
+                                        @enderror
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label">New Password Confirmation</label>
-                                        <input name="password_confirmation" type="password" class="form-control" id="password-confirmation" placeholder="Enter password confirmatin">
+                                        <input name="password_confirmation" type="password" class="form-control @error('password_confirmation') is-invalid @enderror" id="password-confirmation" placeholder="Enter password confirmatin">
+                                        @error('password_confirmation')
+                                            <small class="invalid-feedback">{{ $message }}</small>
+                                        @enderror
                                     </div>
                                     <div class="mb-3 mt-4">
                                         <button type="submit" class="btn btn-primary w-100 waves-effect waves-light" type="submit">Update Password</button>

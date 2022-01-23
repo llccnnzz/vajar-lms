@@ -21,9 +21,7 @@ class ResetPasswordController extends Controller
         $token = PasswordReset::where('token', $token)->first();
 
         if (!$token) {
-            return redirect()->route('auth', [
-                'error' => 'Invalid Token !'
-            ]);
+            return redirect('/')->with('error', 'Invalid Token !');
         }
 
         return view('auth.reset-password', [
@@ -34,9 +32,7 @@ class ResetPasswordController extends Controller
     public function resetPassword(ResetPasswordRequest $request)
     {
 
-        $token = PasswordReset::where($request->token)->first();
-
-        return dd($token);
+        $token = PasswordReset::where('token', $request->token)->first();
 
         if ($token) {
 
@@ -45,9 +41,11 @@ class ResetPasswordController extends Controller
             $user->password = Hash::make($request->password);
             $user->save();
 
+            $token->delete();
+
             return redirect()->route('auth')->with('success', 'Berhasil me-reset password, silahkan login menggunakan credentials baru anda');
         } else {
-            return redirect()->back('error', 'Invalid token');
+            return redirect()->route('/')->with('error', 'Invalid Token !');
         }
     }
 }

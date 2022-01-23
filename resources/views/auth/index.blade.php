@@ -20,6 +20,16 @@
                                         <h5 class="mb-0">Welcome Back !</h5>
                                         <p class="text-muted mt-2">Sign in to continue to App.</p>
                                     </div>
+                                    @if(session('success'))
+                                        <div class="alert alert-success text-center my-4" role="alert">
+                                            {{ session('success') }}
+                                        </div>
+                                    @endif
+                                    @if(session('error'))
+                                        <div class="alert alert-danger text-center my-4" role="alert">
+                                            {{ session('error') }}
+                                        </div>
+                                    @endif
                                     <form class="mt-4 pt-2" action="{{ route('auth.check') }}" method="post"
                                         data-request="ajax" data-success-callback="{{ route('dashboard') }}"
                                         data-redirect="true">

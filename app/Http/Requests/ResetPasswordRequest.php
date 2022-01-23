@@ -24,8 +24,8 @@ class ResetPasswordRequest extends FormRequest
     public function rules()
     {
         return [
-            'email' => 'required|email',
-            'confirmation_main' => 'required|same:email'
+            'password' => 'required',
+            'password_confirmation' => 'required|same:password',
         ];
     }
 }
