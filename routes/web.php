@@ -41,12 +41,15 @@ Route::get('/', [AuthController::class, 'index'])->name('auth')->middleware('gue
 
 Route::prefix('auth')->group(function () {
 
-    Route::post('check', [AuthController::class, 'login'])->name('auth.check')->middleware('guest');
     Route::get('logout', [AuthController::class, 'logout'])->name('auth.logout');
-    Route::get('forgot-password', [ForgotPasswordController::class, 'index'])->name('auth.forgot-password');
-    Route::post('forgot-password', [ForgotPasswordController::class, 'sendVerificationMail']);
-    Route::get('reset-password/{token}', [ResetPasswordController::class, 'index'])->name('reset-password.index');
-    Route::post('reset-password/{token}', [ResetPasswordController::class, 'resetPassword']);
+
+    Route::middleware('guest')->group(function() {
+        Route::post('check', [AuthController::class, 'login'])->name('auth.check')->middleware('guest');
+        Route::get('forgot-password', [ForgotPasswordController::class, 'index'])->name('auth.forgot-password');
+        Route::post('forgot-password', [ForgotPasswordController::class, 'sendVerificationMail']);
+        Route::get('reset-password/{token}', [ResetPasswordController::class, 'index'])->name('reset-password.index');
+        Route::post('reset-password/{token}', [ResetPasswordController::class, 'resetPassword']);
+    });
 
     // Route::prefix('forgot-password')->middleware('guest')->group(function () {
     //     Route::get('', [ForgotPasswordController::class, 'index'])->name('forgot-password.index');
