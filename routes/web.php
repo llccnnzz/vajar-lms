@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Classroom\ClassroomController;
 use App\Http\Controllers\Dashboard\AdminDashboardController;
@@ -35,6 +37,10 @@ Route::prefix('auth')->group(function () {
 
     Route::post('check', [AuthController::class, 'login'])->name('auth.check')->middleware('guest');
     Route::get('logout', [AuthController::class, 'logout'])->name('auth.logout');
+    Route::get('forgot-password', [ForgotPasswordController::class, 'index'])->name('auth.forgot-password');
+    Route::post('forgot-password', [ForgotPasswordController::class, 'sendVerificationMail']);
+    Route::get('reset-password/{token}', [ResetPasswordController::class, 'index'])->name('reset-password.index');
+    Route::post('reset-password/{token}', [ResetPasswordController::class, 'resetPassword']);
 
     // Route::prefix('forgot-password')->middleware('guest')->group(function () {
     //     Route::get('', [ForgotPasswordController::class, 'index'])->name('forgot-password.index');
@@ -46,6 +52,7 @@ Route::prefix('auth')->group(function () {
     //     Route::post('{token}', [ResetPasswordController::class, 'resetPassword']);
     // });
 });
+
 Route::middleware('maintenance')->group(function () {
     // Dashboard
     Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
@@ -57,7 +64,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
         });
 
-        // Users 
+        // Users
         Route::prefix('users')->middleware('can:read-users')->group(function () {
             Route::get('', [UserController::class, 'index'])->name('users');
             Route::get('getData', [UserController::class, 'getData'])->name('users.getData');

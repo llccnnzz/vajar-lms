@@ -35,8 +35,7 @@
                                                 </div>
                                                 <div class="flex-shrink-0">
                                                     <div class="">
-                                                        <a href="#" class="text-muted">Forgot
-                                                            password?</a>
+                                                        <a href="{{ route('auth.forgot-password') }}" class="text-muted">Forgot password?</a>
                                                     </div>
                                                 </div>
                                             </div>
