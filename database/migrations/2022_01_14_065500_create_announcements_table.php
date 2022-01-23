@@ -15,6 +15,13 @@ class CreateAnnouncementsTable extends Migration
     {
         Schema::create('announcements', function (Blueprint $table) {
             $table->id();
+            $table->string('title');
+            $table->string('content');
+            $table->enum('recipient', ['all', 'students', 'teachers']);
+            $table->string('link')->nullable();
+            $table->timestamp('start_time')->nullable();
+            $table->timestamp('end_time')->nullable();
+            $table->boolean('status')->default(false);
             $table->timestamps();
         });
     }

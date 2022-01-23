@@ -6,9 +6,9 @@
         <li>
             @role('Guru')
                 @if (session()->get('course'))
-                    <a href="{{ route('teachers.dashboard') }}" data-toggle="ajax">
+                    <a href="{{ route('classroom.home', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
                         <i data-feather="home"></i>
-                        <span data-key="t-dashboard">Kelas</span>
+                        <span data-key="t-dashboard">Home</span>
                     </a>
                 @else
                     <a href="{{ route('teachers.dashboard') }}" data-toggle="ajax">
@@ -113,12 +113,14 @@
                 <li><a href="#" data-toggle="ajax">Nilai Semester Siswa</a></li>
             </ul>
         </li>
-        <li>
-            <a href="#" data-toggle="ajax">
-                <i data-feather="volume-2"></i>
-                <span data-key="t-announcement">Pengumuman</span>
-            </a>
-        </li>
+        @can('read-announcements')
+            <li>
+                <a href="{{ route('announcements') }}" data-toggle="ajax">
+                    <i data-feather="volume-2"></i>
+                    <span data-key="t-announcement">Pengumuman</span>
+                </a>
+            </li>
+        @endcan
         @canany(['read-users', 'read-roles'])
             <li>
                 <a href="javascript: void(0)" class="has-arrow">
@@ -178,19 +180,22 @@
                 </a>
             </li>
             <li>
-                <a href="#" data-toggle="ajax">
+                <a href="{{ route('classroom.student-incidents', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                    data-toggle="ajax">
                     <i data-feather="alert-triangle"></i>
                     <span data-key="t-teacher-student-incident">Kejadian Siswa</span>
                 </a>
             </li>
             <li>
-                <a href="#" data-toggle="ajax">
+                <a href="{{ route('classroom.teaching-materials', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                    data-toggle="ajax">
                     <i data-feather="book-open"></i>
                     <span data-key="t-teacher-materials">Materi / Bahan Ajar</span>
                 </a>
             </li>
             <li>
-                <a href="#" data-toggle="ajax">
+                <a href="{{ route('classroom.students', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                    data-toggle="ajax">
                     <i data-feather="users"></i>
                     <span data-key="t-teacher-student-lists">Daftar Siswa Kelas</span>
                 </a>
@@ -213,7 +218,8 @@
                 </a>
             </li>
             <li>
-                <a href="#" data-toggle="ajax">
+                <a href="{{ route('classroom.settings', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                    data-toggle="ajax">
                     <i data-feather="settings"></i>
                     <span data-key="t-teacher-settings">Pengaturan Kelas</span>
                 </a>

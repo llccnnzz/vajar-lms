@@ -21,4 +21,9 @@ class Student extends Model
     {
         return $this->belongsTo(Major::class);
     }
+
+    public function studentIncident()
+    {
+        return $this->hasMany(StudentIncident::class);
+    }
 }

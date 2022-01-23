@@ -76,4 +76,29 @@ class DetailStudentClassController extends Controller
             }
         }
     }
+
+    public function multipleDelete(Request $request)
+    {
+        try {
+            $id = [];
+            foreach ($request->hashid as $hashid) {
+                array_push($id, Hashids::decode($hashid));
+            }
+            StudentClass::destroy($id);
+            return response()->json([
+                'message' => 'Data telah dihapus'
+            ]);
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data tidak dapat dihapus karena sudah digunakan'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTrace()
+                ]);
+            }
+        }
+    }
 }

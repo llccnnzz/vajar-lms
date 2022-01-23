@@ -193,4 +193,34 @@ class StudyYearController extends Controller
             ]);
         }
     }
+    public function multipleDelete(Request $request)
+    {
+        try {
+            $id = [];
+            foreach ($request->hashid as $hashid) {
+                $studyYearCheck = StudyYear::where('id', Hashids::decode($hashid)[0])->first();
+                if ($studyYearCheck->status == true) {
+                    return response()->json([
+                        'message' => 'Tahun ajaran yang aktif tidak bisa dihapus'
+                    ], 500);
+                }
+                array_push($id, Hashids::decode($hashid));
+            }
+            StudyYear::destroy($id);
+            return response()->json([
+                'message' => 'Data telah dihapus'
+            ]);
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data tidak dapat dihapus karena sudah digunakan'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTrace()
+                ]);
+            }
+        }
+    }
 }

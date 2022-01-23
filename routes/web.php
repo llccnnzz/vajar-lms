@@ -1,11 +1,17 @@
 <?php
 
+use App\Http\Controllers\Announcement\AnnouncementController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Classroom\ClassroomController;
+use App\Http\Controllers\Classroom\Setting\ClassroomSettingController;
+use App\Http\Controllers\Classroom\Studen\StudentIncidentController as AppStudentIncidentController;
+use App\Http\Controllers\Classroom\Student\StudentIncidentController;
+use App\Http\Controllers\Classroom\Student\StudentListController;
+use App\Http\Controllers\Classroom\TeachingMaterial\TeachingMaterialController;
 use App\Http\Controllers\Dashboard\AdminDashboardController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\StudentDashboardController;
@@ -58,7 +64,7 @@ Route::middleware('maintenance')->group(function () {
     Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
         Route::get('', [DashboardController::class, 'checkRoute'])->name('dashboard');
     });
-    Route::prefix('administrator')->middleware('auth')->group(function () {
+    Route::prefix('administrator')->middleware(['auth', 'role:Administrator|Developer'])->group(function () {
         // Dashboard
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
             Route::get('', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
@@ -73,7 +79,10 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{user}/edit', [UserController::class, 'edit'])->middleware('can:update-users')->name('users.edit');
             Route::post('{user}/update', [UserController::class, 'update'])->middleware('can:update-users')->name('users.update');
             Route::delete('{user}/delete', [UserController::class, 'destroy'])->middleware('can:delete-users')->name('users.delete');
+            Route::post('multipleDelete', [UserController::class, 'multipleDelete'])->middleware('can:delete-users')->name('users.bulk-delete');
             Route::get('{user}/updateStatus', [UserController::class, 'updateStatus'])->middleware('can:update-users')->name('users.updateStatus');
+            Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->middleware('can:update-users')->name('users.update-password');
+            Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->middleware('can:update-users')->name('users.postUpdatePassword');
         });
 
         // Roles
@@ -92,6 +101,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{major}/show', [MajorController::class, 'show'])->middleware('can:update-majors')->name('majors.edit');
             Route::post('{major}/update', [MajorController::class, 'update'])->middleware('can:update-majors')->name('majors.update');
             Route::delete('{major}/delete', [MajorController::class, 'destroy'])->middleware('can:delete-majors')->name('majors.delete');
+            Route::post('multipleDelete', [MajorController::class, 'multipleDelete'])->middleware('can:delete-majors')->name('majors.bulk-delete');
             Route::get('{major}/updateStatus', [MajorController::class, 'updateStatus'])->middleware('can:update-majors')->name('majors.updateStatus');
         });
         // Class groups
@@ -101,6 +111,7 @@ Route::middleware('maintenance')->group(function () {
             Route::post('store', [ClassGroupController::class, 'store'])->middleware('can:create-class-groups')->name('class-groups.store');
             Route::get('{classGroup}/show', [ClassGroupController::class, 'show'])->middleware('can:update-class-groups')->name('class-groups.edit');
             Route::post('{classGroup}/update', [ClassGroupController::class, 'update'])->middleware('can:update-class-groups')->name('class-groups.update');
+            Route::post('multipleDelete', [ClassGroupController::class, 'multipleDelete'])->middleware('can:delete-class-groups')->name('class-groups.bulk-delete');
             Route::delete('{classGroup}/delete', [ClassGroupController::class, 'destroy'])->middleware('can:delete-class-groups')->name('class-groups.delete');
             Route::get('{classGroup}/updateStatus', [ClassGroupController::class, 'updateStatus'])->middleware('can:update-class-groups')->name('class-groups.updateStatus');
         });
@@ -111,6 +122,7 @@ Route::middleware('maintenance')->group(function () {
             Route::post('store', [StudyYearController::class, 'store'])->middleware('can:create-study-years')->name('study-years.store');
             Route::get('{studyYear}/show', [StudyYearController::class, 'show'])->middleware('can:update-study-years')->name('study-years.edit');
             Route::post('{studyYear}/update', [StudyYearController::class, 'update'])->middleware('can:update-study-years')->name('study-years.update');
+            Route::post('multipleDelete', [StudyYearController::class, 'multipleDelete'])->middleware('can:delete-study-years')->name('study-years.bulk-delete');
             Route::delete('{studyYear}/delete', [StudyYearController::class, 'destroy'])->middleware('can:delete-study-years')->name('study-years.delete');
             Route::get('{studyYear}/updateSemester', [StudyYearController::class, 'updateSemester'])->middleware('can:update-study-years')->name('study-years.updateSemester');
             Route::get('{studyYear}/updateStatus', [StudyYearController::class, 'updateStatus'])->middleware('can:update-study-years')->name('study-years.updateStatus');
@@ -122,8 +134,20 @@ Route::middleware('maintenance')->group(function () {
             Route::post('store', [SubjectController::class, 'store'])->middleware('can:create-subjects')->name('subjects.store');
             Route::get('{subject}/show', [SubjectController::class, 'show'])->middleware('can:update-subjects')->name('subjects.edit');
             Route::post('{subject}/update', [SubjectController::class, 'update'])->middleware('can:update-subjects')->name('subjects.update');
+            Route::post('multipleDelete', [SubjectController::class, 'multipleDelete'])->middleware('can:delete-subjects')->name('subjects.bulk-delete');
             Route::delete('{subject}/delete', [SubjectController::class, 'destroy'])->middleware('can:delete-subjects')->name('subjects.delete');
             Route::get('{subject}/updateStatus', [SubjectController::class, 'updateStatus'])->middleware('can:update-subjects')->name('subjects.updateStatus');
+        });
+        // Announcement
+        Route::prefix('announcements')->middleware('can:read-announcements')->group(function () {
+            Route::get('', [AnnouncementController::class, 'index'])->name('announcements');
+            Route::get('getData', [AnnouncementController::class, 'getData'])->name('announcements.getData');
+            Route::post('store', [AnnouncementController::class, 'store'])->middleware('can:create-announcements')->name('announcements.store');
+            Route::get('{announcement}/show', [AnnouncementController::class, 'show'])->middleware('can:update-announcements')->name('announcements.edit');
+            Route::post('{announcement}/update', [AnnouncementController::class, 'update'])->middleware('can:update-announcements')->name('announcements.update');
+            Route::post('multipleDelete', [AnnouncementController::class, 'multipleDelete'])->middleware('can:delete-announcements')->name('announcements.bulk-delete');
+            Route::delete('{announcement}/delete', [AnnouncementController::class, 'destroy'])->middleware('can:delete-announcements')->name('announcements.delete');
+            Route::get('{announcement}/updateStatus', [AnnouncementController::class, 'updateStatus'])->middleware('can:update-announcements')->name('announcements.updateStatus');
         });
         // Student Class
         Route::prefix('student-classes')->middleware('can:read-student-classes')->group(function () {
@@ -140,6 +164,7 @@ Route::middleware('maintenance')->group(function () {
                 Route::get('', [DetailStudentClassController::class, 'index'])->middleware('can:create-student-classes')->name('student-classes.students');
                 Route::get('getData', [DetailStudentClassController::class, 'getData'])->name('student-classes.students.getData');
                 Route::get('getStudents', [DetailStudentClassController::class, 'getStudents'])->name('student-classes.students.getStudents');
+                Route::post('multipleDelete', [DetailStudentClassController::class, 'multipleDelete'])->middleware('can:delete-student-classes')->name('student-classes.bulk-delete');
                 Route::delete('{studentClass}/delete', [DetailStudentClassController::class, 'destroy'])->middleware('can:delete-student-classes')->name('student-classes.students.delete');
             });
         });
@@ -150,7 +175,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('getData', [TeacherController::class, 'getData'])->name('teacher.getData');
             Route::post('store', [TeacherController::class, 'store'])->middleware('can:create-teacher')->name('teacher.store');
             Route::get('{teacher}/show', [TeacherController::class, 'show'])->middleware('can:update-teacher')->name('teacher.edit');
-            Route::get('{teacher}/detail', [TeacherController::class, 'show'])->middleware('can:read-teacher')->name('teacher.detail');
+            Route::get('{teacher}/detail', [TeacherController::class, 'detail'])->middleware('can:read-teacher')->name('teacher.detail');
             Route::post('{teacher}/update', [TeacherController::class, 'update'])->middleware('can:update-teacher')->name('teacher.update');
             Route::delete('{teacher}/delete', [TeacherController::class, 'destroy'])->middleware('can:delete-teacher')->name('teacher.delete');
             Route::get('{teacher}/updateStatus', [TeacherController::class, 'updateStatus'])->middleware('can:update-teacher')->name('teacher.updateStatus');
@@ -164,7 +189,7 @@ Route::middleware('maintenance')->group(function () {
         });
     });
 
-    Route::prefix('teacher')->middleware('auth')->group(function () {
+    Route::prefix('teacher')->middleware(['auth', 'role:Guru'])->group(function () {
         Route::middleware('teacher')->group(function () {
             Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
                 Route::get('', [TeacherDashboardController::class, 'index'])->name('teachers.dashboard');
@@ -173,11 +198,48 @@ Route::middleware('maintenance')->group(function () {
         });
         Route::get('{course}', [ClassroomController::class, 'signinClassroom'])->name('classroom.signin');
         Route::get('', [ClassroomController::class, 'signoutClassroom'])->name('classroom.signout');
+
+        // Classroom
         Route::prefix('classroom')->middleware('classroom.auth')->group(function () {
-            Route::get('{course}/home', [ClassroomController::class, 'index'])->name('classroom.home');
+            Route::prefix('{course}')->group(function () {
+                // Home
+                Route::get('home', [ClassroomController::class, 'index'])->name('classroom.home');
+                // Student List
+                Route::prefix('students')->group(function () {
+                    Route::get('', [StudentListController::class, 'index'])->name('classroom.students');
+                    Route::get('getData', [StudentListController::class, 'getData'])->name('classroom.students.getData');
+                    Route::get('excel', [StudentListController::class, 'exportExcel'])->name('classroom.students.export-excel');
+                });
+                // Student Incident
+                Route::prefix('student-incidents')->group(function () {
+                    Route::get('', [StudentIncidentController::class, 'index'])->name('classroom.student-incidents');
+                    Route::get('getData', [StudentIncidentController::class, 'getData'])->name('classroom.student-incidents.getData');
+                    Route::post('', [StudentIncidentController::class, 'store'])->name('classroom.student-incidents.store');
+                    Route::get('{studentIncident}/show', [StudentIncidentController::class, 'show'])->name('classroom.student-incidents.show');
+                    Route::post('{studentIncident}/update', [StudentIncidentController::class, 'update'])->name('classroom.student-incidents.update');
+                    Route::delete('{studentIncident}/delete', [StudentIncidentController::class, 'destroy'])->name('classroom.student-incidents.delete');
+                    Route::get('excel', [StudentIncidentController::class, 'exportExcel'])->name('classroom.student-incidents.export-excel');
+                });
+                // Teaching Material
+                Route::prefix('teaching-materials')->group(function () {
+                    Route::get('', [TeachingMaterialController::class, 'index'])->name('classroom.teaching-materials');
+                    Route::get('getData', [TeachingMaterialController::class, 'getData'])->name('classroom.teaching-materials.getData');
+                    Route::post('', [TeachingMaterialController::class, 'store'])->name('classroom.teaching-materials.store');
+                    Route::get('{studentIncident}/show', [TeachingMaterialController::class, 'show'])->name('classroom.teaching-materials.show');
+                    Route::post('{studentIncident}/update', [TeachingMaterialController::class, 'update'])->name('classroom.teaching-materials.update');
+                    Route::delete('{studentIncident}/delete', [TeachingMaterialController::class, 'destroy'])->name('classroom.teaching-materials.delete');
+                });
+
+                // Classroom Setting
+                Route::prefix('settings')->group(function () {
+                    Route::get('', [ClassroomSettingController::class, 'index'])->name('classroom.settings');
+                    Route::post('update', [ClassroomSettingController::class, 'update'])->name('classroom.settings.update');
+                });
+            });
         });
     });
-    Route::prefix('student')->middleware('auth')->group(function () {
+
+    Route::prefix('student')->middleware(['auth', 'role:Siswa'])->group(function () {
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
             Route::get('', [StudentDashboardController::class, 'index'])->name('students.dashboard');
         });
