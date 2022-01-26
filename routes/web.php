@@ -25,6 +25,7 @@ use App\Http\Controllers\StudyYear\StudyYearController;
 use App\Http\Controllers\Subject\SubjectController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Teacher\TeacherController;
+use App\Http\Controllers\Student\StudentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -183,6 +184,19 @@ Route::middleware('maintenance')->group(function () {
             Route::delete('{teacher}/delete', [TeacherController::class, 'destroy'])->middleware('can:delete-teacher')->name('teacher.delete');
             Route::get('{teacher}/updateStatus', [TeacherController::class, 'updateStatus'])->middleware('can:update-teacher')->name('teacher.updateStatus');
         });
+
+        //   Student
+        Route::prefix('student')->middleware('can:read-student')->group(function () {
+            Route::get('', [StudentController::class, 'index'])->name('student');
+            Route::get('getData', [StudentController::class, 'getData'])->name('student.getData');
+            Route::post('store', [StudentController::class, 'store'])->middleware('can:create-student')->name('student.store');
+            Route::get('{student}/show', [StudentController::class, 'show'])->middleware('can:update-student')->name('student.edit');
+            Route::get('{student}/detail', [StudentController::class, 'detail'])->middleware('can:read-student')->name('student.detail');
+            Route::post('{student}/update', [StudentController::class, 'update'])->middleware('can:update-student')->name('student.update');
+            Route::delete('{student}/delete', [StudentController::class, 'destroy'])->middleware('can:delete-student')->name('student.delete');
+            Route::get('{student}/updateStatus', [StudentController::class, 'updateStatus'])->middleware('can:update-student')->name('student.updateStatus');
+        });
+
         // Settings
         Route::prefix('settings')->middleware('can:read-settings')->group(function () {
             Route::get('', [SettingController::class, 'index'])->name('settings');
