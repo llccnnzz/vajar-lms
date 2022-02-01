@@ -7,8 +7,10 @@ use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
 use Vinkla\Hashids\Facades\Hashids;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TeacherRequest;
+use App\Models\User;
 use Illuminate\Database\QueryException;
-
+use Illuminate\Support\Facades\Hash;
 
 class TeacherController extends Controller
 {
@@ -35,7 +37,39 @@ class TeacherController extends Controller
     public function store(TeacherRequest $request)
     {
         try {
-            $major = Teacher::create($request->only('name', 'short_name'));
+            $data['pictureName'] = $request->file('picture')->getClientOriginalName();
+            $data['picturePath'] = $request->file('picture')->store('public/assets/images/teacher');
+
+            $data['setTeacher'] = array(
+                'identity_number'   => $request->identity_number,
+                'name'              => $request->name,
+                'gender'            => $request->gender,
+                'phone_number'      => $request->phone_number,
+                'email'             => $request->email,
+                'birthplace'        => $request->birthplace,
+                'birthdate'         => $request->birthdate,
+                'address'           => $request->address,
+                'year_of_entry'     => $request->year_of_entry,
+                'last_education'    => $request->last_education,
+                'status'            => $request->status,
+                'picture'           => $data['pictureName'],
+            );
+
+            $major = Teacher::create($data['setTeacher']);
+            
+            $data['setUsername'] = explode(' ', $request->name);
+            $data['setUser'] = array(
+                'userable_type' => 'App\Models\Teacher',
+                'userable_id'   => $major->id,
+                'picture'       => $data['pictureName'],
+                'name'          => $request->name,
+                'email'         => $request->email,
+                'username'      => $data['setUsername'][0],
+                'password'      => Hash::make('password'),
+                'is_active'     => $request->status,
+            );
+            User::create($data['setUser']);
+
             return response()->json([
                 'message' => 'Data telah ditambahkan'
             ]);
