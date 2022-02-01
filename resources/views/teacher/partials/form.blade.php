@@ -8,7 +8,10 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <form action="{{ $action }}" method="post" data-request="ajax"
-                    data-success-callback="{{ route('teacher') }}" class="dropzone">
+                    data-success-callback="{{ route('teacher') }}" class="dropzone"
+                    enctype="multipart/form-data" >
+                    @csrf
+                    <input type="hidden" name="status" value="1">
                     <div class="modal-body">
                         <div class="alert alert-info alert-border-left alert-dismissible fade show mb-3" role="alert">
                             <i class="mdi mdi-alert-circle-outline align-middle me-3"></i><strong>Info</strong>: Guru
@@ -26,25 +29,25 @@
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Jenis Kelamin <span class="text-danger">*</span></label>
-                            <select class="form-select" id="gender" type="text" name="name">
+                            <select class="form-select" id="gender" type="text" name="gender">
                                 <option>Pilih..</option>
-                                <option>Laki-Laki</option>
-                                <option>Perempuan</option>
+                                <option value="male">Laki-Laki</option>
+                                <option value="female">Perempuan</option>
                             </select>
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Nomor Telepon <span class="text-danger">*</span></label>
-                            <input type="text" name="phone_number" id="phone_number" class="form-control" placeholder="Nama Guru"
+                            <input type="text" name="phone_number" id="phone_number" class="form-control" placeholder="Nomor Telephone Guru"
                                 autocomplete="off">
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Email <span class="text-danger">*</span></label>
-                            <input type="text" name="email" id="email" class="form-control" placeholder="Nama Guru"
+                            <input type="text" name="email" id="email" class="form-control" placeholder="Email Guru"
                                 autocomplete="off">
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Tempat Lahir <span class="text-danger">*</span></label>
-                            <input type="text" name="bithplace" id="bithplace" class="form-control" placeholder="Nama Guru"
+                            <input type="text" name="birthplace" id="birthplace" class="form-control" placeholder="Tempat Lahir Guru"
                                 autocomplete="off">
                         </div>
                         <div class="form-group mb-3">
@@ -53,18 +56,18 @@
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Alamat <span class="text-danger">*</span></label>
-                            <input type="text" name="address" id="address" class="form-control" placeholder="Nama Guru"
+                            <input type="text" name="address" id="address" class="form-control" placeholder="Alamat Guru"
                                 autocomplete="off">
                         </div>
 
                         <div class="form-group mb-3">
                             <label for="">Tahun Masuk <span class="text-danger">*</span></label>
-                            <input type="text" name="year_of_entry" id="year_of_entry" class="form-control" placeholder="Nama Guru"
+                            <input type="text" name="year_of_entry" id="year_of_entry" class="form-control" placeholder="Tahun Masuk Guru"
                                 autocomplete="off">
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Pendidikan Terakhir <span class="text-danger">*</span></label>
-                            <input type="text" name="last_education" id="last_education" class="form-control" placeholder="Nama Guru"
+                            <input type="text" name="last_education" id="last_education" class="form-control" placeholder="Pendidikan Terakhir Guru"
                                 autocomplete="off">
                         </div>
                         <div class="form-group mb-3">
