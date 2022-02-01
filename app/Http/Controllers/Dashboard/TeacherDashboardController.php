@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Models\Announcement;
 use App\Models\Course;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class TeacherDashboardController extends Controller
@@ -13,10 +15,25 @@ class TeacherDashboardController extends Controller
         $data = [
             'title' => 'Dashboard',
             'courses' => $this->getCourse(),
-            'mods' => 'teacher_dashboard'
+            'mods' => 'teacher_dashboard',
+            'announcements' => $this->getAnnouncements(),
         ];
 
         return view($this->defaultLayout('dashboard.index'), $data);
+    }
+
+    protected function getAnnouncements()
+    {
+        $announcement = Announcement::where('recipient', 'all')
+            ->orWhere('recipient', 'teachers')
+            ->where('status', true)
+            ->orderBy('created_at', 'DESC')
+            ->get()->filter(function ($item) {
+                if (Carbon::now()->between($item->start_time, $item->end_time)) {
+                    return $item;
+                }
+            });
+        return $announcement;
     }
 
     protected function getCourse()

@@ -25,7 +25,7 @@ initDataTable('#dataTable', [{
         name: 'recipient',
         data: 'recipient',
         mRender: function (data, type, row) {
-            return data == 'all' ? 'Semua' : (data == 'student' ? 'Siswa' : 'Guru')
+            return data == 'all' ? 'Semua' : (data == 'students' ? 'Siswa' : 'Guru')
         }
     },
     {

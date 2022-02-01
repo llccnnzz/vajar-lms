@@ -3,8 +3,11 @@
 use App\Http\Controllers\Announcement\AnnouncementController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Classroom\ClassroomController;
+use App\Http\Controllers\Classroom\Setting\ClassroomSettingController;
 use App\Http\Controllers\Classroom\Studen\StudentIncidentController as AppStudentIncidentController;
 use App\Http\Controllers\Classroom\Student\StudentIncidentController;
 use App\Http\Controllers\Classroom\Student\StudentListController;
@@ -22,6 +25,7 @@ use App\Http\Controllers\StudyYear\StudyYearController;
 use App\Http\Controllers\Subject\SubjectController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Teacher\TeacherController;
+use App\Http\Controllers\Student\StudentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -38,8 +42,15 @@ Route::get('/', [AuthController::class, 'index'])->name('auth')->middleware('gue
 
 Route::prefix('auth')->group(function () {
 
-    Route::post('check', [AuthController::class, 'login'])->name('auth.check')->middleware('guest');
     Route::get('logout', [AuthController::class, 'logout'])->name('auth.logout');
+
+    Route::middleware('guest')->group(function() {
+        Route::post('check', [AuthController::class, 'login'])->name('auth.check')->middleware('guest');
+        Route::get('forgot-password', [ForgotPasswordController::class, 'index'])->name('auth.forgot-password');
+        Route::post('forgot-password', [ForgotPasswordController::class, 'sendVerificationMail']);
+        Route::get('reset-password/{token}', [ResetPasswordController::class, 'index'])->name('reset-password.index');
+        Route::post('reset-password/{token}', [ResetPasswordController::class, 'resetPassword']);
+    });
 
     // Route::prefix('forgot-password')->middleware('guest')->group(function () {
     //     Route::get('', [ForgotPasswordController::class, 'index'])->name('forgot-password.index');
@@ -63,7 +74,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
         });
 
-        // Users 
+        // Users
         Route::prefix('users')->middleware('can:read-users')->group(function () {
             Route::get('', [UserController::class, 'index'])->name('users');
             Route::get('getData', [UserController::class, 'getData'])->name('users.getData');
@@ -168,11 +179,24 @@ Route::middleware('maintenance')->group(function () {
             Route::get('getData', [TeacherController::class, 'getData'])->name('teacher.getData');
             Route::post('store', [TeacherController::class, 'store'])->middleware('can:create-teacher')->name('teacher.store');
             Route::get('{teacher}/show', [TeacherController::class, 'show'])->middleware('can:update-teacher')->name('teacher.edit');
-            Route::get('{teacher}/detail', [TeacherController::class, 'show'])->middleware('can:read-teacher')->name('teacher.detail');
+            Route::get('{teacher}/detail', [TeacherController::class, 'detail'])->middleware('can:read-teacher')->name('teacher.detail');
             Route::post('{teacher}/update', [TeacherController::class, 'update'])->middleware('can:update-teacher')->name('teacher.update');
             Route::delete('{teacher}/delete', [TeacherController::class, 'destroy'])->middleware('can:delete-teacher')->name('teacher.delete');
             Route::get('{teacher}/updateStatus', [TeacherController::class, 'updateStatus'])->middleware('can:update-teacher')->name('teacher.updateStatus');
         });
+
+        //   Student
+        Route::prefix('student')->middleware('can:read-student')->group(function () {
+            Route::get('', [StudentController::class, 'index'])->name('student');
+            Route::get('getData', [StudentController::class, 'getData'])->name('student.getData');
+            Route::post('store', [StudentController::class, 'store'])->middleware('can:create-student')->name('student.store');
+            Route::get('{student}/show', [StudentController::class, 'show'])->middleware('can:update-student')->name('student.edit');
+            Route::get('{student}/detail', [StudentController::class, 'detail'])->middleware('can:read-student')->name('student.detail');
+            Route::post('{student}/update', [StudentController::class, 'update'])->middleware('can:update-student')->name('student.update');
+            Route::delete('{student}/delete', [StudentController::class, 'destroy'])->middleware('can:delete-student')->name('student.delete');
+            Route::get('{student}/updateStatus', [StudentController::class, 'updateStatus'])->middleware('can:update-student')->name('student.updateStatus');
+        });
+
         // Settings
         Route::prefix('settings')->middleware('can:read-settings')->group(function () {
             Route::get('', [SettingController::class, 'index'])->name('settings');
@@ -221,6 +245,12 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('{studentIncident}/show', [TeachingMaterialController::class, 'show'])->name('classroom.teaching-materials.show');
                     Route::post('{studentIncident}/update', [TeachingMaterialController::class, 'update'])->name('classroom.teaching-materials.update');
                     Route::delete('{studentIncident}/delete', [TeachingMaterialController::class, 'destroy'])->name('classroom.teaching-materials.delete');
+                });
+
+                // Classroom Setting
+                Route::prefix('settings')->group(function () {
+                    Route::get('', [ClassroomSettingController::class, 'index'])->name('classroom.settings');
+                    Route::post('update', [ClassroomSettingController::class, 'update'])->name('classroom.settings.update');
                 });
             });
         });

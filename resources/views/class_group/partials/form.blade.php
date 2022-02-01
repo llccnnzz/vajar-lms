@@ -19,7 +19,8 @@
                             <select name="degree" id="degree" class="form-control">
                                 <option value="">Pilih Angkatan</option>
                                 @foreach ($degrees as $item)
-                                    <option value="{{ $item->id }}">{{ $item->degree }} ({{ $item->number }})
+                                    <option value="{{ hashId($item->id) }}">{{ $item->degree }}
+                                        ({{ $item->number }})
                                     </option>
                                 @endforeach
                             </select>
@@ -29,7 +30,7 @@
                             <select name="major" id="major" class="form-control">
                                 <option value="">Pilih Angkatan</option>
                                 @foreach ($majors as $item)
-                                    <option value="{{ $item->id }}">{{ $item->name }}
+                                    <option value="{{ hashId($item->id) }}">{{ $item->name }}
                                         ({{ $item->short_name }})
                                     </option>
                                 @endforeach
