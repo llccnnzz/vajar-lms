@@ -43,7 +43,7 @@ Route::prefix('auth')->group(function () {
 
     Route::get('logout', [AuthController::class, 'logout'])->name('auth.logout');
 
-    Route::middleware('guest')->group(function() {
+    Route::middleware('guest')->group(function () {
         Route::post('check', [AuthController::class, 'login'])->name('auth.check')->middleware('guest');
         Route::get('forgot-password', [ForgotPasswordController::class, 'index'])->name('auth.forgot-password');
         Route::post('forgot-password', [ForgotPasswordController::class, 'sendVerificationMail']);
@@ -198,6 +198,10 @@ Route::middleware('maintenance')->group(function () {
                 Route::get('', [TeacherDashboardController::class, 'index'])->name('teachers.dashboard');
             });
             Route::get('{course}/class-open', [TeacherDashboardController::class, 'openClass'])->name('teachers.open-class');
+            Route::get('profile', [TeacherDashboardController::class, 'profile'])->name('teachers.profile');
+            Route::get('update-profile', [TeacherDashboardController::class, 'updateProfile'])->name('teachers.profile.update');
+            Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->name('teachers.update-password');
+            Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->name('teachers.postUpdatePassword');
         });
         Route::get('{course}', [ClassroomController::class, 'signinClassroom'])->name('classroom.signin');
         Route::get('', [ClassroomController::class, 'signoutClassroom'])->name('classroom.signout');

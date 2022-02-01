@@ -63,4 +63,24 @@ class TeacherDashboardController extends Controller
             ], 500);
         }
     }
+
+    public function profile()
+    {
+        $data = [
+            'title' => 'Profile',
+            'mods' => 'teacher_dashboard',
+        ];
+
+        return view($this->defaultLayout('teacher.profile'), $data);
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $data = [
+            'title' => 'Update Profile',
+            'mods' => 'teacher_dashboard',
+        ];
+
+        return view($this->defaultLayout('teacher.profile'), $data);
+    }
 }
