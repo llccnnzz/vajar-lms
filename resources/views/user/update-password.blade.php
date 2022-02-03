@@ -14,7 +14,7 @@
     <div class="col-md-6 col-sm-10 col-12">
         <div class="card shadow-sm mb-3">
             <form action="{{ $action }}" method="post" data-request="ajax"
-                data-success-callback="{{ getInfoLogin()->roles[0]->name == 'Guru' ? route('teachers.profile') : route('users') }}"
+                data-success-callback="{{ getInfoLogin()->roles[0]->name == 'Guru'? route('teachers.profile'): (getInfoLogin()->roles[0]->name == 'Siswa'? route('students.profile'): route('users')) }}"
                 enctype="multipart/form-data">
                 <div class="card-body">
                     <div class="form-group mb-3">
@@ -35,7 +35,7 @@
                 </div>
                 <div class="card-footer text-end">
                     <button class="btn btn-light waves-effect waves-light mx-1" data-toggle="ajax"
-                        data-target="{{ getInfoLogin()->roles[0]->name == 'Guru' ? route('teachers.profile') : route('users') }}"><i
+                        data-target="{{ getInfoLogin()->roles[0]->name == 'Guru'? route('teachers.profile'): (getInfoLogin()->roles[0]->name == 'Siswa'? route('students.profile'): route('users')) }}"><i
                             class="fa fa-arrow-left"></i> Kembali</button>
                     <button class="btn btn-primary waves-effect wafes-primary mx-1" type="submit"><i
                             class="fa fa-paper-plane"></i> Submit</button>

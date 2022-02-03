@@ -265,6 +265,11 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
             Route::get('', [StudentDashboardController::class, 'index'])->name('students.dashboard');
         });
+        Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->name('students.update-password');
+        Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->name('students.postUpdatePassword');
+        Route::get('profile', [StudentDashboardController::class, 'profile'])->name('students.profile');
+        Route::get('update-profile', [StudentDashboardController::class, 'updateProfile'])->name('students.profile.update');
+        Route::post('update-profile', [StudentDashboardController::class, 'updateStudentProfile'])->name('students.profile.update-profile');
     });
 });
 

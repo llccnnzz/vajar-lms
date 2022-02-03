@@ -33,7 +33,7 @@ class TeacherRequest extends FormRequest
             'birthdate' => 'required',
             'address' => 'required',
             'year_of_entry' => 'required',
-            'picture' => 'required',
+            'picture' => 'mimes:png,jpg,jpeg',
             'status' => 'required',
             'last_education' => 'required',
         ];

@@ -61,10 +61,10 @@ $(function () {
         });
     }
 
-    $(function () {
-        $('.flatpickr').flatpickr({
-            enableTime: false,
-            dateFormat: "Y-m-d",
-        });
-    })
 });
+$(function () {
+    $('.flatpickr').flatpickr({
+        enableTime: false,
+        dateFormat: "Y-m-d",
+    });
+})

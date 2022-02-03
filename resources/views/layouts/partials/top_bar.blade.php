@@ -157,10 +157,10 @@
                 <!-- item-->
                 @if (!getClassroomInfo())
                     <a class="dropdown-item"
-                        href="{{ getInfoLogin()->roles[0]->name == 'Guru'? route('teachers.profile'): (getInfoLogin()->roles[0]->name == 'Siswa'? route('teachers.profile'): route('teachers.profile')) }}"><i
+                        href="{{ getInfoLogin()->roles[0]->name == 'Guru'? route('teachers.profile'): (getInfoLogin()->roles[0]->name == 'Siswa'? route('students.profile'): route('teachers.profile')) }}"><i
                             class="mdi mdi-account font-size-16 align-middle me-1"></i> Profile</a>
                     <a class="dropdown-item"
-                        href="{{ getInfoLogin()->roles[0]->name == 'Guru'? route('teachers.update-password', Hashids::encode(getInfoLogin()->id)): route('users.update-password', Hashids::encode(getInfoLogin()->id)) }}"><i
+                        href="{{ getInfoLogin()->roles[0]->name == 'Guru'? route('teachers.update-password', Hashids::encode(getInfoLogin()->id)): (getInfoLogin()->roles[0]->name == 'Siswa'? route('students.update-password', Hashids::encode(getInfoLogin()->id)): route('users.update-password', Hashids::encode(getInfoLogin()->id))) }}"><i
                             class="mdi mdi-lock font-size-16 align-middle me-1"></i> Password</a>
                     <div class="dropdown-divider"></div>
                     <a class="dropdown-item" href="{{ route('auth.logout') }}" data-toggle="confirm"

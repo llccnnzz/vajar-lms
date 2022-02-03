@@ -2,7 +2,7 @@
 @section('breadcrumb')
     <ol class="breadcrumb">
         <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
-        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" data-toggle="ajax">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('teachers.dashboard') }}" data-toggle="ajax">Dashboard</a></li>
         <li class="breadcrumb-item active">{{ $title }}</li>
     </ol>
 @endsection
@@ -140,7 +140,7 @@
                                 <div class="row">
                                     <div class="form-group">
                                         <label for="">Foto</label>
-                                        <input type="file" name="file" id="input-file-now" class="dropify" />
+                                        <input type="file" name="picture" id="input-file-now" class="dropify" />
                                     </div>
                                 </div>
                             </div>

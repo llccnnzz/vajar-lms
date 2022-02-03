@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TeacherRequest;
 use App\Models\Announcement;
 use App\Models\Course;
 use Carbon\Carbon;
@@ -86,12 +87,12 @@ class TeacherDashboardController extends Controller
 
         return view($this->defaultLayout('teacher.update_profile'), $data);
     }
-    public function updateTeacherProfile(Request $request)
+    public function updateTeacherProfile(TeacherRequest $request)
     {
         try {
             $teacher = getInfoLogin()->userable;
 
-            if ($request->hasFile('file')) {
+            if ($request->hasFile('picture')) {
                 $pathUser = public_path('assets/images/users');
                 if (file_exists($pathUser . '/' . getInfoLogin()->picture) && getInfoLogin()->picture != 'default.png') {
                     File::delete($pathUser . '/' . getInfoLogin()->picture);
@@ -100,8 +101,8 @@ class TeacherDashboardController extends Controller
                 if (file_exists($pathTeacher . '/' . $teacher->picture) && $teacher->picture != 'default.png') {
                     File::delete($pathTeacher . '/' . $teacher->picture);
                 }
-                $fileUser = $request->file('file');
-                $fileTeacher = $request->file('file');
+                $fileUser = $request->file('picture');
+                $fileTeacher = $request->file('picture');
                 $fileNameUser = 'users_' . rand(0, 999999999);
                 $fileNameTeacher = 'teachers_' . rand(0, 999999999);
                 $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $fileUser->getClientOriginalExtension();

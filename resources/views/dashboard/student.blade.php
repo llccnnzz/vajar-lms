@@ -42,7 +42,8 @@
                                 <div class="col-sm-auto order-1 order-sm-2">
                                     <div class="d-flex align-items-start justify-content-end gap-2">
                                         <div>
-                                            <button type="button" class="btn btn-soft-light">
+                                            <button data-toggle="ajax" data-target="{{ route('students.profile') }}"
+                                                type="button" class="btn btn-soft-light">
                                                 <i class="mdi me-1 mdi-account-edit-outline"></i>
                                                 Edit Profile</button>
                                         </div>
@@ -62,7 +63,7 @@
                                         <div class="flex-grow-1">
                                             <div>
                                                 <h5 class="font-size-16 mb-1"> Kelas
-                                                    {{ getStudentInfo()->studentClass[0]->classGroup->degree->degree . ' ' . getStudentInfo()->studentClass[0]->classGroup->name }}
+                                                    {{ getStudentInfo()->studentClass[0]->classGroup->degree->degree .' ' .getStudentInfo()->studentClass[0]->classGroup->name }}
                                                 </h5>
                                                 </h5>
                                                 <p class="text-muted font-size-13">
@@ -111,7 +112,7 @@
                                                             <div class="flex-grow-1 overflow-hidden">
                                                                 <h5 class="font-size-15 text-truncate"><a href="#"
                                                                         class="text-dark">
-                                                                        {{ $item->classGroup->major->short_name . ' ' . $item->classGroup->degree->degree . ' ' . $item->classGroup->name . '_' . $item->subject->name }}</a>
+                                                                        {{ $item->classGroup->major->short_name .' ' .$item->classGroup->degree->degree .' ' .$item->classGroup->name .'_' .$item->subject->name }}</a>
                                                                 </h5>
                                                                 <p class="font-size-13 text-muted mb-0">Mata Pelajaran
                                                                     {{ $item->subject->name }}

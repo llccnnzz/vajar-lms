@@ -2,7 +2,7 @@
 @section('breadcrumb')
     <ol class="breadcrumb">
         <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
-        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" data-toggle="ajax">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('teachers.dashboard') }}" data-toggle="ajax">Dashboard</a></li>
         <li class="breadcrumb-item active">{{ $title }}</li>
     </ol>
 @endsection
@@ -67,7 +67,7 @@
                                     </tr>
                                     <tr>
                                         <td>
-                                            <h5>GENDER</h5>
+                                            <h5>JENIS KELAMIN</h5>
                                         </td>
                                         <td>{{ getInfoLogin()->userable->gender == 'male' ? 'Laki-Laki' : 'Perempuan' }}
                                         </td>
