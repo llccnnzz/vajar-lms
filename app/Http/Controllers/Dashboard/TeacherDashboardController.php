@@ -7,6 +7,8 @@ use App\Models\Announcement;
 use App\Models\Course;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use File;
+use Illuminate\Support\Facades\Storage;
 
 class TeacherDashboardController extends Controller
 {
@@ -79,8 +81,68 @@ class TeacherDashboardController extends Controller
         $data = [
             'title' => 'Update Profile',
             'mods' => 'teacher_dashboard',
+            'action' => route('teachers.profile.update-profile'),
         ];
 
-        return view($this->defaultLayout('teacher.profile'), $data);
+        return view($this->defaultLayout('teacher.update_profile'), $data);
+    }
+    public function updateTeacherProfile(Request $request)
+    {
+        try {
+            $teacher = getInfoLogin()->userable;
+
+            if ($request->hasFile('file')) {
+                $pathUser = public_path('assets/images/users');
+                if (file_exists($pathUser . '/' . getInfoLogin()->picture) && getInfoLogin()->picture != 'default.png') {
+                    File::delete($pathUser . '/' . getInfoLogin()->picture);
+                }
+                $pathTeacher = public_path('assets/images/teachers');
+                if (file_exists($pathTeacher . '/' . $teacher->picture) && $teacher->picture != 'default.png') {
+                    File::delete($pathTeacher . '/' . $teacher->picture);
+                }
+                $fileUser = $request->file('file');
+                $fileTeacher = $request->file('file');
+                $fileNameUser = 'users_' . rand(0, 999999999);
+                $fileNameTeacher = 'teachers_' . rand(0, 999999999);
+                $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $fileUser->getClientOriginalExtension();
+                $fileNameTeacher .= '_' . rand(0, 9999999999) . '.' . $fileTeacher->getClientOriginalExtension();
+
+                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($fileUser));
+                Storage::disk('public')->put('assets/images/teachers/' . $fileNameTeacher, file_get_contents($fileTeacher));
+            } else {
+                $fileNameUser = 'default.png';
+                $fileNameTeacher = 'default.png';
+            }
+            // update teacher
+            $teacher->update([
+                'identity_number'   => $request->identity_number,
+                'name' => $request->name,
+                'gender' => $request->gender,
+                'phone_number' => $request->phone_number,
+                'email' => $request->email,
+                'birthplace' => $request->birthplace,
+                'birthdate' => $request->birthdate,
+                'address' => $request->address,
+                'year_of_entry' => $request->year_of_entry,
+                'last_education' => $request->last_education,
+                'picture' => $fileNameTeacher,
+            ]);
+            // update user
+            getInfoLogin()->update([
+                'name' => $request->name,
+                'email' => $request->email,
+                'username' => $request->identity_number,
+                'picture' => $fileNameUser,
+            ]);
+            return \response()->json([
+                'status' => 'success',
+                'message' => 'Profil berhasil diperbarui',
+            ]);
+        } catch (\Exception $e) {
+            //throw $th;
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 500);
+        }
     }
 }

@@ -23,15 +23,16 @@ class TeacherController extends Controller
         ];
 
         return view(
-            $this->defaultLayout, $data
+            $this->defaultLayout,
+            $data
         );
     }
     public function getData()
     {
         return DataTables::of(Teacher::orderBy('created_at', 'DESC')->get())
-                            ->addColumn('hashid', function ($data) {
-                                return Hashids::encode($data->id);
-                            })->make();
+            ->addColumn('hashid', function ($data) {
+                return Hashids::encode($data->id);
+            })->make();
     }
 
     public function store(TeacherRequest $request)
@@ -55,12 +56,12 @@ class TeacherController extends Controller
                 'picture'           => $data['pictureName'],
             );
 
-            $major = Teacher::create($data['setTeacher']);
-            
+            $teacher = Teacher::create($data['setTeacher']);
+
             $data['setUsername'] = explode(' ', $request->name);
             $data['setUser'] = array(
-                'userable_type' => 'App\Models\Teacher',
-                'userable_id'   => $major->id,
+                'userable_type' => Teacher::class,
+                'userable_id'   => $teacher->id,
                 'picture'       => $data['pictureName'],
                 'name'          => $request->name,
                 'email'         => $request->email,
@@ -100,15 +101,15 @@ class TeacherController extends Controller
         try {
             $teacher->update(
                 [
-                'status' => !$teacher->status
+                    'status' => !$teacher->status
                 ]
             );
             return response()->json(
                 [
-                'message' => 'Data telah diupdate'
+                    'message' => 'Data telah diupdate'
                 ]
             );
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()

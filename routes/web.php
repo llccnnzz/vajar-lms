@@ -214,6 +214,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{course}/class-open', [TeacherDashboardController::class, 'openClass'])->name('teachers.open-class');
             Route::get('profile', [TeacherDashboardController::class, 'profile'])->name('teachers.profile');
             Route::get('update-profile', [TeacherDashboardController::class, 'updateProfile'])->name('teachers.profile.update');
+            Route::post('update-profile', [TeacherDashboardController::class, 'updateTeacherProfile'])->name('teachers.profile.update-profile');
             Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->name('teachers.update-password');
             Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->name('teachers.postUpdatePassword');
         });
