@@ -7,7 +7,7 @@ initDataTable('#dataTable', [{
             return `
             <td>
                 <div class="form-check font-size-16">
-                    <input type="checkbox" class="form-check-input bulk-delete">
+                    <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
                     <label class="form-check-label"></label>
                 </div>
             </td>`
@@ -16,10 +16,49 @@ initDataTable('#dataTable', [{
     {
         name: 'name',
         data: 'name',
+        mRender: function (data, type, row) {
+            return ` <div class="row">
+                            <div class="col-md-2">
+                                <img src="${$('meta[name="base-url"]').attr('content')}/assets/images/teachers/${row.picture}" alt="" class="avatar-sm rounded-circle me-2">
+                            </div>
+                            <div class="col-md-10">
+                                <strong>${row.name}</strong><br>
+                                <span class="small">${row.identity_number}</span>
+                            </div>
+                        </div>`
+        }
+    },
+    {
+        name: 'gender',
+        data: 'gender',
+        mRender: function (data, type, row) {
+            let gender;
+            if (data == 'male') {
+                gender = 'Laki-Laki';
+            } else if (data == 'female') {
+                gender = 'Perempuan';
+            } else {
+                gender = 'Lainnya';
+            }
+
+            return gender;
+        }
+    },
+    {
+        name: 'phone_number',
+        data: 'phone_number',
     },
     {
         name: 'email',
         data: 'email',
+    },
+    {
+        name: 'year_of_entry',
+        data: 'year_of_entry',
+    },
+    {
+        name: 'last_education',
+        data: 'last_education',
     },
     {
         name: 'status',
@@ -40,8 +79,8 @@ initDataTable('#dataTable', [{
 
             if (userPermissions.includes('update-teacher')) {
                 render += `
-                <button class="btn btn-sm btn-primary waves-effect edit waves-light" title="edit" data-id="${data}"><i class="bx bx-edit-alt"></i></button>
-            `
+                        <button class="btn btn-sm btn-primary waves-effect waves-light" data-toggle="edit" data-id="${data}"><i class="bx bx-edit-alt"></i></button>
+                        `
             }
 
             if (userPermissions.includes('read-teacher')) {
@@ -59,71 +98,7 @@ initDataTable('#dataTable', [{
             return render
         }
     }
-],
-function () {
-    $('.edit').on('click', function () {
-        resetInvalid();
-        var id = $(this).data('id')
-        $('#myModal .modal-title').html('Edit Guru');
-        $('#myModal form').attr('action', `${window.location.href}/${id}/update`);
-        //fetches data from the server
-        fetch(`${window.location.href}/${id}/show`)
-            .then(fetchRes => fetchRes.json().then(data => ({
-                data: data,
-                status: fetchRes.status
-            })))
-            .then(res => {
-                if (res.status == 200) {
-                    $('#myModal').modal('show')
-                    $('#myModal').find('#identity_number').val(res.data.data.identity_number)
-                    $('#myModal').find('#name').val(res.data.data.name)
-                    $('#myModal').find('#phone_number').val(res.data.data.phone_number)
-                    $('#myModal').find('#email').val(res.data.data.email)
-                    $('#myModal').find('#birthplace').val(res.data.data.birthplace)
-                    $('#myModal').find('#address').val(res.data.data.address)
-                    $('#myModal').find('#last_education').val(res.data.data.last_education)
-
-                } else {
-                    showToast('success', res.response.message)
-                }
-            }).catch(function (error) {
-                console.log(error)
-            })
-    })
-},
-
-function () {
-    $('.detail').on('click', function () {
-        resetInvalid();
-        var id = $(this).data('id')
-        $('#myModal .modal-title').html('Detail Guru');
-        $('#myModal form').attr('action', `${window.location.href}/${id}/detail`);
-        //fetches data from the server
-        fetch(`${window.location.href}/${id}/show`)
-            .then(fetchRes => fetchRes.json().then(data => ({
-                data: data,
-                status: fetchRes.status
-            })))
-            .then(res => {
-                if (res.status == 200) {
-                    $('#myModal').modal('show')
-                    $('#myModal').find('#identity_number').val(res.data.data.identity_number)
-                    $('#myModal').find('#name').val(res.data.data.name)
-                    $('#myModal').find('#phone_number').val(res.data.data.phone_number)
-                    $('#myModal').find('#email').val(res.data.data.email)
-                    $('#myModal').find('#birthplace').val(res.data.data.birthplace)
-                    $('#myModal').find('#address').val(res.data.data.address)
-                    $('#myModal').find('#last_education').val(res.data.data.last_education)
-
-                } else {
-                    showToast('success', res.response.message)
-                }
-            }).catch(function (error) {
-                console.log(error)
-            })
-    })
-});
-
+]);
 
 function updateStatus(id) {
     var url = `${window.location.href}/${id}/updateStatus`
@@ -167,4 +142,30 @@ $('.add').on('click', function () {
     $('#myModal form').trigger('reset');
     $('#myModal .modal-title').html('Tambah Guru Baru');
     $('#myModal form').attr('action', `${window.location.href}/store`);
+})
+
+if (typeof drEvent === 'undefined') {
+    const drEvent = $('#input-file-now').dropify();
+
+    drEvent.on('dropify.beforeClear', function (event, element) {
+        return swal.fire({
+            title: 'Question?',
+            type: 'question',
+            text: "Do you really want to delete \"" + element.file.name + "\" ?"
+        })
+    });
+
+    drEvent.on('dropify.afterClear', function (event, element) {
+        swal.fire({
+            title: 'Success',
+            type: 'success',
+            text: 'File deleted'
+        })
+    });
+}
+$(function () {
+    $('.flatpickr').flatpickr({
+        enableTime: false,
+        dateFormat: "Y-m-d",
+    });
 })

@@ -178,12 +178,16 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('teacher')->middleware('can:read-teacher')->group(function () {
             Route::get('', [TeacherController::class, 'index'])->name('teacher');
             Route::get('getData', [TeacherController::class, 'getData'])->name('teacher.getData');
+            Route::get('create', [TeacherController::class, 'create'])->middleware('can:create-teacher')->name('teacher.create');
             Route::post('store', [TeacherController::class, 'store'])->middleware('can:create-teacher')->name('teacher.store');
-            Route::get('{teacher}/show', [TeacherController::class, 'show'])->middleware('can:update-teacher')->name('teacher.edit');
-            Route::get('{teacher}/detail', [TeacherController::class, 'detail'])->middleware('can:read-teacher')->name('teacher.detail');
+            Route::get('{teacher}/edit', [TeacherController::class, 'edit'])->middleware('can:update-teacher')->name('teacher.edit');
+            Route::get('{teacher}/show', [TeacherController::class, 'show'])->middleware('can:read-teacher')->name('teacher.show');
             Route::post('{teacher}/update', [TeacherController::class, 'update'])->middleware('can:update-teacher')->name('teacher.update');
             Route::delete('{teacher}/delete', [TeacherController::class, 'destroy'])->middleware('can:delete-teacher')->name('teacher.delete');
             Route::get('{teacher}/updateStatus', [TeacherController::class, 'updateStatus'])->middleware('can:update-teacher')->name('teacher.updateStatus');
+            Route::post('multipleDelete', [TeacherController::class, 'multipleDelete'])->middleware('can:delete-teacher')->name('teacher.bulk-delete');
+            Route::post('import', [TeacherController::class, 'import'])->middleware('can:create-teacher')->name('teacher.import');
+            Route::get('exportTemplate', [TeacherController::class, 'exportTemplate'])->name('teacher.exportTemplate');
         });
 
         //   Student

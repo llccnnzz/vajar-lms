@@ -101,15 +101,14 @@ class TeacherDashboardController extends Controller
                 if (file_exists($pathTeacher . '/' . $teacher->picture) && $teacher->picture != 'default.png') {
                     File::delete($pathTeacher . '/' . $teacher->picture);
                 }
-                $fileUser = $request->file('picture');
-                $fileTeacher = $request->file('picture');
+                $filePicture = $request->file('picture');
                 $fileNameUser = 'users_' . rand(0, 999999999);
                 $fileNameTeacher = 'teachers_' . rand(0, 999999999);
-                $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $fileUser->getClientOriginalExtension();
-                $fileNameTeacher .= '_' . rand(0, 9999999999) . '.' . $fileTeacher->getClientOriginalExtension();
+                $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+                $fileNameTeacher .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($fileUser));
-                Storage::disk('public')->put('assets/images/teachers/' . $fileNameTeacher, file_get_contents($fileTeacher));
+                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
             } else {
                 $fileNameUser = 'default.png';
                 $fileNameTeacher = 'default.png';
