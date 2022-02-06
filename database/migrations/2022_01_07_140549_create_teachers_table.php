@@ -15,7 +15,7 @@ class CreateTeachersTable extends Migration
     {
         Schema::create('teachers', function (Blueprint $table) {
             $table->id();
-            $table->string('identity_number')->unique();
+            $table->string('identity_number');
             $table->string('name');
             $table->enum('gender', ['male', 'female', 'other']);
             $table->string('phone_number');
@@ -24,7 +24,7 @@ class CreateTeachersTable extends Migration
             $table->date('birthdate')->nullable();
             $table->string('address');
             $table->year('year_of_entry');
-            $table->string('picture');
+            $table->string('picture')->default('default.png');
             $table->boolean('status')->default(true);
             $table->string('last_education')->nullable();
             $table->softDeletes();

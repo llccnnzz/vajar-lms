@@ -17,8 +17,11 @@
                         <button class="btn btn-danger mx-1 d-none" id="bulkDelete"><i class="fa fa-trash-alt"></i> Delete</button>
                     @endcan
                     @can('create-teacher')
-                        <button class="btn btn-light add waves-effect waves-light" data-bs-toggle="modal"
-                            data-bs-target="#myModal"><i class="fa fa-plus"></i> Tambah Guru
+                        <button class="btn btn-light waves-effect waves-light" data-bs-toggle="modal"
+                            data-bs-target="#myModal"><i class="fa fa-upload"></i> Import Guru
+                            Baru</button>
+                        <button class="btn btn-light add waves-effect waves-light" data-toggle="ajax"
+                            data-target="{{ route('teacher.create') }}"><i class="fa fa-plus"></i> Tambah Guru
                             Baru</button>
                     @endcan
                 </div>
@@ -34,12 +37,16 @@
                         </div>
                     </th>
                     <th>Nama Guru</th>
+                    <th>Jenis Kelamin</th>
+                    <th>Nomor Telepon</th>
                     <th>Email</th>
+                    <th>Tahun Masuk</th>
+                    <th>Pendidikan</th>
                     <th>Status</th>
                     <th></th>
                 </thead>
             </table>
         </div><!-- end card-body -->
     </div>
-    @include('teacher.partials.form')
+    @include('teacher.partials.import')
 @endsection
