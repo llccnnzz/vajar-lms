@@ -17,8 +17,7 @@
                         <button class="btn btn-danger mx-1 d-none" id="bulkDelete"><i class="fa fa-trash-alt"></i> Delete</button>
                     @endcan
                     @can('create-student')
-                        <button class="btn btn-light add waves-effect waves-light" data-bs-toggle="modal"
-                            data-bs-target="#myModal"><i class="fa fa-plus"></i> Tambah Siswa
+                        <button class="btn btn-light add waves-effect waves-light" data-toggle="ajax" data-target="{{ route('student.create') }}"><i class="fa fa-plus"></i> Tambah Siswa
                             Baru</button>
                     @endcan
                 </div>
@@ -41,5 +40,5 @@
             </table>
         </div><!-- end card-body -->
     </div>
-    @include('student.partials.form')
+
 @endsection

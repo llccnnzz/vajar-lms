@@ -30,8 +30,7 @@ class StudentRequest extends FormRequest
     public function rules()
     {
         return [
-            'major_id' => $this->routeName == 'students.profile.update-profile' ? 'nullable' : 'required',
-            'uid' =>  $this->routeName == 'students.profile.update-profile' ? 'nullable' : 'required',
+            'major_id' => 'required',
             'name' => 'required',
             'identity_number' => 'required',
             'gender' => 'required',

@@ -181,7 +181,10 @@ const mainAct = () => {
 
     if ($('.js-choices').length) {
         $.each($('.js-choices'), (key, val) => {
-            new Choices(val)
+            new Choices(val, {
+                duplicateItemsAllowed: false,
+                position: 'bottom',
+            })
         })
     }
 }
@@ -299,6 +302,7 @@ const handleLocation = () => {
     const route = window.location.href
     Pace.start
 
+    $('v-loader').removeClass('hide')
     fetch(route, {
             headers: {
                 'X-Requested-With': 'XMLHttpRequest'
@@ -309,6 +313,7 @@ const handleLocation = () => {
             response: data
         })))
         .then(res => {
+            $('v-loader').addClass('hide')
             if (res.status == 401) window.location.reload()
             else $('v-render').html(res.response)
             mainAct()

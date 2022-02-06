@@ -162,7 +162,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{classGroup}/show', [StudentClassController::class, 'show'])->middleware('can:update-student-classes')->name('student-classes.edit');
             Route::post('{classGroup}/update', [StudentClassController::class, 'update'])->middleware('can:update-student-classes')->name('student-classes.update');
             Route::delete('{classGroup}/delete', [StudentClassController::class, 'destroy'])->middleware('can:delete-student-classes')->name('student-classes.delete');
-            Route::get('{classGroup}/updateStatus', [StudentClassController::class, 'updateStatus'])->middleware('can:update-student-classes')->name('subjects.updateStatus');
+            Route::get('{classGroup}/updateStatus', [StudentClassController::class, 'updateStatus'])->middleware('can:update-student-classes');
 
             Route::prefix('{classGroup}/students')->group(function () {
                 Route::get('', [DetailStudentClassController::class, 'index'])->middleware('can:create-student-classes')->name('student-classes.students');
@@ -190,6 +190,7 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('student')->middleware('can:read-student')->group(function () {
             Route::get('', [StudentController::class, 'index'])->name('student');
             Route::get('getData', [StudentController::class, 'getData'])->name('student.getData');
+            Route::get('create', [StudentController::class, 'create'])->name('student.create');
             Route::post('store', [StudentController::class, 'store'])->middleware('can:create-student')->name('student.store');
             Route::get('{student}/show', [StudentController::class, 'show'])->middleware('can:update-student')->name('student.edit');
             Route::get('{student}/detail', [StudentController::class, 'detail'])->middleware('can:read-student')->name('student.detail');
