@@ -71,13 +71,6 @@ initDataTable('#dataTable', [{
         sClass: "text-center",
         mRender: function (data) {
             var render = ``
-
-            if (userPermissions.includes('update-student-classes')) {
-                render += `
-                    <button class="btn btn-sm btn-primary waves-effect edit waves-light" data-id="${data}"><i class="bx bx-edit-alt"></i></button>
-                `
-            }
-
             if (userPermissions.includes('delete-student-classes')) {
                 render += `
                     <button class="btn btn-sm btn-danger waves-effect waves-light" data-toggle="delete" data-id="${data}"><i class="bx bx-trash"></i></button>
@@ -95,42 +88,71 @@ $('.add-student').on('click', function () {
 });
 
 function fetchStudents() {
-    // destroy datatable
-    $('#dataTable').DataTable().destroy();
-    initDataTable('#studentsTable', [{
-            name: 'hashid',
-            data: 'hashid',
-            sortable: false,
-            searchable: false,
-            mRender: function (data, type, row) {
-                return `
+    studentTable();
+}
+
+function studentTable() {
+    let url = $('#studentsTable').data('url')
+    $('#studentsTable').DataTable().destroy();
+    const table = $('#studentsTable').DataTable({
+        serverSide: true,
+        processing: true,
+        ajax: url,
+        columns: [{
+                name: 'hashid',
+                data: 'hashid',
+                sortable: false,
+                searchable: false,
+                mRender: function (data, type, row) {
+                    return `
                 <td>
                     <div class="form-check font-size-16">
-                        <input type="checkbox" class="form-check-input bulk-delete">
+                        <input type="checkbox" name="hashid[]" class="form-check-input check-student" value="${data}">
                         <label class="form-check-label"></label> 
                     </div> 
                 </td>`
-            }
-        },
-        {
-            name: 'identity_number',
-            data: 'identity_number',
-        },
-        {
-            name: 'name',
-            data: 'name',
-            mRender: function (data, type, row) {
-                let render = `<img src="${$('meta[name="base-url"]').attr('content')}/assets/images/users/${row.picture}" alt="" class="avatar-sm rounded-circle me-2">
+                }
+            },
+            {
+                name: 'identity_number',
+                data: 'identity_number',
+            },
+            {
+                name: 'name',
+                data: 'name',
+                mRender: function (data, type, row) {
+                    let render = `<img src="${$('meta[name="base-url"]').attr('content')}/assets/images/users/${row.picture}" alt="" class="avatar-sm rounded-circle me-2">
                             <strong>${row.name}</strong>`;
-                return render;
+                    return render;
+                }
+            },
+            {
+                name: 'gender',
+                data: 'gender',
+                mRender: function (data, type, row) {
+                    return data == 'male' ? 'Laki-Laki' : data == 'female' ? 'Perempuan' : 'Lainnya'
+                }
             }
-        },
-        {
-            name: 'gender',
-            data: 'gender',
-            mRender: function (data, type, row) {
-                return data == 'male' ? 'Laki-Laki' : data == 'female' ? 'Perempuan' : 'Lainnya'
-            }
-        }
-    ]);
+        ],
+        responsive: true,
+        // drawCallback,
+    })
+
+    table.on('responsive-display', () => {
+        mainAct()
+    })
+
+    table.on('draw.dt', () => {
+        mainAct()
+    })
+    window.tableDataTable = table
+    return table;
 }
+
+$('#check-all-student').click(function () {
+    if ($('#check-all-student:checkbox:checked').length) {
+        $('.check-student:checkbox').prop('checked', true)
+    } else {
+        $('.check-student:checkbox').prop('checked', false)
+    }
+})

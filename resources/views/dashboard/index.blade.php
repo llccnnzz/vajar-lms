@@ -10,13 +10,13 @@
 @section('content')
 
     @unlessrole('Guru|Siswa')
-        @include('dashboard.admin')
+        @include('dashboard.admin.dashboard')
     @endunlessrole
     @role('Guru')
-        @include('dashboard.teacher')
+        @include('dashboard.teacher.dashboard')
     @endrole
     @role('Siswa')
-        @include('dashboard.student')
+        @include('dashboard.student.dashboard')
     @endrole
 
 @endsection

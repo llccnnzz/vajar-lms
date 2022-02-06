@@ -4,7 +4,15 @@
     <ol class="breadcrumb">
         <li class="breadcrumb-item">E - Learning</li>
         <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" data-toggle="ajax">Dashboard</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('users') }}" data-toggle="ajax">Users</a></li>
+        <li class="breadcrumb-item">
+            @unlessrole('Guru|Siswa')
+                <a href="{{ route('users') }}" data-toggle="ajax">Users</a>
+            @endunlessrole
+            @role('Guru|Siswa')
+                <a href="{{ getInfoLogin()->roles[0]->name == 'Guru' ? route('teachers.profile') : route('students.profile') }}"
+                    data-toggle="ajax">Profile</a>
+            @endrole
+        </li>
         <li class="breadcrumb-item active">{{ $title }}</li>
     </ol>
 @endsection

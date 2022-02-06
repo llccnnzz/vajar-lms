@@ -18,7 +18,6 @@ class StudentClassController extends Controller
         $data = [
             'title' => 'Kelas Siswa',
             'mods' => 'student_class',
-            'action' => route('student-classes.store')
         ];
 
         return view($this->defaultLayout('student_class.index'), $data);

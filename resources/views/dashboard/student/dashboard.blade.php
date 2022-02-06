@@ -170,7 +170,47 @@
         <!-- end col -->
         <div class="col-xl-3 col-lg-12">
             <div class="card">
-
+                <div class="card-header">
+                    <div class="d-flex flex-wrap gap-2">
+                        <h5 class="card-title">
+                            Daftar Tugas <span class="badge bg-success ms-1">4</span>
+                        </h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <div class="list-group-item">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <strong class="mb-2">Tugas Pengetahuan <span
+                                            class="badge bg-danger ms-1">4</span></strong>
+                                    <p class="text-muted mb-0">
+                                        Lihat semua tugas pengetahuan</p>
+                                </div>
+                                <div class="col-auto">
+                                    <a href="#" class="setting-next-link" data-toggle="ajax">
+                                        <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <strong class="mb-2">Tugas Keterampilan <span
+                                            class="badge bg-danger ms-1">4</span></strong>
+                                    <p class="text-muted mb-0">
+                                        Lihat semua tugas keterampilan</p>
+                                </div>
+                                <div class="col-auto">
+                                    <a href="#" class="setting-next-link" data-toggle="ajax">
+                                        <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
