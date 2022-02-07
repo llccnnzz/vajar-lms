@@ -24,7 +24,7 @@ var assets = [
     
 ]
 
-self.addEventListener('activate', (evt) => {
+self.addEventListener('install', (evt) => {
     evt.waitUntil(
         caches.open(staticCachesName).then(cache => {
             console.log('caching shell assets')

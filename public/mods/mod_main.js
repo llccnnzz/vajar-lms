@@ -45,7 +45,6 @@ const mainAct = () => {
                 cancelButtonText: 'No',
                 // confirmButtonColor: '#de4035',
             }).then((res) => {
-                $(this).trigger('reset')
                 if (res.isConfirmed) {
                     if (redirect) window.location.assign(url)
                     else pushState(url)
@@ -353,6 +352,8 @@ const submitForm = async (e) => {
         $('.modal').modal('hide')
         $('.modal-backdrop').remove()
         $('body').removeClass('modal-open')
+        $('form')[0].reset()
+        $('.dropify-clear').click()
         showToast('success', data.response.message)
 
         if ($(e.target).data('redirect')) {
