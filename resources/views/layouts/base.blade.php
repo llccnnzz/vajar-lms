@@ -10,8 +10,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="base-url" content="{{ url('/') }}">
     <meta name="user-permissions" content="{!! getAuthPermissions() !!}">
+    <meta name="theme-color" content="#4549a2"/>
     <!-- App favicon -->
     <link rel="shortcut icon" href="{{ asset('assets/images/' . getSetting('favicon')) }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/images/' . getSetting('favicon')) }}">
+    <link rel="manifest" href="{{ asset('manifest.json')}}">
 
     <!-- plugin css -->
     <link href="{{ asset('assets/libs/admin-resources/jquery.vectormap/jquery-jvectormap-1.2.2.css') }}"
@@ -45,6 +48,7 @@
     <link href="{{ asset('assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
     <!-- App Css-->
     <link href="{{ asset('assets/css/app.min.css') }}" id="app-style" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/css/style.css') }}" id="app-style" rel="stylesheet" type="text/css" />
 </head>
 
 <body @role('Siswa') data-layout="horizontal" @endrole>

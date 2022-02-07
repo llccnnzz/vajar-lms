@@ -293,7 +293,7 @@ class UserController extends Controller
         $request->validate([
             'old_password' => 'required',
             'new_password' => 'required',
-            'confirm_new_password' => 'required|required_with:password|same:password'
+            'confirm_new_password' => 'required|required_with:new_password|same:new_password'
         ]);
 
         try {

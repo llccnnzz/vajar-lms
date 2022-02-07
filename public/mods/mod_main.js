@@ -45,6 +45,7 @@ const mainAct = () => {
                 cancelButtonText: 'No',
                 // confirmButtonColor: '#de4035',
             }).then((res) => {
+                $(this).trigger('reset')
                 if (res.isConfirmed) {
                     if (redirect) window.location.assign(url)
                     else pushState(url)
@@ -166,6 +167,7 @@ const mainAct = () => {
                             swal.close()
 
                             if (res.status == 200) {
+                                $('#checkAll:checkbox').prop('checked', false)
                                 showToast('success', res.response.message)
                                 if (tableDataTable == null) handleLocation()
                                 else tableDataTable.ajax.reload()
@@ -181,7 +183,10 @@ const mainAct = () => {
 
     if ($('.js-choices').length) {
         $.each($('.js-choices'), (key, val) => {
-            new Choices(val)
+            new Choices(val, {
+                duplicateItemsAllowed: false,
+                position: 'bottom',
+            })
         })
     }
 }
@@ -299,6 +304,16 @@ const handleLocation = () => {
     const route = window.location.href
     Pace.start
 
+    swal.fire({
+        title: 'Processing',
+        html: 'Please Wait...',
+        allowEscapekey: false,
+        allowOutsideClick: false,
+        didOpen: () => {
+            swal.showLoading()
+        }
+    })
+
     fetch(route, {
             headers: {
                 'X-Requested-With': 'XMLHttpRequest'
@@ -309,6 +324,7 @@ const handleLocation = () => {
             response: data
         })))
         .then(res => {
+            swal.close()
             if (res.status == 401) window.location.reload()
             else $('v-render').html(res.response)
             mainAct()
