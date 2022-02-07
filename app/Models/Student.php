@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Mtvs\EloquentHashids\HasHashid;
 use Mtvs\EloquentHashids\HashidRouting;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Student extends Model
 {
-    use HasFactory, HasHashid, HashidRouting;
+    use HasFactory, HasHashid, HashidRouting, SoftDeletes;
     protected $guarded = [];
     protected $appends = ['hashid'];
 

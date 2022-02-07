@@ -28,12 +28,12 @@
         <div class="main-content">
 
             <div class="page-content">
-                <v-loader>
+                {{-- <v-loader>
                     <div class="loader-content">
                         <h2><strong><i class="fa fa-spinner fa-spin"></i></strong></h2>
                         <p>Memuat...</p>
                     </div>
-                </v-loader>
+                </v-loader> --}}
                 <div class="container-fluid">
                     <v-render></v-render>
                 </div>

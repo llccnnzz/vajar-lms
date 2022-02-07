@@ -34,7 +34,7 @@ if($('#dataTable').length){
         {
             name: 'status',
             data: 'status',
-            mRender: function(data){
+            mRender: function(data, type, row){
                 var render = ``
     
                 if(data == 1){
@@ -45,7 +45,7 @@ if($('#dataTable').length){
 
                 if(userPermissions.includes('update-student')){
                     render += `
-                        <i class="fa fa-pencil-alt p-2"></i>
+                        <i class="fa fa-pencil-alt p-2" onclick="updateStatus('${row.hashid}')"></i>
                     `
                 }
     
@@ -74,6 +74,29 @@ if($('#dataTable').length){
             }
         }
     ])
+}
+
+async function updateStatus(id){
+    swal.fire({
+        title: 'Processing',
+        html: 'Please Wait...',
+        allowEscapekey: false,
+        allowOutsideClick: false,
+        didOpen: () => {
+            swal.showLoading()
+        }
+    })
+
+    let res = await fetch(`${window.location.href}/${id}/updateStatus`)
+
+    swal.close()
+    if(await res.status == 200){
+        tableDataTable.ajax.reload()
+        var message = await res.json()
+        showToast('success', message.message)
+    } else {
+        showToast('warning', 'Opps! terjadi kesalahan')
+    }
 }
 
 if(typeof drEvent === 'undefined'){
