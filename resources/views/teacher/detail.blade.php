@@ -85,9 +85,7 @@
                                                     <th>Nama Course</th>
                                                     <th>Kelas</th>
                                                     <th>Tahun Ajaran</th>
-                                                    <th>Siswa</th>
                                                     <th>Status</th>
-                                                    <th></th>
                                                 </thead>
                                             </table>
                                         </div>
@@ -152,5 +150,4 @@
         </div>
         <!-- end col -->
     </div>
-
 @endsection

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Teacher;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClassGroup;
 use App\Models\Course;
+use App\Models\StudyYear;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;

@@ -13,11 +13,11 @@ use Illuminate\Support\Str;
 class StudentImportSheets implements ToCollection, WithHeadingRow
 {
     /**
-    * @param Collection $collection
-    */
+     * @param Collection $collection
+     */
     public function collection(Collection $rows)
     {
-        foreach($rows as $row){
+        foreach ($rows as $row) {
             $student = Student::create([
                 'major_id' => $row->id_jurusan,
                 'uid' => Str::random(30),

@@ -55,17 +55,6 @@ initDataTable('#dataTable', [{
         }
     },
     {
-        name: 'hashid',
-        data: 'hashid',
-        mRender: function (data, type, row, meta) {
-            let render = ` <button type="button" class="btn btn-primary btn-sm waves-effect btn-label waves-light">
-                                <i class="bx bx-user-circle label-icon"></i> 
-                                Lihat Siswa
-                            </button>`;
-            return render;
-        }
-    },
-    {
         name: 'status',
         data: 'status',
         mRender: function (data, type, row, meta) {
@@ -73,17 +62,4 @@ initDataTable('#dataTable', [{
             return render;
         }
     },
-    {
-        name: 'hashid',
-        data: 'hashid',
-        sortable: false,
-        searchable: false,
-        mRender: function (data) {
-            var render = ` <button class="btn btn-sm btn-warning waves-effect detail waves-light" title="detail" data-toggle="ajax">
-                                <i class="bx bxs-user-detail"></i>
-                            </button>`
-
-            return render
-        }
-    }
 ]);
