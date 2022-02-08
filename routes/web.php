@@ -244,6 +244,7 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('getData', [StudentListController::class, 'getData'])->name('classroom.students.getData');
                     Route::get('excel', [StudentListController::class, 'exportExcel'])->name('classroom.students.export-excel');
                 });
+
                 // Student Incident
                 Route::prefix('student-incidents')->group(function () {
                     Route::get('', [StudentIncidentController::class, 'index'])->name('classroom.student-incidents');
@@ -255,13 +256,13 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('excel', [StudentIncidentController::class, 'exportExcel'])->name('classroom.student-incidents.export-excel');
                 });
                 // Teaching Material
-                Route::prefix('teaching-materials')->group(function () {
+                Route::prefix('teaching-materials')->middleware('can:read-teaching-materials')->group(function () {
                     Route::get('', [TeachingMaterialController::class, 'index'])->name('classroom.teaching-materials');
                     Route::get('getData', [TeachingMaterialController::class, 'getData'])->name('classroom.teaching-materials.getData');
-                    Route::post('', [TeachingMaterialController::class, 'store'])->name('classroom.teaching-materials.store');
-                    Route::get('{studentIncident}/show', [TeachingMaterialController::class, 'show'])->name('classroom.teaching-materials.show');
-                    Route::post('{studentIncident}/update', [TeachingMaterialController::class, 'update'])->name('classroom.teaching-materials.update');
-                    Route::delete('{studentIncident}/delete', [TeachingMaterialController::class, 'destroy'])->name('classroom.teaching-materials.delete');
+                    Route::post('', [TeachingMaterialController::class, 'store'])->middleware('can:create-teaching-materials')->name('classroom.teaching-materials.store');
+                    Route::get('{teachingMaterial}/show', [TeachingMaterialController::class, 'show'])->name('classroom.teaching-materials.show');
+                    Route::post('{teachingMaterial}/update', [TeachingMaterialController::class, 'update'])->middleware('can:update-teaching-materials')->name('classroom.teaching-materials.update');
+                    Route::delete('{teachingMaterial}/delete', [TeachingMaterialController::class, 'destroy'])->middleware('can:delete-teaching-materials')->name('classroom.teaching-materials.delete');
                 });
 
                 // Classroom Setting

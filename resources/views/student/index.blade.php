@@ -60,7 +60,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-danger" type="button" data-dismiss="modal">Batal</button>
+                        <button class="btn btn-danger" type="button" data-bs-dismiss="modal">Batal</button>
                         <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> Submit</button>
                     </div>
                 </form>

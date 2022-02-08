@@ -12,16 +12,15 @@
 @section('content')
     <div class="card shadow-sm mb-3">
         <div class="card-body">
-            <div class="mb-4">
-                <div class="text-end">
-                    <button class="btn btn-light add waves-effect waves-light" data-bs-toggle="modal"
-                        data-bs-target="#myModal"><i class="fa fa-plus"></i> Tambah Bahan Ajar</button>
+            @can('create-teaching-materials')
+                <div class="mb-4">
+                    <div class="text-end">
+                        <button class="btn btn-light add waves-effect waves-light add-btn" data-bs-toggle="modal"
+                            data-bs-target="#myModal"><i class="fa fa-plus"></i> Tambah Bahan Ajar</button>
+                    </div>
                 </div>
-            </div>
-            <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"
-                style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"
-                data-url="{{ route('classroom.teaching-materials.getData', ['course' => hashId(getClassroomInfo()->id)]) }}"
-                width="100%">
+            @endcan
+            <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap" style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;" data-url="{{ route('classroom.teaching-materials.getData', ['course' => hashId(getClassroomInfo()->id)]) }}" width="100%">
                 <thead class="table-light">
                     <th>No</th>
                     <th>Nama Bahan Ajar</th>
