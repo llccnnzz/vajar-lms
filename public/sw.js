@@ -1,4 +1,4 @@
-const staticCachesName = 'site-static'
+const staticCachesName = 'site-static-for-e-learning-app'
 
 var assets = [
     'assets/images/favicon.ico',

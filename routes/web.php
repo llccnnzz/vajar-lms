@@ -196,7 +196,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('getData', [StudentController::class, 'getData'])->name('student.getData');
             Route::get('create', [StudentController::class, 'create'])->name('student.create');
             Route::post('store', [StudentController::class, 'store'])->middleware('can:create-student')->name('student.store');
-            Route::get('{student}/detail', [StudentController::class, 'detail'])->middleware('can:read-student')->name('student.detail');
+            Route::get('{student}/detail', [StudentController::class, 'show'])->name('student.detail');
             Route::get('{student}/edit', [StudentController::class, 'edit'])->middleware('can:update-student')->name('student.edit');
             Route::post('{student}/update', [StudentController::class, 'update'])->middleware('can:update-student')->name('student.update');
             Route::get('{student}/updateStatus', [StudentController::class, 'updateStatus'])->middleware('can:update-student')->name('student.updateStatus');
