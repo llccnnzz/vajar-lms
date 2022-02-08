@@ -186,13 +186,15 @@
                     <span data-key="t-teacher-student-incident">Kejadian Siswa</span>
                 </a>
             </li>
-            <li>
-                <a href="{{ route('classroom.teaching-materials', ['course' => hashId(getClassroomInfo()->id)]) }}"
-                    data-toggle="ajax">
-                    <i data-feather="book-open"></i>
-                    <span data-key="t-teacher-materials">Materi / Bahan Ajar</span>
-                </a>
-            </li>
+            @can('create-teaching-materials')
+                <li>
+                    <a href="{{ route('classroom.teaching-materials', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
+                        <i data-feather="book-open"></i>
+                        <span data-key="t-teacher-materials">Materi / Bahan Ajar</span>
+                    </a>
+                </li>
+            @endcan
             <li>
                 <a href="{{ route('classroom.students', ['course' => hashId(getClassroomInfo()->id)]) }}"
                     data-toggle="ajax">
