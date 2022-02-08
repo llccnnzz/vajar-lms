@@ -279,9 +279,10 @@ class UserController extends Controller
 
     public function updatePassword(User $user)
     {
+        $action = getInfoLogin()->roles[0]->name == 'Guru' ? route('teachers.postUpdatePassword', Hashids::encode($user->id)) : (getInfoLogin()->roles[0]->name == 'Siswa' ? route('students.postUpdatePassword', Hashids::encode($user->id)) : route('users.postUpdatePassword', Hashids::encode($user->id)));
         $data = [
             'title' => 'Update Password',
-            'action' => route('users.postUpdatePassword', Hashids::encode($user->id))
+            'action' => $action,
         ];
 
         return view($this->defaultLayout('user.update-password'), $data);
@@ -292,7 +293,7 @@ class UserController extends Controller
         $request->validate([
             'old_password' => 'required',
             'new_password' => 'required',
-            'confirm_new_password' => 'required|required_with:password|same:password'
+            'confirm_new_password' => 'required|required_with:new_password|same:new_password'
         ]);
 
         try {

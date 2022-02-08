@@ -59,7 +59,8 @@
                     <div class="col-sm-auto order-1 order-sm-2">
                         <div class="d-flex align-items-start justify-content-end gap-2">
                             <div>
-                                <button type="button" class="btn btn-soft-light">
+                                <button data-target="{{ route('teachers.profile') }}" data-toggle="ajax"
+                                    class="btn btn-soft-light">
                                     <i class="mdi me-1 mdi-account-edit-outline"></i>
                                     Edit Profile</button>
                             </div>

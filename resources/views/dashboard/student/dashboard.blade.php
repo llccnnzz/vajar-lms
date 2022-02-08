@@ -42,7 +42,8 @@
                                 <div class="col-sm-auto order-1 order-sm-2">
                                     <div class="d-flex align-items-start justify-content-end gap-2">
                                         <div>
-                                            <button type="button" class="btn btn-soft-light">
+                                            <button data-toggle="ajax" data-target="{{ route('students.profile') }}"
+                                                type="button" class="btn btn-soft-light">
                                                 <i class="mdi me-1 mdi-account-edit-outline"></i>
                                                 Edit Profile</button>
                                         </div>
@@ -62,7 +63,7 @@
                                         <div class="flex-grow-1">
                                             <div>
                                                 <h5 class="font-size-16 mb-1"> Kelas
-                                                    {{ getStudentInfo()->studentClass[0]->classGroup->degree->degree . ' ' . getStudentInfo()->studentClass[0]->classGroup->name }}
+                                                    {{ getStudentInfo()->studentClass[0]->classGroup->degree->degree .' ' .getStudentInfo()->studentClass[0]->classGroup->name }}
                                                 </h5>
                                                 </h5>
                                                 <p class="text-muted font-size-13">
@@ -111,7 +112,7 @@
                                                             <div class="flex-grow-1 overflow-hidden">
                                                                 <h5 class="font-size-15 text-truncate"><a href="#"
                                                                         class="text-dark">
-                                                                        {{ $item->classGroup->major->short_name . ' ' . $item->classGroup->degree->degree . ' ' . $item->classGroup->name . '_' . $item->subject->name }}</a>
+                                                                        {{ $item->classGroup->major->short_name .' ' .$item->classGroup->degree->degree .' ' .$item->classGroup->name .'_' .$item->subject->name }}</a>
                                                                 </h5>
                                                                 <p class="font-size-13 text-muted mb-0">Mata Pelajaran
                                                                     {{ $item->subject->name }}
@@ -169,7 +170,47 @@
         <!-- end col -->
         <div class="col-xl-3 col-lg-12">
             <div class="card">
-
+                <div class="card-header">
+                    <div class="d-flex flex-wrap gap-2">
+                        <h5 class="card-title">
+                            Daftar Tugas <span class="badge bg-success ms-1">4</span>
+                        </h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <div class="list-group-item">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <strong class="mb-2">Tugas Pengetahuan <span
+                                            class="badge bg-danger ms-1">4</span></strong>
+                                    <p class="text-muted mb-0">
+                                        Lihat semua tugas pengetahuan</p>
+                                </div>
+                                <div class="col-auto">
+                                    <a href="#" class="setting-next-link" data-toggle="ajax">
+                                        <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <strong class="mb-2">Tugas Keterampilan <span
+                                            class="badge bg-danger ms-1">4</span></strong>
+                                    <p class="text-muted mb-0">
+                                        Lihat semua tugas keterampilan</p>
+                                </div>
+                                <div class="col-auto">
+                                    <a href="#" class="setting-next-link" data-toggle="ajax">
+                                        <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

@@ -16,6 +16,7 @@ class ShiftSeeder extends Seeder
     public function run()
     {
         Shift::create([
+            'name' => 'Shift 1',
             'start_entry' => '05:00:00',
             'start_time_entry' => '08:00:00',
             'last_time_entry' => '12:00:00',

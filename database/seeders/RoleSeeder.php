@@ -45,6 +45,7 @@ class RoleSeeder extends Seeder
             'read-settings', 'update-settings',
             'read-announcements', 'create-announcements', 'update-announcements', 'delete-announcements',
             'read-teaching-materials', 'create-teaching-materials', 'update-teaching-materials', 'delete-teaching-materials',
+            'read-student', 'create-student', 'update-student', 'delete-student',
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
@@ -58,6 +59,7 @@ class RoleSeeder extends Seeder
             'read-settings', 'update-settings',
             'read-announcements', 'create-announcements', 'update-announcements', 'delete-announcements',
             'read-teaching-materials', 'create-teaching-materials', 'update-teaching-materials', 'delete-teaching-materials',
+            'read-student', 'create-student', 'update-student', 'delete-student',
         ]);
         $student->givePermissionTo([
             'read-dashboard',

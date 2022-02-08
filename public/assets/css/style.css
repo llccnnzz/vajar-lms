@@ -1,0 +1,32 @@
+v-loader {
+    display: flex;
+    position: fixed;
+    width: 95%;
+    height: -webkit-fill-available;
+    margin: -15px -10px;
+    justify-content: center;
+    align-items: center;
+    background: #ffffff8a;
+    z-index: 1111;
+}
+
+v-loader .loader-content {
+    display: block;
+    text-align: center;
+    margin-top: -10%;
+}
+
+v-loader.hide {
+    opacity: 0;
+    z-index: -1;
+    animation: hideLoader 1s ease-in-out;
+}
+
+@keyframes hideLoader {
+    0% {
+        z-index: 1111;
+        opacity: 1;
+    } 100% {
+        opacity: 0;
+    }
+}

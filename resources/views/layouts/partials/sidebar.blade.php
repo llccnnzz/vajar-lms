@@ -51,7 +51,9 @@
                     @can('read-teacher')
                         <li><a href="{{ route('teacher') }}" data-toggle="ajax">Data Guru</a></li>
                     @endcan
-                    <li><a href="#" data-toggle="ajax">Data Siswa</a></li>
+                    @can('read-teacher')
+                        <li><a href="{{ route('student') }}" data-toggle="ajax">Data Siswa</a></li>
+                    @endcan
                 </ul>
             </li>
         @endcanany

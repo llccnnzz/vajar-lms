@@ -3,9 +3,15 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class TeacherRequest extends FormRequest
 {
+    private $routeName;
+    public function __construct()
+    {
+        $this->routeName = request()->route()->getName();
+    }
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -24,17 +30,17 @@ class TeacherRequest extends FormRequest
     public function rules()
     {
         return [
-            'identity_number' => 'required',
+            'identity_number' => [
+                'required',
+                $this->routeName == 'teacher.store' ? 'unique:teachers,identity_number' : Rule::unique('teachers', 'identity_number')->ignoreModel($this->teacher)
+            ],
             'name' => 'required',
             'gender' => 'required',
             'phone_number' => 'required',
-            'email' => 'required',
-            'birthplace' => 'required',
-            'birthdate' => 'required',
+            'email' => 'required|email',
             'address' => 'required',
-            'year_of_entry' => 'required',
-            'picture' => 'required',
-            'status' => 'required',
+            'year_of_entry' => 'required|digits:4|integer|min:1900|max:' . (date('Y')),
+            'picture' => 'mimes:png,jpg,jpeg',
             'last_education' => 'required',
         ];
     }

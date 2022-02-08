@@ -12,10 +12,11 @@ use App\Http\Controllers\Classroom\Studen\StudentIncidentController as AppStuden
 use App\Http\Controllers\Classroom\Student\StudentIncidentController;
 use App\Http\Controllers\Classroom\Student\StudentListController;
 use App\Http\Controllers\Classroom\TeachingMaterial\TeachingMaterialController;
-use App\Http\Controllers\Dashboard\AdminDashboardController;
+use App\Http\Controllers\Dashboard\Admin\AdminDashboardController;
 use App\Http\Controllers\Dashboard\DashboardController;
-use App\Http\Controllers\Dashboard\StudentDashboardController;
-use App\Http\Controllers\Dashboard\TeacherDashboardController;
+use App\Http\Controllers\Dashboard\Student\KnowledgeTaskController;
+use App\Http\Controllers\Dashboard\Student\StudentDashboardController;
+use App\Http\Controllers\Dashboard\Teacher\TeacherDashboardController;
 use App\Http\Controllers\Major\MajorController;
 use App\Http\Controllers\Role\RoleController;
 use App\Http\Controllers\Setting\SettingController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\StudyYear\StudyYearController;
 use App\Http\Controllers\Subject\SubjectController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Teacher\TeacherController;
+use App\Http\Controllers\Student\StudentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -43,7 +45,7 @@ Route::prefix('auth')->group(function () {
 
     Route::get('logout', [AuthController::class, 'logout'])->name('auth.logout');
 
-    Route::middleware('guest')->group(function() {
+    Route::middleware('guest')->group(function () {
         Route::post('check', [AuthController::class, 'login'])->name('auth.check')->middleware('guest');
         Route::get('forgot-password', [ForgotPasswordController::class, 'index'])->name('auth.forgot-password');
         Route::post('forgot-password', [ForgotPasswordController::class, 'sendVerificationMail']);
@@ -157,16 +159,16 @@ Route::middleware('maintenance')->group(function () {
             Route::get('', [StudentClassController::class, 'index'])->name('student-classes');
             Route::get('getData', [StudentClassController::class, 'getData'])->name('student-classes.getData');
             Route::get('{classGroup}/get-student-class', [StudentClassController::class, 'getStudentClass'])->name('student-classes.getStudentClass');
-            Route::post('store', [StudentClassController::class, 'store'])->middleware('can:create-student-classes')->name('student-classes.store');
             Route::get('{classGroup}/show', [StudentClassController::class, 'show'])->middleware('can:update-student-classes')->name('student-classes.edit');
             Route::post('{classGroup}/update', [StudentClassController::class, 'update'])->middleware('can:update-student-classes')->name('student-classes.update');
             Route::delete('{classGroup}/delete', [StudentClassController::class, 'destroy'])->middleware('can:delete-student-classes')->name('student-classes.delete');
-            Route::get('{classGroup}/updateStatus', [StudentClassController::class, 'updateStatus'])->middleware('can:update-student-classes')->name('subjects.updateStatus');
+            Route::get('{classGroup}/updateStatus', [StudentClassController::class, 'updateStatus'])->middleware('can:update-student-classes');
 
             Route::prefix('{classGroup}/students')->group(function () {
                 Route::get('', [DetailStudentClassController::class, 'index'])->middleware('can:create-student-classes')->name('student-classes.students');
                 Route::get('getData', [DetailStudentClassController::class, 'getData'])->name('student-classes.students.getData');
                 Route::get('getStudents', [DetailStudentClassController::class, 'getStudents'])->name('student-classes.students.getStudents');
+                Route::post('store', [DetailStudentClassController::class, 'store'])->middleware('can:create-student-classes')->name('student-classes.students.store');
                 Route::post('multipleDelete', [DetailStudentClassController::class, 'multipleDelete'])->middleware('can:delete-student-classes')->name('student-classes.bulk-delete');
                 Route::delete('{studentClass}/delete', [DetailStudentClassController::class, 'destroy'])->middleware('can:delete-student-classes')->name('student-classes.students.delete');
             });
@@ -176,13 +178,34 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('teacher')->middleware('can:read-teacher')->group(function () {
             Route::get('', [TeacherController::class, 'index'])->name('teacher');
             Route::get('getData', [TeacherController::class, 'getData'])->name('teacher.getData');
+            Route::get('create', [TeacherController::class, 'create'])->middleware('can:create-teacher')->name('teacher.create');
             Route::post('store', [TeacherController::class, 'store'])->middleware('can:create-teacher')->name('teacher.store');
-            Route::get('{teacher}/show', [TeacherController::class, 'show'])->middleware('can:update-teacher')->name('teacher.edit');
-            Route::get('{teacher}/detail', [TeacherController::class, 'detail'])->middleware('can:read-teacher')->name('teacher.detail');
+            Route::get('{teacher}/edit', [TeacherController::class, 'edit'])->middleware('can:update-teacher')->name('teacher.edit');
+            Route::get('{teacher}/show', [TeacherController::class, 'show'])->middleware('can:read-teacher')->name('teacher.show');
             Route::post('{teacher}/update', [TeacherController::class, 'update'])->middleware('can:update-teacher')->name('teacher.update');
             Route::delete('{teacher}/delete', [TeacherController::class, 'destroy'])->middleware('can:delete-teacher')->name('teacher.delete');
             Route::get('{teacher}/updateStatus', [TeacherController::class, 'updateStatus'])->middleware('can:update-teacher')->name('teacher.updateStatus');
+            Route::post('multipleDelete', [TeacherController::class, 'multipleDelete'])->middleware('can:delete-teacher')->name('teacher.bulk-delete');
+            Route::post('import', [TeacherController::class, 'import'])->middleware('can:create-teacher')->name('teacher.import');
+            Route::get('exportTemplate', [TeacherController::class, 'exportTemplate'])->name('teacher.exportTemplate');
         });
+
+        //   Student
+        Route::prefix('student')->middleware('can:read-student')->group(function () {
+            Route::get('', [StudentController::class, 'index'])->name('student');
+            Route::get('getData', [StudentController::class, 'getData'])->name('student.getData');
+            Route::get('create', [StudentController::class, 'create'])->name('student.create');
+            Route::post('store', [StudentController::class, 'store'])->middleware('can:create-student')->name('student.store');
+            Route::get('{student}/detail', [StudentController::class, 'detail'])->middleware('can:read-student')->name('student.detail');
+            Route::get('{student}/edit', [StudentController::class, 'edit'])->middleware('can:update-student')->name('student.edit');
+            Route::post('{student}/update', [StudentController::class, 'update'])->middleware('can:update-student')->name('student.update');
+            Route::get('{student}/updateStatus', [StudentController::class, 'updateStatus'])->middleware('can:update-student')->name('student.updateStatus');
+            Route::delete('{student}/delete', [StudentController::class, 'destroy'])->middleware('can:delete-student')->name('student.delete');
+            Route::post('multipleDelete', [StudentController::class, 'multipleDelete'])->middleware('can:delete-student')->name('student.multiple-delete');
+            Route::get('download-template', [StudentController::class, 'exportTemplate'])->middleware('can:create-student')->name('student.download-template');
+            Route::post('import', [StudentController::class, 'import'])->middleware('can:create-student')->name('student.import');
+        });
+
         // Settings
         Route::prefix('settings')->middleware('can:read-settings')->group(function () {
             Route::get('', [SettingController::class, 'index'])->name('settings');
@@ -198,6 +221,11 @@ Route::middleware('maintenance')->group(function () {
                 Route::get('', [TeacherDashboardController::class, 'index'])->name('teachers.dashboard');
             });
             Route::get('{course}/class-open', [TeacherDashboardController::class, 'openClass'])->name('teachers.open-class');
+            Route::get('profile', [TeacherDashboardController::class, 'profile'])->name('teachers.profile');
+            Route::get('update-profile', [TeacherDashboardController::class, 'updateProfile'])->name('teachers.profile.update');
+            Route::post('update-profile', [TeacherDashboardController::class, 'updateTeacherProfile'])->name('teachers.profile.update-profile');
+            Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->name('teachers.update-password');
+            Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->name('teachers.postUpdatePassword');
         });
         Route::get('{course}', [ClassroomController::class, 'signinClassroom'])->name('classroom.signin');
         Route::get('', [ClassroomController::class, 'signoutClassroom'])->name('classroom.signout');
@@ -247,6 +275,13 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
             Route::get('', [StudentDashboardController::class, 'index'])->name('students.dashboard');
         });
+        Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->name('students.update-password');
+        Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->name('students.postUpdatePassword');
+        Route::get('profile', [StudentDashboardController::class, 'profile'])->name('students.profile');
+        Route::get('update-profile', [StudentDashboardController::class, 'updateProfile'])->name('students.profile.update');
+        Route::post('update-profile', [StudentDashboardController::class, 'updateStudentProfile'])->name('students.profile.update-profile');
+
+        Route::get('knowledge-task', [KnowledgeTaskController::class, 'index'])->name('students.knowledge-task');
     });
 });
 
