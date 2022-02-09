@@ -85,7 +85,7 @@ initDataTable('#dataTable', [{
 
             if (userPermissions.includes('read-teacher')) {
                 render += `
-                <button class="btn btn-sm btn-warning waves-effect detail waves-light" title="detail" data-id="${data}"><i class="bx bxs-user-detail"></i></button>
+                <button class="btn btn-sm btn-warning waves-effect detail waves-light" title="detail" data-toggle="ajax" data-target="${$('meta[name="base-url"]').attr('content')}/administrator/teacher/${data}/show"><i class="bx bxs-user-detail"></i></button>
             `
             }
 

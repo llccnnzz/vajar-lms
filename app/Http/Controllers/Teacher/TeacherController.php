@@ -193,21 +193,6 @@ class TeacherController extends Controller
         }
     }
 
-
-    public function show(Teacher $teacher)
-    {
-        try {
-            return response()->json([
-                'data' => $teacher
-            ]);
-        } catch (Exception $e) {
-            return response()->json([
-                'message' => $e->getMessage(),
-                'trace' => $e->getMessage()
-            ], 500);
-        }
-    }
-
     public function updateStatus(Teacher $teacher)
     {
         try {
