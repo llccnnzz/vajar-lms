@@ -1,4 +1,4 @@
-const staticCachesName = 'site-static-for-e-learning-app'
+const staticCachesName = 'site-static'
 
 var assets = [
     'assets/images/favicon.ico',
@@ -25,6 +25,7 @@ var assets = [
 ]
 
 self.addEventListener('install', (evt) => {
+    caches.keys().then(keyList => Promise.all(keyList.map((key) => caches.delete(key))))
     evt.waitUntil(
         caches.open(staticCachesName).then(cache => {
             console.log('caching shell assets')

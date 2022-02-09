@@ -85,11 +85,12 @@ class StudentController extends Controller
         }
     }
 
-    public function show(Student $Student)
+    public function show(Student $student)
     {
         $data = [
             'title' => 'Detail Siswa',
             'mods' => 'student',
+            'student' => $student
         ];
 
         return view($this->defaultLayout('student.detail'), $data);
