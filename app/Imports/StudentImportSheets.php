@@ -13,15 +13,15 @@ use Illuminate\Support\Str;
 class StudentImportSheets implements ToCollection, WithHeadingRow
 {
     /**
-    * @param Collection $collection
-    */
+     * @param Collection $collection
+     */
     public function collection(Collection $rows)
     {
-        foreach($rows as $row){
-            if(isset($row['id_jurusan'])){
+        foreach ($rows as $row) {
+            if (isset($row['id_jurusan'])) {
                 $check = Student::where('identity_number', $row['nomor_identitas']);
 
-                if($check->count() > 0){
+                if ($check->count() > 0) {
                     $check->update([
                         'major_id' => $row['id_jurusan'],
                         'identity_number' => $row['nomor_identitas'],

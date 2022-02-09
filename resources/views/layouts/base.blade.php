@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <title>{{ $title }} | {{ getSetting('web_name') }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta content="Premium Multipurpose Admin & Dashboard Template" name="description" />
+    <meta content="Learning Management System SMA Negeri 1 Cluring" name="description" />
     <meta content="Themesbrand" name="author" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="base-url" content="{{ url('/') }}">
