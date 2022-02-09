@@ -27,6 +27,7 @@ use App\Http\Controllers\Subject\SubjectController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Teacher\TeacherController;
 use App\Http\Controllers\Student\StudentController;
+use App\Models\BasicCompetence;
 
 /*
 |--------------------------------------------------------------------------
@@ -252,6 +253,11 @@ Route::middleware('maintenance')->group(function () {
                     Route::delete('{studentIncident}/delete', [StudentIncidentController::class, 'destroy'])->name('classroom.student-incidents.delete');
                     Route::get('excel', [StudentIncidentController::class, 'exportExcel'])->name('classroom.student-incidents.export-excel');
                 });
+
+                Route::prefix('basic-competences')->group(function() {
+                    Route::get('', [BasicCompetence::class, 'index']);
+                });
+
                 // Teaching Material
                 Route::prefix('teaching-materials')->middleware('can:read-teaching-materials')->group(function () {
                     Route::get('', [TeachingMaterialController::class, 'index'])->name('classroom.teaching-materials');
