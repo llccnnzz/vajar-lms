@@ -28,6 +28,7 @@ use App\Http\Controllers\Subject\SubjectController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Teacher\TeacherController;
 use App\Http\Controllers\Student\StudentController;
+use App\Http\Controllers\Shift\ShiftController;
 use App\Models\BasicCompetence;
 use App\Http\Controllers\Teacher\TeacherDetailController;
 
@@ -209,6 +210,19 @@ Route::middleware('maintenance')->group(function () {
             Route::post('multipleDelete', [StudentController::class, 'multipleDelete'])->middleware('can:delete-student')->name('student.multiple-delete');
             Route::get('download-template', [StudentController::class, 'exportTemplate'])->middleware('can:create-student')->name('student.download-template');
             Route::post('import', [StudentController::class, 'import'])->middleware('can:create-student')->name('student.import');
+        });
+
+        // Shift
+        Route::prefix('shift')->middleware('can:read-shift')->group(function(){
+            Route::get('', [ShiftController::class, 'index'])->name('shift');
+            Route::get('getData', [ShiftController::class, 'getData'])->name('shift.getData');
+            Route::get('create', [ShiftController::class, 'create'])->middleware('can:create-shift')->name('shift.create');
+            Route::post('store', [ShiftController::class, 'store'])->middleware('can:create-shift')->name('shift.store');
+            Route::get('{shift}/edit', [ShiftController::class, 'edit'])->middleware('can:update-shift')->name('shift.edit');
+            Route::get('{shift}/updateStatus', [ShiftController::class, 'updateStatus'])->middleware('can:update-shift')->name('shift.updateStatus');
+            Route::post('{shift}/update', [ShiftController::class, 'update'])->middleware('can:update-shift')->name('shift.update');
+            Route::delete('{shift}/delete', [ShiftController::class, 'destroy'])->middleware('can:delete-shift')->name('shift.delete');
+            Route::post('multipleDelete', [ShiftController::class, 'multipleDelete'])->middleware('can:delete-shift')->name('shift.multipleDelete');
         });
 
         // Settings

@@ -1,4 +1,4 @@
-const staticCachesName = 'site-static'
+const staticCachesName = 'site-static-n0qWpPDlYy'
 
 var assets = [
     'assets/images/favicon.ico',
@@ -25,7 +25,6 @@ var assets = [
 ]
 
 self.addEventListener('install', (evt) => {
-    caches.keys().then(keyList => Promise.all(keyList.map((key) => caches.delete(key))))
     evt.waitUntil(
         caches.open(staticCachesName).then(cache => {
             console.log('caching shell assets')
@@ -36,8 +35,10 @@ self.addEventListener('install', (evt) => {
 
 self.addEventListener('fetch', (evt) => {
     evt.respondWith(
-        caches.match(evt.request).then(cacheRes => {
-            return cacheRes || fetch(evt.request)
-        }).catch(() => caches.match('error/fallback'))
+        caches.open(staticCachesName).then(cache => {
+            return cache.match(evt.request).then(cacheRes => {
+                return cacheRes || fetch(evt.request)
+            }).catch(() => caches.match('error/fallback'))
+        })
     )
 })
