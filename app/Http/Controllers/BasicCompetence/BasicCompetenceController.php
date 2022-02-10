@@ -130,10 +130,12 @@ class BasicCompetenceController extends Controller
         } catch (QueryException $e) {
             if ($e->getCode() == 2300) {
                 return response()->json([
-                    'message' => 'Gagal menghapus '
+                    'message' => 'Gagal menghapus, data ini masih terhubung dengan data lain'
                 ], 500);
             } else {
-
+                return response()->json([
+                    'message' => 'Gagal menghapus ' . $e->getMessage()
+                ], 500);
             }
         }
     }

@@ -170,18 +170,22 @@
                     <span data-key="t-teacher-attendance">Absensi Kelas</span>
                 </a>
             </li>
-            <li>
-                <a href="{{ route('classroom.basic-competences.index', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
-                    <i data-feather="briefcase"></i>
-                    <span data-key="t-teacher-basic-comptence">Kompetensi Dasar</span>
-                </a>
-            </li>
-            <li>
-                <a href="#" data-toggle="ajax">
-                    <i data-feather="file-text"></i>
-                    <span data-key="t-teacher-lesson-plan">RPP</span>
-                </a>
-            </li>
+            @can('read-basic-competence')
+                <li>
+                    <a href="{{ route('classroom.basic-competences.index', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
+                        <i data-feather="briefcase"></i>
+                        <span data-key="t-teacher-basic-comptence">Kompetensi Dasar</span>
+                    </a>
+                </li>
+            @endcan
+            @can('read-lesson-plan')
+                <li>
+                    <a href="{{ route('classroom.lesson-plan.index', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
+                        <i data-feather="file-text"></i>
+                        <span data-key="t-teacher-lesson-plan">RPP</span>
+                    </a>
+                </li>
+            @endcan
             <li>
                 <a href="{{ route('classroom.student-incidents', ['course' => hashId(getClassroomInfo()->id)]) }}"
                     data-toggle="ajax">

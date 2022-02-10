@@ -18,6 +18,7 @@ use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\Student\KnowledgeTaskController;
 use App\Http\Controllers\Dashboard\Student\StudentDashboardController;
 use App\Http\Controllers\Dashboard\Teacher\TeacherDashboardController;
+use App\Http\Controllers\LessonPlan\LessonPlanController;
 use App\Http\Controllers\Major\MajorController;
 use App\Http\Controllers\Role\RoleController;
 use App\Http\Controllers\Setting\SettingController;
@@ -272,13 +273,13 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('excel', [StudentIncidentController::class, 'exportExcel'])->name('classroom.student-incidents.export-excel');
                 });
 
-                Route::prefix('basic-competences')->group(function() {
+                Route::prefix('basic-competences')->middleware('can:read-basic-competence')->group(function() {
                     Route::get('', [BasicCompetenceController::class, 'index'])->name('classroom.basic-competences.index');
-                    Route::post('', [BasicCompetenceController::class ,'store']);
+                    Route::post('', [BasicCompetenceController::class ,'store'])->middleware('can:create-basic-competence');
                     Route::get('getData', [BasicCompetenceController::class ,'getData'])->name('classroom.basic-competences.getData');
-                    Route::delete('{basicCompetence}/delete', [BasicCompetenceController::class, 'destroy'])->name('classroom.basic-competence.destroy');
+                    Route::delete('{basicCompetence}/delete', [BasicCompetenceController::class, 'destroy'])->middleware('can:delete-basic-competence')->name('classroom.basic-competence.destroy');
                     Route::get('{basicCompetence}', [BasicCompetenceController::class, 'show'])->name('classroom.basic-competence.show');
-                    Route::post('{basicCompetence}/update', [BasicCompetenceController::class, 'update'])->name('classroom.basic-competence.update');
+                    Route::post('{basicCompetence}/update', [BasicCompetenceController::class, 'update'])->middleware('can:update-basic-competence')->name('classroom.basic-competence.update');
                 });
 
                 // Teaching Material
@@ -289,6 +290,15 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('{teachingMaterial}/show', [TeachingMaterialController::class, 'show'])->name('classroom.teaching-materials.show');
                     Route::post('{teachingMaterial}/update', [TeachingMaterialController::class, 'update'])->middleware('can:update-teaching-materials')->name('classroom.teaching-materials.update');
                     Route::delete('{teachingMaterial}/delete', [TeachingMaterialController::class, 'destroy'])->middleware('can:delete-teaching-materials')->name('classroom.teaching-materials.delete');
+                });
+
+                // Lesson Plan
+                Route::prefix('lesson-plan')->middleware('can:read-lesson-plan')->group(function() {
+                    Route::get('', [LessonPlanController::class, 'index'])->name('classroom.lesson-plan.index');
+                    Route::delete('{lessonPlan}', [LessonPlanController::class, 'destroy'])->name('classroom.lesson-plan.destroy');
+                    Route::get('create', [LessonPlanController::class, 'create'])->name('classroom.lesson-plan.create');
+                    Route::post('', [LessonPlanController::class, 'store'])->middleware('can:create-lesson-plan')->name('classroom.lesson-plan.store');
+                    Route::post('{lessonPlan}', [LessonPlanController::class, 'update'])->middleware('can:update-lesson-plan')->name('classroom.lesson-plan.update');
                 });
 
                 // Classroom Setting

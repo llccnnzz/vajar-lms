@@ -3,6 +3,11 @@
 namespace App\Http\Controllers\LessonPlan;
 
 use App\Http\Controllers\Controller;
+use App\Models\BasicCompetence;
+use App\Models\CoreCompetence;
+use App\Models\Course;
+use App\Models\LessonPlan;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 
 class LessonPlanController extends Controller
@@ -14,15 +19,15 @@ class LessonPlanController extends Controller
      */
     public function index(Course $course)
     {
-        // $data = [
-        //     'title' => 'Bahan Ajar',
-        //     'mods' => 'lesson_plan',
-        //     'action' => route('classroom.teaching-materials.store', $course->id),
-        //     'coreCompetences' => CoreCompetence::all(),
-        //     'basicCompetences' => BasicCompetence::all()
-        // ];
+        $data = [
+            'title' => 'RPP',
+            'mods' => 'lesson_plan',
+            'action' => route('classroom.lesson-plan.store', $course->id),
+            'coreCompetences' => CoreCompetence::all(),
+            'basicCompetences' => BasicCompetence::all()
+        ];
 
-        // return view($this->defaultLayout('classroom.teaching_material.index'), $data);
+        return view($this->defaultLayout('classroom.lesson-plan.index'), $data);
     }
 
     /**
@@ -30,9 +35,9 @@ class LessonPlanController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Course $course)
     {
-        //
+
     }
 
     /**
@@ -86,8 +91,23 @@ class LessonPlanController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(LessonPlan $lessonPlan)
     {
-        //
+        try {
+            $lessonPlan->delete();
+            return response()->json([
+                'message' => 'Berhasil menghapus RPP'
+            ]);
+        } catch (QueryException $e) {
+            if ($e->getCode() == 2300) {
+                return response()->json([
+                    'message' => 'Gagal menghapus, data ini masih terhubung dengan data lain'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => 'Gagal menghapus ' . $e->getMessage()
+                ], 500);
+            }
+        }
     }
 }

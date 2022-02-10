@@ -70,6 +70,7 @@ class RoleSeeder extends Seeder
             'read-dashboard',
             'read-teaching-materials', 'create-teaching-materials', 'update-teaching-materials', 'delete-teaching-materials',
             'read-basic-competence', 'create-basic-competence', 'update-basic-competence', 'delete-basic-competence',
+            'read-lesson-plan', 'create-lesson-plan', 'update-lesson-plan', 'delete-lesson-plan',
         ]);
     }
 }
