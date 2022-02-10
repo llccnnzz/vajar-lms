@@ -295,10 +295,12 @@ Route::middleware('maintenance')->group(function () {
                 // Lesson Plan
                 Route::prefix('lesson-plan')->middleware('can:read-lesson-plan')->group(function() {
                     Route::get('', [LessonPlanController::class, 'index'])->name('classroom.lesson-plan.index');
-                    Route::delete('{lessonPlan}', [LessonPlanController::class, 'destroy'])->name('classroom.lesson-plan.destroy');
                     Route::get('create', [LessonPlanController::class, 'create'])->name('classroom.lesson-plan.create');
+                    Route::delete('{lessonPlan}/delete', [LessonPlanController::class, 'destroy'])->middleware('can:delete-lesson-plan')->name('classroom.lesson-plan.destroy');
                     Route::post('', [LessonPlanController::class, 'store'])->middleware('can:create-lesson-plan')->name('classroom.lesson-plan.store');
                     Route::post('{lessonPlan}', [LessonPlanController::class, 'update'])->middleware('can:update-lesson-plan')->name('classroom.lesson-plan.update');
+                    Route::get('getData', [LessonPlanController::class, 'getData'])->name('classroom.lesson-plan.getData');
+                    Route::get('{lessonPlan}', [LessonPlanController::class, 'show'])->name('classroom.lesson-plan.show');
                 });
 
                 // Classroom Setting

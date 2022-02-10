@@ -52,7 +52,7 @@
                         </div>
                         <div class="form-group mb-3 attachment-media d-none">
                             <label for="attachment-media">Lampiran <span class="text-danger">*</span></label>
-                            <input type="file" name="attachment_item" class="form-control" id="attachment-media" />
+                            <input type="file" name="attachment_item" class="form-control custom-dropify-error-message" id="attachment-media" />
                         </div>
                         <div class="form-group mb-3">
                             <label for="description">Keterangan </label>

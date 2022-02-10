@@ -1,4 +1,4 @@
-#attachment-media ~ .invalid-feedback {
+.custom-dropify-error-message ~ .invalid-feedback {
     margin-top: 19px !important;
     z-index: 33 !important;
     position: absolute !important;
