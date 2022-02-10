@@ -34,7 +34,7 @@ class BasicCompetenceController extends Controller
 
     public function getData(Course $course)
     {
-        return DataTables::of(BasicCompetence::with(['course', 'coreCompetence']))->addColumn('core_competence_name', function($data) {
+        return DataTables::of($course->basicComptence()->with(['course', 'coreCompetence']))->addColumn('core_competence_name', function($data) {
             return $data->coreCompetence->name;
         })->make();
     }

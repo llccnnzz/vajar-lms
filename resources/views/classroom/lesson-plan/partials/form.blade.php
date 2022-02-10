@@ -12,7 +12,7 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="date">Tanggal <span class="text-danger">*</span></label>
-                        <input type="text" id="date" name="date" class="form-control" placeholder="Tanggal (Format yyyy-mm-dd)" autocomplete="off" value="{{ isset($rpp) ? $rpp->date : '' }}">
+                        <input type="text" id="date" name="date" class="form-control" placeholder="Tanggal (Format yyyy-mm-dd)" autocomplete="off">
                     </div>
                     <div class="form-group mb-3 attachment-media">
                         <label for="file-media">File <span class="text-danger">*</span></label>

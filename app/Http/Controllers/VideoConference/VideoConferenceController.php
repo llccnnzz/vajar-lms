@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Http\Controllers\VideoConference;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\VideoConferenceRequest;
+use App\Models\Course;
+use App\Models\VideoConference;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use DataTables;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Str;
+
+class VideoConferenceController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Course $course, Request $request)
+    {
+        $data = [
+            'title' => 'Video Conference',
+            'mods' => 'video_conference',
+            'action' => route('classroom.video-conference.store', hashId($course->id)),
+        ];
+
+        return view($this->defaultLayout('classroom.video-conference.index'), $data);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Course $course, VideoConferenceRequest $request)
+    {
+        $code = strtoupper(Str::random(10));
+
+        $request->merge([
+            'course_id' => $course->id,
+            'code' => $code,
+            'start_time' => Carbon::createFromFormat('d-m-Y H:i', $request->start_time),
+        ]);
+
+        VideoConference::create($request->only([
+            'name', 'course_id', 'code', 'start_time'
+        ]));
+
+        return response()->json([
+            'message' => 'Berhasil membuat video conference baru'
+        ]);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Course $course, VideoConference $videoConference)
+    {
+        return response()->json([
+            'data' => $videoConference,
+        ]);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Course $course, VideoConference $videoConference, VideoConferenceRequest $request)
+    {
+
+        $request->merge([
+            'start_time' => Carbon::createFromFormat('d-m-Y H:i', $request->start_time),
+        ]);
+
+        $videoConference->update($request->only([
+            'name', 'start_time'
+        ]));
+
+        return response()->json([
+            'message' => 'Berhasil mengupdate video conference'
+        ]);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Course $course, VideoConference $videoConference)
+    {
+        try {
+
+            $videoConference->delete();
+
+            return response()->json([
+                'message' => 'Berhasil menghapus video conference'
+            ]);
+        } catch (QueryException $e) {
+            if ($e->getCode() == 2300) {
+                return response()->json([
+                    'message' => 'Gagal menghapus, data ini masih terhubung dengan data lain'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => 'Gagal menghapus ' . $e->getMessage()
+                ], 500);
+            }
+        }
+    }
+
+    public function getData(Course $course)
+    {
+        return DataTables::of($course->videoConference()->with(['videoConferenceLog'])->orderBy('start_time', 'DESC'))
+          ->addColumn('members', function($data) {
+            return $data->videoConferenceLog()->count() . ' Orang';
+          })
+          ->editColumn('start_time', function($data) {
+            return $data->start_time ? date('d-m-Y H:i', strtotime($data->start_time)) : '-';
+          })
+          ->editColumn('end_time', function($data) {
+              return $data->end_time ? date('d-m-Y H:i', strtotime($data->end_time)) : '-';
+          })
+          ->make();
+    }
+
+    public function meetingRoom(Course $course, VideoConference $videoConference)
+    {
+        $data = [
+            'title' => 'Teacher Conference Room',
+            'mods' => 'conference_room_teacher',
+            'videoConference' => $videoConference
+        ];
+
+        return view($this->defaultLayout('classroom.video-conference.conference-room'), $data);
+    }
+}

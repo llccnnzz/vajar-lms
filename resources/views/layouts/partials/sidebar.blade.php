@@ -158,12 +158,14 @@
 
     @role('Guru')
         @if (session()->get('course'))
-            <li>
-                <a href="#" data-toggle="ajax">
-                    <i data-feather="video"></i>
-                    <span data-key="t-teacher-video-conference">Video Conference</span>
-                </a>
-            </li>
+            @can('read-video-conference')
+                <li>
+                    <a href="{{ route('classroom.video-conference.index', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
+                        <i data-feather="video"></i>
+                        <span data-key="t-teacher-video-conference">Video Conference</span>
+                    </a>
+                </li>
+            @endcan
             <li>
                 <a href="#" data-toggle="ajax">
                     <i data-feather="calendar"></i>

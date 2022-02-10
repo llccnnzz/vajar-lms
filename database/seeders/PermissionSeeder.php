@@ -51,6 +51,8 @@ class PermissionSeeder extends Seeder
             'read-shift', 'create-shift', 'update-shift', 'delete-shift',
             # Lesson Plan
             'read-lesson-plan', 'create-lesson-plan', 'update-lesson-plan', 'delete-lesson-plan',
+            # Video Conference
+            'read-video-conference', 'create-video-conference', 'update-video-conference', 'delete-video-conference', 'join-video-conference'
         ]);
 
         $this->insertPermission($webPermission);

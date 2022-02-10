@@ -33,7 +33,7 @@ class LessonPlanController extends Controller
             'mods' => 'lesson_plan',
             'action' => route('classroom.lesson-plan.store', hashId($course->id)),
             'coreCompetences' => CoreCompetence::all(),
-            'basicCompetences' => BasicCompetence::all()
+            'basicCompetences' => $course->basicComptence
         ];
 
         return view($this->defaultLayout('classroom.lesson-plan.index'), $data);
@@ -150,9 +150,9 @@ class LessonPlanController extends Controller
         }
     }
 
-    public function getData()
+    public function getData(Course $course)
     {
-        return DataTables::of(LessonPlan::query())->editColumn('date', function($data) {
+        return DataTables::of($course->lessonPlan())->editColumn('date', function($data) {
             return date('d-m-Y', strtotime($data->date));
         })->make();
     }

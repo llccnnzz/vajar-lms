@@ -12,7 +12,7 @@
 @section('content')
     <div class="card shadow-sm mb-3">
         <div class="card-body">
-            @can('create-basic-competence')
+            @can('create-teaching-materials')
                 <div class="mb-4">
                     <div class="text-end">
                         <button class="btn btn-light add waves-effect waves-light add-btn" data-bs-toggle="modal"
@@ -34,5 +34,7 @@
             </table>
         </div><!-- end card-body -->
     </div>
-    @include('classroom.teaching_material.partials.form')
+    @canany(['read-teaching-materials', 'update-teaching-materials'])
+        @include('classroom.teaching_material.partials.form')
+    @endcanany
 @endsection

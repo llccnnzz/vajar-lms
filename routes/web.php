@@ -32,6 +32,9 @@ use App\Http\Controllers\Student\StudentController;
 use App\Http\Controllers\Shift\ShiftController;
 use App\Models\BasicCompetence;
 use App\Http\Controllers\Teacher\TeacherDetailController;
+use App\Http\Controllers\VideoConference\VideoConferenceControlelr;
+use App\Http\Controllers\VideoConference\VideoConferenceController;
+use App\Models\VideoConference;
 
 /*
 |--------------------------------------------------------------------------
@@ -74,6 +77,7 @@ Route::middleware('maintenance')->group(function () {
     Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
         Route::get('', [DashboardController::class, 'checkRoute'])->name('dashboard');
     });
+
     Route::prefix('administrator')->middleware(['auth', 'role:Administrator|Developer'])->group(function () {
         // Dashboard
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
@@ -301,6 +305,16 @@ Route::middleware('maintenance')->group(function () {
                     Route::post('{lessonPlan}', [LessonPlanController::class, 'update'])->middleware('can:update-lesson-plan')->name('classroom.lesson-plan.update');
                     Route::get('getData', [LessonPlanController::class, 'getData'])->name('classroom.lesson-plan.getData');
                     Route::get('{lessonPlan}', [LessonPlanController::class, 'show'])->name('classroom.lesson-plan.show');
+                });
+
+                Route::prefix('video-conference')->middleware('can:read-video-conference')->group(function() {
+                    Route::get('', [VideoConferenceController::class, 'index'])->name('classroom.video-conference.index');
+                    Route::get('getData', [VideoConferenceController::class, 'getData'])->name('classroom.video-conference.getData');
+                    Route::post('', [VideoConferenceController::class, 'store'])->name('classroom.video-conference.store');
+                    Route::delete('{videoConference}/delete', [VideoConferenceController::class, 'destroy'])->name('classroom.video-conference.destroy');
+                    Route::get('{videoConference}', [VideoConferenceController::class, 'show'])->name('classroom.video-conference.show');
+                    Route::post('{videoConference}', [VideoConferenceController::class, 'update'])->name('classroom.video-conference.update');
+                    Route::get('{videoConference}/conference-room', [VideoConferenceController::class, 'meetingRoom'])->name('classroom.video-conference.meeting-room');
                 });
 
                 // Classroom Setting
