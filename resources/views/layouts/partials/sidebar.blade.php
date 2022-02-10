@@ -73,12 +73,14 @@
                 </ul>
             </li>
         @endcanany
+        @can('read-shift')
         <li>
-            <a href="#" data-toggle="ajax">
+            <a href="{{ route('shift') }}" data-toggle="ajax">
                 <i data-feather="clock"></i>
                 <span data-key="t-shift">Shift</span>
             </a>
         </li>
+        @endcan
         @can('read-student-classes')
             <li>
                 <a href="{{ route('student-classes') }}" data-toggle="ajax">
