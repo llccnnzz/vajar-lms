@@ -67,6 +67,7 @@ class RoleSeeder extends Seeder
         $teacher->givePermissionTo([
             'read-dashboard',
             'read-teaching-materials', 'create-teaching-materials', 'update-teaching-materials', 'delete-teaching-materials',
+            'read-basic-competence', 'create-basic-competence', 'update-basic-competence', 'delete-basic-competence',
         ]);
     }
 }

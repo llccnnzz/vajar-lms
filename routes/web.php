@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\BasicCompetence\BasicCompetenceController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Classroom\ClassroomController;
 use App\Http\Controllers\Classroom\Setting\ClassroomSettingController;
@@ -258,7 +259,12 @@ Route::middleware('maintenance')->group(function () {
                 });
 
                 Route::prefix('basic-competences')->group(function() {
-                    Route::get('', [BasicCompetence::class, 'index']);
+                    Route::get('', [BasicCompetenceController::class, 'index'])->name('classroom.basic-competences.index');
+                    Route::post('', [BasicCompetenceController::class ,'store']);
+                    Route::get('getData', [BasicCompetenceController::class ,'getData'])->name('classroom.basic-competences.getData');
+                    Route::delete('{basicCompetence}/delete', [BasicCompetenceController::class, 'destroy'])->name('classroom.basic-competence.destroy');
+                    Route::get('{basicCompetence}', [BasicCompetenceController::class, 'show'])->name('classroom.basic-competence.show');
+                    Route::post('{basicCompetence}/update', [BasicCompetenceController::class, 'update'])->name('classroom.basic-competence.update');
                 });
 
                 // Teaching Material

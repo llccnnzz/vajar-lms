@@ -111,12 +111,16 @@ table = initDataTable(
         },
     ],
     function () {
-        $(".edit-btn").on("click", editBtnAction);
+        if ($(".edit-btn").length > 0) {
+            $(".edit-btn").on("click", editBtnAction);
+        }
     }
 );
 
 table.on("responsive-display", function () {
-    $(".edit-btn").on("click", editBtnAction);
+    if ($(".edit-btn").length > 0) {
+        $(".edit-btn").on("click", editBtnAction);
+    }
 });
 
 async function editBtnAction() {

@@ -2,7 +2,7 @@
 @section('breadcrumb')
     <ol class="breadcrumb">
         <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
-        <li class="breadcrumb-item"><a href="{{ route('classroom.home') }}"
+        <li class="breadcrumb-item"><a href="{{ route('classroom.home', ['course' => hashId(getClassroomInfo()->id)]) }}"
                 data-toggle="ajax">{{ getClassroomInfo()->classGroup->degree->degree .' ' .getClassroomInfo()->classGroup->name .'_' .getClassroomInfo()->subject->name }}</a>
         </li>
         <li class="breadcrumb-item active">{{ $title }}</li>
@@ -12,7 +12,7 @@
 @section('content')
     <div class="card shadow-sm mb-3">
         <div class="card-body">
-            @can('create-teaching-materials')
+            @can('create-basic-competence')
                 <div class="mb-4">
                     <div class="text-end">
                         <button class="btn btn-light add waves-effect waves-light add-btn" data-bs-toggle="modal"

@@ -45,6 +45,8 @@ class PermissionSeeder extends Seeder
             'read-teaching-materials', 'create-teaching-materials', 'update-teaching-materials', 'delete-teaching-materials',
             # Student
             'read-student', 'create-student', 'update-student', 'delete-student',
+            # Basic Competence
+            'read-basic-competence', 'create-basic-competence', 'update-basic-competence', 'delete-basic-competence',
         ]);
 
         $this->insertPermission($webPermission);

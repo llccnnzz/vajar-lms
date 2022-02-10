@@ -15,7 +15,6 @@
                         <i data-feather="home"></i>
                         <span data-key="t-dashboard">Dashboard</span>
                     </a>
-
                 @endif
             @endrole
             @role('Siswa')
@@ -170,7 +169,7 @@
                 </a>
             </li>
             <li>
-                <a href="#" data-toggle="ajax">
+                <a href="{{ route('classroom.basic-competences.index', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
                     <i data-feather="briefcase"></i>
                     <span data-key="t-teacher-basic-comptence">Kompetensi Dasar</span>
                 </a>
