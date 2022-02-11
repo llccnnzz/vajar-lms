@@ -10,4 +10,13 @@ use Mtvs\EloquentHashids\HashidRouting;
 class VideoConference extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
+
+    protected $guarded = ['id'];
+    protected $appends = ['hashid'];
+
+    public function videoConferenceLog()
+    {
+        return $this->hasMany(VideoConferenceLog::class);
+    }
+
 }

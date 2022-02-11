@@ -10,4 +10,7 @@ use Mtvs\EloquentHashids\HashidRouting;
 class LessonPlan extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
+
+    protected $guarded = ['id'];
+    protected $appends = ['hashid'];
 }

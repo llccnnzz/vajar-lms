@@ -12,6 +12,7 @@ use App\Models\TeachingMaterial;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use DataTables;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\File;
 use Vinkla\Hashids\Facades\Hashids;
 
@@ -31,7 +32,7 @@ class TeachingMaterialController extends Controller
             'mods' => 'teaching_material',
             'action' => route('classroom.teaching-materials.store', $course->id),
             'coreCompetences' => CoreCompetence::all(),
-            'basicCompetences' => BasicCompetence::all()
+            'basicCompetences' => $course->basicComptence,
         ];
 
         return view($this->defaultLayout('classroom.teaching_material.index'), $data);
@@ -68,16 +69,29 @@ class TeachingMaterialController extends Controller
 
     public function destroy(Course $course, TeachingMaterial $teachingMaterial)
     {
+        try {
 
-        if (in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['file']) && file_exists(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment))) {
-            unlink(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment));
+            if (in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['file']) && file_exists(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment))) {
+                unlink(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment));
+            }
+
+            $teachingMaterial->delete();
+
+            return response()->json([
+                'message' => 'Berhasil menghapus materi / bahan ajar'
+            ]);
+
+        } catch (QueryException $e) {
+            if ($e->getCode() == 2300) {
+                return response()->json([
+                    'message' => 'Gagal menghapus, data ini masih terhubung dengan data lain'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => 'Gagal menghapus ' . $e->getMessage()
+                ], 500);
+            }
         }
-
-        $teachingMaterial->delete();
-
-        return response()->json([
-            'message' => 'Berhasil menghapus materi / bahan ajar'
-        ]);
     }
 
     public function show(Course $course, TeachingMaterial $teachingMaterial)
@@ -124,9 +138,9 @@ class TeachingMaterialController extends Controller
         ]);
     }
 
-    public function getData(Request $request)
+    public function getData(Course $course, Request $request)
     {
-        return DataTables::of(TeachingMaterial::with(['coreCompetence', 'basicCompetence', 'course']))
+        return DataTables::of($course->teachingMaterial()->with(['coreCompetence', 'basicCompetence', 'course']))
           ->addColumn('core_competence_name', function($data) {
               return $data->coreCompetence->name;
           })

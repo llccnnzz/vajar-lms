@@ -9,11 +9,18 @@ use Mtvs\EloquentHashids\HashidRouting;
 
 class BasicCompetence extends Model
 {
-     use HasFactory, HasHashid, HashidRouting;
-     protected $guarded = [];
+    use HasFactory, HasHashid, HashidRouting;
 
-     public function course()
-     {
-          return $this->belongsTo(Course::class);
-     }
+    protected $guarded = [];
+    protected $appends = ['hashid'];
+
+    public function course()
+    {
+    return $this->belongsTo(Course::class);
+    }
+
+    public function coreCompetence()
+    {
+        return $this->belongsTo(CoreCompetence::class);
+    }
 }
