@@ -19,6 +19,7 @@ use App\Http\Controllers\Dashboard\Student\StudentDashboardController;
 use App\Http\Controllers\Dashboard\Teacher\TeacherDashboardController;
 use App\Http\Controllers\Major\MajorController;
 use App\Http\Controllers\Role\RoleController;
+use App\Http\Controllers\Setting\HolidaySetting\HolidaySettingController;
 use App\Http\Controllers\Setting\SettingController;
 use App\Http\Controllers\StudentClass\DetailStudentClassController;
 use App\Http\Controllers\StudentClass\StudentClassController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\Student\StudentController;
 use App\Http\Controllers\Shift\ShiftController;
 use App\Models\BasicCompetence;
 use App\Http\Controllers\Teacher\TeacherDetailController;
+use App\Models\HolidaySetting;
 
 /*
 |--------------------------------------------------------------------------
@@ -212,7 +214,7 @@ Route::middleware('maintenance')->group(function () {
         });
 
         // Shift
-        Route::prefix('shift')->middleware('can:read-shift')->group(function(){
+        Route::prefix('shift')->middleware('can:read-shift')->group(function () {
             Route::get('', [ShiftController::class, 'index'])->name('shift');
             Route::get('getData', [ShiftController::class, 'getData'])->name('shift.getData');
             Route::get('create', [ShiftController::class, 'create'])->middleware('can:create-shift')->name('shift.create');
@@ -230,6 +232,11 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{setting}/edit', [SettingController::class, 'edit'])->middleware('can:update-settings')->name('settings.edit');
             Route::post('{setting}/update', [SettingController::class, 'update'])->middleware('can:update-settings')->name('settings.update');
             Route::get('{setting}/updateStatus', [SettingController::class, 'updateStatus'])->middleware('can:update-settings')->name('settings.updateStatus');
+
+            // setting holiday
+            Route::get('/holiday', [HolidaySettingController::class, 'index'])->middleware('can:read-holiday-settings')->name('settings.holiday.index');
+            Route::post('/holiday/{holidaySetting}/update', [HolidaySettingController::class, 'update'])->middleware('can:update-holiday-settings')->name('settings.holiday.update');
+            Route::post('/holiday/{holidaySetting}/reset', [HolidaySettingController::class, 'reset'])->middleware('can:update-holiday-settings')->name('settings.holiday.reset');
         });
     });
 
@@ -271,7 +278,7 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('excel', [StudentIncidentController::class, 'exportExcel'])->name('classroom.student-incidents.export-excel');
                 });
 
-                Route::prefix('basic-competences')->group(function() {
+                Route::prefix('basic-competences')->group(function () {
                     Route::get('', [BasicCompetence::class, 'index']);
                 });
 

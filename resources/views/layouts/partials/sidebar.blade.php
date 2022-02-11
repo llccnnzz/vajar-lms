@@ -141,7 +141,7 @@
                 </ul>
             </li>
         @endcanany
-        @canany(['read-settings'])
+        @canany(['read-settings', 'read-holiday-settings'])
             <li>
                 <a href="javascript: void(0)" class="has-arrow">
                     <i data-feather="settings"></i>
@@ -151,7 +151,9 @@
                     @can('read-settings')
                         <li><a href="{{ route('settings') }}" data-toggle="ajax">Setup Aplikasi</a></li>
                     @endcan
-                    <li><a href="#" data-toggle="ajax"> Setup Hari Libur</a></li>
+                    @can('read-holiday-settings')
+                        <li><a href="{{ route('settings.holiday.index') }}" data-toggle="ajax"> Setup Hari Libur</a></li>
+                    @endcan
                 </ul>
             </li>
         @endcanany

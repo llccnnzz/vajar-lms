@@ -47,6 +47,8 @@ class PermissionSeeder extends Seeder
             'read-student', 'create-student', 'update-student', 'delete-student',
             # Student
             'read-shift', 'create-shift', 'update-shift', 'delete-shift',
+            # Holiday Setting
+            'read-holiday-settings', 'update-holiday-settings',
         ]);
 
         $this->insertPermission($webPermission);
