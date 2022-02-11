@@ -212,5 +212,36 @@
                     </div>
                 </div>
             </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex flex-wrap gap-2">
+                        <h5 class="card-title">
+                            Daftar Meet Hari Ini <span class="badge bg-success ms-1">{{ $videoConferences->count() }}</span>
+                        </h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        @forelse ($videoConferences as $videoConference)
+                            <div class="list-group-item">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <strong class="mb-2">{{ $videoConference->name }}</strong>
+                                        <p class="text-muted mb-0 mt-2"><i class='bx bx-folder'></i> {{ $item->classGroup->major->short_name .' ' .$item->classGroup->degree->degree .' ' .$item->classGroup->name .'_' .$item->subject->name }}</p>
+                                        <p class="text-muted mb-0"><i class='bx bx-time-five' ></i> {{ date('H:i', strtotime($videoConference->start_time)) }}</p>
+                                    </div>
+                                    <div class="col-auto">
+                                        <a href="{{ route('student.classroom.conference-room', ['videoConference' => $videoConference->hashid, 'course' => $videoConference->course->hashid]) }}" class="setting-next-link" data-toggle="ajax">
+                                            <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            @empty
+                            <h3 class="text-center">Tidak Ada Meet</h3>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
