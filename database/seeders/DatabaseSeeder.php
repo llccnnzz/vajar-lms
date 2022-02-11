@@ -31,6 +31,8 @@ class DatabaseSeeder extends Seeder
             CourseSeeder::class,
             BasicCompetenceSeeder::class,
             SettingSeeder::class,
+            AssignmentSeeder::class,
+            AssignmentAttachmentSeeder::class,
         ]);
     }
 }
