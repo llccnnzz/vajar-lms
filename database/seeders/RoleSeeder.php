@@ -46,6 +46,8 @@ class RoleSeeder extends Seeder
             'read-announcements', 'create-announcements', 'update-announcements', 'delete-announcements',
             'read-teaching-materials', 'create-teaching-materials', 'update-teaching-materials', 'delete-teaching-materials',
             'read-student', 'create-student', 'update-student', 'delete-student',
+            'read-shift', 'create-shift', 'update-shift', 'delete-shift',
+            'read-holiday-settings', 'update-holiday-settings',
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
@@ -60,13 +62,19 @@ class RoleSeeder extends Seeder
             'read-announcements', 'create-announcements', 'update-announcements', 'delete-announcements',
             'read-teaching-materials', 'create-teaching-materials', 'update-teaching-materials', 'delete-teaching-materials',
             'read-student', 'create-student', 'update-student', 'delete-student',
+            'read-shift', 'create-shift', 'update-shift', 'delete-shift',
+            'read-holiday-settings', 'update-holiday-settings',
         ]);
         $student->givePermissionTo([
             'read-dashboard',
+            'read-video-conference', 'join-video-conference'
         ]);
         $teacher->givePermissionTo([
             'read-dashboard',
             'read-teaching-materials', 'create-teaching-materials', 'update-teaching-materials', 'delete-teaching-materials',
+            'read-basic-competence', 'create-basic-competence', 'update-basic-competence', 'delete-basic-competence',
+            'read-lesson-plan', 'create-lesson-plan', 'update-lesson-plan', 'delete-lesson-plan',
+            'read-video-conference', 'create-video-conference', 'update-video-conference', 'delete-video-conference', 'join-video-conference'
         ]);
     }
 }

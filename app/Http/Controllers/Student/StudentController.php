@@ -85,18 +85,15 @@ class StudentController extends Controller
         }
     }
 
-    public function show(Student $Student)
+    public function show(Student $student)
     {
-        try {
-            return response()->json([
-                'data' => $Student
-            ]);
-        } catch (Exception $e) {
-            return response()->json([
-                'message' => $e->getMessage(),
-                'trace' => $e->getMessage()
-            ], 500);
-        }
+        $data = [
+            'title' => 'Detail Siswa',
+            'mods' => 'student',
+            'student' => $student
+        ];
+
+        return view($this->defaultLayout('student.detail'), $data);
     }
 
     public function edit(Student $student)

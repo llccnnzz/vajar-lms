@@ -30,3 +30,7 @@ v-loader.hide {
         opacity: 0;
     }
 }
+
+.nowrap {
+    white-space: nowrap;
+}

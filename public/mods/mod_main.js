@@ -192,7 +192,8 @@ const mainAct = () => {
 
 const confirmDelete = (el) => {
     let id = $(el).data('id'),
-        url = `${window.location.href}/${id}/delete`
+        url = typeof $(el).data('url') != 'undefined' ? $(el).data('url') : `${window.location.href}/${id}/delete`,
+        callback = $(el).data('callback')
 
     swal.fire({
         title: 'Hapus Item ?',
@@ -233,6 +234,10 @@ const confirmDelete = (el) => {
                         $('.modal-backdrop').remove()
                         $('body').removeClass('modal-open')
                         showToast('success', res.response.message)
+                        
+                        if(typeof callback != 'undefined'){
+                            pushState(callback)
+                        }
 
                         if (tableDataTable == null) {
                             handleLocation()

@@ -15,7 +15,6 @@
                         <i data-feather="home"></i>
                         <span data-key="t-dashboard">Dashboard</span>
                     </a>
-
                 @endif
             @endrole
             @role('Siswa')
@@ -73,12 +72,14 @@
                 </ul>
             </li>
         @endcanany
+        @can('read-shift')
         <li>
-            <a href="#" data-toggle="ajax">
+            <a href="{{ route('shift') }}" data-toggle="ajax">
                 <i data-feather="clock"></i>
                 <span data-key="t-shift">Shift</span>
             </a>
         </li>
+        @endcan
         @can('read-student-classes')
             <li>
                 <a href="{{ route('student-classes') }}" data-toggle="ajax">
@@ -139,7 +140,7 @@
                 </ul>
             </li>
         @endcanany
-        @canany(['read-settings'])
+        @canany(['read-settings', 'read-holiday-settings'])
             <li>
                 <a href="javascript: void(0)" class="has-arrow">
                     <i data-feather="settings"></i>
@@ -149,7 +150,9 @@
                     @can('read-settings')
                         <li><a href="{{ route('settings') }}" data-toggle="ajax">Setup Aplikasi</a></li>
                     @endcan
-                    <li><a href="#" data-toggle="ajax"> Setup Hari Libur</a></li>
+                    @can('read-holiday-settings')
+                        <li><a href="{{ route('settings.holiday.index') }}" data-toggle="ajax"> Setup Hari Libur</a></li>
+                    @endcan
                 </ul>
             </li>
         @endcanany
@@ -157,30 +160,36 @@
 
     @role('Guru')
         @if (session()->get('course'))
-            <li>
-                <a href="#" data-toggle="ajax">
-                    <i data-feather="video"></i>
-                    <span data-key="t-teacher-video-conference">Video Conference</span>
-                </a>
-            </li>
+            @can('read-video-conference')
+                <li>
+                    <a href="{{ route('classroom.video-conference.index', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
+                        <i data-feather="video"></i>
+                        <span data-key="t-teacher-video-conference">Video Conference</span>
+                    </a>
+                </li>
+            @endcan
             <li>
                 <a href="#" data-toggle="ajax">
                     <i data-feather="calendar"></i>
                     <span data-key="t-teacher-attendance">Absensi Kelas</span>
                 </a>
             </li>
-            <li>
-                <a href="#" data-toggle="ajax">
-                    <i data-feather="briefcase"></i>
-                    <span data-key="t-teacher-basic-comptence">Kompetensi Dasar</span>
-                </a>
-            </li>
-            <li>
-                <a href="#" data-toggle="ajax">
-                    <i data-feather="file-text"></i>
-                    <span data-key="t-teacher-lesson-plan">RPP</span>
-                </a>
-            </li>
+            @can('read-basic-competence')
+                <li>
+                    <a href="{{ route('classroom.basic-competences.index', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
+                        <i data-feather="briefcase"></i>
+                        <span data-key="t-teacher-basic-comptence">Kompetensi Dasar</span>
+                    </a>
+                </li>
+            @endcan
+            @can('read-lesson-plan')
+                <li>
+                    <a href="{{ route('classroom.lesson-plan.index', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
+                        <i data-feather="file-text"></i>
+                        <span data-key="t-teacher-lesson-plan">RPP</span>
+                    </a>
+                </li>
+            @endcan
             <li>
                 <a href="{{ route('classroom.student-incidents', ['course' => hashId(getClassroomInfo()->id)]) }}"
                     data-toggle="ajax">

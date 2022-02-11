@@ -10,4 +10,6 @@ use Mtvs\EloquentHashids\HashidRouting;
 class HolidaySetting extends Model
 {
      use HasFactory, HasHashid, HashidRouting;
+
+     protected $guarded = [];
 }

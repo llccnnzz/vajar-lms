@@ -38,4 +38,19 @@ class Course extends Model
      {
           return $this->hasMany(StudentIncident::class);
      }
+
+     public function teachingMaterial()
+     {
+         return $this->hasMany(TeachingMaterial::class);
+     }
+
+     public function lessonPlan()
+     {
+         return $this->hasMany(LessonPlan::class);
+     }
+
+     public function videoConference()
+     {
+         return $this->hasMany(VideoConference::class);
+     }
 }
