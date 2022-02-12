@@ -37,6 +37,11 @@ class StudentDashboardController extends Controller
         return $course;
     }
 
+    protected function getAnnouncements()
+    {
+
+    }
+
     protected function getVideoConferences($courses)
     {
         $coursesIds = $courses->pluck('id');
