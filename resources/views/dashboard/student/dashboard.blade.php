@@ -1,8 +1,10 @@
-    <div class="alert alert-info alert-dismissible alert-label-icon label-arrow fade show" role="alert">
-        <i class="mdi mdi-information-outline label-icon"></i>
-        <strong>Pengumuman!</strong><br>
-        Label icon arrow alert
-    </div>
+    @foreach($announcements as $announcement)
+        <div class="alert alert-info alert-dismissible alert-label-icon label-arrow fade show" role="alert">
+            <i class="mdi mdi-information-outline label-icon"></i>
+            <strong>{{ $announcement->title }}</strong><br>
+            {{ $announcement->content }}
+        </div>
+    @endforeach
 
     <div class="row">
         <div class="col-xl-9 col-lg-12">

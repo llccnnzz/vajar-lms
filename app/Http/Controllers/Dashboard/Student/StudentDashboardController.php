@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard\Student;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StudentRequest;
+use App\Models\Announcement;
 use App\Models\Course;
 use App\Models\VideoConference;
 use Carbon\Carbon;
@@ -21,7 +22,8 @@ class StudentDashboardController extends Controller
         $data = [
             'title' => 'Dashboard',
             'courses' => $courses,
-            'videoConferences' => $this->getVideoConferences($courses)
+            'videoConferences' => $this->getVideoConferences($courses),
+            'announcements' => $this->getAnnouncements()
         ];
 
         return view($this->defaultLayout('dashboard.index'), $data);
@@ -39,7 +41,12 @@ class StudentDashboardController extends Controller
 
     protected function getAnnouncements()
     {
-
+        $announcements = Announcement::whereIn('recipient', ['all', 'students'])
+            ->where('status', true)
+            ->where('start_time', '<=', Carbon::now())
+            ->where('end_time', '>=', Carbon::now())
+            ->get();
+        return $announcements;
     }
 
     protected function getVideoConferences($courses)
