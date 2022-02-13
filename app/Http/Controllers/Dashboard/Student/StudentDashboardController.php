@@ -22,6 +22,7 @@ class StudentDashboardController extends Controller
         $data = [
             'title' => 'Dashboard',
             'courses' => $courses,
+            'mods' => 'student_dashboard_index',
             'videoConferences' => $this->getVideoConferences($courses),
             'announcements' => $this->getAnnouncements()
         ];

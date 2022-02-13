@@ -20,6 +20,7 @@ use App\Http\Controllers\Dashboard\Student\StudentDashboardController;
 use App\Http\Controllers\Dashboard\Teacher\TeacherDashboardController;
 use App\Http\Controllers\LessonPlan\LessonPlanController;
 use App\Http\Controllers\Major\MajorController;
+use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Role\RoleController;
 use App\Http\Controllers\Setting\HolidaySetting\HolidaySettingController;
 use App\Http\Controllers\Setting\SettingController;
@@ -78,6 +79,10 @@ Route::middleware('maintenance')->group(function () {
     // Dashboard
     Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
         Route::get('', [DashboardController::class, 'checkRoute'])->name('dashboard');
+    });
+
+    Route::prefix('notifications')->group(function() {
+        Route::get('{user}/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     });
 
     Route::prefix('administrator')->middleware(['auth', 'role:Administrator|Developer'])->group(function () {
