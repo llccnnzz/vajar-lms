@@ -24,6 +24,7 @@
                     <th>No</th>
                     <th>Nama Conference</th>
                     <th>Kode</th>
+                    <th>Pertemuan ke-</th>
                     <th>Anggota</th>
                     <th>Tanggal</th>
                     <th>Selesai</th>

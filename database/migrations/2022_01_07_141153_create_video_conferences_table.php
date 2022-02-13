@@ -21,6 +21,7 @@ class CreateVideoConferencesTable extends Migration
             $table->timestamp('start_time')->nullable();
             $table->timestamp('end_time')->nullable();
             $table->timestamp('started_at')->nullable()->default(null);
+            $table->integer('meeting_number')->nullable()->default(null);
             $table->timestamps();
             $table->foreign('course_id')->references('id')->on('courses')->onUpdate('cascade')->onDelete('cascade');
         });

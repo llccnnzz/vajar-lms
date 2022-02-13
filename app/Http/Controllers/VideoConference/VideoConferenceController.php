@@ -23,13 +23,33 @@ class VideoConferenceController extends Controller
      */
     public function index(Course $course, Request $request)
     {
+        $unattendedMeets = $this->getUnattendedMeets($course);
+
         $data = [
             'title' => 'Video Conference',
             'mods' => 'video_conference',
             'action' => route('classroom.video-conference.store', hashId($course->id)),
+            'unattendedMeets' => $unattendedMeets,
         ];
 
         return view($this->defaultLayout('classroom.video-conference.index'), $data);
+    }
+
+    public function unattendedMeets(Course $course, Request $request)
+    {
+        return response()->json([
+            'data' => $this->getUnattendedMeets($course, [$request->get('current-number')])
+        ]);
+    }
+
+    private function getUnattendedMeets(Course $course, $exceptNumbers = null)
+    {
+        $courseMeetingCount = $course->number_of_meetings;
+        $alreadyAttended = $course->videoConference()->pluck('meeting_number')->toArray();
+        if (!is_null($exceptNumbers)) {
+            $alreadyAttended = array_diff($alreadyAttended, $exceptNumbers);
+        }
+        return array_diff(range(1, $courseMeetingCount), $alreadyAttended);
     }
 
     /**
@@ -59,7 +79,7 @@ class VideoConferenceController extends Controller
         ]);
 
         VideoConference::create($request->only([
-            'name', 'course_id', 'code', 'start_time'
+            'name', 'course_id', 'code', 'start_time', 'meeting_number'
         ]));
 
         return response()->json([
@@ -107,7 +127,7 @@ class VideoConferenceController extends Controller
         ]);
 
         $videoConference->update($request->only([
-            'name', 'start_time', 'started_at'
+            'name', 'start_time', 'started_at', 'meeting_number'
         ]));
 
         return response()->json([

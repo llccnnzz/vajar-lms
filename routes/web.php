@@ -324,6 +324,7 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('getData', [VideoConferenceController::class, 'getData'])->name('classroom.video-conference.getData');
                     Route::post('', [VideoConferenceController::class, 'store'])->name('classroom.video-conference.store');
                     Route::delete('{videoConference}/delete', [VideoConferenceController::class, 'destroy'])->name('classroom.video-conference.destroy');
+                    Route::get('unattended-meets', [VideoConferenceController::class, 'unattendedMeets'])->name('classroom.video-conference.un-attended-meets');
                     Route::get('{videoConference}', [VideoConferenceController::class, 'show'])->name('classroom.video-conference.show');
                     Route::post('{videoConference}', [VideoConferenceController::class, 'update'])->name('classroom.video-conference.update');
                     Route::get('{videoConference}/conference-room', [VideoConferenceController::class, 'meetingRoom'])->name('classroom.video-conference.meeting-room');

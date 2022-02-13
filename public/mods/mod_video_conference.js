@@ -34,6 +34,10 @@ table = initDataTable(
             data: "code",
         },
         {
+            name: "meeting_number",
+            data: "meeting_number",
+        },
+        {
             name: "members",
             data: "members",
             mRender(col, t, row) {
@@ -120,10 +124,32 @@ async function showParticipants(e) {
 }
 
 async function editBtnAction() {
-    const res = await fetch(`${window.location.href}/${$(this).data("id")}`);
-    const data = await res.json();
-    datepicker.setDate(data.data.start_time, true, "Y-m-d H:i");
-    $("#name").val(data.data.name);
+    const resVideoConferenceData = await fetch(
+        `${window.location.href}/${$(this).data("id")}`
+    ).then((data) => data.json());
+
+    let resMeetingNumberData = await fetch(
+        `${window.location.href}/unattended-meets?current-number=${resVideoConferenceData.data.meeting_number}`
+    ).then((data) => data.json());
+
+    $("#name").val(resVideoConferenceData.data.name);
+    $("#meeting-number").children("option.att-val").remove();
+    $("#meeting-number").children().removeAttr("selected");
+
+    $("#meeting-number").append(
+        Object.keys(resMeetingNumberData.data)
+            .map((key) => resMeetingNumberData.data[key])
+            .map(
+                (data) => `
+        <option class="att-val" value="${data}" ${
+                    data == resVideoConferenceData.data.meeting_number
+                        ? "selected"
+                        : ""
+                }>${data}</option>
+    `
+            )
+    );
+
     $("#video-conference-modal-title").html("Edit Video Conference");
     $("#video-conference-form").attr(
         "action",
@@ -132,7 +158,24 @@ async function editBtnAction() {
     $("#myModal").modal("show");
 }
 
-$(".add-btn").on("click", function () {
+$(".add-btn").on("click", async function () {
+    const meetRes = await fetch(
+        `${window.location.href}/unattended-meets`
+    ).then((data) => data.json());
+
+    $("#meeting-number").children("option.att-val").remove();
+    $("#meeting-number").children().removeAttr("selected");
+
+    $("#meeting-number").append(
+        Object.keys(meetRes.data)
+            .map((key) => meetRes.data[key])
+            .map(
+                (data) => `
+        <option class="att-val" value="${data}">${data}</option>
+    `
+            )
+    );
+
     $("#video-conference-modal-title").html("Buat Video Conference");
     $("#video-conference-form").attr("action", `${window.location.href}`);
     $("#video-conference-form")[0].reset();
