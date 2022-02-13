@@ -175,4 +175,9 @@ class AnnouncementController extends Controller
             }
         }
     }
+
+    public function viewAnnouncments()
+    {
+
+    }
 }

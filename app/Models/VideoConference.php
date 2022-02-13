@@ -19,4 +19,9 @@ class VideoConference extends Model
         return $this->hasMany(VideoConferenceLog::class);
     }
 
+    public function course()
+    {
+        return $this->belongsTo(Course::class);
+    }
+
 }

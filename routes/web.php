@@ -322,6 +322,8 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('{videoConference}', [VideoConferenceController::class, 'show'])->name('classroom.video-conference.show');
                     Route::post('{videoConference}', [VideoConferenceController::class, 'update'])->name('classroom.video-conference.update');
                     Route::get('{videoConference}/conference-room', [VideoConferenceController::class, 'meetingRoom'])->name('classroom.video-conference.meeting-room');
+                    Route::post('{videoConference}/end-conference', [VideoConferenceController::class, 'endConference'])->name('classroom.video-conference.end-conference');
+                    Route::get('{videoConference}/participants', [VideoConferenceController::class, 'showParticipants'])->name('classroom.video-conference.show-participants');
                 });
 
                 // Classroom Setting
@@ -337,6 +339,7 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
             Route::get('', [StudentDashboardController::class, 'index'])->name('students.dashboard');
         });
+
         Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->name('students.update-password');
         Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->name('students.postUpdatePassword');
         Route::get('profile', [StudentDashboardController::class, 'profile'])->name('students.profile');
@@ -344,6 +347,10 @@ Route::middleware('maintenance')->group(function () {
         Route::post('update-profile', [StudentDashboardController::class, 'updateStudentProfile'])->name('students.profile.update-profile');
 
         Route::get('knowledge-task', [KnowledgeTaskController::class, 'index'])->name('students.knowledge-task');
+
+        Route::prefix('classroom/{course}')->group(function() {
+            Route::get('video-conference/{videoConference}/conference-room', [VideoConferenceController::class, 'studentMeetingRoom'])->name('student.classroom.conference-room');
+        });
     });
 });
 

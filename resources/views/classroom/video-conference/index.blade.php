@@ -37,4 +37,6 @@
         @include('classroom.video-conference.partials.form')
     @endcanany
 
+    @include('classroom.video-conference.partials.video-conference-participants')
+
 @endsection
