@@ -4,7 +4,9 @@ namespace App\Http\Controllers\VideoConference;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VideoConferenceRequest;
+use App\Models\Attendace;
 use App\Models\Course;
+use App\Models\StudyYear;
 use App\Models\VideoConference;
 use App\Models\VideoConferenceLog;
 use Carbon\Carbon;
@@ -233,8 +235,32 @@ class VideoConferenceController extends Controller
                 'video_conference_id' => $videoConference->id,
                 'student_id' => Auth::user()->userable_id,
             ]);
+
+            $this->attendMeet($course, $videoConference);
         }
 
         return view($this->defaultLayout('classroom.video-conference.conference-room-student'), $data);
+    }
+
+    private function attendMeet(Course $course, VideoConference $videoConference)
+    {
+
+        $currentActiveStudyYear = StudyYear::whereStatus(true)->first();
+        $currentAttendance = $course->attendance()->where('number_of_meetings', $videoConference->meeting_number)->where('student_id', Auth::user()->userable->id)->first();
+
+        if (!$currentAttendance) {
+            Attendace::create([
+                'type' => 'course',
+                'course_id' => $course->id,
+                'student_id' => Auth::user()->userable->id,
+                'study_year_id' => $currentActiveStudyYear->id,
+                'semester' => $currentActiveStudyYear->semester,
+                'number_of_meetings' => $videoConference->meeting_number,
+                'checkin' => Carbon::now(),
+                'date' => Carbon::now(),
+                'status' => 'present',
+                'description' => 'Absensi kehadiran kelas online ' . $videoConference->name,
+            ]);
+        }
     }
 }
