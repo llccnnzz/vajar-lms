@@ -20,6 +20,8 @@ class CreateClassGroupsTable extends Migration
             $table->string('code')->unique();
             $table->string('name');
             $table->boolean('status')->default(true);
+            $table->foreign('degree_id')->references('id')->on('degrees')->onUpdate('cascade')->onDelete('restrict');
+            $table->foreign('major_id')->references('id')->on('majors')->onUpdate('cascade')->onDelete('restrict');
             $table->timestamps();
         });
     }

@@ -365,11 +365,13 @@ const submitForm = async (e) => {
             window.location.assign($(e.target).data('success-callback'))
         } else {
             let callback = $(e.target).data('success-callback')
+            let reloadView = $(e.target).data('reload-view')
 
             if (typeof callback != 'undefined') pushState(callback)
 
             if (typeof tableDataTable != 'undefined') tableDataTable.ajax.reload()
-            else handleLocation()
+            
+            if(typeof reloadView != 'undefined') handleLocation()
         }
     } else {
         if (data.status == 422) {

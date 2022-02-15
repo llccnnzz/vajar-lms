@@ -158,7 +158,7 @@
 <div class="modal fade" id="myModal" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <form action="{{ route('students.knowledge-assignment.upload') }}" method="post" enctype="multipart/form-data" data-request="ajax">
+            <form action="{{ route('students.knowledge-assignment.upload') }}" method="post" enctype="multipart/form-data" data-request="ajax" reload-view="true">
                 <div class="modal-header">
                     <h5 class="modal-title"><i class="fa fa-upload"></i> Upload</h5>
                 </div>

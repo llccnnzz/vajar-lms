@@ -20,7 +20,7 @@ class SkillAssignmentController extends Controller
             'mods' => 'skill_assignment',
             'assignments' => Assignment::with(['skill_assessment' => function($q){
                 $q->where('student_id', getInfoLogin()->userable_id);
-            }])->where('type', 'skill')->whereIsUploaded(true)->get(),
+            }])->where('type', 'skill')->whereIsUploaded(true)->orderBy('start_time', 'desc')->get(),
         ];
 
         return view($this->defaultLayout('skill-assignment.index'), $data);
