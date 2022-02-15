@@ -35,6 +35,7 @@ use App\Http\Controllers\Shift\ShiftController;
 use App\Models\BasicCompetence;
 use App\Http\Controllers\Teacher\TeacherDetailController;
 use App\Http\Controllers\KnowledgeAssignment\KnowledgeAssignmentController;
+use App\Http\Controllers\SkillAssignment\SkillAssignmentController;
 use App\Models\HolidaySetting;
 use App\Http\Controllers\VideoConference\VideoConferenceControlelr;
 use App\Http\Controllers\VideoConference\VideoConferenceController;
@@ -358,6 +359,12 @@ Route::middleware('maintenance')->group(function () {
         Route::post('knowledge-assignment/upload', [KnowledgeAssignmentController::class, 'upload'])->name('students.knowledge-assignment.upload');
         Route::get('knowledge-assignment/download/{filename}', [KnowledgeAssignmentController::class, 'download'])->name('students.knowledge-assignment.download');
         Route::get('knowledge-assignment/download/tugas/{filename}', [KnowledgeAssignmentController::class, 'downloadTugas'])->name('students.knowledge-assignment.download-tugas');
+
+        // Skill Assignment
+        Route::get('skill-assignment', [SkillAssignmentController::class, 'index'])->name('students.skill-assignment');
+        Route::post('skill-assignment/upload', [SkillAssignmentController::class, 'upload'])->name('students.skill-assignment.upload');
+        Route::get('skill-assignment/download/{filename}', [SkillAssignmentController::class, 'download'])->name('students.skill-assignment.download');
+        Route::get('skill-assignment/download/tugas/{filename}', [SkillAssignmentController::class, 'downloadTugas'])->name('students.skill-assignment.download-tugas');
 
         Route::get('knowledge-task', [KnowledgeTaskController::class, 'index'])->name('students.knowledge-task');
 

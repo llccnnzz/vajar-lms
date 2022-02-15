@@ -21,6 +21,11 @@ class Assignment extends Model
         return $this->hasMany(KnowledgeAssessment::class);
     }
 
+    public function skill_assessment()
+    {
+        return $this->hasMany(SkillAssessment::class);
+    }
+
     public function assignmentAttachment()
     {
         return $this->hasMany(AssigmentAttachment::class);

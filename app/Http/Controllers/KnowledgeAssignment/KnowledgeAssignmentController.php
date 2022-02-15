@@ -20,7 +20,7 @@ class KnowledgeAssignmentController extends Controller
             'mods' => 'knowledge_assignment',
             'assignments' => Assignment::with(['knowledge_assessment' => function($q){
                 $q->where('student_id', getInfoLogin()->userable_id);
-            }])->whereIsUploaded(true)->get(),
+            }])->where('type', 'knowledge')->whereIsUploaded(true)->get(),
         ];
 
         return view($this->defaultLayout('knowledge-assignment.index'), $data);

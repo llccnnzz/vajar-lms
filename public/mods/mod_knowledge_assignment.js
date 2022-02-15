@@ -6,7 +6,7 @@ $('.showFormUpload').unbind().on('click', function(e){
     $('input[name="hashid"]').val($(this).data('id'))
 })
 
-$('input[name="type"]').click(function(){
+$('input[name="file_type"]').click(function(){
     if($(this).val() == 'link'){
         $('#formLink').removeClass('d-none')
         $('#formFile').addClass('d-none')
