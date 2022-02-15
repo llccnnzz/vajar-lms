@@ -20,4 +20,9 @@ class Assignment extends Model
     {
         return $this->hasMany(KnowledgeAssessment::class);
     }
+
+    public function assignmentAttachment()
+    {
+        return $this->hasMany(AssigmentAttachment::class);
+    }
 }

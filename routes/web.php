@@ -356,6 +356,8 @@ Route::middleware('maintenance')->group(function () {
         // Knowledge Assignment
         Route::get('knowledge-assignment', [KnowledgeAssignmentController::class, 'index'])->name('students.knowledge-assignment');
         Route::post('knowledge-assignment/upload', [KnowledgeAssignmentController::class, 'upload'])->name('students.knowledge-assignment.upload');
+        Route::get('knowledge-assignment/download/{filename}', [KnowledgeAssignmentController::class, 'download'])->name('students.knowledge-assignment.download');
+        Route::get('knowledge-assignment/download/tugas/{filename}', [KnowledgeAssignmentController::class, 'downloadTugas'])->name('students.knowledge-assignment.download-tugas');
 
         Route::get('knowledge-task', [KnowledgeTaskController::class, 'index'])->name('students.knowledge-task');
 

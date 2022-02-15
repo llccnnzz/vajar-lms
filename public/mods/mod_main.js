@@ -367,7 +367,9 @@ const submitForm = async (e) => {
             let callback = $(e.target).data('success-callback')
 
             if (typeof callback != 'undefined') pushState(callback)
-            tableDataTable.ajax.reload()
+
+            if (typeof tableDataTable != 'undefined') tableDataTable.ajax.reload()
+            else handleLocation()
         }
     } else {
         if (data.status == 422) {

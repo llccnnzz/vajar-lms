@@ -24,7 +24,7 @@
                                 <strong>Nilai : {{ $item->knowledge_assessment[0]->score }}</strong>
                             </span>
                         @else
-                            <span class="badge badge-soft-secondary p-2">Belum dinilai</span>
+                            <span class="badge badge-soft-warning p-2">Belum dinilai</span>
                         @endif
                     @else 
                         <span class="badge badge-soft-danger p-2">Belum dikerjakan</span>
@@ -36,30 +36,61 @@
                                 <th>Materi</th>
                                 <td width="1%">:</td>
                                 <td>
-                                    <a href="" style="margin-right: 10px;white-space: nowrap">
-                                        <i class="fas fa-file-pdf text-danger"></i>
-                                        MATERI PEMROGRAMAN DASAR
-                                    </a>
-                                    <a href="" style="margin-right: 10px;white-space: nowrap">
-                                        <i class="fas fa-file-powerpoint text-danger"></i>
-                                        MATERI PEMROGRAMAN DASAR
-                                    </a>
-                                    <a href="" style="margin-right: 10px;white-space: nowrap">
-                                        <i class="fas fa-file-word text-primary"></i>
-                                        MATERI PEMROGRAMAN DASAR
-                                    </a>
-                                    <a href="" style="margin-right: 10px;white-space: nowrap">
-                                        <i class="fas fa-file-excel text-success"></i>
-                                        MATERI PEMROGRAMAN DASAR
-                                    </a>
-                                    <a href="" style="margin-right: 10px;white-space: nowrap">
-                                        <i class="fas fa-file-image text-secondary"></i>
-                                        MATERI PEMROGRAMAN DASAR
-                                    </a>
-                                    <a href="" style="margin-right: 10px;white-space: nowrap">
-                                        <i class="fas fa-external-link-alt text-secondary"></i>
-                                        LINK REFERENSI
-                                    </a>
+                                    @foreach($item->assignmentAttachment as $attachment)
+                                        @if($attachment->attachment_type == 'link')
+                                            <a href="{{ $attachment->attachment }}" target="_blank" style="margin-right: 10px;white-space: nowrap">
+                                                <i class="fas fa-external-link-alt text-secondary"></i>
+                                                LINK REFERENSI
+                                            </a>
+                                        @else
+                                            @php $exts = explode('.', $attachment->attachment);$ext = end($exts); @endphp
+                                            @if($ext == 'pdf')
+                                                <a href="{{ route('students.knowledge-assignment.download', $attachment->attachment) }}" target="_blank" style="margin-right: 10px;white-space: nowrap">
+                                                    <i class="fas fa-file-pdf text-danger"></i>
+                                                    {{ str_replace('.pdf', '', $attachment->attachment) }}
+                                                </a>
+                                            @elseif($ext == 'ppt')
+                                                <a href="{{ route('students.knowledge-assignment.download', $attachment->attachment) }}" target="_blank" style="margin-right: 10px;white-space: nowrap">
+                                                    <i class="fas fa-file-powerpoint text-danger"></i>
+                                                    {{ str_replace('.ppt', '', $attachment->attachment) }}
+                                                </a>
+                                            @elseif($ext == 'docx' || $ext == 'doc')
+                                                <a href="{{ route('students.knowledge-assignment.download', $attachment->attachment) }}" target="_blank" style="margin-right: 10px;white-space: nowrap">
+                                                    <i class="fas fa-file-word text-primary"></i>
+                                                    @if($ext == 'docx')
+                                                        {{ str_replace('.docx', '', $attachment->attachment) }}
+                                                    @else
+                                                        {{ str_replace('.doc', '', $attachment->attachment) }}
+                                                    @endif
+                                                </a>
+                                            @elseif($ext == 'xls' || $ext == 'xlsx')
+                                                <a href="{{ route('students.knowledge-assignment.download', $attachment->attachment) }}" target="_blank" style="margin-right: 10px;white-space: nowrap">
+                                                    <i class="fas fa-file-excel text-success"></i>
+                                                    @if($ext == 'xls')
+                                                        {{ str_replace('.xls', '', $attachment->attachment) }}
+                                                    @else
+                                                        {{ str_replace('.xlsx', '', $attachment->attachment) }}
+                                                    @endif
+                                                </a>
+                                            @elseif($ext == 'jpg' || $ext == 'png' || $ext == 'jpeg')
+                                                <a href="{{ route('students.knowledge-assignment.download', $attachment->attachment) }}" target="_blank" style="margin-right: 10px;white-space: nowrap">
+                                                    <i class="fas fa-file-image text-secondary"></i>
+                                                    @if($ext == 'jpg')
+                                                        {{ str_replace('.jpg', '', $attachment->attachment) }}
+                                                    @elseif($ext == 'jpeg')
+                                                        {{ str_replace('.jpeg', '', $attachment->attachment) }}
+                                                    @else
+                                                        {{ str_replace('.png', '', $attachment->attachment) }}
+                                                    @endif
+                                                </a>
+                                            @else
+                                                <a href="{{ route('students.knowledge-assignment.download', $attachment->attachment) }}" target="_blank" style="margin-right: 10px;white-space: nowrap">
+                                                    <i class="fas fa-file-alt text-secondary"></i>
+                                                    {{ $attachment->attachment }}
+                                                </a>
+                                            @endif
+                                        @endif
+                                    @endforeach
                                 </td>
                             </tr>
                             <tr>
@@ -97,9 +128,9 @@
                                             <td width="1%">:</td>
                                             <td>
                                                 @if($item->knowledge_assessment->count() > 0)
-                                                    <a href="" style="margin-right: 10px;white-space: nowrap">
+                                                    <a href="{{ route('students.knowledge-assignment.download-tugas', $item->knowledge_assessment[0]->attachment) }}" target="_blank" style="margin-right: 10px;white-space: nowrap">
                                                         <i class="fas fa-file-word text-primary"></i>
-                                                        MATERI PEMROGRAMAN DASAR
+                                                        FILE TUGAS
                                                     </a>
                                                 @else
                                                     @if(checkDateDiff($item->end_time))
@@ -127,12 +158,27 @@
 <div class="modal fade" id="myModal" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <form action="{{ route('students.knowledge-assignment.upload') }}" method="post" enctype="multipart/form-data">
+            <form action="{{ route('students.knowledge-assignment.upload') }}" method="post" enctype="multipart/form-data" data-request="ajax">
                 <div class="modal-header">
                     <h5 class="modal-title"><i class="fa fa-upload"></i> Upload</h5>
                 </div>
                 <div class="modal-body">
-                    <div class="form-group">
+                    <div class="mb-3">
+                        <label for="">Type <span class="text-danger">*</span></label><br>
+                        <label for="file">
+                            <input type="radio" name="file_type" id="file" value="file" checked>
+                            File
+                        </label>
+                        <label for="link" class="mx-3">
+                            <input type="radio" name="file_type" id="link" value="link">
+                            Link
+                        </label>
+                    </div>
+                    <div class="mb-3 d-none" id="formLink">
+                        <label for="">Link <span class="text-danger">*</span></label>
+                        <textarea name="link" rows="3" class="form-control"></textarea>
+                    </div>
+                    <div class="mb-3" id="formFile">
                         <label for="">File <span class="text-danger">*</span></label>
                         <input type="hidden" name="hashid">
                         <input type="file" name="file" class="dropify input-file-now" />
