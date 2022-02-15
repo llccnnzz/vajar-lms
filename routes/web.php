@@ -16,6 +16,7 @@ use App\Http\Controllers\Classroom\TeachingMaterial\TeachingMaterialController;
 use App\Http\Controllers\Dashboard\Admin\AdminDashboardController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\Student\KnowledgeTaskController;
+use App\Http\Controllers\Dashboard\Student\StudentClassDetailController;
 use App\Http\Controllers\Dashboard\Student\StudentDashboardController;
 use App\Http\Controllers\Dashboard\Teacher\TeacherDashboardController;
 use App\Http\Controllers\LessonPlan\LessonPlanController;
@@ -344,6 +345,8 @@ Route::middleware('maintenance')->group(function () {
         Route::post('update-profile', [StudentDashboardController::class, 'updateStudentProfile'])->name('students.profile.update-profile');
 
         Route::get('knowledge-task', [KnowledgeTaskController::class, 'index'])->name('students.knowledge-task');
+
+        Route::get('{course}/class-detail', [StudentClassDetailController::class, 'index'])->name('students.class-detail');
     });
 });
 

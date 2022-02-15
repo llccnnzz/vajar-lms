@@ -10,4 +10,9 @@ use Mtvs\EloquentHashids\HashidRouting;
 class Attendace extends Model
 {
      use HasFactory, HasHashid, HashidRouting;
+
+     public function course()
+     {
+          $this->belongsTo(Course::class);
+     }
 }

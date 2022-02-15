@@ -143,7 +143,7 @@
                                                         <div>
                                                             <button
                                                                 class="btn btn-primary waves-effect wafes-primary mx-1 w-100"
-                                                                type="submit"><i class="bx bx-book-open"></i> Detail
+                                                                type="button" data-toggle="ajax" data-target="{{ route('students.class-detail', hashId($item->id)) }}"><i class="bx bx-book-open"></i> Detail
                                                                 Kelas</button>
                                                         </div>
                                                     </div>

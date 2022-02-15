@@ -20,6 +20,7 @@ class CreateAttendacesTable extends Migration
             $table->unsignedBigInteger('student_id');
             $table->unsignedBigInteger('study_year_id');
             $table->integer('semester');
+            $table->integer('meeting');
             $table->time('checkin')->nullable();
             $table->time('late_in')->nullable();
             $table->time('checkout')->nullable();
