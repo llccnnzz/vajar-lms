@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Course;
+use App\Models\Notification;
 use App\Models\Setting;
 use App\Models\Student;
 use App\Models\StudyYear;
@@ -98,6 +99,26 @@ if (!function_exists('generateRandomName')) {
         }
     }
 
+    if (!function_exists('getNotifications')) {
+        /**
+         * - Leave isRead blank for fetch all notifications
+         * - set isRead true to take readed notifications only
+         * - Vice versa for read unreaded notifications
+         */
+        function getNotifications(User $user, $limit = 0, $isRead = null)
+        {
+            $notifications = $user->notification()
+                ->when($limit > 0, function($q) use ($limit) {
+                    $q->take($limit);
+                })->when(!is_null($isRead), function($q) use ($isRead) {
+                    $q->where('is_read', $isRead);
+                })
+                ->orderBy('created_at', 'DESC')
+                ->get();
+            return $notifications;
+        }
+    }
+
 
     if (!function_exists('generateKey')) {
         function generateKey($text)
@@ -138,6 +159,13 @@ if (!function_exists('generateRandomName')) {
         function localDateFormat($date)
         {
             return Carbon::parse($date)->locale('id')->isoFormat('dddd, D MMMM Y');
+        }
+    }
+
+    if (!function_exists('getCurrentTime')) {
+        function getCurrentTime()
+        {
+            return Carbon::now();
         }
     }
 }

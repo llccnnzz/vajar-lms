@@ -17,13 +17,11 @@ class CreateAssignmentsTable extends Migration
             $table->id();
             $table->unsignedBigInteger('course_id');
             $table->string('name');
-            $table->enum('type', ['skill','knowledge']);
+            $table->enum('type', ['skill', 'knowledge']);
             $table->integer('number_of_meeting');
-            $table->enum('scheme', ['writing_test','oral_test','assignment','practice','project','portfolio','product']);
+            $table->enum('scheme', ['writing_test', 'oral_test', 'assignment', 'practice', 'project', 'portfolio', 'product']);
             $table->integer('day_assessment');
             $table->tinyText('description')->nullable();
-            $table->enum('attachment_type', ['file','link'])->nullable();
-            $table->string('attachment')->nullable();
             $table->timestamp('start_time')->nullable();
             $table->timestamp('end_time')->nullable();
             $table->boolean('is_uploaded')->default(false);

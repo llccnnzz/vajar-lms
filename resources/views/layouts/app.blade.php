@@ -231,5 +231,8 @@
     <script src="{{ asset('mods/mod_main.js') }}"></script>
 
     <script src="{{ asset('assets/libs/dropzone/min/dropzone.min.js') }}"></script>
+    <script src='{{ asset('assets/libs/jitsi/external_api.js') }}'></script>
+
+    @stack('js')
 
 @endsection

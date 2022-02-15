@@ -45,8 +45,22 @@ class PermissionSeeder extends Seeder
             'read-teaching-materials', 'create-teaching-materials', 'update-teaching-materials', 'delete-teaching-materials',
             # Student
             'read-student', 'create-student', 'update-student', 'delete-student',
+            # Basic Competence
+            'read-basic-competence', 'create-basic-competence', 'update-basic-competence', 'delete-basic-competence',
             # Student
             'read-shift', 'create-shift', 'update-shift', 'delete-shift',
+            # Holiday Setting
+            'read-holiday-settings', 'update-holiday-settings',
+            # Lesson Plan
+            'read-lesson-plan', 'create-lesson-plan', 'update-lesson-plan', 'delete-lesson-plan',
+            # Video Conference
+            'read-video-conference', 'create-video-conference', 'update-video-conference', 'delete-video-conference', 'join-video-conference',
+            # Student incident
+            'read-student-incident', 'create-student-incident', 'update-student-incident', 'delete-student-incident',
+            # Student Class List
+            'read-student-class-list',
+            # Couse setting
+            'read-course-setting', 'update-course-setting'
         ]);
 
         $this->insertPermission($webPermission);

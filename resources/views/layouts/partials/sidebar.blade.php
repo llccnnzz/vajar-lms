@@ -15,7 +15,6 @@
                         <i data-feather="home"></i>
                         <span data-key="t-dashboard">Dashboard</span>
                     </a>
-
                 @endif
             @endrole
             @role('Siswa')
@@ -74,12 +73,12 @@
             </li>
         @endcanany
         @can('read-shift')
-        <li>
-            <a href="{{ route('shift') }}" data-toggle="ajax">
-                <i data-feather="clock"></i>
-                <span data-key="t-shift">Shift</span>
-            </a>
-        </li>
+            <li>
+                <a href="{{ route('shift') }}" data-toggle="ajax">
+                    <i data-feather="clock"></i>
+                    <span data-key="t-shift">Shift</span>
+                </a>
+            </li>
         @endcan
         @can('read-student-classes')
             <li>
@@ -102,10 +101,14 @@
             </a>
         </li>
         <li>
-            <a href="#" data-toggle="ajax">
+            <a href="javascript: void(0)" class="has-arrow">
                 <i data-feather="user-check"></i>
                 <span data-key="t-attendace">Presensi Siswa</span>
             </a>
+            <ul class="submenu" aria-expanded="false">
+                <li><a href="#" data-toggle="ajax">Presensi Kelas Ajar</a></li>
+                <li><a href="#" data-toggle="ajax">Presensi Sekolah</a></li>
+            </ul>
         </li>
         <li>
             <a href="javascript: void(0)" class="has-arrow">
@@ -141,7 +144,7 @@
                 </ul>
             </li>
         @endcanany
-        @canany(['read-settings'])
+        @canany(['read-settings', 'read-holiday-settings'])
             <li>
                 <a href="javascript: void(0)" class="has-arrow">
                     <i data-feather="settings"></i>
@@ -151,7 +154,9 @@
                     @can('read-settings')
                         <li><a href="{{ route('settings') }}" data-toggle="ajax">Setup Aplikasi</a></li>
                     @endcan
-                    <li><a href="#" data-toggle="ajax"> Setup Hari Libur</a></li>
+                    @can('read-holiday-settings')
+                        <li><a href="{{ route('settings.holiday.index') }}" data-toggle="ajax"> Setup Hari Libur</a></li>
+                    @endcan
                 </ul>
             </li>
         @endcanany
@@ -159,37 +164,48 @@
 
     @role('Guru')
         @if (session()->get('course'))
-            <li>
-                <a href="#" data-toggle="ajax">
-                    <i data-feather="video"></i>
-                    <span data-key="t-teacher-video-conference">Video Conference</span>
-                </a>
-            </li>
+            @can('read-video-conference')
+                <li>
+                    <a href="{{ route('classroom.video-conference.index', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
+                        <i data-feather="video"></i>
+                        <span data-key="t-teacher-video-conference">Video Conference</span>
+                    </a>
+                </li>
+            @endcan
             <li>
                 <a href="#" data-toggle="ajax">
                     <i data-feather="calendar"></i>
                     <span data-key="t-teacher-attendance">Absensi Kelas</span>
                 </a>
             </li>
-            <li>
-                <a href="#" data-toggle="ajax">
-                    <i data-feather="briefcase"></i>
-                    <span data-key="t-teacher-basic-comptence">Kompetensi Dasar</span>
-                </a>
-            </li>
-            <li>
-                <a href="#" data-toggle="ajax">
-                    <i data-feather="file-text"></i>
-                    <span data-key="t-teacher-lesson-plan">RPP</span>
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('classroom.student-incidents', ['course' => hashId(getClassroomInfo()->id)]) }}"
-                    data-toggle="ajax">
-                    <i data-feather="alert-triangle"></i>
-                    <span data-key="t-teacher-student-incident">Kejadian Siswa</span>
-                </a>
-            </li>
+            @can('read-basic-competence')
+                <li>
+                    <a href="{{ route('classroom.basic-competences.index', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
+                        <i data-feather="briefcase"></i>
+                        <span data-key="t-teacher-basic-comptence">Kompetensi Dasar</span>
+                    </a>
+                </li>
+            @endcan
+            @can('read-lesson-plan')
+                <li>
+                    <a href="{{ route('classroom.lesson-plan.index', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
+                        <i data-feather="file-text"></i>
+                        <span data-key="t-teacher-lesson-plan">RPP</span>
+                    </a>
+                </li>
+            @endcan
+            @can('read-student-incident')
+                <li>
+                    <a href="{{ route('classroom.student-incidents', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
+                        <i data-feather="alert-triangle"></i>
+                        <span data-key="t-teacher-student-incident">Kejadian Siswa</span>
+                    </a>
+                </li>
+            @endcan
             @can('create-teaching-materials')
                 <li>
                     <a href="{{ route('classroom.teaching-materials', ['course' => hashId(getClassroomInfo()->id)]) }}"
@@ -199,13 +215,15 @@
                     </a>
                 </li>
             @endcan
-            <li>
-                <a href="{{ route('classroom.students', ['course' => hashId(getClassroomInfo()->id)]) }}"
-                    data-toggle="ajax">
-                    <i data-feather="users"></i>
-                    <span data-key="t-teacher-student-lists">Daftar Siswa Kelas</span>
-                </a>
-            </li>
+            @can('read-student-class-list')
+                <li>
+                    <a href="{{ route('classroom.students', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
+                        <i data-feather="users"></i>
+                        <span data-key="t-teacher-student-lists">Daftar Siswa Kelas</span>
+                    </a>
+                </li>
+            @endcan
             <li>
                 <a href="javascript: void(0)" class="has-arrow">
                     <i data-feather="clipboard"></i>
@@ -223,13 +241,15 @@
                     <span data-key="t-teacher-activity">Monitor Aktifitas</span>
                 </a>
             </li>
-            <li>
-                <a href="{{ route('classroom.settings', ['course' => hashId(getClassroomInfo()->id)]) }}"
-                    data-toggle="ajax">
-                    <i data-feather="settings"></i>
-                    <span data-key="t-teacher-settings">Pengaturan Kelas</span>
-                </a>
-            </li>
+            @can('read-course-setting')
+                <li>
+                    <a href="{{ route('classroom.settings', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
+                        <i data-feather="settings"></i>
+                        <span data-key="t-teacher-settings">Pengaturan Kelas</span>
+                    </a>
+                </li>
+            @endcan
         @else
             <li>
                 <a href="#" data-toggle="ajax">
@@ -243,12 +263,12 @@
                     <span data-key="t-teacher-work-book">Buku Kerja</span>
                 </a>
             </li>
-            <li>
+            {{-- <li>
                 <a href="#" data-toggle="ajax">
                     <i data-feather="user-check"></i>
                     <span data-key="t-teacher-attendace">Absensi</span>
                 </a>
-            </li>
+            </li> --}}
             <li>
                 <a href="#" data-toggle="ajax">
                     <i data-feather="bar-chart-2"></i>

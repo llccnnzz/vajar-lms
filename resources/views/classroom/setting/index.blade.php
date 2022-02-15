@@ -2,7 +2,7 @@
 @section('breadcrumb')
     <ol class="breadcrumb">
         <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
-        <li class="breadcrumb-item"><a href="{{ route('classroom.home') }}"
+        <li class="breadcrumb-item"><a href="{{ route('classroom.home', ['course' => hashId(getClassroomInfo()->id)]) }}"
                 data-toggle="ajax">{{ getClassroomInfo()->classGroup->degree->degree .' ' .getClassroomInfo()->classGroup->name .'_' .getClassroomInfo()->subject->name }}</a>
         </li>
         <li class="breadcrumb-item active">{{ $title }}</li>
@@ -37,23 +37,24 @@
                                 class="form-control">{{ getClassroomInfo()->description }}</textarea>
                         </div>
                     </div>
-                    <div class="row mb-4">
-                        <label for="" class="col-sm-3 col-form-label">Aktifkan Kelas</label>
-                        <div class="col-sm-9">
-                            <input type="checkbox" id="status" switch="none" name="status"
-                                {{ getClassroomInfo()->status == 'open' ? 'checked' : '' }} />
-                            <label for="status" data-on-label="On" data-off-label="Off"></label>
+                    @can('update-course-setting')
+                        <div class="row mb-4">
+                            <label for="" class="col-sm-3 col-form-label">Aktifkan Kelas</label>
+                            <div class="col-sm-9">
+                                <input type="checkbox" id="status" switch="none" name="status"
+                                    {{ getClassroomInfo()->status == 'open' ? 'checked' : '' }} />
+                                <label for="status" data-on-label="On" data-off-label="Off"></label>
+                            </div>
                         </div>
-                    </div>
+                    @endcan
                 </div>
                 <div class="card-footer text-end">
-                    <button class="btn btn-light waves-effect waves-light mx-1" data-toggle="ajax"
-                        data-target="{{ route('users') }}"><i class="fa fa-arrow-left"></i> Kembali</button>
-                    <button class="btn btn-primary waves-effect wafes-primary mx-1" type="submit"><i
-                            class="fa fa-paper-plane"></i>
-                        Submit</button>
+                    @can('update-course-setting')
+                        <button class="btn btn-primary waves-effect wafes-primary mx-1" type="submit"><i
+                                class="fa fa-paper-plane"></i>
+                            Submit</button>
+                    @endcan
                 </div>
             </form>
         </div>
-
     @endsection
