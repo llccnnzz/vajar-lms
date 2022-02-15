@@ -142,14 +142,136 @@
                             <h4>Materi dan Tugas</h4>
                         </div>
                         <div class="card-body">
-                            <h6 class="text-secondary">Materi:</h6>
-                            @forelse ($course->teachingMaterial->where('is_share', true) as $item)
-                                @if ($item->type == 'file')
-                                    
-                                @endif
-                            @empty
-                                <span class="text-muted">Tidak ada materi</span>
-                            @endforelse
+                            <div class="row">
+                                <h5 class="text-secondary">Materi :</h5>
+                                <div class="row">
+                                    @forelse ($course->teachingMaterial->where('is_share', true) as $item)
+                                        @php
+                                            $extension = explode('.', $item->attachment);
+                                            // dd($extension);
+                                        @endphp
+                                        <div class="col-sm">
+                                            @if ($item->type == 'file')
+                                                <a href="{{ asset('storages/teaching-materials/' . $item->attachment) }}" target="_blank" rel="noopener noreferrer"><i class="{{ end($extension) == 'pdf' ? 'fa fa-file-pdf' : (end($extension) == 'doc' || end($extension) == 'docx' || end($extension) == 'docs' ? 'fa fa-file-word' : (end($extension) == 'csv' ? 'fa fa-file-csv' : (end($extension) == 'xls' || end($extension) == 'xlsx' ? 'fa fa-file-excel' : (end($extension) == 'ppt' || end($extension) == 'pptx' ? 'fa fa-file-powerpoint' : 'fa fa-file-alt')))) }}"></i> {{ $item->name }}</a>
+                                                <hr>
+                                                <div>
+                                                    <h6 class="text-secondary">Deskripsi :</h6>
+                                                    <p>{{ $item->description == '' ? '-' : $item->description }}</p>
+                                                </div>
+                                            @elseif($item->type == 'image')
+                                                <a href="{{ asset('storages/teaching-materials/' . $item->attachment) }}" target="_blank" rel="noopener noreferrer"><img src="{{ asset('storages/teaching-materials/' . $item->attachment) }}" alt="Gambar Materi" class="rounded me-2" width="200" data-holder-rounded="true"></a>
+                                                <hr>
+                                                <div>
+                                                    <h6 class="text-secondary">Deskripsi :</h6>
+                                                    <p>{{ $item->description == '' ? '-' : $item->description }}</p>
+                                                </div>
+                                            @elseif($item->type == 'video')
+                                                <div class="ratio ratio-4x3">
+                                                    <video width="200" height="200" src="{{ asset('storages/teaching-materials/' . $item->attachment) }}" controls>
+                                                        Your browser does not support the video.
+                                                    </video>
+                                                </div>
+                                                <hr>
+                                                <div>
+                                                    <h6 class="text-secondary">Deskripsi :</h6>
+                                                    <p>{{ $item->description == '' ? '-' : $item->description }}</p>
+                                                </div>
+                                            @elseif($item->type == 'audio')
+                                                <audio src="{{ asset('storages/teaching-materials/' . $item->attachment) }}" controls>
+                                                    Your browser does not support the audio.
+                                                </audio>
+                                                <hr>
+                                                <div>
+                                                    <h6 class="text-secondary">Deskripsi :</h6>
+                                                    <p>{{ $item->description == '' ? '-' : $item->description }}</p>
+                                                </div>
+                                            @elseif($item->type == 'youtube')
+                                                @php
+                                                    if(strpos($item->attachment, 'watch?v=') !== false) {
+                                                        $ytId = explode('watch?v=', $item->attachment);
+                                                    } else if(strpos($item->attachment, 'youtube.be/') !== false) {
+                                                        $ytId = explode('youtube.be/', $item->attachment);
+                                                    }
+                                                @endphp
+                                                @if (isset($ytId))
+                                                    <div class="ratio ratio-4x3">
+                                                        <iframe src="https://www.youtube.com/embed/{{ end($ytId) }}" title="Youtube Video" allowfullscreen frameborder="0"></iframe>
+                                                    </div>
+                                                @else
+                                                    <a href="{{ $item->attachment }}" target="_blank" rel="noopener noreferrer"><i class="fa fa-file-video"></i> {{ $item->name }}</a>
+                                                @endif
+                                                <hr>
+                                                <div>
+                                                    <h6 class="text-secondary">Deskripsi :</h6>
+                                                    <p>{{ $item->description == '' ? '-' : $item->description }}</p>
+                                                </div>
+                                            @else
+                                                <a href="{{ $item->attachment }}" target="_blank" rel="noopener noreferrer"><i class="fa fa-external-link-square-alt"></i> {{ $item->name }}</a>
+                                                <hr>
+                                                <div>
+                                                    <h6 class="text-secondary">Deskripsi :</h6>
+                                                    <p>{{ $item->description == '' ? '-' : $item->description }}</p>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @empty
+                                        <div class="col-sm-6">
+                                            <span class="text-muted">Tidak ada materi</span>
+                                        </div>
+                                    @endforelse
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <h5 class="text-secondary">Tugas :</h5>
+                                    <h6 class="text-secondary mt-4">Tugas Pengetahuan :</h6>
+                                    <div class="mt-3">
+                                        <table id="dataTable-assignment-knowledge" class="table align-middle datatable dataTable dt-responsive table-check nowrap" style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;" data-url="{{ route('students.class-detail.getDataAssignmentKnowledge', ['course' => hashId($course->id)]) }}" width="100%">
+                                            <thead class="table-light">
+                                                <th>No</th>
+                                                <th>Tugas</th>
+                                                <th>Skema</th>
+                                                <th>Waktu</th>
+                                                <th>Instruksi</th>
+                                                {{-- <th>Dikerjakan</th> --}}
+                                                <th></th>
+                                            </thead>
+                                        </table>
+                                    </div>
+                                    <h6 class="text-secondary mt-4">Tugas Keterampilan :</h6>
+                                    <div class="mt-3">
+                                        <table id="dataTable-assignment-skill" class="table align-middle datatable dataTable dt-responsive table-check nowrap" style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;" data-url="{{ route('students.class-detail.getDataAssignmentSkill', ['course' => hashId($course->id)]) }}" width="100%">
+                                            <thead class="table-light">
+                                                <th>No</th>
+                                                <th>Tugas</th>
+                                                <th>Skema</th>
+                                                <th>Waktu</th>
+                                                <th>Instruksi</th>
+                                                {{-- <th>Dikerjakan</th> --}}
+                                                <th></th>
+                                            </thead>
+                                        </table>
+                                    </div>
+                                    {{-- @forelse ($course->assignment->where('type', 'knowledge') as $item)
+                                        <table id="dataTable" class="table align-middle datatable dataTable dt-responsive table-check nowrap" style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;" data-url="{{ route('students.class-detail.getData', ['course' => hashId($course->id), 'assignment' => hashId($item->id)]) }}" width="100%">
+                                            <thead class="table-light">
+                                                <th>No</th>
+                                                <th>Tugas</th>
+                                                <th>Skema</th>
+                                                <th>Waktu</th>
+                                                <th>Instruksi</th>
+                                                <th>Dikerjakan</th>
+                                                <th></th>
+                                            </thead>
+                                        </table>
+                                    @empty
+                                        <div class="col-sm-6">
+                                            <span class="text-muted">Tidak ada materi</span>
+                                        </div>
+                                    @endforelse --}}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
