@@ -182,13 +182,15 @@
                         <div class="list-group-item">
                             <div class="row align-items-center">
                                 <div class="col">
-                                    <strong class="mb-2">Tugas Pengetahuan <span
-                                            class="badge bg-danger ms-1">4</span></strong>
-                                    <p class="text-muted mb-0">
-                                        Lihat semua tugas pengetahuan</p>
+                                    <a href="{{ route('students.knowledge-assignment') }}" data-toggle="ajax">
+                                        <strong class="mb-2">Tugas Pengetahuan <span
+                                                class="badge bg-danger ms-1">4</span></strong>
+                                        <p class="text-muted mb-0">
+                                            Lihat semua tugas pengetahuan</p>
+                                    </a>
                                 </div>
                                 <div class="col-auto">
-                                    <a href="#" class="setting-next-link" data-toggle="ajax">
+                                    <a href="{{ route('students.knowledge-assignment') }}" class="setting-next-link" data-toggle="ajax">
                                         <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
                                     </a>
                                 </div>
@@ -197,10 +199,12 @@
                         <div class="list-group-item">
                             <div class="row align-items-center">
                                 <div class="col">
-                                    <strong class="mb-2">Tugas Keterampilan <span
-                                            class="badge bg-danger ms-1">4</span></strong>
-                                    <p class="text-muted mb-0">
-                                        Lihat semua tugas keterampilan</p>
+                                    <a href="" data-toggle="ajax">
+                                        <strong class="mb-2">Tugas Keterampilan <span
+                                                class="badge bg-danger ms-1">4</span></strong>
+                                        <p class="text-muted mb-0">
+                                            Lihat semua tugas keterampilan</p>
+                                    </a>
                                 </div>
                                 <div class="col-auto">
                                     <a href="#" class="setting-next-link" data-toggle="ajax">

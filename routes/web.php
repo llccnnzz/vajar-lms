@@ -30,6 +30,7 @@ use App\Http\Controllers\Student\StudentController;
 use App\Http\Controllers\Shift\ShiftController;
 use App\Models\BasicCompetence;
 use App\Http\Controllers\Teacher\TeacherDetailController;
+use App\Http\Controllers\KnowledgeAssignment\KnowledgeAssignmentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -303,6 +304,10 @@ Route::middleware('maintenance')->group(function () {
         Route::get('profile', [StudentDashboardController::class, 'profile'])->name('students.profile');
         Route::get('update-profile', [StudentDashboardController::class, 'updateProfile'])->name('students.profile.update');
         Route::post('update-profile', [StudentDashboardController::class, 'updateStudentProfile'])->name('students.profile.update-profile');
+
+        // Knowledge Assignment
+        Route::get('knowledge-assignment', [KnowledgeAssignmentController::class, 'index'])->name('students.knowledge-assignment');
+        Route::post('knowledge-assignment/upload', [KnowledgeAssignmentController::class, 'upload'])->name('students.knowledge-assignment.upload');
 
         Route::get('knowledge-task', [KnowledgeTaskController::class, 'index'])->name('students.knowledge-task');
     });
