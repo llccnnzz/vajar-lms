@@ -21,6 +21,7 @@ use App\Http\Controllers\Dashboard\Student\StudentDashboardController;
 use App\Http\Controllers\Dashboard\Teacher\TeacherDashboardController;
 use App\Http\Controllers\LessonPlan\LessonPlanController;
 use App\Http\Controllers\Major\MajorController;
+use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Role\RoleController;
 use App\Http\Controllers\Setting\HolidaySetting\HolidaySettingController;
 use App\Http\Controllers\Setting\SettingController;
@@ -79,6 +80,10 @@ Route::middleware('maintenance')->group(function () {
     // Dashboard
     Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
         Route::get('', [DashboardController::class, 'checkRoute'])->name('dashboard');
+    });
+
+    Route::prefix('notifications')->group(function () {
+        Route::get('{user}/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     });
 
     Route::prefix('administrator')->middleware(['auth', 'role:Administrator|Developer'])->group(function () {
@@ -268,20 +273,20 @@ Route::middleware('maintenance')->group(function () {
                 // Home
                 Route::get('home', [ClassroomController::class, 'index'])->name('classroom.home');
                 // Student List
-                Route::prefix('students')->group(function () {
+                Route::prefix('students')->middleware('can:read-student-class-list')->group(function () {
                     Route::get('', [StudentListController::class, 'index'])->name('classroom.students');
                     Route::get('getData', [StudentListController::class, 'getData'])->name('classroom.students.getData');
                     Route::get('excel', [StudentListController::class, 'exportExcel'])->name('classroom.students.export-excel');
                 });
 
                 // Student Incident
-                Route::prefix('student-incidents')->group(function () {
+                Route::prefix('student-incidents')->middleware('can:read-student-incident')->group(function () {
                     Route::get('', [StudentIncidentController::class, 'index'])->name('classroom.student-incidents');
                     Route::get('getData', [StudentIncidentController::class, 'getData'])->name('classroom.student-incidents.getData');
-                    Route::post('', [StudentIncidentController::class, 'store'])->name('classroom.student-incidents.store');
-                    Route::get('{studentIncident}/show', [StudentIncidentController::class, 'show'])->name('classroom.student-incidents.show');
-                    Route::post('{studentIncident}/update', [StudentIncidentController::class, 'update'])->name('classroom.student-incidents.update');
-                    Route::delete('{studentIncident}/delete', [StudentIncidentController::class, 'destroy'])->name('classroom.student-incidents.delete');
+                    Route::post('', [StudentIncidentController::class, 'store'])->name('classroom.student-incidents.store')->middleware('can:create-student-incident');
+                    Route::get('{studentIncident}/show', [StudentIncidentController::class, 'show'])->name('classroom.student-incidents.show')->middleware('can:update-student-incident');
+                    Route::post('{studentIncident}/update', [StudentIncidentController::class, 'update'])->name('classroom.student-incidents.update')->middleware('can:update-student-incident');
+                    Route::delete('{studentIncident}/delete', [StudentIncidentController::class, 'destroy'])->name('classroom.student-incidents.delete')->middleware('can:delete-student-incident');
                     Route::get('excel', [StudentIncidentController::class, 'exportExcel'])->name('classroom.student-incidents.export-excel');
                 });
 
@@ -320,15 +325,18 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('getData', [VideoConferenceController::class, 'getData'])->name('classroom.video-conference.getData');
                     Route::post('', [VideoConferenceController::class, 'store'])->name('classroom.video-conference.store');
                     Route::delete('{videoConference}/delete', [VideoConferenceController::class, 'destroy'])->name('classroom.video-conference.destroy');
+                    Route::get('unattended-meets', [VideoConferenceController::class, 'unattendedMeets'])->name('classroom.video-conference.un-attended-meets');
                     Route::get('{videoConference}', [VideoConferenceController::class, 'show'])->name('classroom.video-conference.show');
                     Route::post('{videoConference}', [VideoConferenceController::class, 'update'])->name('classroom.video-conference.update');
                     Route::get('{videoConference}/conference-room', [VideoConferenceController::class, 'meetingRoom'])->name('classroom.video-conference.meeting-room');
+                    Route::post('{videoConference}/end-conference', [VideoConferenceController::class, 'endConference'])->name('classroom.video-conference.end-conference');
+                    Route::get('{videoConference}/participants', [VideoConferenceController::class, 'showParticipants'])->name('classroom.video-conference.show-participants');
                 });
 
                 // Classroom Setting
-                Route::prefix('settings')->group(function () {
+                Route::prefix('settings')->middleware('can:read-course-setting')->group(function () {
                     Route::get('', [ClassroomSettingController::class, 'index'])->name('classroom.settings');
-                    Route::post('update', [ClassroomSettingController::class, 'update'])->name('classroom.settings.update');
+                    Route::post('update', [ClassroomSettingController::class, 'update'])->name('classroom.settings.update')->middleware('can:update-course-setting');
                 });
             });
         });
@@ -338,6 +346,7 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
             Route::get('', [StudentDashboardController::class, 'index'])->name('students.dashboard');
         });
+
         Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->name('students.update-password');
         Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->name('students.postUpdatePassword');
         Route::get('profile', [StudentDashboardController::class, 'profile'])->name('students.profile');
@@ -347,6 +356,9 @@ Route::middleware('maintenance')->group(function () {
         Route::get('knowledge-task', [KnowledgeTaskController::class, 'index'])->name('students.knowledge-task');
 
         Route::get('{course}/class-detail', [StudentClassDetailController::class, 'index'])->name('students.class-detail');
+        Route::prefix('classroom/{course}')->group(function () {
+            Route::get('video-conference/{videoConference}/conference-room', [VideoConferenceController::class, 'studentMeetingRoom'])->name('student.classroom.conference-room');
+        });
     });
 });
 

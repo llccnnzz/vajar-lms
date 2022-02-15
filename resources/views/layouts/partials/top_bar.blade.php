@@ -44,12 +44,19 @@
             </button>
         </div>
 
+        @php
+            $allNotifications = getNotifications(Auth::user());
+            $unreadedNotifications = getNotifications(Auth::user(), 0, false);
+        @endphp
+
         <div class="dropdown d-inline-block">
             <button type="button" class="btn header-item noti-icon position-relative"
                 id="page-header-notifications-dropdown" data-bs-toggle="dropdown" aria-haspopup="true"
                 aria-expanded="false">
                 <i data-feather="bell" class="icon-lg"></i>
-                <span class="badge bg-danger rounded-pill">5</span>
+                @if ($unreadedNotifications->count() > 0)
+                    <span class="badge bg-danger rounded-pill unread-notifications-count">{{ $unreadedNotifications->count() }}</span>
+                @endif
             </button>
             <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end p-0"
                 aria-labelledby="page-header-notifications-dropdown">
@@ -59,83 +66,32 @@
                             <h6 class="m-0"> Notifications </h6>
                         </div>
                         <div class="col-auto">
-                            <a href="#!" class="small text-reset text-decoration-underline"> Unread (3)</a>
+                            <a href="{{ route('notifications.read-all', ['user' => Auth::user()->hashid]) }}" class="small text-reset text-decoration-underline read-all-notifications"> Read All ({{ $unreadedNotifications->count() }})</a>
                         </div>
                     </div>
                 </div>
                 <div data-simplebar style="max-height: 230px;">
-                    <a href="#!" class="text-reset notification-item">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0 me-3">
-                                <img src="{{ asset('assets/images/users/avatar-3.jpg') }}"
-                                    class="rounded-circle avatar-sm" alt="user-pic">
-                            </div>
-                            <div class="flex-grow-1">
-                                <h6 class="mb-1">James Lemire</h6>
-                                <div class="font-size-13 text-muted">
-                                    <p class="mb-1">It will seem like simplified English.</p>
-                                    <p class="mb-0"><i class="mdi mdi-clock-outline"></i> <span>1 hour
-                                            ago</span></p>
+                    @forelse (getNotifications(Auth::user()) as $notification)
+                        <a href="{{ $notification->path }}" class="text-reset notification-item" data-toggle="ajax">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0 me-3">
+                                    <i class='bx bxs-bell notification-icon {{ $notification->is_read ? 'text-secondary' : 'text-primary' }}' style="font-size: 25px;"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ $notification->name }}</h6>
+                                    <div class="font-size-13 text-muted">
+                                        <p class="mb-1">{{ $notification->message }}</p>
+                                        <p class="mb-0">
+                                            <i class="mdi mdi-clock-outline"></i>
+                                            <span>{{ $notification->created_at->diffInDays(getCurrentTime()) > 4 ? $notification->created_at->format('d M Y H:i') : $notification->created_at->diffForHumans() }}</span>
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </a>
-                    <a href="#!" class="text-reset notification-item">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0 avatar-sm me-3">
-                                <span class="avatar-title bg-primary rounded-circle font-size-16">
-                                    <i class="bx bx-cart"></i>
-                                </span>
-                            </div>
-                            <div class="flex-grow-1">
-                                <h6 class="mb-1">Your order is placed</h6>
-                                <div class="font-size-13 text-muted">
-                                    <p class="mb-1">If several languages coalesce the grammar</p>
-                                    <p class="mb-0"><i class="mdi mdi-clock-outline"></i> <span>3 min
-                                            ago</span></p>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                    <a href="#!" class="text-reset notification-item">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0 avatar-sm me-3">
-                                <span class="avatar-title bg-success rounded-circle font-size-16">
-                                    <i class="bx bx-badge-check"></i>
-                                </span>
-                            </div>
-                            <div class="flex-grow-1">
-                                <h6 class="mb-1">Your item is shipped</h6>
-                                <div class="font-size-13 text-muted">
-                                    <p class="mb-1">If several languages coalesce the grammar</p>
-                                    <p class="mb-0"><i class="mdi mdi-clock-outline"></i> <span>3 min
-                                            ago</span></p>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-
-                    <a href="#!" class="text-reset notification-item">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0 me-3">
-                                <img src="{{ asset('assets/images/users/avatar-6.jpg') }}"
-                                    class="rounded-circle avatar-sm" alt="user-pic">
-                            </div>
-                            <div class="flex-grow-1">
-                                <h6 class="mb-1">Salena Layfield</h6>
-                                <div class="font-size-13 text-muted">
-                                    <p class="mb-1">As a skeptical Cambridge friend of mine occidental.</p>
-                                    <p class="mb-0"><i class="mdi mdi-clock-outline"></i> <span>1 hour
-                                            ago</span></p>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                <div class="p-2 border-top d-grid">
-                    <a class="btn btn-sm btn-link font-size-14 text-center" href="javascript:void(0)">
-                        <i class="mdi mdi-arrow-right-circle me-1"></i> <span>View More..</span>
-                    </a>
+                        </a>
+                    @empty
+                        <h5 class="text-center mt-3 mb-4">There's no Notifications</h5>
+                    @endforelse
                 </div>
             </div>
         </div>

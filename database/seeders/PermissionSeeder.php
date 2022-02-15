@@ -54,7 +54,13 @@ class PermissionSeeder extends Seeder
             # Lesson Plan
             'read-lesson-plan', 'create-lesson-plan', 'update-lesson-plan', 'delete-lesson-plan',
             # Video Conference
-            'read-video-conference', 'create-video-conference', 'update-video-conference', 'delete-video-conference', 'join-video-conference'
+            'read-video-conference', 'create-video-conference', 'update-video-conference', 'delete-video-conference', 'join-video-conference',
+            # Student incident
+            'read-student-incident', 'create-student-incident', 'update-student-incident', 'delete-student-incident',
+            # Student Class List
+            'read-student-class-list',
+            # Couse setting
+            'read-course-setting', 'update-course-setting'
         ]);
 
         $this->insertPermission($webPermission);

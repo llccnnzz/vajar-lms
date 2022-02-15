@@ -88,7 +88,7 @@
                                                     @for ($i = 0; $i < $course->number_of_meetings; $i++)
                                                         <div class="col-md-1 border text-center border-dark">
                                                             <span>
-                                                                <i class="{{ isset($course->attendace) && $course->attendace()->whereStatusAndMeeting('absent', $i + 1)->first() != null ? 'fa fa-check-circle text-success' : 'fa fa-times-circle text-danger' }}"></i> 
+                                                                <i class="{{ isset($course->attendace) && $course->attendace()->whereStatusAndNumberOfMeetings('absent', $i + 1)->first() != null ? 'fa fa-check-circle text-success' : 'fa fa-times-circle text-danger' }}"></i> 
                                                                 
                                                             {{ $i + 1 }}</span>
                                                         </div>

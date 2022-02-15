@@ -25,7 +25,8 @@ class VideoConferenceRequest extends FormRequest
     {
         return [
             'name' => 'required',
-            'start_time' => 'required'
+            'start_time' => 'required',
+            'meeting_number' => 'required|numeric'
         ];
     }
 }

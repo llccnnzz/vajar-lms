@@ -11,6 +11,8 @@ class Attendace extends Model
 {
      use HasFactory, HasHashid, HashidRouting;
 
+     protected $guarded = ['id'];
+
      public function course()
      {
           $this->belongsTo(Course::class);

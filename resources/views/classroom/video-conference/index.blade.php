@@ -24,6 +24,7 @@
                     <th>No</th>
                     <th>Nama Conference</th>
                     <th>Kode</th>
+                    <th>Pertemuan ke-</th>
                     <th>Anggota</th>
                     <th>Tanggal</th>
                     <th>Selesai</th>
@@ -36,5 +37,7 @@
     @canany(['create-video-conference', 'update-video-conference'])
         @include('classroom.video-conference.partials.form')
     @endcanany
+
+    @include('classroom.video-conference.partials.video-conference-participants')
 
 @endsection

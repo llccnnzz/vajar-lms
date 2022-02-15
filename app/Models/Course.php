@@ -58,4 +58,9 @@ class Course extends Model
      {
           return $this->hasMany(Attendace::class);
      }
+
+     public function attendance()
+     {
+         return $this->hasMany(Attendace::class);
+     }
 }

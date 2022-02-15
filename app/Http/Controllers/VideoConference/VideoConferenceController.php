@@ -4,12 +4,16 @@ namespace App\Http\Controllers\VideoConference;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VideoConferenceRequest;
+use App\Models\Attendace;
 use App\Models\Course;
+use App\Models\StudyYear;
 use App\Models\VideoConference;
+use App\Models\VideoConferenceLog;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use DataTables;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 class VideoConferenceController extends Controller
@@ -21,13 +25,33 @@ class VideoConferenceController extends Controller
      */
     public function index(Course $course, Request $request)
     {
+        $unattendedMeets = $this->getUnattendedMeets($course);
+
         $data = [
             'title' => 'Video Conference',
             'mods' => 'video_conference',
             'action' => route('classroom.video-conference.store', hashId($course->id)),
+            'unattendedMeets' => $unattendedMeets,
         ];
 
         return view($this->defaultLayout('classroom.video-conference.index'), $data);
+    }
+
+    public function unattendedMeets(Course $course, Request $request)
+    {
+        return response()->json([
+            'data' => $this->getUnattendedMeets($course, [$request->get('current-number')])
+        ]);
+    }
+
+    private function getUnattendedMeets(Course $course, $exceptNumbers = null)
+    {
+        $courseMeetingCount = $course->number_of_meetings;
+        $alreadyAttended = $course->videoConference()->pluck('meeting_number')->toArray();
+        if (!is_null($exceptNumbers)) {
+            $alreadyAttended = array_diff($alreadyAttended, $exceptNumbers);
+        }
+        return array_diff(range(1, $courseMeetingCount), $alreadyAttended);
     }
 
     /**
@@ -57,7 +81,7 @@ class VideoConferenceController extends Controller
         ]);
 
         VideoConference::create($request->only([
-            'name', 'course_id', 'code', 'start_time'
+            'name', 'course_id', 'code', 'start_time', 'meeting_number'
         ]));
 
         return response()->json([
@@ -101,14 +125,29 @@ class VideoConferenceController extends Controller
 
         $request->merge([
             'start_time' => Carbon::createFromFormat('d-m-Y H:i', $request->start_time),
+            'started_at' => null,
         ]);
 
         $videoConference->update($request->only([
-            'name', 'start_time'
+            'name', 'start_time', 'started_at', 'meeting_number'
         ]));
 
         return response()->json([
             'message' => 'Berhasil mengupdate video conference'
+        ]);
+    }
+
+    public function showParticipants(Course $course, VideoConference $videoConference)
+    {
+
+        $videoConferenceLogs = $videoConference->videoConferenceLog()->with(['student'])->get();
+        $videoConferenceLogs = $videoConferenceLogs->map(function($data) {
+            $data->created_at_formatted = $data->created_at->format('d-m-Y H:i');
+            return $data;
+        });
+
+        return response()->json([
+            'data' => $videoConferenceLogs,
         ]);
     }
 
@@ -140,6 +179,17 @@ class VideoConferenceController extends Controller
         }
     }
 
+    public function endConference(Course $course, VideoConference $videoConference)
+    {
+        $videoConference->end_time = Carbon::now();
+        $videoConference->save();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Berhasil mengakhiri conference'
+        ]);
+    }
+
     public function getData(Course $course)
     {
         return DataTables::of($course->videoConference()->with(['videoConferenceLog'])->orderBy('start_time', 'DESC'))
@@ -163,6 +213,54 @@ class VideoConferenceController extends Controller
             'videoConference' => $videoConference
         ];
 
+        if (strtotime($videoConference->start_time) < time()) {
+            $videoConference->started_at = Carbon::now();
+            $videoConference->save();
+        }
+
         return view($this->defaultLayout('classroom.video-conference.conference-room'), $data);
+    }
+
+    public function studentMeetingRoom(Course $course, VideoConference $videoConference)
+    {
+
+        $data = [
+            'title' => 'Conference Room',
+            'mods' => 'conference_room_student',
+            'videoConference' => $videoConference
+        ];
+
+        if (strtotime($videoConference->start_time) < time() && $videoConference->started_at) {
+            VideoConferenceLog::firstOrCreate([
+                'video_conference_id' => $videoConference->id,
+                'student_id' => Auth::user()->userable_id,
+            ]);
+
+            $this->attendMeet($course, $videoConference);
+        }
+
+        return view($this->defaultLayout('classroom.video-conference.conference-room-student'), $data);
+    }
+
+    private function attendMeet(Course $course, VideoConference $videoConference)
+    {
+
+        $currentActiveStudyYear = StudyYear::whereStatus(true)->first();
+        $currentAttendance = $course->attendance()->where('number_of_meetings', $videoConference->meeting_number)->where('student_id', Auth::user()->userable->id)->first();
+
+        if (!$currentAttendance) {
+            Attendace::create([
+                'type' => 'course',
+                'course_id' => $course->id,
+                'student_id' => Auth::user()->userable->id,
+                'study_year_id' => $currentActiveStudyYear->id,
+                'semester' => $currentActiveStudyYear->semester,
+                'number_of_meetings' => $videoConference->meeting_number,
+                'checkin' => Carbon::now(),
+                'date' => Carbon::now(),
+                'status' => 'present',
+                'description' => 'Absensi kehadiran kelas online ' . $videoConference->name,
+            ]);
+        }
     }
 }

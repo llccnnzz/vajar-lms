@@ -15,6 +15,15 @@
                         <input type="text" id="start-time" name="start_time" class="form-control" placeholder="Tanggal (Format yyyy-mm-dd)" autocomplete="off">
                     </div>
                     <div class="mb-3">
+                        <label for="meeting-number">Pertemuan Ke- <span class="text-danger">*</span></label>
+                        <select name="meeting_number" class="form-control" id="meeting-number">
+                            <option value="">Pilih Nomor Pertemuan</option>
+                            @foreach ($unattendedMeets as $unattendedMeet)
+                                <option class="att-val" value="{{ $unattendedMeet }}">{{ $unattendedMeet }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
                         <label for="name">Judul Conference <span class="text-danger">*</span></label>
                         <input type="text" id="name" name="name" class="form-control" placeholder="Isi judul conference anda" autocomplete="off">
                     </div>

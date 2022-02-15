@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Dashboard\Student;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StudentRequest;
+use App\Models\Announcement;
 use App\Models\Course;
+use App\Models\VideoConference;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use File;
@@ -13,9 +16,15 @@ class StudentDashboardController extends Controller
 {
     public function index()
     {
+
+        $courses = $this->getCourse();
+
         $data = [
             'title' => 'Dashboard',
-            'courses' => $this->getCourse(),
+            'courses' => $courses,
+            'mods' => 'student_dashboard_index',
+            'videoConferences' => $this->getVideoConferences($courses),
+            'announcements' => $this->getAnnouncements()
         ];
 
         return view($this->defaultLayout('dashboard.index'), $data);
@@ -25,10 +34,27 @@ class StudentDashboardController extends Controller
     {
         $course = Course::where('class_group_id', \getStudentInfo()->studentClass[0]->class_group_id)
             ->where(['study_year_id' => \getStudyYear()->id, 'semester' => \getStudyYear()->semester, 'status' => 'open'])
-            ->with(['teacher', 'subject', 'classGroup.studentClass', 'classGroup.major', 'classGroup.degree', 'studyYear', 'basicComptence'])
+            ->with(['teacher', 'subject', 'classGroup.studentClass', 'classGroup.major', 'classGroup.degree', 'studyYear', 'basicComptence', 'videoConference'])
             ->orderBy('created_at', 'desc')
             ->get();
         return $course;
+    }
+
+    protected function getAnnouncements()
+    {
+        $announcements = Announcement::whereIn('recipient', ['all', 'students'])
+            ->where('status', true)
+            ->where('start_time', '<=', Carbon::now())
+            ->where('end_time', '>=', Carbon::now())
+            ->get();
+        return $announcements;
+    }
+
+    protected function getVideoConferences($courses)
+    {
+        $coursesIds = $courses->pluck('id');
+        $videoConferenses = VideoConference::whereIn('course_id', $coursesIds->toArray())->with(['course'])->whereDate('start_time', Carbon::today())->orderBy('start_time', 'ASC')->where('end_time', null)->get();
+        return $videoConferenses;
     }
 
     public function profile()
