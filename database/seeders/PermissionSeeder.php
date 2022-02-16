@@ -63,6 +63,14 @@ class PermissionSeeder extends Seeder
             'read-course-setting', 'update-course-setting',
             # Semester assessment
             'read-semester-assessment',
+            # Student Dashboard Class Detail
+            'read-student-dashboard-class-detail', 'create-student-dashboard-class-detail',
+            # Student Dashboard Update Profile
+            'read-student-dashboard-update-profile', 'update-student-dashboard-update-profile',
+            # Student Dashboard Assignment
+            'read-student-dashboard-assignment', 'create-student-dashboard-assignment',
+            # Student Dashboard Video Conference
+            'join-student-dashboard-video-conference'
         ]);
 
         $this->insertPermission($webPermission);

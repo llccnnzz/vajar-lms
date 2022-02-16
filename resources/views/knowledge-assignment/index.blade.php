@@ -128,10 +128,12 @@
                                             <td width="1%">:</td>
                                             <td>
                                                 @if($item->knowledge_assessment->count() > 0)
-                                                    <a href="{{ route('students.knowledge-assignment.download-tugas', $item->knowledge_assessment[0]->attachment) }}" target="_blank" style="margin-right: 10px;white-space: nowrap">
-                                                        <i class="fas fa-file-word text-primary"></i>
-                                                        FILE TUGAS
-                                                    </a>
+                                                    @can('create-student-dashboard-assignment')
+                                                        <a href="{{ route('students.knowledge-assignment.download-tugas', $item->knowledge_assessment[0]->attachment) }}" target="_blank" style="margin-right: 10px;white-space: nowrap">
+                                                            <i class="fas fa-file-word text-primary"></i>
+                                                            FILE TUGAS
+                                                        </a>
+                                                    @endcan
                                                 @else
                                                     @if(checkDateDiff($item->end_time))
                                                         <button class="btn btn-primary btn-sm showFormUpload" data-id="{{ $item->hashid }}"><i class="fa fa-upload"></i> Upload</button>

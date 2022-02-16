@@ -1,127 +1,121 @@
-function renderDataTable() {
-    initDataTable('#dataTable', [{
-            name: 'hashid',
-            data: 'hashid',
-            sortable: false,
-            searchable: false,
-            mRender: function (data, type, row, meta) {
-                return meta.row + meta.settings._iDisplayStart + 1;
+if ($('#dataTable').length) {
+    initDataTable('#dataTable',
+        [{
+                name: "hashid",
+                data: "hashid",
+                sortable: false,
+                searchable: false,
+                width: "1%",
+                mRender: function (data, type, row, meta) {
+                    return meta.row + meta.settings._iDisplayStart + 1;
+                },
             },
-        },
-        {
-            name: 'identity_number',
-            data: 'identity_number',
-        },
-        {
-            name: 'student_name',
-            data: 'student_name'
-        },
-        {
-            name: 'gender',
-            data: 'gender',
-        },
-        {
-            name: 'birthday',
-            data: 'birthday',
-        },
-        {
-            name: 'status',
-            data: 'status',
-            mRender: function (data, type, row) {
-                return `<div class="badge badge-soft-${data == true ? 'success' : 'danger'} font-size-12">${data == true ? 'Aktif' : 'Tidak Aktif'}</div>`;
+            {
+                name: 'name',
+                data: 'name',
+                sClass: 'nowrap',
+                mRender: function (data, type, row, meta) {
+                    var render = ``
+
+                    render = `
+                        <strong>${data}</strong><br>
+                        <i class="text-muted small">${row.identity_number}</i>
+                    `
+
+                    return render
+                }
+            },
+            {
+                name: 'birthdate',
+                data: 'birthdate',
+                sClass: 'nowrap',
+                mRender: function (data, type, row) {
+                    return row.ttl
+                }
+            },
+            {
+                name: 'gender',
+                data: 'gender',
+                sClass: 'nowrap',
+                mRender: function (data) {
+                    var render = ``
+
+                    if (data == 'male') {
+                        render += 'Laki - laki'
+                    } else {
+                        render += 'Perempuan'
+                    }
+
+                    return render
+                }
+            },
+            {
+                name: null,
+                data: null,
+                sClass: 'nowrap',
+                mRender: function (data, type, row) {
+                    return `<input type="number" class="form-control edit-nilai" placeholder="0" data-hashid="${row.hashid}" data-id="#${row.hashid}" value="${row.semester_assessment.length > 0 ? row.semester_assessment[0].score : ''}">`
+                }
+            },
+            {
+                name: null,
+                data: null,
+                sClass: 'nowrap',
+                mRender: function (data, type, row) {
+                    return `<span id="${row.hashid}">${row.semester_assessment.length > 0 ? row.semester_assessment[0].score : '0'}</span>`
+                }
             }
-        },
-        {
-            name: 'score',
-            data: 'score',
-        },
-    ])
-}
-$(function () {
-    $('#year').change(function () {
-        let studyYear = $(this).val()
-        let semester = $('#semester').val()
-        let classGroup = $('#class_group').val()
-        if (studyYear != '' && semester != '' && classGroup != '') {
-            getCourse(classGroup, studyYear, semester)
-        }
-    })
+        ],
+        () => {
+            var timeout
+            $('#alert-unsaved').hide()
+            $('#alert-saved').hide()
+            $('#alert-unsaved').removeClass('d-none')
+            $('#alert-saved').removeClass('d-none')
 
-    $('#semester').change(function () {
-        let semester = $(this).val()
-        let studyYear = $('#year').val()
-        let classGroup = $('#class_group').val()
+            $('.edit-nilai').keyup(function () {
+                var target = $(this).data('id')
+                $(target).html($(this).val() == '' ? 0 : $(this).val())
+                $('#alert-unsaved').show('fade')
+                $('#alert-saved').hide()
 
-        if (studyYear != '' && semester != '' && classGroup != '') {
-            getCourse(classGroup, studyYear, semester)
-        }
-    })
+                clearTimeout(timeout)
+                timeout = setTimeout(() => {
+                    fetch(`${window.location.href}/store-or-update`, {
+                        method: 'post',
+                        headers: {
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: formData()
+                    }).then(res => {
+                        $('#alert-unsaved').hide('fade')
+                        if (res.status == 200) {
+                            $('#alert-saved').show('fade')
 
-    $('#class_group').change(function () {
-        let classGroup = $(this).val()
-        let studyYear = $('#year').val()
-        let semester = $('#semester').val()
-
-        if (studyYear != '' && semester != '' && classGroup != '') {
-            getCourse(classGroup, studyYear, semester)
-        }
-    })
-    $('#course').change(function () {
-        let course = $(this).val()
-        let studyYear = $('#year').val()
-        let semester = $('#semester').val()
-        let classGroup = $('#class_group').val()
-
-        if (studyYear != '' && semester != '' && classGroup != '' && course != '') {
-            getSemesterAssesment(course, studyYear, semester)
-        }
-    })
-})
-
-function getCourse(classGroup, studyYear, semester) {
-    fetch(`${window.location.href}/getCourse?periode=${studyYear}&semester=${semester}&classGroup=${classGroup}`)
-        .then(res => res.json())
-        .then(res => {
-            let render = `<option value="">Pilih Pelajaran</option>`
-
-            res.data.forEach(data => {
-                render += `<option value="${data.subject.hashid}">${data.subject.name}</option>`
+                            setTimeout(() => {
+                                $('#alert-saved').hide('fade')
+                            }, 3000)
+                        } else {
+                            swal.fire({
+                                title: 'Peringatan!',
+                                icon: 'warning',
+                                text: 'Opps! terjadi kesalahan saat menyimpan data'
+                            })
+                        }
+                    })
+                }, 5000)
             })
-
-            $('#course').html(render)
-        })
+        }
+    )
 }
 
-function getSemesterAssesment(course, studyYear, semester) {
-    let url = `${window.location.href}/getData?periode=${studyYear}&semester=${semester}&course=${course}`;
-    fetch(url)
-        .then(res => res.json())
-        .then(res => {
-            if (res.data.length > 0) {
-                $('.no-data').addClass('d-none');
-                $('.data').removeClass('d-none');
-                $('#dataTable').DataTable().destroy();
-                $('#dataTable').data('url', url);
-                renderDataTable();
-            } else {
-                $('.no-data').removeClass('d-none');
-                $('.data').addClass('d-none');
-            }
-        })
+function formData() {
+    var fd = new FormData()
+    $.each($('.edit-nilai'), (key, val) => {
+        fd.append('student_id[]', $(val).data('hashid'))
+        fd.append('score[]', $(val).val())
+    })
+
+    return fd
 }
-$('.btn-export-excel').on('click', function () {
-    let course = $('#course').val()
-    let periode = $('#year').val()
-    let semester = $('#semester').val()
-    window.open(
-        `${window.location.href}/export?type=excel&periode=${periode}&semester=${semester}&course=${course}`,
-    );
-})
-$('.btn-export-pdf').on('click', function () {
-    let course = $('#course').val()
-    let periode = $('#year').val()
-    let semester = $('#semester').val()
-    window.open(
-        `${window.location.href}/export?type=pdf&periode=${periode}&semester=${semester}&course=${course}`,
-    );
-})

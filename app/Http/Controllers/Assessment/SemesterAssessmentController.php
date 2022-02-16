@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Assessment;
 
-use App\Exports\SemesterAssessmentExport;
+use App\Exports\StudentSemesterAssessmentExport;
 use App\Http\Controllers\Controller;
 use App\Models\ClassGroup;
 use App\Models\Course;
@@ -77,7 +77,7 @@ class SemesterAssessmentController extends Controller
             'course' => $course,
             'studyYear' => $studyYear
         ];
-        return Excel::download(new SemesterAssessmentExport($assessmentData), 'Nilai Semester.xlsx');
+        return Excel::download(new StudentSemesterAssessmentExport($assessmentData), 'Nilai Semester.xlsx');
     }
 
     public function export(Request $request)
