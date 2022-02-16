@@ -24,6 +24,7 @@ class CreateSkillAssessmentsTable extends Migration
             $table->double('point')->nullable();
             $table->double('score')->nullable();
             $table->double('rating')->nullable();
+            $table->double('task')->nullable();
             $table->double('feedback')->nullable();
             $table->double('process')->nullable();
             $table->double('rhetoric')->nullable();
