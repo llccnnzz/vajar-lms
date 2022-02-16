@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Announcement\AnnouncementController;
+use App\Http\Controllers\Assessment\SemesterAssessmentController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -224,6 +225,14 @@ Route::middleware('maintenance')->group(function () {
             Route::post('multipleDelete', [StudentController::class, 'multipleDelete'])->middleware('can:delete-student')->name('student.multiple-delete');
             Route::get('download-template', [StudentController::class, 'exportTemplate'])->middleware('can:create-student')->name('student.download-template');
             Route::post('import', [StudentController::class, 'import'])->middleware('can:create-student')->name('student.import');
+        });
+
+        // Semester Assessment
+        Route::prefix('semester-assessment')->middleware('can:read-semester-assessment')->group(function () {
+            Route::get('', [SemesterAssessmentController::class, 'index'])->name('semester-assessment');
+            Route::get('getCourse', [SemesterAssessmentController::class, 'getCourse'])->name('semester-assessment.getCourse');
+            Route::get('getData', [SemesterAssessmentController::class, 'getData'])->name('semester-assessment.getData');
+            Route::get('export', [SemesterAssessmentController::class, 'export'])->name('semester-assessment.export');
         });
 
         // Shift

@@ -60,7 +60,9 @@ class PermissionSeeder extends Seeder
             # Student Class List
             'read-student-class-list',
             # Couse setting
-            'read-course-setting', 'update-course-setting'
+            'read-course-setting', 'update-course-setting',
+            # Semester assessment
+            'read-semester-assessment',
         ]);
 
         $this->insertPermission($webPermission);

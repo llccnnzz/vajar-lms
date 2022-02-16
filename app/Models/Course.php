@@ -41,21 +41,26 @@ class Course extends Model
 
      public function teachingMaterial()
      {
-         return $this->hasMany(TeachingMaterial::class);
+          return $this->hasMany(TeachingMaterial::class);
      }
 
      public function lessonPlan()
      {
-         return $this->hasMany(LessonPlan::class);
+          return $this->hasMany(LessonPlan::class);
      }
 
      public function videoConference()
      {
-         return $this->hasMany(VideoConference::class);
+          return $this->hasMany(VideoConference::class);
      }
 
      public function attendance()
      {
-         return $this->hasMany(Attendace::class);
+          return $this->hasMany(Attendace::class);
+     }
+
+     public function semesterAssessment()
+     {
+          return $this->hasMany(SemesterAssessment::class);
      }
 }
