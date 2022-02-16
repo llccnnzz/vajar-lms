@@ -18,13 +18,25 @@ class StudentDashboardController extends Controller
     {
 
         $courses = $this->getCourse();
+        $knowledgeAssignment = 0;
+        $skillAssignment = 0;
+        $totalAssignment = 0;
+
+        foreach ($courses as $key => $course) {
+            $knowledgeAssignment += $course->assignment->where('type', 'knowledge')->count();
+            $skillAssignment += $course->assignment->where('type', 'skill')->count();
+            $totalAssignment = $knowledgeAssignment + $skillAssignment;
+        }
 
         $data = [
             'title' => 'Dashboard',
             'courses' => $courses,
             'mods' => 'student_dashboard_index',
             'videoConferences' => $this->getVideoConferences($courses),
-            'announcements' => $this->getAnnouncements()
+            'announcements' => $this->getAnnouncements(),
+            'knowledgeAssignment' => $knowledgeAssignment,
+            'skillAssignment' => $skillAssignment,
+            'totalAssignment' => $totalAssignment
         ];
 
         return view($this->defaultLayout('dashboard.index'), $data);
@@ -34,7 +46,7 @@ class StudentDashboardController extends Controller
     {
         $course = Course::where('class_group_id', \getStudentInfo()->studentClass[0]->class_group_id)
             ->where(['study_year_id' => \getStudyYear()->id, 'semester' => \getStudyYear()->semester, 'status' => 'open'])
-            ->with(['teacher', 'subject', 'classGroup.studentClass', 'classGroup.major', 'classGroup.degree', 'studyYear', 'basicComptence', 'videoConference'])
+            ->with(['teacher', 'subject', 'classGroup.studentClass', 'classGroup.major', 'classGroup.degree', 'studyYear', 'basicComptence', 'videoConference', 'assignment'])
             ->orderBy('created_at', 'desc')
             ->get();
         return $course;

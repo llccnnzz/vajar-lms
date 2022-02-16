@@ -41,6 +41,39 @@ $(function () {
         })
     });
 
+    var subjects = new Choices('#subjects')
+    var classes = new Choices('#class')
+
+    $('select[name="major_id"]').on('change', function(e){
+        e.preventDefault()
+        var val = $(this).val(),
+            url = `${$('meta[name="base-url"]').attr('content')}/teacher/dashboard/${val}/getSubjects`
+            
+        subjects.clearChoices()
+        subjects.setChoices(async () => {
+            try {
+                return fetchGetRequest(url)
+            } catch(err){
+                console.error(err)
+            }
+        })
+    })
+
+    $('select[name="major_id"]').on('change', function(e){
+        e.preventDefault()
+        var val = $(this).val(),
+            url = `${$('meta[name="base-url"]').attr('content')}/teacher/dashboard/${val}/getClasses`
+
+        classes.clearChoices()
+        classes.setChoices(async () => {
+            try {
+                return fetchGetRequest(url)
+            } catch(err){
+                console.error(err)
+            }
+        })
+    })
+
     if (typeof drEvent === 'undefined') {
         const drEvent = $('#input-file-now').dropify();
 
@@ -60,7 +93,6 @@ $(function () {
             })
         });
     }
-
 });
 $(function () {
     $('.flatpickr').flatpickr({
@@ -68,3 +100,9 @@ $(function () {
         dateFormat: "Y-m-d",
     });
 })
+
+async function fetchGetRequest(url)
+{
+    const res = await fetch(url)
+    return await res.json()
+}

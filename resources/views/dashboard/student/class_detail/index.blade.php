@@ -8,9 +8,9 @@
 @endsection
 
 @section('content')
-    <div class="align-content-left mb-4">
+    {{-- <div class="align-content-left mb-4">
         <button class="btn btn-danger waves-effect waves-danger mx-1" type="button" data-toggle="ajax" data-target="{{ route('students.dashboard') }}"><i class="fa fa-arrow-left"></i> Back</button>
-    </div>
+    </div> --}}
     <div class="row">
         <div class="col-12">
             <div class="row">
@@ -226,7 +226,7 @@
                                 <div class="col-md-12">
                                     <h5 class="text-secondary">Tugas :</h5>
                                     <h6 class="text-secondary mt-4">Tugas Pengetahuan :</h6>
-                                    <div class="mt-3">
+                                    <div class="mt-3 table-responsive">
                                         <table id="dataTable-assignment-knowledge" class="table align-middle datatable dataTable dt-responsive table-check nowrap" style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;" data-url="{{ route('students.class-detail.getDataAssignmentKnowledge', ['course' => hashId($course->id)]) }}" width="100%">
                                             <thead class="table-light">
                                                 <th>No</th>
@@ -234,13 +234,13 @@
                                                 <th>Skema</th>
                                                 <th>Waktu</th>
                                                 <th>Instruksi</th>
-                                                {{-- <th>Dikerjakan</th> --}}
-                                                <th></th>
+                                                <th>Dikerjakan</th>
+                                                <th>Aksi</th>
                                             </thead>
                                         </table>
                                     </div>
                                     <h6 class="text-secondary mt-4">Tugas Keterampilan :</h6>
-                                    <div class="mt-3">
+                                    <div class="mt-3 table-responsive">
                                         <table id="dataTable-assignment-skill" class="table align-middle datatable dataTable dt-responsive table-check nowrap" style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;" data-url="{{ route('students.class-detail.getDataAssignmentSkill', ['course' => hashId($course->id)]) }}" width="100%">
                                             <thead class="table-light">
                                                 <th>No</th>
@@ -248,33 +248,53 @@
                                                 <th>Skema</th>
                                                 <th>Waktu</th>
                                                 <th>Instruksi</th>
-                                                {{-- <th>Dikerjakan</th> --}}
-                                                <th></th>
+                                                <th>Dikerjakan</th>
+                                                <th>Aksi</th>
                                             </thead>
                                         </table>
                                     </div>
-                                    {{-- @forelse ($course->assignment->where('type', 'knowledge') as $item)
-                                        <table id="dataTable" class="table align-middle datatable dataTable dt-responsive table-check nowrap" style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;" data-url="{{ route('students.class-detail.getData', ['course' => hashId($course->id), 'assignment' => hashId($item->id)]) }}" width="100%">
-                                            <thead class="table-light">
-                                                <th>No</th>
-                                                <th>Tugas</th>
-                                                <th>Skema</th>
-                                                <th>Waktu</th>
-                                                <th>Instruksi</th>
-                                                <th>Dikerjakan</th>
-                                                <th></th>
-                                            </thead>
-                                        </table>
-                                    @empty
-                                        <div class="col-sm-6">
-                                            <span class="text-muted">Tidak ada materi</span>
-                                        </div>
-                                    @endforelse --}}
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="myModal" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form action="" method="post" id="form" enctype="multipart/form-data" data-request="ajax" reload-view="true">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fa fa-upload"></i> Upload</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="">Type <span class="text-danger">*</span></label><br>
+                            <label for="file">
+                                <input type="radio" name="file_type" id="file" value="file" checked>
+                                File
+                            </label>
+                            <label for="link" class="mx-3">
+                                <input type="radio" name="file_type" id="link" value="link">
+                                Link
+                            </label>
+                        </div>
+                        <div class="mb-3 d-none" id="formLink">
+                            <label for="">Link <span class="text-danger">*</span></label>
+                            <textarea name="link" rows="3" class="form-control"></textarea>
+                        </div>
+                        <div class="mb-3" id="formFile">
+                            <label for="">File <span class="text-danger">*</span></label>
+                            <input type="hidden" name="hashid">
+                            <input type="file" name="file" class="dropify input-file-now" />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-danger" type="button" data-bs-dismiss="modal">Batal</button>
+                        <button class="btn btn-primary" type="submit"><i class="fa fa-paper-plane"></i> Submit</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

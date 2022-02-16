@@ -35,6 +35,8 @@ use App\Http\Controllers\Student\StudentController;
 use App\Http\Controllers\Shift\ShiftController;
 use App\Models\BasicCompetence;
 use App\Http\Controllers\Teacher\TeacherDetailController;
+use App\Http\Controllers\KnowledgeAssignment\KnowledgeAssignmentController;
+use App\Http\Controllers\SkillAssignment\SkillAssignmentController;
 use App\Models\HolidaySetting;
 use App\Http\Controllers\VideoConference\VideoConferenceControlelr;
 use App\Http\Controllers\VideoConference\VideoConferenceController;
@@ -256,9 +258,12 @@ Route::middleware('maintenance')->group(function () {
         Route::middleware('teacher')->group(function () {
             Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
                 Route::get('', [TeacherDashboardController::class, 'index'])->name('teachers.dashboard');
+                Route::get('{id}/getSubjects', [TeacherDashboardController::class, 'getSubjects'])->name('teachers.getSubjets');
+                Route::get('{id}/getClasses', [TeacherDashboardController::class, 'getClasses'])->name('teachers.getClasses');
             });
             Route::get('{course}/class-open', [TeacherDashboardController::class, 'openClass'])->name('teachers.open-class');
             Route::get('profile', [TeacherDashboardController::class, 'profile'])->name('teachers.profile');
+            Route::post('createCourse', [TeacherDashboardController::class, 'createCourse'])->name('teachers.createCourse');
             Route::get('update-profile', [TeacherDashboardController::class, 'updateProfile'])->name('teachers.profile.update');
             Route::post('update-profile', [TeacherDashboardController::class, 'updateTeacherProfile'])->name('teachers.profile.update-profile');
             Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->name('teachers.update-password');
@@ -352,6 +357,18 @@ Route::middleware('maintenance')->group(function () {
         Route::get('profile', [StudentDashboardController::class, 'profile'])->name('students.profile');
         Route::get('update-profile', [StudentDashboardController::class, 'updateProfile'])->name('students.profile.update');
         Route::post('update-profile', [StudentDashboardController::class, 'updateStudentProfile'])->name('students.profile.update-profile');
+
+        // Knowledge Assignment
+        Route::get('knowledge-assignment', [KnowledgeAssignmentController::class, 'index'])->name('students.knowledge-assignment');
+        Route::post('knowledge-assignment/upload', [KnowledgeAssignmentController::class, 'upload'])->name('students.knowledge-assignment.upload');
+        Route::get('knowledge-assignment/download/{filename}', [KnowledgeAssignmentController::class, 'download'])->name('students.knowledge-assignment.download');
+        Route::get('knowledge-assignment/download/tugas/{filename}', [KnowledgeAssignmentController::class, 'downloadTugas'])->name('students.knowledge-assignment.download-tugas');
+
+        // Skill Assignment
+        Route::get('skill-assignment', [SkillAssignmentController::class, 'index'])->name('students.skill-assignment');
+        Route::post('skill-assignment/upload', [SkillAssignmentController::class, 'upload'])->name('students.skill-assignment.upload');
+        Route::get('skill-assignment/download/{filename}', [SkillAssignmentController::class, 'download'])->name('students.skill-assignment.download');
+        Route::get('skill-assignment/download/tugas/{filename}', [SkillAssignmentController::class, 'downloadTugas'])->name('students.skill-assignment.download-tugas');
 
         Route::get('knowledge-task', [KnowledgeTaskController::class, 'index'])->name('students.knowledge-task');
 

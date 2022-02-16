@@ -44,10 +44,12 @@
                                 <div class="col-sm-auto order-1 order-sm-2">
                                     <div class="d-flex align-items-start justify-content-end gap-2">
                                         <div>
-                                            <button data-toggle="ajax" data-target="{{ route('students.profile') }}"
-                                                type="button" class="btn btn-soft-light">
-                                                <i class="mdi me-1 mdi-account-edit-outline"></i>
-                                                Edit Profile</button>
+                                            @can('read-student-dashboard-update-profile')
+                                                <button data-toggle="ajax" data-target="{{ route('students.profile') }}"
+                                                    type="button" class="btn btn-soft-light">
+                                                    <i class="mdi me-1 mdi-account-edit-outline"></i>
+                                                    Edit Profile</button>
+                                            @endcan
                                         </div>
                                     </div>
                                 </div>
@@ -143,10 +145,12 @@
                                                             </li>
                                                         </ul>
                                                         <div>
-                                                            <button
-                                                                class="btn btn-primary waves-effect wafes-primary mx-1 w-100"
-                                                                type="button" data-toggle="ajax" data-target="{{ route('students.class-detail', hashId($item->id)) }}"><i class="bx bx-book-open"></i> Detail
-                                                                Kelas</button>
+                                                            @can('read-student-dashboard-class-detail')
+                                                                <button
+                                                                    class="btn btn-primary waves-effect wafes-primary mx-1 w-100"
+                                                                    type="button" data-toggle="ajax" data-target="{{ route('students.class-detail', hashId($item->id)) }}"><i class="bx bx-book-open"></i> Detail
+                                                                    Kelas</button>
+                                                            @endcan
                                                         </div>
                                                     </div>
                                                 </div>
@@ -175,7 +179,8 @@
                 <div class="card-header">
                     <div class="d-flex flex-wrap gap-2">
                         <h5 class="card-title">
-                            Daftar Tugas <span class="badge bg-success ms-1">4</span>
+                            {{-- {{ dd($courses) }} --}}
+                            Daftar Tugas <span class="badge bg-success ms-1">{{ $totalAssignment }}</span>
                         </h5>
                     </div>
                 </div>
@@ -184,13 +189,15 @@
                         <div class="list-group-item">
                             <div class="row align-items-center">
                                 <div class="col">
-                                    <strong class="mb-2">Tugas Pengetahuan <span
-                                            class="badge bg-danger ms-1">4</span></strong>
-                                    <p class="text-muted mb-0">
-                                        Lihat semua tugas pengetahuan</p>
+                                    <a href="{{ route('students.knowledge-assignment') }}" data-toggle="ajax">
+                                        <strong class="mb-2">Tugas Pengetahuan <span
+                                                class="badge bg-danger ms-1">{{ $knowledgeAssignment }}</span></strong>
+                                        <p class="text-muted mb-0">
+                                            Lihat semua tugas pengetahuan</p>
+                                    </a>
                                 </div>
                                 <div class="col-auto">
-                                    <a href="#" class="setting-next-link" data-toggle="ajax">
+                                    <a href="{{ route('students.knowledge-assignment') }}" class="setting-next-link" data-toggle="ajax">
                                         <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
                                     </a>
                                 </div>
@@ -199,13 +206,15 @@
                         <div class="list-group-item">
                             <div class="row align-items-center">
                                 <div class="col">
-                                    <strong class="mb-2">Tugas Keterampilan <span
-                                            class="badge bg-danger ms-1">4</span></strong>
-                                    <p class="text-muted mb-0">
-                                        Lihat semua tugas keterampilan</p>
+                                    <a href="{{ route('students.skill-assignment') }}" data-toggle="ajax">
+                                        <strong class="mb-2">Tugas Keterampilan <span
+                                                class="badge bg-danger ms-1">{{ $skillAssignment }}</span></strong>
+                                        <p class="text-muted mb-0">
+                                            Lihat semua tugas keterampilan</p>
+                                    </a>
                                 </div>
                                 <div class="col-auto">
-                                    <a href="#" class="setting-next-link" data-toggle="ajax">
+                                    <a href="{{ route('students.skill-assignment') }}" class="setting-next-link" data-toggle="ajax">
                                         <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
                                     </a>
                                 </div>
