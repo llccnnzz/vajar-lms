@@ -10,4 +10,7 @@ use Mtvs\EloquentHashids\HashidRouting;
 class KnowledgeAssessment extends Model
 {
      use HasFactory, HasHashid, HashidRouting;
+
+     protected $guarded = [];
+     protected $appends = ['hashid'];
 }

@@ -48,6 +48,7 @@ class RoleSeeder extends Seeder
             'read-student', 'create-student', 'update-student', 'delete-student',
             'read-shift', 'create-shift', 'update-shift', 'delete-shift',
             'read-holiday-settings', 'update-holiday-settings',
+            'read-semester-assessment',
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
@@ -64,17 +65,25 @@ class RoleSeeder extends Seeder
             'read-student', 'create-student', 'update-student', 'delete-student',
             'read-shift', 'create-shift', 'update-shift', 'delete-shift',
             'read-holiday-settings', 'update-holiday-settings',
+            'read-semester-assessment',
         ]);
         $student->givePermissionTo([
             'read-dashboard',
-            'read-video-conference', 'join-video-conference'
+            'read-video-conference', 'join-video-conference',
+            'read-student-dashboard-class-detail', 'create-student-dashboard-class-detail',
+            'read-student-dashboard-update-profile', 'update-student-dashboard-update-profile',
+            'read-student-dashboard-assignment', 'create-student-dashboard-assignment',
+            'join-student-dashboard-video-conference',
         ]);
         $teacher->givePermissionTo([
             'read-dashboard',
             'read-teaching-materials', 'create-teaching-materials', 'update-teaching-materials', 'delete-teaching-materials',
             'read-basic-competence', 'create-basic-competence', 'update-basic-competence', 'delete-basic-competence',
             'read-lesson-plan', 'create-lesson-plan', 'update-lesson-plan', 'delete-lesson-plan',
-            'read-video-conference', 'create-video-conference', 'update-video-conference', 'delete-video-conference', 'join-video-conference'
+            'read-video-conference', 'create-video-conference', 'update-video-conference', 'delete-video-conference', 'join-video-conference',
+            'read-student-incident', 'create-student-incident', 'update-student-incident', 'delete-student-incident',
+            'read-student-class-list',
+            'read-course-setting', 'update-course-setting'
         ]);
     }
 }

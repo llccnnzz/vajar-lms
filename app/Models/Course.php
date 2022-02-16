@@ -11,6 +11,7 @@ class Course extends Model
 {
      use HasFactory, HasHashid, HashidRouting;
      protected $guarded = [];
+     protected $appends = ['hashid'];
 
      public function classGroup()
      {
@@ -41,21 +42,35 @@ class Course extends Model
 
      public function teachingMaterial()
      {
-         return $this->hasMany(TeachingMaterial::class);
+          return $this->hasMany(TeachingMaterial::class);
      }
 
      public function lessonPlan()
      {
-         return $this->hasMany(LessonPlan::class);
+          return $this->hasMany(LessonPlan::class);
      }
 
      public function videoConference()
      {
-         return $this->hasMany(VideoConference::class);
+          return $this->hasMany(VideoConference::class);
+     }
+
+     public function attendace()
+     {
+          return $this->hasMany(Attendace::class);
      }
 
      public function attendance()
      {
-         return $this->hasMany(Attendace::class);
+          return $this->hasMany(Attendace::class);
+     }
+
+     public function semesterAssessment()
+     {
+          return $this->hasMany(SemesterAssessment::class);
+     }
+     public function assignment()
+     {
+          return $this->hasMany(Assignment::class);
      }
 }

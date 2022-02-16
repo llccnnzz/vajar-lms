@@ -6,10 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\TeacherRequest;
 use App\Models\Announcement;
 use App\Models\Course;
+use App\Models\Major;
+use App\Models\Subject;
+use App\Models\ClassGroup;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use File;
 use Illuminate\Support\Facades\Storage;
+use Vinkla\Hashids\Facades\Hashids;
 
 class TeacherDashboardController extends Controller
 {
@@ -18,8 +22,9 @@ class TeacherDashboardController extends Controller
         $data = [
             'title' => 'Dashboard',
             'courses' => $this->getCourse(),
-            'mods' => 'teacher_dashboard',
+            'mods' =>    'teacher_dashboard',
             'announcements' => $this->getAnnouncements(),
+            'majors' => Major::all(),
         ];
 
         return view($this->defaultLayout('dashboard.index'), $data);
@@ -142,6 +147,73 @@ class TeacherDashboardController extends Controller
             //throw $th;
             return response()->json([
                 'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function getSubjects($id)
+    {
+        if($id == 'non-jurusan'){
+
+        } else {
+            $ids = Hashids::decode($id)[0];
+            $subjects = Subject::where('major_id', $ids)->get();
+            $subjects = $subjects->map(function($subject){
+                return [
+                    'value' => $subject->hashid,
+                    'label' => $subject->name,
+                ];
+            });
+
+            return response()->json($subjects);
+        }
+    }
+
+    public function getClasses($id)
+    {
+        $ids = Hashids::decode($id)[0];
+        $classGroups = ClassGroup::where('major_id', $ids)->get();
+        $classGroups = $classGroups->map(function($classGroup){
+            return [
+                'value' => $classGroup->hashid,
+                'label' => $classGroup->name,
+            ];
+        });
+
+        return response()->json($classGroups);
+    }
+
+    public function createCourse(Request $request)
+    {
+        $request->validate([
+            'subject_id' => 'required',
+            'major_id' => 'required',
+            'class_id' => 'required',
+        ]);
+
+        try {
+            $subject = Subject::find(Hashids::decode($request->subject_id)[0]);
+            $class_group = ClassGroup::find(Hashids::decode($request->class_id)[0]);
+
+            Course::create([
+                'class_group_id' => Hashids::decode($request->class_id)[0],
+                'teacher_id' => getInfoLogin()->userable_id,
+                'subject_id' => Hashids::decode($request->subject_id)[0],
+                'study_year_id' => getStudyYear()->id,
+                'thumbnail' => 'default-course.png',
+                'semester' => getStudyYear()->semester,
+                'number_of_meetings' => 16,
+                'description' => 'Kelas '. $subject->name .' Kelas '. $class_group->degree->number .' '. $class_group->name,
+                'status' => 'close'
+            ]);
+
+            return response()->json([
+                'message' => 'Kelas telah ditambahkan'
+            ]);
+        } catch(Exception $e){
+            return response()->json([
+                'message' => $e->getMessage(),
+                'trace' => $e->getTrace()
             ], 500);
         }
     }

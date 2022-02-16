@@ -21,12 +21,13 @@ class CreateSkillAssessmentsTable extends Migration
             $table->string('attachment');
             $table->tinyText('comment')->nullable();
             $table->double('grade');
-            $table->double('point')->nullable();
+            $table->double('theory_score')->nullable();
+            $table->double('process_score')->nullable();
+            $table->double('rhetoric_score')->nullable();
+            $table->double('feedback_score')->nullable();
+            $table->double('result_score')->nullable();
+            $table->double('total_score')->nullable();
             $table->double('score')->nullable();
-            $table->double('rating')->nullable();
-            $table->double('feedback')->nullable();
-            $table->double('process')->nullable();
-            $table->double('rhetoric')->nullable();
             $table->tinyText('description')->nullable();
             $table->timestamps();
             $table->foreign('assignment_id')->references('id')->on('assignments')->onUpdate('cascade')->onDelete('cascade');

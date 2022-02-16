@@ -69,8 +69,12 @@ initDataTable('#dataTable', [{
             searchable: false,
             mRender: function (data) {
                 var render = ``
-                render += `<button class="btn btn-sm btn-primary waves-effect edit waves-light" data-id="${data}"><i class="bx bx-edit-alt"></i></button>
-                 <button class="btn btn-sm btn-danger waves-effect waves-light" data-toggle="delete" data-id="${data}"><i class="bx bx-trash"></i></button>`
+                if (userPermissions.includes('update-student-incident')) {
+                    render += `<button class="btn btn-sm btn-primary waves-effect edit waves-light" data-id="${data}"><i class="bx bx-edit-alt"></i></button>`
+                }
+                if (userPermissions.includes('delete-student-incident')) {
+                    render += `<button class="btn btn-sm btn-danger waves-effect waves-light" data-toggle="delete" data-id="${data}"><i class="bx bx-trash"></i></button>`
+                }
                 return render
             }
         }

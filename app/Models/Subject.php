@@ -11,6 +11,7 @@ class Subject extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
     protected $guarded = [];
+    protected $appends = ['hashid'];
 
     public function major()
     {

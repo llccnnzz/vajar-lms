@@ -177,43 +177,34 @@
             <div class="card-header">
                 <h5 class="card-title">Buat Mata Pelajaran dan Kelas Anda</h5>
             </div>
-            <form action="">
+            <form action="{{ route('teachers.createCourse') }}" method="post" data-request="ajax" data-reload-view="true">
                 <div class="card-body">
                     <div class="form-group">
                         <div class="mb-3">
                             <label for="choices-single-default"
                                 class="form-label font-size-13 text-muted">Jurusan</label>
-                            <select class="form-control" data-trigger name="choices-single-default"
-                                id="choices-single-default" placeholder="This is a search placeholder">
-                                <option value="">This is a placeholder</option>
-                                <option value="Choice 1">Choice 1</option>
-                                <option value="Choice 2">Choice 2</option>
-                                <option value="Choice 3">Choice 3</option>
+                            <select class="form-control js-choices" name="major_id">
+                                <option value="">Pilih Jurusan</option>
+                                @foreach($majors as $major)
+                                    <option value="{{ $major->hashid }}">{{ $major->name }}</option>
+                                @endforeach
                             </select>
                         </div>
                     </div>
                     <div class="form-group">
                         <div class="mb-3">
-                            <label for="choices-single-default" class="form-label font-size-13 text-muted">Mata
+                            <label for="subjects" class="form-label font-size-13 text-muted">Mata
                                 Pelajaran</label>
-                            <select class="form-control" data-trigger name="choices-single-default"
-                                id="choices-single-default" placeholder="This is a search placeholder">
-                                <option value="">This is a placeholder</option>
-                                <option value="Choice 1">Choice 1</option>
-                                <option value="Choice 2">Choice 2</option>
-                                <option value="Choice 3">Choice 3</option>
+                            <select class="form-control" id="subjects" name="subject_id">
+                                <option value="">Pilih Mata Pelajaran</option>
                             </select>
                         </div>
                     </div>
                     <div class="form-group">
                         <div class="mb-3">
-                            <label for="choices-single-default" class="form-label font-size-13 text-muted">Kelas</label>
-                            <select class="form-control" data-trigger name="choices-single-default"
-                                id="choices-single-default" placeholder="This is a search placeholder">
-                                <option value="">This is a placeholder</option>
-                                <option value="Choice 1">Choice 1</option>
-                                <option value="Choice 2">Choice 2</option>
-                                <option value="Choice 3">Choice 3</option>
+                            <label for="class" class="form-label font-size-13 text-muted">Kelas</label>
+                            <select class="form-control" id="class" name="class_id">
+                                <option value="">Pilih Kelas</option>
                             </select>
                         </div>
                     </div>

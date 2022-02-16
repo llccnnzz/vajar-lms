@@ -10,4 +10,24 @@ use Mtvs\EloquentHashids\HashidRouting;
 class Assignment extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
+
+    public function course()
+    {
+        return $this->belongsTo(Course::class);
+    }
+
+    public function knowledge_assessment()
+    {
+        return $this->hasMany(KnowledgeAssessment::class);
+    }
+
+    public function skill_assessment()
+    {
+        return $this->hasMany(SkillAssessment::class);
+    }
+
+    public function assignmentAttachment()
+    {
+        return $this->hasMany(AssigmentAttachment::class);
+    }
 }

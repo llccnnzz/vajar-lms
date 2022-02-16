@@ -13,6 +13,25 @@ use Vinkla\Hashids\Facades\Hashids;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Session;
 
+if(!function_exists('checkDateDiff')){
+    function checkDateDiff($date)
+    {
+        $date = strtotime($date);
+        $now = time();
+
+        return ($date > $now);
+    }
+}
+
+if(!function_exists('diffHumanReadable')){
+    function diffHumanReadable($date)
+    {
+        $date = Carbon::parse($date);
+
+        return $date->diffForHumans();
+    }
+}
+
 if (!function_exists('getInfoLogin')) {
     function getInfoLogin()
     {
