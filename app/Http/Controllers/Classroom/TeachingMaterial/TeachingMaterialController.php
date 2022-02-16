@@ -55,7 +55,7 @@ class TeachingMaterialController extends Controller
         }
 
         $teachingMaterial = TeachingMaterial::create($request->only([
-            'type', 'name', 'core_competence_id', 'basic_competence_id', 'description', 'course_id', 'attachment', 'is_shate'
+            'type', 'name', 'core_competence_id', 'basic_competence_id', 'description', 'course_id', 'attachment', 'is_share'
         ]));
 
         return response()->json([
@@ -116,15 +116,19 @@ class TeachingMaterialController extends Controller
             $name = $this->uploadTeachingMaterial($request);
             $request->merge(['attachment' => $name]);
         } else {
-            if (in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['link'])) {
-                $request->merge(['attachment' => $request->attachment_item]);
-            } else {
-                if (file_exists(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment))) {
-                    unlink(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment));
+            if ($request->has('attachment_item') && $request->attachment_item) {
+                if (in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['link'])) {
+                    $request->merge(['attachment' => $request->attachment_item]);
+                } else {
+                    if (file_exists(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment))) {
+                        unlink(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment));
+                    }
+                    $request->merge([
+                        'attachment' => $request->attachment_item
+                    ]);
                 }
-                $request->merge([
-                    'attachment' => $request->attachment_item
-                ]);
+            } else {
+                $request->offsetUnset('attachment');
             }
         }
 

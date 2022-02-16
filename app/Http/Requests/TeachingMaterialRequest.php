@@ -37,9 +37,9 @@ class TeachingMaterialRequest extends FormRequest
     {
         switch ($this->type) {
             case 'image':
-                return ['mimes:jpg,jpeg,png,bmp,svg,gif', 'max:10000'];
+                return ['mimes:jpg,jpeg,png,bmp,gif', 'max:10000'];
             case 'video':
-                return ['mimes:mp4,3gp,mkv,vlc,avi'];
+                return ['mimes:mp4,3gp,mkv,vlc'];
             case 'audio':
                 return ['mimes:mp3,mp4,wav,avi'];
             default:
