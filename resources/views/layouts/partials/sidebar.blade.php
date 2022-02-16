@@ -231,8 +231,8 @@
                 </a>
                 <ul class="submenu" aria-expanded="false">
                     <li><a href="#" data-toggle="ajax"> Pengetahuan</a></li>
-                    <li><a href="#" data-toggle="ajax"> Keterampilan</a></li>
-                    <li><a href="#" data-toggle="ajax"> Semester</a></li>
+                    <li><a href="{{ route('classroom.skill-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax"> Keterampilan</a></li>
+                    <li><a href="{{ route('classroom.semester-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax"> Semester</a></li>
                 </ul>
             </li>
             <li>
