@@ -43,6 +43,7 @@ use App\Http\Controllers\VideoConference\VideoConferenceControlelr;
 use App\Http\Controllers\VideoConference\VideoConferenceController;
 use App\Http\Controllers\Classroom\SkillAssessment\SkillAssessmentController;
 use App\Http\Controllers\Classroom\SemesterAssessment\SemesterAssessmentController;
+use App\Models\Student;
 use App\Models\VideoConference;
 
 /*
@@ -399,6 +400,7 @@ Route::middleware('maintenance')->group(function () {
         Route::get('{course}/class-detail', [StudentClassDetailController::class, 'index'])->name('students.class-detail');
         Route::get('{course}/class-detail/getDataAssignmentKnowledge', [StudentClassDetailController::class, 'getDataAssignmentKnowledge'])->name('students.class-detail.getDataAssignmentKnowledge');
         Route::get('{course}/class-detail/getDataAssignmentSkill', [StudentClassDetailController::class, 'getDataAssignmentSkill'])->name('students.class-detail.getDataAssignmentSkill');
+        Route::post('{course}/class-detail/presence', [StudentClassDetailController::class, 'presence'])->middleware('attendance.protector')->name('students.class-detail.presence');
         Route::prefix('classroom/{course}')->group(function () {
             Route::get('video-conference/{videoConference}/conference-room', [VideoConferenceController::class, 'studentMeetingRoom'])->name('student.classroom.conference-room');
         });
