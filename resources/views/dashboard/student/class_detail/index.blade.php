@@ -73,7 +73,10 @@
                 <div class="col-md-12">
                     <div class="card card-primary mb-2">
                         <div class="card-header">
-                            <h4>Status Kehadiran</h4>
+                            <div class="d-flex justify-content-between">
+                                <h4>Status Kehadiran</h4>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#meeting-presence-modal">Presensi Sekarang</button>
+                            </div>
                         </div>
                         <div class="card-body">
                             <table class="table table-borderless">
@@ -88,8 +91,8 @@
                                                     @for ($i = 0; $i < $course->number_of_meetings; $i++)
                                                         <div class="col-md-1 border text-center border-dark">
                                                             <span>
-                                                                <i class="{{ isset($course->attendace) && $course->attendace()->whereStatusAndNumberOfMeetings('absent', $i + 1)->first() != null ? 'fa fa-check-circle text-success' : 'fa fa-times-circle text-danger' }}"></i> 
-                                                                
+                                                                <i class="{{ isset($course->attendace) && $course->attendace()->whereStatusAndNumberOfMeetings('absent', $i + 1)->first() != null ? 'fa fa-check-circle text-success' : 'fa fa-times-circle text-danger' }}"></i>
+
                                                             {{ $i + 1 }}</span>
                                                         </div>
                                                     @endfor
@@ -298,4 +301,28 @@
             </div>
         </div>
     </div>
+    <div class="modal fade" id="meeting-presence-modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="exampleModalLabel">Presensi Sekarang</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <div class="form-group">
+                  <label for="">Pilih Pertemuan</label>
+                  <select name="meeting_number" class="form-control" id="">
+                      @for ($i = 1; $i <= $course->number_of_meetings; $i++)
+                        <option value="{{ $i }}">{{ $i }}</option>
+                      @endfor
+                  </select>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-primary">Presensi</button>
+            </div>
+          </div>
+        </div>
+      </div>
 @endsection

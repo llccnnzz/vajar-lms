@@ -17,7 +17,7 @@ class StudentClassDetailController extends Controller
         $data = [
             'title' => 'Detail Kelas',
             'mods' => 'student_dashboard_class_detail',
-            'course' => $course
+            'course' => $course,
         ];
 
         return view($this->defaultLayout('dashboard.student.class_detail.index'), $data);
