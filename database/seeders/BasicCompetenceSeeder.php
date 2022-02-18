@@ -51,6 +51,7 @@ class BasicCompetenceSeeder extends Seeder
             [
                 'core_competence_id' => 1,
                 'course_id' => 2,
+                'code' => 1,
                 'semester' => 1,
                 'name' => 'Mengenal dan menguasai konsep bahasa',
                 'created_at' => Carbon::now(),
@@ -58,6 +59,7 @@ class BasicCompetenceSeeder extends Seeder
             [
                 'core_competence_id' => 1,
                 'course_id' => 2,
+                'code' => 2,
                 'semester' => 1,
                 'name' => 'Menerapkan prinsip bahasa Indonesia kedalam kehidupan sehari-hari',
                 'created_at' => Carbon::now(),
@@ -65,6 +67,7 @@ class BasicCompetenceSeeder extends Seeder
             [
                 'core_competence_id' => 1,
                 'course_id' => 2,
+                'code' => 3,
                 'semester' => 2,
                 'name' => 'Puisi dan karya seni',
                 'created_at' => Carbon::now(),
@@ -72,6 +75,7 @@ class BasicCompetenceSeeder extends Seeder
             [
                 'core_competence_id' => 1,
                 'course_id' => 2,
+                'code' => 4,
                 'semester' => 2,
                 'name' => 'Pantun ',
                 'created_at' => Carbon::now(),
