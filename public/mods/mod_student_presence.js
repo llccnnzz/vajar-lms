@@ -6,8 +6,13 @@ $(function () {
 
     html5QrcodeScanner.render(onScanSuccess, onScanFailure);
 
-    function onScanSuccess(decodedText, decodedResult) {
-        console.log("");
+    async function onScanSuccess(decodedText, decodedResult) {
+        const data = await $.ajax({
+            url: `${$("meta[name=base-url]").attr("content")}/student/presence`,
+            method: "post",
+            dataType: "json",
+        });
+        console.log(data);
     }
 
     function onScanFailure(error) {
