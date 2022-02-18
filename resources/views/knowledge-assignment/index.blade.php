@@ -129,7 +129,7 @@
                                             <td>
                                                 @if($item->knowledge_assessment->count() > 0)
                                                     <a href="{{ route('students.knowledge-assignment.download-tugas', $item->knowledge_assessment[0]->attachment) }}" target="_blank" style="margin-right: 10px;white-space: nowrap">
-                                                        @php $exts = explode('.', $item->skill_assessment[0]->attachment);$ext = end($exts); @endphp
+                                                        @php $exts = explode('.', $item->knowledge_assessment[0]->attachment);$ext = end($exts); @endphp
                                                         @if($ext == 'pdf')
                                                             <i class="fas fa-file-pdf text-danger"></i>
                                                             FILE TUGAS
