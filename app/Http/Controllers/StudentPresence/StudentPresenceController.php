@@ -28,7 +28,6 @@ class StudentPresenceController extends Controller
         $data = explode('|', $request->data);
         $studyYear = getStudyYear();
 
-<<<<<<< HEAD
         if ($data[0] == 'a') {
 
             $attendanceStatus = $this->getAttendancePresenceStatus();
@@ -37,7 +36,7 @@ class StudentPresenceController extends Controller
                 'message' => 'Anda belum bisa absen masuk sebelum jam yang telah ditentukan !'
             ], 400);
 
-            Attendace::create([
+            Attendance::create([
                 'type' => 'school',
                 'course_id' => null,
                 'student_id' => Auth::user()->userable->id,
@@ -54,7 +53,7 @@ class StudentPresenceController extends Controller
         } else {
 
             if ($this->isExitAttendanceOpened()) {
-                $attendance = Attendace::whereDate('date', Carbon::today())->where('checkin', '!=', null);
+                $attendance = Attendance::whereDate('date', Carbon::today())->where('checkin', '!=', null);
 
                 if ($attendance) {
 
@@ -104,15 +103,5 @@ class StudentPresenceController extends Controller
         $startExit = strtotime($shift->start_exit);
 
         return (strtotime(Carbon::now()->format('H:i:s')) > $startExit);
-=======
-        Attendance::create([
-            'type' => 'school',
-            'course_id' => null,
-            'student_id' => Auth::user()->userable->id,
-            'study_year_id' => $studyYear->id,
-            'semester' => $studyYear->semester,
-            'checkin' => Carbon::now(),
-        ]);
->>>>>>> 05f67a5eeef9ce6b5002b954501fae4034c69762
     }
 }
