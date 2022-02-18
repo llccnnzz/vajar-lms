@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Classroom\ActivityMonitoring\ActivityMonitoringController;
 use App\Http\Controllers\Announcement\AnnouncementController;
 use App\Http\Controllers\Assessment\SemesterAssessmentController as StudentSemesterAssessmentController;
 use Illuminate\Support\Facades\Route;
@@ -382,6 +383,12 @@ Route::middleware('maintenance')->group(function () {
                 // Class Attendance
                 Route::prefix('class-attendance')->middleware('can:read-class-attendance')->group(function () {
                     Route::get('', [ClassAttendanceController::class, 'index'])->name('classroom.class-attendance.index');
+                });
+
+                // Activity Log
+                Route::prefix('activity-monitoring')->middleware('can:read-monitoring-activity')->group(function () {
+                    Route::get('', [ActivityMonitoringController::class, 'index'])->name('classroom.activity-monitoring');
+                    Route::get('getData', [ActivityMonitoringController::class, 'getData'])->name('classroom.activity-monitoring.getData');
                 });
             });
         });

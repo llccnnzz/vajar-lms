@@ -38,9 +38,14 @@ class Student extends Model
     {
         return $this->hasMany(skillAssessment::class);
     }
-    
+
     public function attendance()
     {
         return $this->hasMany(Attendace::class);
+    }
+
+    public function user()
+    {
+        return $this->morphOne(User::class, 'userable');
     }
 }
