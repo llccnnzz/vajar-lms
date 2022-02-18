@@ -8,9 +8,6 @@
 @endsection
 
 @section('content')
-    {{-- <div class="align-content-left mb-4">
-        <button class="btn btn-danger waves-effect waves-danger mx-1" type="button" data-toggle="ajax" data-target="{{ route('students.dashboard') }}"><i class="fa fa-arrow-left"></i> Back</button>
-    </div> --}}
     <div class="row">
         <div class="col-12">
             <div class="row">
@@ -21,9 +18,6 @@
                         </div>
                         <div class="card-body">
                             <div class="d-flex align-items-center">
-                                {{-- <div class="flex-shrink-0 me-3">
-                                    <img class="rounded avatar-md" src="{{ asset('assets/images/courses/' . $course->thumbnail) }}" alt="Course Thumbnail">
-                                </div> --}}
                                 <div class="flex-grow-1 mb-2">
                                     <h5>{{ $course->subject->name }}</h5>
                                     <p class="mb-0">{{ $course->description }}</p>
@@ -75,7 +69,6 @@
                         <div class="card-body">
                             <table class="table table-borderless">
                                 <tbody>
-                                    {{-- {{ dd($course->attendace()->whereStatus('absent')->get()) }} --}}
                                     <tr>
                                         <td>Hari</td>
                                         <td>:</td>
@@ -86,23 +79,13 @@
                                                         <div class="col-md-1 border text-center border-dark">
                                                             <span>
                                                                 <i
-                                                                    class="{{ isset($course->attendace) &&$course->attendace()->whereStatusAndNumberOfMeetings('absent', $i + 1)->first() != null? 'fa fa-check-circle text-success': 'fa fa-times-circle text-danger' }}"></i>
+                                                                    class="{{ isset($course->attendace) &&$course->attendace()->whereStatusAndNumberOfMeetings('present', $i + 1)->first() != null? 'fa fa-check-circle text-success': 'fa fa-times-circle text-danger' }}"></i>
 
                                                                 {{ $i + 1 }}</span>
                                                         </div>
                                                     @endfor
                                                 </div>
                                             </div>
-                                            {{-- <table class="table table-bordered">
-                                                <tbody>
-                                                    <tr>
-                                                        @for ($i = 1; $i <= $course->number_of_meetings; $i++)
-                                                            <td width="25">{{ $i }}</td>
-                                                        @endfor
-                                                        <td>2</td>
-                                                    </tr>
-                                                </tbody>
-                                            </table> --}}
                                         </td>
                                     </tr>
                                     <tr>
@@ -113,13 +96,13 @@
                                     <tr>
                                         <td>Total Kehadiran</td>
                                         <td>:</td>
-                                        <td>{{ isset($course->attendace)? $course->attendace()->whereStatus('absent')->count(): 0 }}
+                                        <td>{{ isset($course->attendace)? $course->attendace()->whereStatus('present')->count(): 0 }}
                                             Pertemuan</td>
                                     </tr>
                                     <tr>
                                         <td>Total Ketidakhadiran</td>
                                         <td>:</td>
-                                        <td>{{ isset($course->attendace)? $course->number_of_meetings -$course->attendace()->whereStatus('absent')->count(): 0 }}
+                                        <td>{{ isset($course->attendace)? $course->number_of_meetings -$course->attendace()->whereStatus('present')->count(): 0 }}
                                             Pertemuan</td>
                                     </tr>
                                     <tr>

@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\BasicCompetence\BasicCompetenceController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
+use App\Http\Controllers\Classroom\ClassAttendance\ClassAttendanceController;
 use App\Http\Controllers\Classroom\ClassroomController;
 use App\Http\Controllers\Classroom\Setting\ClassroomSettingController;
 use App\Http\Controllers\Classroom\Studen\StudentIncidentController as AppStudentIncidentController;
@@ -367,6 +368,11 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('getData', [SemesterAssessmentController::class, 'getData'])->name('classroom.semester-assessments.getData');
                     Route::post('store-or-update', [SemesterAssessmentController::class, 'storeOrUpdate'])->name('classroom.semester-assessments.storeOrUpdate');
                     Route::get('export', [SemesterAssessmentController::class, 'export'])->name('classroom.semester-assessments.export');
+                });
+
+                // Class Attendance
+                Route::prefix('class-attendance')->middleware('can:read-class-attendance')->group(function () {
+                    Route::get('', [ClassAttendanceController::class, 'index'])->name('classroom.class-attendance.index');
                 });
             });
         });
