@@ -360,6 +360,15 @@ Route::middleware('maintenance')->group(function () {
                 // Skill Assessments
                 Route::prefix('skill-assessments')->group(function () {
                     Route::get('', [SkillAssessmentController::class, 'index'])->name('classroom.skill-assessments');
+                    Route::get('getData', [SkillAssessmentController::class, 'getData'])->name('classroom.skill-assessments.getData');
+                    Route::get('modal-create', [SkillAssessmentController::class, 'modalCreate'])->name('classroom.skill-assessments.modal-create');
+                    Route::post('store', [SkillAssessmentController::class, 'store'])->name('classroom.skill-assessments.store');
+                    Route::get('{assignment}/modal-update', [SkillAssessmentController::class, 'modalUpdate'])->name('classroom.skill-assessments.modal-update');
+                    Route::get('{assignment}/modal-rating', [SkillAssessmentController::class, 'modalRatings'])->name('classroom.skill-assessments.modal-rating');
+                    Route::post('{assignment}/update', [SkillAssessmentController::class, 'update'])->name('classroom.skill-assessments.update');
+                    Route::delete('{assignment}/delete', [SkillAssessmentController::class, 'destroy'])->name('classroom.skill-assessments.delete');
+                    Route::delete('{assigmentAttachment}/delete-instruksi', [SkillAssessmentController::class, 'deleteInstruksi'])->name('classroom.skill-assessments.delete-instruksi');
+                    Route::post('{assignment}/create-or-update-assessment', [SkillAssessmentController::class, 'createOrUpdateAssessment'])->name('classroom.skill-assessments.create-or-update-assessment');
                 });
 
                 // Semester Assessments
