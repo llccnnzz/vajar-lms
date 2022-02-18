@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Mtvs\EloquentHashids\HasHashid;
 use Mtvs\EloquentHashids\HashidRouting;
 
-class Attendace extends Model
+class Attendance extends Model
 {
      use HasFactory, HasHashid, HashidRouting;
 

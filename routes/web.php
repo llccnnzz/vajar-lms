@@ -62,7 +62,7 @@ use App\Models\VideoConference;
 */
 
 Route::get('/', [AuthController::class, 'index'])->name('auth')->middleware('guest');
-Route::prefix('/e-presence')->group(function() {
+Route::prefix('/e-presence')->group(function () {
     Route::get('', [EPresenceController::class, 'index'])->middleware('guest');
     Route::post('/get-presence-qr', [EPresenceController::class, 'getPresenceQr'])->middleware('guest');
     Route::post('/refresh-presence-token', [EPresenceController::class, 'refreshToken'])->middleware('guest');
@@ -375,7 +375,7 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('{assignment}/modal-rating', [SkillAssessmentController::class, 'modalRatings'])->name('classroom.skill-assessments.modal-rating');
                     Route::post('{assignment}/update', [SkillAssessmentController::class, 'update'])->name('classroom.skill-assessments.update');
                     Route::delete('{assignment}/delete', [SkillAssessmentController::class, 'destroy'])->name('classroom.skill-assessments.delete');
-                    Route::delete('{assigmentAttachment}/delete-instruksi', [SkillAssessmentController::class, 'deleteInstruksi'])->name('classroom.skill-assessments.delete-instruksi');
+                    Route::delete('{assignmentAttachment}/delete-instruksi', [SkillAssessmentController::class, 'deleteInstruksi'])->name('classroom.skill-assessments.delete-instruksi');
                     Route::post('{assignment}/create-or-update-assessment', [SkillAssessmentController::class, 'createOrUpdateAssessment'])->name('classroom.skill-assessments.create-or-update-assessment');
                     Route::get('{skillAssessment}/download', [SkillAssessmentController::class, 'download'])->name('classroom.skill-assessments.download-assessment');
                 });
@@ -436,7 +436,7 @@ Route::middleware('maintenance')->group(function () {
         });
 
         // Presence
-        Route::prefix('presence')->group(function() {
+        Route::prefix('presence')->group(function () {
             Route::get('', [StudentPresenceController::class, 'index'])->name('student.presence');
             Route::post('', [StudentPresenceController::class, 'presence']);
         });

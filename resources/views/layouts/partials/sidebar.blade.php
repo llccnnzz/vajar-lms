@@ -103,7 +103,7 @@
         <li>
             <a href="javascript: void(0)" class="has-arrow">
                 <i data-feather="user-check"></i>
-                <span data-key="t-attendace">Presensi Siswa</span>
+                <span data-key="t-attendance">Presensi Siswa</span>
             </a>
             <ul class="submenu" aria-expanded="false">
                 <li><a href="#" data-toggle="ajax">Presensi Kelas Ajar</a></li>
@@ -277,7 +277,7 @@
             {{-- <li>
                 <a href="#" data-toggle="ajax">
                     <i data-feather="user-check"></i>
-                    <span data-key="t-teacher-attendace">Absensi</span>
+                    <span data-key="t-teacher-attendance">Absensi</span>
                 </a>
             </li> --}}
             <li>

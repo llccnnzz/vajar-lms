@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\StudentPresence;
 
 use App\Http\Controllers\Controller;
-use App\Models\Attendace;
+use App\Models\Attendance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -27,7 +27,7 @@ class StudentPresenceController extends Controller
         $data = explode('|', $request->data);
         $studyYear = getStudyYear();
 
-        Attendace::create([
+        Attendance::create([
             'type' => 'school',
             'course_id' => null,
             'student_id' => Auth::user()->userable->id,

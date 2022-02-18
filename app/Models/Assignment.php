@@ -31,7 +31,7 @@ class Assignment extends Model
 
     public function assignmentAttachment()
     {
-        return $this->hasMany(AssigmentAttachment::class);
+        return $this->hasMany(AssignmentAttachment::class);
     }
 
     public function assignmentDetail()

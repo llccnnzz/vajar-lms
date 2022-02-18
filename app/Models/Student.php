@@ -41,7 +41,7 @@ class Student extends Model
 
     public function attendance()
     {
-        return $this->hasMany(Attendace::class);
+        return $this->hasMany(Attendance::class);
     }
 
     public function user()

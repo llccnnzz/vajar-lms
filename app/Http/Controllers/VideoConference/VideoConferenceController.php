@@ -4,7 +4,7 @@ namespace App\Http\Controllers\VideoConference;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VideoConferenceRequest;
-use App\Models\Attendace;
+use App\Models\Attendance;
 use App\Models\Course;
 use App\Models\StudyYear;
 use App\Models\VideoConference;
@@ -141,7 +141,7 @@ class VideoConferenceController extends Controller
     {
 
         $videoConferenceLogs = $videoConference->videoConferenceLog()->with(['student'])->get();
-        $videoConferenceLogs = $videoConferenceLogs->map(function($data) {
+        $videoConferenceLogs = $videoConferenceLogs->map(function ($data) {
             $data->created_at_formatted = $data->created_at->format('d-m-Y H:i');
             return $data;
         });
@@ -193,16 +193,16 @@ class VideoConferenceController extends Controller
     public function getData(Course $course)
     {
         return DataTables::of($course->videoConference()->with(['videoConferenceLog'])->orderBy('start_time', 'DESC'))
-          ->addColumn('members', function($data) {
-            return $data->videoConferenceLog()->count() . ' Orang';
-          })
-          ->editColumn('start_time', function($data) {
-            return $data->start_time ? date('d-m-Y H:i', strtotime($data->start_time)) : '-';
-          })
-          ->editColumn('end_time', function($data) {
-              return $data->end_time ? date('d-m-Y H:i', strtotime($data->end_time)) : '-';
-          })
-          ->make();
+            ->addColumn('members', function ($data) {
+                return $data->videoConferenceLog()->count() . ' Orang';
+            })
+            ->editColumn('start_time', function ($data) {
+                return $data->start_time ? date('d-m-Y H:i', strtotime($data->start_time)) : '-';
+            })
+            ->editColumn('end_time', function ($data) {
+                return $data->end_time ? date('d-m-Y H:i', strtotime($data->end_time)) : '-';
+            })
+            ->make();
     }
 
     public function meetingRoom(Course $course, VideoConference $videoConference)
@@ -249,7 +249,7 @@ class VideoConferenceController extends Controller
         $currentAttendance = $course->attendance()->where('number_of_meetings', $videoConference->meeting_number)->where('student_id', Auth::user()->userable->id)->first();
 
         if (!$currentAttendance) {
-            Attendace::create([
+            Attendance::create([
                 'type' => 'course',
                 'course_id' => $course->id,
                 'student_id' => Auth::user()->userable->id,

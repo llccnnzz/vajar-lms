@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Mtvs\EloquentHashids\HasHashid;
 use Mtvs\EloquentHashids\HashidRouting;
 
-class AssigmentAttachment extends Model
+class AssignmentAttachment extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
 
