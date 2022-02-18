@@ -38,4 +38,9 @@ class Student extends Model
     {
         return $this->hasMany(skillAssessment::class);
     }
+    
+    public function attendance()
+    {
+        return $this->hasMany(Attendace::class);
+    }
 }

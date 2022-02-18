@@ -21,13 +21,19 @@
                                     <h5 class="text-center">{{ getInfoLogin()->userable->name }}</h6>
                                 </div>
                                 <div class="mb-2 mt-2 row">
-                                    <button data-toggle="ajax" data-target="{{ route('students.profile.update') }}"
-                                        class="btn btn-block btn-outline-primary mt-2"><i class="fa fa-user"></i> Ganti
-                                        Profil</button>
-                                    <button data-toggle="ajax"
-                                        data-target="{{ route('students.update-password', Hashids::encode(getInfoLogin()->id)) }}"
-                                        class="btn btn-block btn-outline-warning mt-2"><i class="fa fa-lock"></i> Ganti
-                                        Password</button>
+                                    {{-- @canany(['update-student-dashboard-class-detail', 'update-users']) --}}
+                                        @can('update-student-dashboard-update-profile')
+                                            <button data-toggle="ajax" data-target="{{ route('students.profile.update') }}"
+                                                class="btn btn-block btn-outline-primary mt-2"><i class="fa fa-user"></i> Ganti
+                                                Profil</button>
+                                        @endcan
+                                        {{-- @can('update-users') --}}
+                                            <button data-toggle="ajax"
+                                                data-target="{{ route('students.update-password', Hashids::encode(getInfoLogin()->id)) }}"
+                                                class="btn btn-block btn-outline-warning mt-2"><i class="fa fa-lock"></i> Ganti
+                                                Password</button>
+                                        {{-- @endcan --}}
+                                    {{-- @endcanany --}}
                                 </div>
                             </div>
                         </div>

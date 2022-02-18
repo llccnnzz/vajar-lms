@@ -110,16 +110,19 @@
                 <li><a href="#" data-toggle="ajax">Presensi Sekolah</a></li>
             </ul>
         </li>
-        <li>
-            <a href="javascript: void(0)" class="has-arrow">
-                <i data-feather="award"></i>
-                <span data-key="t-student-scores">Nilai Siswa</span>
-            </a>
-            <ul class="submenu" aria-expanded="false">
-                <li><a href="#" data-toggle="ajax">Nilai Tugas Siswa</a></li>
-                <li><a href="#" data-toggle="ajax">Nilai Semester Siswa</a></li>
-            </ul>
-        </li>
+        @canany(['read-semester-assessment'])
+            <li>
+                <a href="javascript: void(0)" class="has-arrow">
+                    <i data-feather="award"></i>
+                    <span data-key="t-student-scores">Nilai Siswa</span>
+                </a>
+                <ul class="submenu" aria-expanded="false">
+                    @can('read-semester-assessment')
+                        <li><a href="{{ route('semester-assessment') }}" data-toggle="ajax">Nilai Semester</a></li>
+                    @endcan
+                </ul>
+            </li>
+        @endcanany
         @can('read-announcements')
             <li>
                 <a href="{{ route('announcements') }}" data-toggle="ajax">
@@ -173,12 +176,14 @@
                     </a>
                 </li>
             @endcan
-            <li>
-                <a href="#" data-toggle="ajax">
-                    <i data-feather="calendar"></i>
-                    <span data-key="t-teacher-attendance">Absensi Kelas</span>
-                </a>
-            </li>
+            @can('read-class-attendance')
+                <li>
+                    <a href="{{ route('classroom.class-attendance.index', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
+                        <i data-feather="calendar"></i>
+                        <span data-key="t-teacher-attendance">Absensi Kelas</span>
+                    </a>
+                </li>
+            @endcan
             @can('read-basic-competence')
                 <li>
                     <a href="{{ route('classroom.basic-competences.index', ['course' => hashId(getClassroomInfo()->id)]) }}"
