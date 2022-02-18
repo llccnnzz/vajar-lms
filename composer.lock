@@ -9010,9 +9010,5 @@
         "php": "^7.3|^8.0"
     },
     "platform-dev": [],
-<<<<<<< HEAD
-    "plugin-api-version": "2.1.0"
-=======
     "plugin-api-version": "2.2.0"
->>>>>>> f295d6b3ffc446c5bccd5410b3d329c7ec4004ad
 }
