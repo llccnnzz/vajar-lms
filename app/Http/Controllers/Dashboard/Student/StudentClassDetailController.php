@@ -3,21 +3,34 @@
 namespace App\Http\Controllers\Dashboard\Student;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AttendanceRequest;
+use App\Models\Attendace;
 use App\Models\Course;
+use App\Models\Student;
 use DateTime;
 use DateTimeZone;
 use Illuminate\Http\Request;
 use DataTables;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class StudentClassDetailController extends Controller
 {
     public function index(Course $course)
     {
+
+        $todaysAttendance = Attendace::where('student_id', Auth::user()->userable->id)
+          ->where('course_id', $course->id)
+          ->where('study_year_id', getStudyYear()->id)
+          ->where('semester', getStudyYear()->semester)
+          ->whereDate('date', Carbon::today())->first();
+
         $data = [
             'title' => 'Detail Kelas',
             'mods' => 'student_dashboard_class_detail',
-            'course' => $course
+            'course' => $course,
+            'coursePresenceMeetingsNumber' => $this->getCourseAttendancesList($course),
+            'todayAttendance' => $todaysAttendance,
         ];
 
         return view($this->defaultLayout('dashboard.student.class_detail.index'), $data);
@@ -60,6 +73,41 @@ class StudentClassDetailController extends Controller
             })
             ->make();
     }
+
+    public function presence(Course $course, AttendanceRequest $request)
+    {
+        Attendace::create([
+            'type' => 'course',
+            'course_id' => $course->id,
+            'student_id' => Auth::user()->userable->id,
+            'study_year_id' => getStudyYear()->id,
+            'semester' => getStudyYear()->semester,
+            'number_of_meetings' => $request->meeting_number,
+            'checkin' => Carbon::now(),
+            'date' => Carbon::now(),
+            'status' => 'present',
+        ]);
+
+        return response()->json([
+            'message' => 'Berhasil presensi !',
+        ]);
+    }
+
+    public function getCourseAttendancesList(Course $course)
+    {
+        // Get presence by current course, user, and study year (followed by semester)
+        // Expecting userable as Student model
+        $attendances = Auth::user()->userable->attendance()
+          ->where('course_id', $course->id)
+          ->where('study_year_id', getStudyYear()->id)
+          ->where('semester', getStudyYear()->semester)
+          ->get()
+          ->pluck('number_of_meetings');
+        $courseTotalLimit = $course->number_of_meetings;
+
+        return array_diff(range(1, $courseTotalLimit), $attendances->toArray());
+    }
+
 
     public function getDataAssignmentSkill(Course $course)
     {

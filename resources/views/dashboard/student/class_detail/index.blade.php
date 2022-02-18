@@ -46,6 +46,7 @@
                                     <p class="mb-0"><span class="badge bg-danger">{{ $course->semester == 1 ? 'Semester Ganjil' : 'Semester Genap' }}</span> <span class="badge bg-success">{{ 'KKM : ' . $course->subject->grade }}</span></p>
                                 </div>
                             </div>
+                            <input type="hidden" id="class-hashid" value="{{ $course->hashid }}">
                         </div>
                     </div>
                 </div>
@@ -73,7 +74,10 @@
                 <div class="col-md-12">
                     <div class="card card-primary mb-2">
                         <div class="card-header">
-                            <h4>Status Kehadiran</h4>
+                            <div class="d-flex justify-content-between">
+                                <h4>Status Kehadiran</h4>
+                                <button class="btn btn-primary presence-now-btn" data-bs-toggle="modal" data-bs-target="#meeting-presence-modal"{{ $todayAttendance ? 'disabled' : '' }}>{{ $todayAttendance ? 'Sudah Presensi' : 'Presensi Sekarang' }}</button>
+                            </div>
                         </div>
                         <div class="card-body">
                             <table class="table table-borderless">
@@ -298,4 +302,34 @@
             </div>
         </div>
     </div>
+    @if (!$todayAttendance)
+        <div class="modal fade" id="meeting-presence-modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <form id="meeting-presence-form" action="{{ route('students.class-detail.presence', ['course' => $course->hashid]) }}" method="POST">
+                <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Presensi Sekarang</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                    @csrf
+                    <div class="form-group">
+                        <label for="meeting-number-selector">Pilih Pertemuan</label>
+                        <select name="meeting_number" class="form-control" id="meeting-number-selector">
+                            <option value="">Pilih Nomor Pertemuan</option>
+                            @foreach ($coursePresenceMeetingsNumber as $pn)
+                                <option value="{{ $pn }}">{{ $pn }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    </div>
+                    <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary presence-btn">Presensi</button>
+                    </div>
+                </div>
+                </div>
+            </form>
+        </div>
+    @endif
 @endsection

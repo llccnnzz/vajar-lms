@@ -99,11 +99,11 @@ if (typeof table2 == "undefined") {
 //                 searchable: false,
 //                 mRender: function (data, i, row) {
 //                     var render = ``;
-    
+
 //                     if (userPermissions.includes("create-student-dashboard-class-detail")) {
 //                         render = data == "upload" ? `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>` : (data == 'download' ? `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>` : '');
 //                     }
-    
+
 //                     return render;
 //                 },
 //             },
@@ -111,7 +111,7 @@ if (typeof table2 == "undefined") {
 //         function () {
 //             if ($('.showFormUpload').length > 0) {
 //                 $('.input-file-now').dropify();
-    
+
 //                 $('.showFormUpload').unbind().on('click', function(e){
 //                     e.preventDefault()
 //                     console.log('oke')
@@ -119,7 +119,7 @@ if (typeof table2 == "undefined") {
 //                     $('input[name="hashid"]').val($(this).data('id'))
 //                     $('#form').attr('action', $(this).data('url-upload'))
 //                 })
-            
+
 //                 $('input[name="file_type"]').click(function(){
 //                     if($(this).val() == 'link'){
 //                         $('#formLink').removeClass('d-none')
@@ -135,7 +135,7 @@ if (typeof table2 == "undefined") {
 // })
 
 table = initDataTable(
-    $('#dataTable-assignment-knowledge'),
+    $("#dataTable-assignment-knowledge"),
     [
         {
             name: "hashid",
@@ -156,26 +156,26 @@ table = initDataTable(
             data: "scheme",
             mRender: function (data, i, row) {
                 let render = ``;
-                switch(data) {
+                switch (data) {
                     case "writing_test":
-                        render = `<span class="badge bg-danger">Tes Tulis</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`
-                    break;
+                        render = `<span class="badge bg-danger">Tes Tulis</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        break;
                     case "oral_test":
-                        render = `<span class="badge bg-danger">Tes Lisan</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`
-                    break;
+                        render = `<span class="badge bg-danger">Tes Lisan</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        break;
                     case "assignment":
-                        render = `<span class="badge bg-danger">Penugasan</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`
-                    break;
+                        render = `<span class="badge bg-danger">Penugasan</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        break;
                     case "practice":
-                        render = `<span class="badge bg-danger">Praktek</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`
-                    break;
+                        render = `<span class="badge bg-danger">Praktek</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        break;
                     case "product":
-                        render = `<span class="badge bg-danger">Produk</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`
-                    break;
+                        render = `<span class="badge bg-danger">Produk</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        break;
                 }
 
                 return render;
-            }
+            },
         },
         {
             name: "time",
@@ -193,8 +193,10 @@ table = initDataTable(
             data: "status",
             mRender: function (data) {
                 // console.log(data == "Sudah Dikerjakan")
-                return data == "Sudah Dikerjakan" ? `<span class="badge bg-success">${data}</span>` : `<span class="badge bg-danger">${data}</span>`
-            }
+                return data == "Sudah Dikerjakan"
+                    ? `<span class="badge bg-success">${data}</span>`
+                    : `<span class="badge bg-danger">${data}</span>`;
+            },
         },
         {
             name: "attachment",
@@ -204,8 +206,17 @@ table = initDataTable(
             mRender: function (data, i, row) {
                 var render = ``;
 
-                if (userPermissions.includes("create-student-dashboard-class-detail")) {
-                    render = data == "upload" ? `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>` : (data == 'download' ? `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>` : '');
+                if (
+                    userPermissions.includes(
+                        "create-student-dashboard-class-detail"
+                    )
+                ) {
+                    render =
+                        data == "upload"
+                            ? `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>`
+                            : data == "download"
+                            ? `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>`
+                            : "";
                 }
 
                 return render;
@@ -213,32 +224,34 @@ table = initDataTable(
         },
     ],
     function () {
-        if ($('.showFormUpload').length > 0) {
-            $('.input-file-now').dropify();
+        if ($(".showFormUpload").length > 0) {
+            $(".input-file-now").dropify();
 
-            $('.showFormUpload').unbind().on('click', function(e){
-                e.preventDefault()
-                console.log('oke')
-                $('#myModal').modal('show')
-                $('input[name="hashid"]').val($(this).data('id'))
-                $('#form').attr('action', $(this).data('url-upload'))
-            })
-        
-            $('input[name="file_type"]').click(function(){
-                if($(this).val() == 'link'){
-                    $('#formLink').removeClass('d-none')
-                    $('#formFile').addClass('d-none')
+            $(".showFormUpload")
+                .unbind()
+                .on("click", function (e) {
+                    e.preventDefault();
+                    console.log("oke");
+                    $("#myModal").modal("show");
+                    $('input[name="hashid"]').val($(this).data("id"));
+                    $("#form").attr("action", $(this).data("url-upload"));
+                });
+
+            $('input[name="file_type"]').click(function () {
+                if ($(this).val() == "link") {
+                    $("#formLink").removeClass("d-none");
+                    $("#formFile").addClass("d-none");
                 } else {
-                    $('#formLink').addClass('d-none')
-                    $('#formFile').removeClass('d-none')
+                    $("#formLink").addClass("d-none");
+                    $("#formFile").removeClass("d-none");
                 }
-            })
+            });
         }
     }
 );
 
 table2 = initDataTable(
-    $('#dataTable-assignment-skill'),
+    $("#dataTable-assignment-skill"),
     [
         {
             name: "hashid",
@@ -259,26 +272,26 @@ table2 = initDataTable(
             data: "scheme",
             mRender: function (data, i, row) {
                 let render = ``;
-                switch(data) {
+                switch (data) {
                     case "writing_test":
-                        render = `<span class="badge bg-danger">Tes Tulis</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`
-                    break;
+                        render = `<span class="badge bg-danger">Tes Tulis</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        break;
                     case "oral_test":
-                        render = `<span class="badge bg-danger">Tes Lisan</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`
-                    break;
+                        render = `<span class="badge bg-danger">Tes Lisan</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        break;
                     case "assignment":
-                        render = `<span class="badge bg-danger">Penugasan</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`
-                    break;
+                        render = `<span class="badge bg-danger">Penugasan</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        break;
                     case "practice":
-                        render = `<span class="badge bg-danger">Praktek</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`
-                    break;
+                        render = `<span class="badge bg-danger">Praktek</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        break;
                     case "product":
-                        render = `<span class="badge bg-danger">Produk</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`
-                    break;
+                        render = `<span class="badge bg-danger">Produk</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        break;
                 }
 
                 return render;
-            }
+            },
         },
         {
             name: "time",
@@ -296,8 +309,10 @@ table2 = initDataTable(
             data: "status",
             mRender: function (data) {
                 // console.log(data == "Sudah Dikerjakan")
-                return data == "Sudah Dikerjakan" ? `<span class="badge bg-success">${data}</span>` : `<span class="badge bg-danger">${data}</span>`
-            }
+                return data == "Sudah Dikerjakan"
+                    ? `<span class="badge bg-success">${data}</span>`
+                    : `<span class="badge bg-danger">${data}</span>`;
+            },
         },
         {
             name: "attachment",
@@ -307,8 +322,17 @@ table2 = initDataTable(
             mRender: function (data, i, row) {
                 var render = ``;
 
-                if (userPermissions.includes("create-student-dashboard-class-detail")) {
-                    render = data == "upload" ? `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>` : (data == 'download' ? `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>` : '');
+                if (
+                    userPermissions.includes(
+                        "create-student-dashboard-class-detail"
+                    )
+                ) {
+                    render =
+                        data == "upload"
+                            ? `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>`
+                            : data == "download"
+                            ? `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>`
+                            : "";
                 }
 
                 return render;
@@ -316,53 +340,83 @@ table2 = initDataTable(
         },
     ],
     function () {
-        if ($('.showFormUpload').length > 0) {
-            $('.input-file-now').dropify();
+        if ($(".showFormUpload").length > 0) {
+            $(".input-file-now").dropify();
 
-            $('.showFormUpload').unbind().on('click', function(e){
-                e.preventDefault()
-                console.log('oke')
-                $('#myModal').modal('show')
-                $('input[name="hashid"]').val($(this).data('id'))
-                $('#form').attr('action', $(this).data('url-upload'))
-            })
-        
-            $('input[name="file_type"]').click(function(){
-                if($(this).val() == 'link'){
-                    $('#formLink').removeClass('d-none')
-                    $('#formFile').addClass('d-none')
+            $(".showFormUpload")
+                .unbind()
+                .on("click", function (e) {
+                    e.preventDefault();
+                    console.log("oke");
+                    $("#myModal").modal("show");
+                    $('input[name="hashid"]').val($(this).data("id"));
+                    $("#form").attr("action", $(this).data("url-upload"));
+                });
+
+            $('input[name="file_type"]').click(function () {
+                if ($(this).val() == "link") {
+                    $("#formLink").removeClass("d-none");
+                    $("#formFile").addClass("d-none");
                 } else {
-                    $('#formLink').addClass('d-none')
-                    $('#formFile').removeClass('d-none')
+                    $("#formLink").addClass("d-none");
+                    $("#formFile").removeClass("d-none");
                 }
-            })
+            });
         }
     }
 );
 
-
-
 table.on("responsive-display", function () {
-    if ($('.showFormUpload').length > 0) {
-        $('.input-file-now').dropify();
+    if ($(".showFormUpload").length > 0) {
+        $(".input-file-now").dropify();
 
-        $('.showFormUpload').unbind().on('click', function(e){
-            e.preventDefault()
-            console.log('oke')
-            $('#myModal').modal('show')
-            $('input[name="hashid"]').val($(this).data('id'))
-            $('#form').attr('action', $(this).data('url-upload'))
-        })
-    
-        $('input[name="file_type"]').click(function(){
-            if($(this).val() == 'link'){
-                $('#formLink').removeClass('d-none')
-                $('#formFile').addClass('d-none')
+        $(".showFormUpload")
+            .unbind()
+            .on("click", function (e) {
+                e.preventDefault();
+                console.log("oke");
+                $("#myModal").modal("show");
+                $('input[name="hashid"]').val($(this).data("id"));
+                $("#form").attr("action", $(this).data("url-upload"));
+            });
+
+        $('input[name="file_type"]').click(function () {
+            if ($(this).val() == "link") {
+                $("#formLink").removeClass("d-none");
+                $("#formFile").addClass("d-none");
             } else {
-                $('#formLink').addClass('d-none')
-                $('#formFile').removeClass('d-none')
+                $("#formLink").addClass("d-none");
+                $("#formFile").removeClass("d-none");
             }
-        })
+        });
+    }
+});
+
+$("#meeting-presence-form").on("submit", async function (e) {
+    try {
+        e.preventDefault();
+        const fd = new FormData($("#meeting-presence-form")[0]);
+        await $.ajax({
+            url: `${$(this).attr("action")}`,
+            data: fd,
+            processData: false,
+            contentType: false,
+            method: "post",
+        });
+        $("#meeting-presence-modal").modal("hide");
+        pushState(window.location.href);
+        showToast("success", "Berhasil presensi");
+    } catch (err) {
+        if (err.status == 422) {
+            for (const errKey in err.responseJSON.errors) {
+                $(`select[name=${errKey}]`).addClass("is-invalid");
+                $(
+                    `<span class="invalid-feedback">${err.responseJSON.errors[errKey][0]}</span>`
+                ).insertAfter($(`select[name=${errKey}]`));
+            }
+        } else {
+            console.log(err.status);
+        }
     }
 });
 

@@ -65,6 +65,10 @@ class Course extends Model
           return $this->hasMany(Attendace::class);
      }
 
+     public function semesterAssessment()
+     {
+          return $this->hasMany(SemesterAssessment::class);
+     }
      public function assignment()
      {
           return $this->hasMany(Assignment::class);

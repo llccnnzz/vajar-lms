@@ -19,18 +19,19 @@ class SemesterAssessmentExport implements FromCollection, ShouldAutoSize, WithEv
     private $course;
     private $studyYear;
 
-    public function __construct(Course $course, StudyYear $studyYear){
+    public function __construct(Course $course, StudyYear $studyYear)
+    {
         $this->course = $course;
         $this->studyYear = $studyYear;
     }
     /**
-    * @return \Illuminate\Support\Collection
-    */
+     * @return \Illuminate\Support\Collection
+     */
     public function collection()
     {
-        return Student::whereHas('studentClass', function($q){
+        return Student::whereHas('studentClass', function ($q) {
             $q->where('class_group_id', $this->course->class_group_id);
-        })->with(['semesterAssessment' => function($q){
+        })->with(['semesterAssessment' => function ($q) {
             $q->where([
                 'course_id' => $this->course->id,
                 'study_year_id' => $this->studyYear->id,
@@ -39,17 +40,19 @@ class SemesterAssessmentExport implements FromCollection, ShouldAutoSize, WithEv
         }])->get();
     }
 
-    public function map($row) : array {
+    public function map($row): array
+    {
         return [
             $row->identity_number,
             $row->name,
-            $row->birthplace .', '. Carbon::parse($row->birthdate)->format('d M Y'),
+            $row->birthplace . ', ' . Carbon::parse($row->birthdate)->format('d M Y'),
             $row->gender == 'male' ? 'Laki - laki' : ($row->gender == 'female' ? 'Perempuan' : 'Lainnya'),
             $row->semesterAssessment[0]->score
         ];
     }
 
-    public function headings() : array {
+    public function headings(): array
+    {
         return [
             'NISN',
             'Nama',
@@ -59,14 +62,15 @@ class SemesterAssessmentExport implements FromCollection, ShouldAutoSize, WithEv
         ];
     }
 
-    public function title() : string {
+    public function title(): string
+    {
         return "Nilai Semester";
     }
 
     public function registerEvents(): array
     {
         return [
-            AfterSheet::class => function(AfterSheet $event) {
+            AfterSheet::class => function (AfterSheet $event) {
                 $event->sheet->getStyle('A1:E1')->applyFromArray([
                     'font' => [
                         'bold' => true

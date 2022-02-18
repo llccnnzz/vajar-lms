@@ -69,5 +69,6 @@ class Kernel extends HttpKernel
         'maintenance' => \App\Http\Middleware\MaintenanceModeMiddleware::class,
         'classroom.auth' => \App\Http\Middleware\ClassroomAuthentication::class,
         'teacher' => \App\Http\Middleware\RedirectIfClassroomAuthenticated::class,
+        'attendance.protector' => \App\Http\Middleware\Attendance\AttendanceProtector::class,
     ];
 }

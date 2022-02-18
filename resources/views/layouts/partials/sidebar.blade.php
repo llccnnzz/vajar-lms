@@ -110,16 +110,19 @@
                 <li><a href="#" data-toggle="ajax">Presensi Sekolah</a></li>
             </ul>
         </li>
-        <li>
-            <a href="javascript: void(0)" class="has-arrow">
-                <i data-feather="award"></i>
-                <span data-key="t-student-scores">Nilai Siswa</span>
-            </a>
-            <ul class="submenu" aria-expanded="false">
-                <li><a href="#" data-toggle="ajax">Nilai Tugas Siswa</a></li>
-                <li><a href="#" data-toggle="ajax">Nilai Semester Siswa</a></li>
-            </ul>
-        </li>
+        @canany(['read-semester-assessment'])
+            <li>
+                <a href="javascript: void(0)" class="has-arrow">
+                    <i data-feather="award"></i>
+                    <span data-key="t-student-scores">Nilai Siswa</span>
+                </a>
+                <ul class="submenu" aria-expanded="false">
+                    @can('read-semester-assessment')
+                        <li><a href="{{ route('semester-assessment') }}" data-toggle="ajax">Nilai Semester</a></li>
+                    @endcan
+                </ul>
+            </li>
+        @endcanany
         @can('read-announcements')
             <li>
                 <a href="{{ route('announcements') }}" data-toggle="ajax">

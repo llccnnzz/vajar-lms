@@ -48,6 +48,7 @@ class RoleSeeder extends Seeder
             'read-student', 'create-student', 'update-student', 'delete-student',
             'read-shift', 'create-shift', 'update-shift', 'delete-shift',
             'read-holiday-settings', 'update-holiday-settings',
+            'read-semester-assessment',
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
@@ -64,6 +65,7 @@ class RoleSeeder extends Seeder
             'read-student', 'create-student', 'update-student', 'delete-student',
             'read-shift', 'create-shift', 'update-shift', 'delete-shift',
             'read-holiday-settings', 'update-holiday-settings',
+            'read-semester-assessment',
         ]);
         $student->givePermissionTo([
             'read-dashboard',

@@ -61,6 +61,8 @@ class PermissionSeeder extends Seeder
             'read-student-class-list',
             # Couse setting
             'read-course-setting', 'update-course-setting',
+            # Semester assessment
+            'read-semester-assessment',
             # Student Dashboard Class Detail
             'read-student-dashboard-class-detail', 'create-student-dashboard-class-detail',
             # Student Dashboard Update Profile
