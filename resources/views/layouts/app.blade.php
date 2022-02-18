@@ -226,6 +226,7 @@
     <!-- Responsive examples -->
     <script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
     <script src="{{ asset('assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
+    <script src="{{ asset('assets/js/pages/html5-qrcode.min.js') }}"></script>
 
     <script src="{{ asset('assets/js/app.js') }}"></script>
     <script src="{{ asset('mods/mod_main.js') }}"></script>
