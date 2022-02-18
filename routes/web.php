@@ -45,6 +45,8 @@ use App\Http\Controllers\VideoConference\VideoConferenceControlelr;
 use App\Http\Controllers\VideoConference\VideoConferenceController;
 use App\Http\Controllers\Classroom\SkillAssessment\SkillAssessmentController;
 use App\Http\Controllers\Classroom\SemesterAssessment\SemesterAssessmentController;
+use App\Http\Controllers\EPresence\EPresenceController;
+use App\Http\Controllers\StudentPresence\StudentPresenceController;
 use App\Models\Student;
 use App\Models\VideoConference;
 
@@ -60,6 +62,11 @@ use App\Models\VideoConference;
 */
 
 Route::get('/', [AuthController::class, 'index'])->name('auth')->middleware('guest');
+Route::prefix('/e-presence')->group(function() {
+    Route::get('', [EPresenceController::class, 'index'])->middleware('guest');
+    Route::post('/get-presence-qr', [EPresenceController::class, 'getPresenceQr'])->middleware('guest');
+    Route::post('/refresh-presence-token', [EPresenceController::class, 'refreshToken'])->middleware('guest');
+});
 
 Route::prefix('auth')->group(function () {
 
@@ -370,6 +377,7 @@ Route::middleware('maintenance')->group(function () {
                     Route::delete('{assignment}/delete', [SkillAssessmentController::class, 'destroy'])->name('classroom.skill-assessments.delete');
                     Route::delete('{assigmentAttachment}/delete-instruksi', [SkillAssessmentController::class, 'deleteInstruksi'])->name('classroom.skill-assessments.delete-instruksi');
                     Route::post('{assignment}/create-or-update-assessment', [SkillAssessmentController::class, 'createOrUpdateAssessment'])->name('classroom.skill-assessments.create-or-update-assessment');
+                    Route::get('{skillAssessment}/download', [SkillAssessmentController::class, 'download'])->name('classroom.skill-assessments.download-assessment');
                 });
 
                 // Semester Assessments
@@ -425,6 +433,12 @@ Route::middleware('maintenance')->group(function () {
         Route::post('{course}/class-detail/presence', [StudentClassDetailController::class, 'presence'])->middleware('attendance.protector')->name('students.class-detail.presence');
         Route::prefix('classroom/{course}')->group(function () {
             Route::get('video-conference/{videoConference}/conference-room', [VideoConferenceController::class, 'studentMeetingRoom'])->name('student.classroom.conference-room');
+        });
+
+        // Presence
+        Route::prefix('presence')->group(function() {
+            Route::get('', [StudentPresenceController::class, 'index'])->name('student.presence');
+            Route::post('', [StudentPresenceController::class, 'presence']);
         });
     });
 });
