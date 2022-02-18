@@ -81,7 +81,8 @@ class RoleSeeder extends Seeder
             'read-video-conference', 'create-video-conference', 'update-video-conference', 'delete-video-conference', 'join-video-conference',
             'read-student-incident', 'create-student-incident', 'update-student-incident', 'delete-student-incident',
             'read-student-class-list',
-            'read-course-setting', 'update-course-setting'
+            'read-course-setting', 'update-course-setting',
+            'read-class-attendance', 'create-class-attendance', 'update-class-attendance', 'print-class-attendance',
         ]);
     }
 }

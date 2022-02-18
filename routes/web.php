@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\BasicCompetence\BasicCompetenceController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
+use App\Http\Controllers\Classroom\ClassAttendance\ClassAttendanceController;
 use App\Http\Controllers\Classroom\ClassroomController;
 use App\Http\Controllers\Classroom\Setting\ClassroomSettingController;
 use App\Http\Controllers\Classroom\Studen\StudentIncidentController as AppStudentIncidentController;
@@ -347,16 +348,21 @@ Route::middleware('maintenance')->group(function () {
                 });
 
                 // Skill Assessments
-                Route::prefix('skill-assessments')->group(function() {
+                Route::prefix('skill-assessments')->group(function () {
                     Route::get('', [SkillAssessmentController::class, 'index'])->name('classroom.skill-assessments');
                 });
 
                 // Semester Assessments
-                Route::prefix('semester-assessments')->group(function() {
+                Route::prefix('semester-assessments')->group(function () {
                     Route::get('', [SemesterAssessmentController::class, 'index'])->name('classroom.semester-assessments');
                     Route::get('getData', [SemesterAssessmentController::class, 'getData'])->name('classroom.semester-assessments.getData');
                     Route::post('store-or-update', [SemesterAssessmentController::class, 'storeOrUpdate'])->name('classroom.semester-assessments.storeOrUpdate');
                     Route::get('export', [SemesterAssessmentController::class, 'export'])->name('classroom.semester-assessments.export');
+                });
+
+                // Class Attendance
+                Route::prefix('class-attendance')->middleware('can:read-class-attendance')->group(function () {
+                    Route::get('', [ClassAttendanceController::class, 'index'])->name('classroom.class-attendance.index');
                 });
             });
         });
