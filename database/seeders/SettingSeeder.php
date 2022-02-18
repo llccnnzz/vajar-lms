@@ -151,6 +151,15 @@ class SettingSeeder extends Seeder
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
+            [
+                'groups' => 'General',
+                'options' => 'presence_entry_code',
+                'label' => 'Presence Entry Code',
+                'value' => 'presence123',
+                'is_default' => true,
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ],
         ]);
     }
 }

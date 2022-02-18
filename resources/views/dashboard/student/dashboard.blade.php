@@ -58,7 +58,7 @@
                         <!-- end card body -->
                     </div>
                 </div>
-                <div class="col-xl-6 col-lg-12">
+                <div class="col-xl-4 col-lg-12">
                     <div class="card">
                         <div class="card-body">
                             <div class="row">
@@ -92,6 +92,12 @@
                         <!-- end card body -->
                     </div>
                     <!-- end card -->
+                </div>
+                <div class="col-xl-2 col-lg-12 mb-3 d-block bh-100">
+                    <a data-toggle="ajax" href="{{ route('student.presence') }}" class="btn btn-primary w-100 d-block h-100">
+                        <i class="mdi me-1 mdi-qrcode d-block mb-2" style="font-size: 30px;"></i>
+                        Absensi QR
+                    </a>
                 </div>
                 <div class="col-md-12">
                     <div class="card">

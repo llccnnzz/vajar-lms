@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Vinkla\Hashids\Facades\Hashids;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Session;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 if(!function_exists('checkDateDiff')){
     function checkDateDiff($date)
@@ -68,6 +69,13 @@ if (!function_exists('stripCurrencyRequest')) {
         }
 
         return $request;
+    }
+}
+
+if (!function_exists('generateQRCode')) {
+    function generateQRCode($text, $size = 70)
+    {
+        return QrCode::size($size)->generate($text);
     }
 }
 
@@ -169,3 +177,5 @@ if (!function_exists('generateRandomName')) {
         }
     }
 }
+
+
