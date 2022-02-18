@@ -103,7 +103,7 @@
         <li>
             <a href="javascript: void(0)" class="has-arrow">
                 <i data-feather="user-check"></i>
-                <span data-key="t-attendace">Presensi Siswa</span>
+                <span data-key="t-attendance">Presensi Siswa</span>
             </a>
             <ul class="submenu" aria-expanded="false">
                 <li><a href="#" data-toggle="ajax">Presensi Kelas Ajar</a></li>
@@ -178,7 +178,8 @@
             @endcan
             @can('read-class-attendance')
                 <li>
-                    <a href="{{ route('classroom.class-attendance.index', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
+                    <a href="{{ route('classroom.class-attendance.index', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
                         <i data-feather="calendar"></i>
                         <span data-key="t-teacher-attendance">Absensi Kelas</span>
                     </a>
@@ -236,16 +237,21 @@
                 </a>
                 <ul class="submenu" aria-expanded="false">
                     <li><a href="#" data-toggle="ajax"> Pengetahuan</a></li>
-                    <li><a href="{{ route('classroom.skill-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax"> Keterampilan</a></li>
-                    <li><a href="{{ route('classroom.semester-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax"> Semester</a></li>
+                    <li><a href="{{ route('classroom.skill-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                            data-toggle="ajax"> Keterampilan</a></li>
+                    <li><a href="{{ route('classroom.semester-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                            data-toggle="ajax"> Semester</a></li>
                 </ul>
             </li>
-            <li>
-                <a href="#" data-toggle="ajax">
-                    <i data-feather="monitor"></i>
-                    <span data-key="t-teacher-activity">Monitor Aktifitas</span>
-                </a>
-            </li>
+            @can('read-monitoring-activity')
+                <li>
+                    <a href="{{ route('classroom.activity-monitoring', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
+                        <i data-feather="monitor"></i>
+                        <span data-key="t-teacher-activity">Monitor Aktifitas</span>
+                    </a>
+                </li>
+            @endcan
             @can('read-course-setting')
                 <li>
                     <a href="{{ route('classroom.settings', ['course' => hashId(getClassroomInfo()->id)]) }}"
@@ -271,7 +277,7 @@
             {{-- <li>
                 <a href="#" data-toggle="ajax">
                     <i data-feather="user-check"></i>
-                    <span data-key="t-teacher-attendace">Absensi</span>
+                    <span data-key="t-teacher-attendance">Absensi</span>
                 </a>
             </li> --}}
             <li>

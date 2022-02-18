@@ -79,7 +79,7 @@
                                                         <div class="col-md-1 border text-center border-dark">
                                                             <span>
                                                                 <i
-                                                                    class="{{ isset($course->attendace) &&$course->attendace()->whereStatusAndNumberOfMeetings('present', $i + 1)->first() != null? 'fa fa-check-circle text-success': 'fa fa-times-circle text-danger' }}"></i>
+                                                                    class="{{ isset($course->attendance) &&$course->attendance()->whereStatusAndNumberOfMeetings('present', $i + 1)->first() != null? 'fa fa-check-circle text-success': 'fa fa-times-circle text-danger' }}"></i>
 
                                                                 {{ $i + 1 }}</span>
                                                         </div>
@@ -96,13 +96,13 @@
                                     <tr>
                                         <td>Total Kehadiran</td>
                                         <td>:</td>
-                                        <td>{{ isset($course->attendace)? $course->attendace()->whereStatus('present')->count(): 0 }}
+                                        <td>{{ isset($course->attendance)? $course->attendance()->whereStatus('present')->count(): 0 }}
                                             Pertemuan</td>
                                     </tr>
                                     <tr>
                                         <td>Total Ketidakhadiran</td>
                                         <td>:</td>
-                                        <td>{{ isset($course->attendace)? $course->number_of_meetings -$course->attendace()->whereStatus('present')->count(): 0 }}
+                                        <td>{{ isset($course->attendance)? $course->number_of_meetings -$course->attendance()->whereStatus('present')->count(): 0 }}
                                             Pertemuan</td>
                                     </tr>
                                     <tr>

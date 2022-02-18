@@ -55,14 +55,9 @@ class Course extends Model
           return $this->hasMany(VideoConference::class);
      }
 
-     public function attendace()
-     {
-          return $this->hasMany(Attendace::class);
-     }
-
      public function attendance()
      {
-          return $this->hasMany(Attendace::class);
+          return $this->hasMany(Attendance::class);
      }
 
      public function semesterAssessment()

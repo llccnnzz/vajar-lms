@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\StudentPresence;
 
 use App\Http\Controllers\Controller;
-use App\Models\Attendace;
 use App\Models\Shift;
+use App\Models\Attendance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +28,7 @@ class StudentPresenceController extends Controller
         $data = explode('|', $request->data);
         $studyYear = getStudyYear();
 
+<<<<<<< HEAD
         if ($data[0] == 'a') {
 
             $attendanceStatus = $this->getAttendancePresenceStatus();
@@ -103,5 +104,15 @@ class StudentPresenceController extends Controller
         $startExit = strtotime($shift->start_exit);
 
         return (strtotime(Carbon::now()->format('H:i:s')) > $startExit);
+=======
+        Attendance::create([
+            'type' => 'school',
+            'course_id' => null,
+            'student_id' => Auth::user()->userable->id,
+            'study_year_id' => $studyYear->id,
+            'semester' => $studyYear->semester,
+            'checkin' => Carbon::now(),
+        ]);
+>>>>>>> 05f67a5eeef9ce6b5002b954501fae4034c69762
     }
 }

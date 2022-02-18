@@ -7,14 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 use Mtvs\EloquentHashids\HasHashid;
 use Mtvs\EloquentHashids\HashidRouting;
 
-class Attendace extends Model
+class AssignmentAttachment extends Model
 {
-     use HasFactory, HasHashid, HashidRouting;
+    use HasFactory, HasHashid, HashidRouting;
 
-     protected $guarded = ['id'];
-
-     public function course()
-     {
-          $this->belongsTo(Course::class);
-     }
+    protected $guarded = [];
+    protected $appends = ['hashid'];
 }

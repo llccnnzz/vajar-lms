@@ -73,6 +73,8 @@ class PermissionSeeder extends Seeder
             'join-student-dashboard-video-conference',
             # Class Attendance
             'read-class-attendance', 'create-class-attendance', 'update-class-attendance', 'print-class-attendance',
+            # Monitoring Activity
+            'read-monitoring-activity',
         ]);
 
         $this->insertPermission($webPermission);
