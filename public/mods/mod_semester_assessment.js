@@ -6,7 +6,7 @@ if($('#dataTable').length){
                 data: "hashid",
                 sortable: false,
                 searchable: false,
-                width: "1%",
+                width: "5%",
                 mRender: function (data, type, row, meta) {
                     return meta.row + meta.settings._iDisplayStart + 1;
                 },

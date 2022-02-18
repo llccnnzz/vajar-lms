@@ -17,6 +17,7 @@ class CreateBasicCompetencesTable extends Migration
             $table->id();
             $table->unsignedBigInteger('core_competence_id');
             $table->unsignedBigInteger('course_id');
+            $table->integer('code');
             $table->integer('semester');
             $table->tinyText('name');
             $table->timestamps();
