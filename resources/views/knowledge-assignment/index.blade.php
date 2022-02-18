@@ -130,8 +130,26 @@
                                                 @if($item->knowledge_assessment->count() > 0)
                                                     @can('create-student-dashboard-assignment')
                                                         <a href="{{ route('students.knowledge-assignment.download-tugas', $item->knowledge_assessment[0]->attachment) }}" target="_blank" style="margin-right: 10px;white-space: nowrap">
-                                                            <i class="fas fa-file-word text-primary"></i>
-                                                            FILE TUGAS
+                                                            @php $exts = explode('.', $item->skill_assessment[0]->attachment);$ext = end($exts); @endphp
+                                                            @if($ext == 'pdf')
+                                                                <i class="fas fa-file-pdf text-danger"></i>
+                                                                FILE TUGAS
+                                                            @elseif($ext == 'ppt')
+                                                                <i class="fas fa-file-ppt text-danger"></i>
+                                                                FILE TUGAS
+                                                            @elseif($ext == 'doc' || $ext == 'docx')
+                                                                <i class="fas fa-file-word text-primary"></i>
+                                                                FILE TUGAS
+                                                            @elseif($ext == 'xls' || $ext == 'xlsx')
+                                                                <i class="fas fa-file-excel text-success"></i>
+                                                                FILE TUGAS
+                                                            @elseif($ext == 'jpg' || $ext == 'jpeg' || $ext == 'png')
+                                                                <i class="fas fa-file-image text-secondary"></i>
+                                                                FILE TUGAS
+                                                            @else
+                                                                <i class="fas fa-file-alt text-secondaru"></i>
+                                                                FILE TUGAS
+                                                            @endif
                                                         </a>
                                                     @endcan
                                                 @else

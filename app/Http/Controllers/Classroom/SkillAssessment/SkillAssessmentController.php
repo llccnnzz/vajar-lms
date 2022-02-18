@@ -417,4 +417,9 @@ class SkillAssessmentController extends Controller
         }
     }
 
+    public function download(Course $course, SkillAssessment $skillAssessment){
+        $filepath = public_path('storages/skill-assessments/'. $skillAssessment->attachment);
+        return response()->download($filepath);
+    }
+
 }
