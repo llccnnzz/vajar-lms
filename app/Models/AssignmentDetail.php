@@ -10,4 +10,12 @@ use Mtvs\EloquentHashids\HashidRouting;
 class AssignmentDetail extends Model
 {
      use HasFactory, HasHashid, HashidRouting;
+
+     protected $guarded = [];
+     protected $appends = ['hashid'];
+
+     public function basicCompetence()
+     {
+          return $this->belongsTo(BasicCompetence::class);
+     }
 }

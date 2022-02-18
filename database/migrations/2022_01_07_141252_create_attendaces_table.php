@@ -22,9 +22,7 @@ class CreateAttendacesTable extends Migration
             $table->integer('semester');
             $table->integer('number_of_meetings');
             $table->time('checkin')->nullable();
-            $table->time('late_in')->nullable();
             $table->time('checkout')->nullable();
-            $table->time('early_out')->nullable();
             $table->date('date');
             $table->enum('status', ['present', 'permission', 'sick', 'absent', 'late', 'forget', 'holiday']);
             $table->string('description')->nullable();

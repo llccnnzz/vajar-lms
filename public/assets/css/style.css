@@ -34,3 +34,7 @@ v-loader.hide {
 .nowrap {
     white-space: nowrap;
 }
+
+.nowrap-normal {
+    white-space: normal!important;
+}

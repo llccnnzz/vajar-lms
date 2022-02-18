@@ -70,7 +70,9 @@ class PermissionSeeder extends Seeder
             # Student Dashboard Assignment
             'read-student-dashboard-assignment', 'create-student-dashboard-assignment',
             # Student Dashboard Video Conference
-            'join-student-dashboard-video-conference'
+            'join-student-dashboard-video-conference',
+            # Class Attendance
+            'read-class-attendance', 'create-class-attendance', 'update-class-attendance', 'print-class-attendance',
         ]);
 
         $this->insertPermission($webPermission);

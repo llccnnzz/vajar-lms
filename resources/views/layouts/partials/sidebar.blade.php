@@ -176,12 +176,14 @@
                     </a>
                 </li>
             @endcan
-            <li>
-                <a href="#" data-toggle="ajax">
-                    <i data-feather="calendar"></i>
-                    <span data-key="t-teacher-attendance">Absensi Kelas</span>
-                </a>
-            </li>
+            @can('read-class-attendance')
+                <li>
+                    <a href="{{ route('classroom.class-attendance.index', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
+                        <i data-feather="calendar"></i>
+                        <span data-key="t-teacher-attendance">Absensi Kelas</span>
+                    </a>
+                </li>
+            @endcan
             @can('read-basic-competence')
                 <li>
                     <a href="{{ route('classroom.basic-competences.index', ['course' => hashId(getClassroomInfo()->id)]) }}"

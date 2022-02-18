@@ -365,12 +365,22 @@ const submitForm = async (e) => {
 
     $('button[type="submit"]').html(oldHTMLButton).removeAttr("disabled");
 
+    $('buttom[data-bs-dismiss="modal"]').click(function () {
+        $("body").removeAttr("style");
+    });
+
     if (data.status == 200) {
-        $(".modal").modal("hide");
-        $(".modal-backdrop").remove();
-        $("body").removeClass("modal-open");
-        $("form")[0].reset();
-        $(".dropify-clear").click();
+        if (
+            typeof $(e.target).data("modal-close") == "undefined" ||
+            $(e.target).data("modal-close")
+        ) {
+            $(".modal").modal("hide");
+            $(".modal-backdrop").remove();
+            $("body").removeClass("modal-open");
+            $("body").removeAttr("style");
+            $("form")[0].reset();
+            $(".dropify-clear").click();
+        }
         showToast("success", data.response.message);
 
         if ($(e.target).data("redirect")) {

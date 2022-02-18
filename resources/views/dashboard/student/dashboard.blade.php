@@ -1,4 +1,4 @@
-    @foreach($announcements as $announcement)
+    @foreach ($announcements as $announcement)
         <div class="alert alert-info alert-dismissible alert-label-icon label-arrow fade show" role="alert">
             <i class="mdi mdi-information-outline label-icon"></i>
             <strong>{{ $announcement->title }}</strong><br>
@@ -154,7 +154,9 @@
                                                             @can('read-student-dashboard-class-detail')
                                                                 <button
                                                                     class="btn btn-primary waves-effect wafes-primary mx-1 w-100"
-                                                                    type="button" data-toggle="ajax" data-target="{{ route('students.class-detail', hashId($item->id)) }}"><i class="bx bx-book-open"></i> Detail
+                                                                    type="button" data-toggle="ajax"
+                                                                    data-target="{{ route('students.class-detail', hashId($item->id)) }}"><i
+                                                                        class="bx bx-book-open"></i> Detail
                                                                     Kelas</button>
                                                             @endcan
                                                         </div>
@@ -203,7 +205,8 @@
                                     </a>
                                 </div>
                                 <div class="col-auto">
-                                    <a href="{{ route('students.knowledge-assignment') }}" class="setting-next-link" data-toggle="ajax">
+                                    <a href="{{ route('students.knowledge-assignment') }}" class="setting-next-link"
+                                        data-toggle="ajax">
                                         <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
                                     </a>
                                 </div>
@@ -220,7 +223,8 @@
                                     </a>
                                 </div>
                                 <div class="col-auto">
-                                    <a href="{{ route('students.skill-assignment') }}" class="setting-next-link" data-toggle="ajax">
+                                    <a href="{{ route('students.skill-assignment') }}" class="setting-next-link"
+                                        data-toggle="ajax">
                                         <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
                                     </a>
                                 </div>
@@ -233,7 +237,8 @@
                 <div class="card-header">
                     <div class="d-flex flex-wrap gap-2">
                         <h5 class="card-title">
-                            Daftar Meet Hari Ini <span class="badge bg-success ms-1">{{ $videoConferences->count() }}</span>
+                            Daftar Meet Hari Ini <span
+                                class="badge bg-success ms-1">{{ $videoConferences->count() }}</span>
                         </h5>
                     </div>
                 </div>
@@ -244,18 +249,22 @@
                                 <div class="row align-items-center">
                                     <div class="col">
                                         <strong class="mb-2">{{ $videoConference->name }}</strong>
-                                        <p class="text-muted mb-0 mt-2"><i class='bx bx-folder'></i> {{ $item->classGroup->major->short_name .' ' .$item->classGroup->degree->degree .' ' .$item->classGroup->name .'_' .$item->subject->name }}</p>
-                                        <p class="text-muted mb-0"><i class='bx bx-time-five' ></i> {{ date('H:i', strtotime($videoConference->start_time)) }}</p>
+                                        <p class="text-muted mb-0 mt-2"><i class='bx bx-folder'></i>
+                                            {{ $item->classGroup->major->short_name .' ' .$item->classGroup->degree->degree .' ' .$item->classGroup->name .'_' .$item->subject->name }}
+                                        </p>
+                                        <p class="text-muted mb-0"><i class='bx bx-time-five'></i>
+                                            {{ date('H:i', strtotime($videoConference->start_time)) }}</p>
                                     </div>
                                     <div class="col-auto">
-                                        <a href="{{ route('student.classroom.conference-room', ['videoConference' => $videoConference->hashid, 'course' => $videoConference->course->hashid]) }}" class="setting-next-link" data-toggle="ajax">
+                                        <a href="{{ route('student.classroom.conference-room', ['videoConference' => $videoConference->hashid,'course' => $videoConference->course->hashid]) }}"
+                                            class="setting-next-link" data-toggle="ajax">
                                             <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
                                         </a>
                                     </div>
                                 </div>
                             </div>
-                            @empty
-                            <h3 class="text-center">Tidak Ada Meet</h3>
+                        @empty
+                            <h4 class="text-center">Tidak Ada Meet</h4>
                         @endforelse
                     </div>
                 </div>

@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\BasicCompetence\BasicCompetenceController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
+use App\Http\Controllers\Classroom\ClassAttendance\ClassAttendanceController;
 use App\Http\Controllers\Classroom\ClassroomController;
 use App\Http\Controllers\Classroom\Setting\ClassroomSettingController;
 use App\Http\Controllers\Classroom\Studen\StudentIncidentController as AppStudentIncidentController;
@@ -45,6 +46,7 @@ use App\Http\Controllers\Classroom\SkillAssessment\SkillAssessmentController;
 use App\Http\Controllers\Classroom\SemesterAssessment\SemesterAssessmentController;
 use App\Http\Controllers\EPresence\EPresenceController;
 use App\Http\Controllers\StudentPresence\StudentPresenceController;
+use App\Models\Student;
 use App\Models\VideoConference;
 
 /*
@@ -365,6 +367,15 @@ Route::middleware('maintenance')->group(function () {
                 // Skill Assessments
                 Route::prefix('skill-assessments')->group(function () {
                     Route::get('', [SkillAssessmentController::class, 'index'])->name('classroom.skill-assessments');
+                    Route::get('getData', [SkillAssessmentController::class, 'getData'])->name('classroom.skill-assessments.getData');
+                    Route::get('modal-create', [SkillAssessmentController::class, 'modalCreate'])->name('classroom.skill-assessments.modal-create');
+                    Route::post('store', [SkillAssessmentController::class, 'store'])->name('classroom.skill-assessments.store');
+                    Route::get('{assignment}/modal-update', [SkillAssessmentController::class, 'modalUpdate'])->name('classroom.skill-assessments.modal-update');
+                    Route::get('{assignment}/modal-rating', [SkillAssessmentController::class, 'modalRatings'])->name('classroom.skill-assessments.modal-rating');
+                    Route::post('{assignment}/update', [SkillAssessmentController::class, 'update'])->name('classroom.skill-assessments.update');
+                    Route::delete('{assignment}/delete', [SkillAssessmentController::class, 'destroy'])->name('classroom.skill-assessments.delete');
+                    Route::delete('{assigmentAttachment}/delete-instruksi', [SkillAssessmentController::class, 'deleteInstruksi'])->name('classroom.skill-assessments.delete-instruksi');
+                    Route::post('{assignment}/create-or-update-assessment', [SkillAssessmentController::class, 'createOrUpdateAssessment'])->name('classroom.skill-assessments.create-or-update-assessment');
                 });
 
                 // Semester Assessments
@@ -373,6 +384,11 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('getData', [SemesterAssessmentController::class, 'getData'])->name('classroom.semester-assessments.getData');
                     Route::post('store-or-update', [SemesterAssessmentController::class, 'storeOrUpdate'])->name('classroom.semester-assessments.storeOrUpdate');
                     Route::get('export', [SemesterAssessmentController::class, 'export'])->name('classroom.semester-assessments.export');
+                });
+
+                // Class Attendance
+                Route::prefix('class-attendance')->middleware('can:read-class-attendance')->group(function () {
+                    Route::get('', [ClassAttendanceController::class, 'index'])->name('classroom.class-attendance.index');
                 });
             });
         });
@@ -406,6 +422,7 @@ Route::middleware('maintenance')->group(function () {
         Route::get('{course}/class-detail', [StudentClassDetailController::class, 'index'])->name('students.class-detail');
         Route::get('{course}/class-detail/getDataAssignmentKnowledge', [StudentClassDetailController::class, 'getDataAssignmentKnowledge'])->name('students.class-detail.getDataAssignmentKnowledge');
         Route::get('{course}/class-detail/getDataAssignmentSkill', [StudentClassDetailController::class, 'getDataAssignmentSkill'])->name('students.class-detail.getDataAssignmentSkill');
+        Route::post('{course}/class-detail/presence', [StudentClassDetailController::class, 'presence'])->middleware('attendance.protector')->name('students.class-detail.presence');
         Route::prefix('classroom/{course}')->group(function () {
             Route::get('video-conference/{videoConference}/conference-room', [VideoConferenceController::class, 'studentMeetingRoom'])->name('student.classroom.conference-room');
         });

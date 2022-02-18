@@ -12,18 +12,18 @@ use Vinkla\Hashids\Facades\Hashids;
 
 class KnowledgeAssignmentController extends Controller
 {
-    
+
     public function index()
     {
         $data = [
             'title' => 'Daftar Tugas Pengetahuan',
             'mods' => 'knowledge_assignment',
-            'assignments' => Assignment::with(['knowledge_assessment' => function($q){
+            'assignments' => Assignment::with(['knowledge_assessment' => function ($q) {
                 $q->where('student_id', getInfoLogin()->userable_id);
             }])->where('type', 'knowledge')->whereIsUploaded(true)->orderBy('start_time', 'desc')->get(),
         ];
 
-        return view($this->defaultLayout('knowledge-assignment.index'), $data);
+        return view($this->defaultLayout('dashboard.student.knowledge_assignment.index'), $data);
     }
 
     public function upload(Request $request)
@@ -36,11 +36,11 @@ class KnowledgeAssignmentController extends Controller
 
         try {
             $attachment = '';
-            
-            if($request->file_type == 'file'){
-                if($request->hasFile('file')){
+
+            if ($request->file_type == 'file') {
+                if ($request->hasFile('file')) {
                     $file = $request->file('file');
-                    $filename = 'file_'. rand(0, 9999999) .'_'. rand(0, 9999999) .'.'. $file->getClientOriginalExtension();
+                    $filename = 'file_' . rand(0, 9999999) . '_' . rand(0, 9999999) . '.' . $file->getClientOriginalExtension();
                     $file->move(public_path('storages/knowledge-assessments'), $filename);
                     $attachment = $filename;
                 }
@@ -63,7 +63,7 @@ class KnowledgeAssignmentController extends Controller
             return response()->json([
                 'message' => 'Data telah diupload'
             ]);
-        } catch (Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()
@@ -73,14 +73,13 @@ class KnowledgeAssignmentController extends Controller
 
     public function download($filename)
     {
-        $filepath = public_path('storages/assignment_attachment/'. $filename);
+        $filepath = public_path('storages/assignment_attachment/' . $filename);
         return Response::download($filepath);
     }
 
     public function downloadTugas($filename)
     {
-        $filepath = public_path('storages/knowledge-assessments/'. $filename);
+        $filepath = public_path('storages/knowledge-assessments/' . $filename);
         return Response::download($filepath);
     }
-
 }
