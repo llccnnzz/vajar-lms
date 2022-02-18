@@ -79,19 +79,14 @@
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-6">
-                                <span class="text-muted mb-3 lh-1 d-block text-truncate">My Wallet</span>
+                                <span class="text-muted mb-3 lh-1 d-block text-truncate">Jumlah Pelajaran</span>
                                 <h4 class="mb-3">
-                                    $<span class="counter-value" data-target="865.2">0</span>k
+                                    <span class="counter-value" data-target="865.2">0</span>k
                                 </h4>
-                            </div>
-
-                            <div class="col-6">
-                                <div id="mini-chart1" data-colors='["#5156be"]' class="apex-charts mb-2"></div>
                             </div>
                         </div>
                         <div class="text-nowrap">
-                            <span class="badge bg-soft-success text-success">+$20.9k</span>
-                            <span class="ms-1 text-muted font-size-13">Since last week</span>
+                            <span class="ms-1 text-muted font-size-13">Jumlah Pelajaran Tahun Ini</span>
                         </div>
                     </div><!-- end card body -->
                 </div><!-- end card -->
@@ -103,19 +98,14 @@
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-6">
-                                <span class="text-muted mb-3 lh-1 d-block text-truncate">My Wallet</span>
+                                <span class="text-muted mb-3 lh-1 d-block text-truncate">Jumlah Siswa Ajar</span>
                                 <h4 class="mb-3">
-                                    $<span class="counter-value" data-target="865.2">0</span>k
+                                    <span class="counter-value" data-target="865.2">0</span>k
                                 </h4>
-                            </div>
-
-                            <div class="col-6">
-                                <div id="mini-chart1" data-colors='["#5156be"]' class="apex-charts mb-2"></div>
                             </div>
                         </div>
                         <div class="text-nowrap">
-                            <span class="badge bg-soft-success text-success">+$20.9k</span>
-                            <span class="ms-1 text-muted font-size-13">Since last week</span>
+                            <span class="ms-1 text-muted font-size-13">Jumlah Siswa Ajar Tahun Ini</span>
                         </div>
                     </div><!-- end card body -->
                 </div><!-- end card -->
@@ -127,19 +117,14 @@
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-6">
-                                <span class="text-muted mb-3 lh-1 d-block text-truncate">My Wallet</span>
+                                <span class="text-muted mb-3 lh-1 d-block text-truncate">Jumlah Kelas Ajar</span>
                                 <h4 class="mb-3">
                                     $<span class="counter-value" data-target="865.2">0</span>k
                                 </h4>
                             </div>
-
-                            <div class="col-6">
-                                <div id="mini-chart1" data-colors='["#5156be"]' class="apex-charts mb-2"></div>
-                            </div>
                         </div>
                         <div class="text-nowrap">
-                            <span class="badge bg-soft-success text-success">+$20.9k</span>
-                            <span class="ms-1 text-muted font-size-13">Since last week</span>
+                            <span class="ms-1 text-muted font-size-13">Jumlah Kelas Ajar Tahun Ini</span>
                         </div>
                     </div><!-- end card body -->
                 </div><!-- end card -->
@@ -177,7 +162,8 @@
             <div class="card-header">
                 <h5 class="card-title">Buat Mata Pelajaran dan Kelas Anda</h5>
             </div>
-            <form action="{{ route('teachers.createCourse') }}" method="post" data-request="ajax" data-reload-view="true">
+            <form action="{{ route('teachers.createCourse') }}" method="post" data-request="ajax"
+                data-reload-view="true">
                 <div class="card-body">
                     <div class="form-group">
                         <div class="mb-3">
@@ -185,7 +171,7 @@
                                 class="form-label font-size-13 text-muted">Jurusan</label>
                             <select class="form-control js-choices" name="major_id">
                                 <option value="">Pilih Jurusan</option>
-                                @foreach($majors as $major)
+                                @foreach ($majors as $major)
                                     <option value="{{ $major->hashid }}">{{ $major->name }}</option>
                                 @endforeach
                             </select>
