@@ -166,6 +166,7 @@
                                 class="form-label font-size-13 text-muted">Jurusan</label>
                             <select class="form-control js-choices" name="major_id">
                                 <option value="">Pilih Jurusan</option>
+                                <option value="non-jurusan">Non Jurusan</option>
                                 @foreach ($majors as $major)
                                     <option value="{{ $major->hashid }}">{{ $major->name }}</option>
                                 @endforeach
