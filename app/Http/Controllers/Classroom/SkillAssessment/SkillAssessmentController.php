@@ -12,12 +12,14 @@ use App\Models\AssignmentDetail;
 use App\Models\BasicCompetence;
 use App\Models\Course;
 use App\Models\SkillAssessment;
+use App\Exports\Classroom\ExportRatingSkillAssessment;
 use App\Models\Student;
 use Carbon\Carbon;
 use Vinkla\Hashids\Facades\Hashids;
 use DataTables;
 use DB;
 use File;
+use Excel;
 
 class SkillAssessmentController extends Controller
 {
@@ -421,5 +423,18 @@ class SkillAssessmentController extends Controller
     {
         $filepath = public_path('storages/skill-assessments/' . $skillAssessment->attachment);
         return response()->download($filepath);
+    }
+
+    public function exportExcel(Course $course, Assignment $assignment)
+    {
+        $scheme = [
+            'practice' => 'Unjuk Kerja atau Praktek',
+            'product' => 'Produk',
+            'project' => 'Proyek',
+            'portfolio' => 'Portofolio'
+        ];
+
+        $filename = 'Nilai '. $course->subject->name .' Skema '. $scheme[$assignment->scheme] .'.xlsx';
+        return Excel::download(new ExportRatingSkillAssessment($course, $assignment), $filename);
     }
 }

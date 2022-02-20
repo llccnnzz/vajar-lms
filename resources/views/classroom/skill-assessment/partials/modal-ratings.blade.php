@@ -29,7 +29,7 @@
                     </div>
                     <button class="btn btn-danger btn-sm float-start" data-bs-dismiss="modal" type="button">Tutup</button>
                     <button class="btn btn-primary btn-sm float-start mx-1" type="submit"><i class="fa fa-save"></i> Simpan</button>
-                    <button class="btn btn-success btn-sm float-start" type="button"><i class="fa fa-download"></i> Export Excel</button>
+                    <a href="{{ route('classroom.skill-assessments.export', ['course' => $course->hashid, 'assignment' => $assignment->hashid]) }}" target="_blank" class="btn btn-success btn-sm float-start" type="button"><i class="fa fa-download"></i> Export Excel</a>
                     <input type="hidden" name="scheme" value="{{ $assignment->scheme }}">
                     <table id="ratingTable" class="table align-middle datatable dt-responsive table-check nowrap" style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;">
                         <thead>
