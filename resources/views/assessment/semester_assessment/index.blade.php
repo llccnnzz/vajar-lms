@@ -72,7 +72,8 @@
             </div>
             <div class="data d-none">
                 <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"
-                    style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;" data-url="" width="100%">
+                    style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"
+                    data-url="{{ route('semester-assessment.getData') }}" width="100%">
                     <thead class="table-light">
                         <th>No.</th>
                         <th>NIS / NISN</th>

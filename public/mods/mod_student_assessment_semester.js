@@ -2,6 +2,7 @@ function renderDataTable() {
     initDataTable('#dataTable', [{
             name: 'hashid',
             data: 'hashid',
+            width: '5%',
             sortable: false,
             searchable: false,
             mRender: function (data, type, row, meta) {
@@ -85,7 +86,7 @@ function getCourse(classGroup, studyYear, semester) {
             let render = `<option value="">Pilih Pelajaran</option>`
 
             res.data.forEach(data => {
-                render += `<option value="${data.subject.hashid}">${data.subject.name}</option>`
+                render += `<option value="${data.hashid}">${data.subject.name}</option>`
             })
 
             $('#course').html(render)
