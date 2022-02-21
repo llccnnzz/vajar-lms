@@ -1,0 +1,118 @@
+initDataTable('#dataTable', [{
+        name: 'hashid',
+        data: 'hashid',
+        width: '5%',
+        sortable: false,
+        searchable: false,
+        mRender: function (data, type, row) {
+            return `
+                <td>
+                    <div class="form-check font-size-16">
+                        <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
+                        <label class="form-check-label"></label> 
+                    </div> 
+                </td>`
+        }
+    },
+    {
+        name: 'course_name',
+        data: 'course_name',
+        mRender: function (data, type, row) {
+            return ` <h5 class="font-size-15 text-truncate">
+                        <a href="#"class="text-dark">${data}</a>
+                    </h5>
+                     <ul class="list-inline">
+                        <li class="list-inline-item me-3">
+                            <a href="javascript: void(0);" class="text-muted">
+                                <i class="bx bx-group align-middle text-muted me-1"></i>
+                                ${row.student_count} Siswa
+                            </a>
+                        </li>
+                        <li class="list-inline-item me-3">
+                            <a href="javascript: void(0);" class="text-muted">
+                                <i class="bx bx-package align-middle text-muted me-1"></i>
+                                ${row.kd_count} KD
+                            </a>
+                        </li>
+                        <li class="list-inline-item me-3">
+                            <a href="javascript: void(0);" class="text-muted">
+                                <i class="bx bx-award align-middle text-muted me-1"></i>
+                                ${row.grade} KKM
+                            </a>
+                        </li>
+                        <li class="list-inline-item me-3">
+                            <a href="javascript: void(0);" class="text-muted">
+                                <i class="bx bx-video-plus align-middle text-muted me-1"></i>
+                                ${row.number_of_meetings} Pertemuan
+                            </a>
+                        </li>
+                    </ul>
+                    `
+        }
+    },
+    {
+        name: 'teacher_name',
+        data: 'teacher_name',
+        mRender: function (data, type, row) {
+            return ` <div class="row">
+                            <div class="col-md-2">
+                                <img src="${$('meta[name="base-url"]').attr('content')}/assets/images/teachers/${row.teacher_picture}" alt="" class="avatar-sm rounded-circle me-2">
+                            </div>
+                            <div class="col-md-10">
+                                <strong>${data}</strong><br>
+                                <span class="small">${row.identity_number}</span>
+                            </div>
+                        </div>`
+        }
+    },
+    {
+        name: 'class_group',
+        data: 'class_group',
+    },
+    {
+        name: 'study_year',
+        data: 'study_year',
+        mRender: function (data, type, row) {
+            return `${data}/${parseInt(data)+1} - ${row.semester == 1 ? 'Ganjil' : 'Genap'}`;
+        }
+    },
+    {
+        name: 'status',
+        data: 'status',
+        mRender: function (data, type, row, meta) {
+            let render = `${row.status == 'open' ? '<div class="badge badge-soft-success font-size-12">Aktif</div>' : '<div class="badge badge-soft-danger font-size-12">Tidak Aktif</div>'}`;
+            return render;
+        }
+    },
+    {
+        name: 'status',
+        data: 'status',
+        mRender: function (data, type, row, meta) {
+            let render = `<input type="checkbox" id="switch${meta.row + meta.settings._iDisplayStart + 1}"  onclick="updateStatus('${row.hashid}')" switch="none" ${data == 'open' ? `checked` : ``} />
+                        <label for="switch${meta.row + meta.settings._iDisplayStart + 1}" data-on-label="On" data-off-label="Off"></label>`;
+            return render;
+        }
+    },
+    {
+        name: 'hashid',
+        data: 'hashid',
+        sortable: false,
+        searchable: false,
+        mRender: function (data) {
+            var render = ``
+
+            if (userPermissions.includes('update-course')) {
+                render += `
+                        <button class="btn btn-sm btn-primary waves-effect waves-light" data-toggle="edit" data-id="${data}"><i class="bx bx-edit-alt"></i></button>
+                        `
+            }
+
+            if (userPermissions.includes('read-course')) {
+                render += `
+                <button class="btn btn-sm btn-warning waves-effect detail waves-light" title="detail" data-toggle="ajax" data-target="${$('meta[name="base-url"]').attr('content')}/administrator/course/${data}/detail"><i class="bx bxs-user-detail"></i></button>
+            `
+            }
+            return render
+        }
+    }
+]);

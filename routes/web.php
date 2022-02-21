@@ -45,6 +45,8 @@ use App\Http\Controllers\VideoConference\VideoConferenceControlelr;
 use App\Http\Controllers\VideoConference\VideoConferenceController;
 use App\Http\Controllers\Classroom\SkillAssessment\SkillAssessmentController;
 use App\Http\Controllers\Classroom\SemesterAssessment\SemesterAssessmentController;
+use App\Http\Controllers\Course\CourseController;
+use App\Http\Controllers\Course\CourseDetailController;
 use App\Http\Controllers\EPresence\EPresenceController;
 use App\Http\Controllers\StudentPresence\StudentPresenceController;
 use App\Models\Student;
@@ -246,6 +248,28 @@ Route::middleware('maintenance')->group(function () {
             Route::get('getCourse', [StudentSemesterAssessmentController::class, 'getCourse'])->name('semester-assessment.getCourse');
             Route::get('getData', [StudentSemesterAssessmentController::class, 'getData'])->name('semester-assessment.getData');
             Route::get('export', [StudentSemesterAssessmentController::class, 'export'])->name('semester-assessment.export');
+        });
+
+        // Course
+        Route::prefix('course')->middleware('can:read-course')->group(function () {
+            Route::get('', [CourseController::class, 'index'])->name('course');
+            Route::get('getData', [CourseController::class, 'getData'])->name('course.getData');
+            Route::post('create', [CourseController::class, 'create'])->middleware('can:create-course')->name('course.create');
+            Route::post('store', [CourseController::class, 'store'])->middleware('can:create-course')->name('course.store');
+            Route::get('{course}/show', [CourseController::class, 'show'])->middleware('can:update-course')->name('course.edit');
+            Route::post('{course}/update', [CourseController::class, 'update'])->middleware('can:update-course')->name('course.update');
+            Route::post('multipleDelete', [CourseController::class, 'multipleDelete'])->middleware('can:delete-course')->name('course.bulk-delete');
+            Route::delete('{course}/delete', [CourseController::class, 'destroy'])->middleware('can:delete-course')->name('course.delete');
+            Route::get('{course}/updateStatus', [CourseController::class, 'updateStatus'])->middleware('can:update-course')->name('course.updateStatus');
+
+
+            Route::prefix('{course}')->group(function () {
+                Route::get('detail', [CourseDetailController::class, 'index'])->name('course.detail');
+                Route::get('getDataLessonPlan', [LessonPlanController::class, 'getData'])->name('course.lesson-plan.getData');
+                Route::get('getDataStudentIncident', [StudentIncidentController::class, 'getData'])->name('course.student-incidents.getData');
+                Route::get('getDataTeachingMaterial', [TeachingMaterialController::class, 'getData'])->name('course.teaching-materials.getData');
+                Route::get('getDataStudentList', [StudentListController::class, 'getData'])->name('course.students.getData');
+            });
         });
 
         // Shift

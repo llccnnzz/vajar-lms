@@ -75,6 +75,8 @@ class PermissionSeeder extends Seeder
             'read-class-attendance', 'create-class-attendance', 'update-class-attendance', 'print-class-attendance',
             # Monitoring Activity
             'read-monitoring-activity',
+            # Course
+            'read-course', 'create-course', 'update-course', 'delete-course',
         ]);
 
         $this->insertPermission($webPermission);

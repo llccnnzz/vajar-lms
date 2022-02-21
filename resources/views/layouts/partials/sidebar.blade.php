@@ -88,12 +88,14 @@
                 </a>
             </li>
         @endcan
-        <li>
-            <a href="#" data-toggle="ajax">
-                <i data-feather="book-open"></i>
-                <span data-key="t-course">Course</span>
-            </a>
-        </li>
+        @can('read-course')
+            <li>
+                <a href="{{ route('course') }}" data-toggle="ajax">
+                    <i data-feather="book-open"></i>
+                    <span data-key="t-course">Course</span>
+                </a>
+            </li>
+        @endcan
         <li>
             <a href="#" data-toggle="ajax">
                 <i data-feather="briefcase"></i>
