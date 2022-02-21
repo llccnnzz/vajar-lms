@@ -142,12 +142,44 @@
                                                         <td>
                                                             @if ($item->knowledge_assessment->count() > 0)
                                                                 @can('create-student-dashboard-assignment')
-                                                                    <a href="{{ route('students.knowledge-assignment.download-tugas', $item->knowledge_assessment[0]->attachment) }}"
-                                                                        target="_blank"
-                                                                        style="margin-right: 10px;white-space: nowrap">
-                                                                        <i class="fas fa-file-word text-primary"></i>
-                                                                        FILE TUGAS
-                                                                    </a>
+                                                                    @if($item->knowledge_assessment[0]->attachment_type == 'link')
+                                                                        <a href="{{ $item->knowledge_assessment[0]->attachment }}" target="_blank" rel="noopener noreferrer">
+                                                                            <i class="fa fa-external-link-alt"></i>
+                                                                            Lihat Tugas
+                                                                        </a>
+                                                                        <hr>
+                                                                    @else
+                                                                        <a href="{{ route('students.knowledge-assignment.download-tugas', $item->knowledge_assessment[0]->attachment) }}"
+                                                                            target="_blank"
+                                                                            style="margin-right: 10px;white-space: nowrap">
+                                                                            @php $exts = explode('.', $item->knowledge_assessment[0]->attachment);$ext = end($exts); @endphp
+                                                                            @if($ext == 'pdf')
+                                                                                <i class="fas fa-file-pdf text-danger"></i>
+                                                                                FILE TUGAS
+                                                                            @elseif($ext == 'ppt')
+                                                                                <i class="fas fa-file-ppt text-danger"></i>
+                                                                                FILE TUGAS
+                                                                            @elseif($ext == 'doc' || $ext == 'docx')
+                                                                                <i class="fas fa-file-word text-primary"></i>
+                                                                                FILE TUGAS
+                                                                            @elseif($ext == 'xls' || $ext == 'xlsx')
+                                                                                <i class="fas fa-file-excel text-success"></i>
+                                                                                FILE TUGAS
+                                                                            @elseif($ext == 'jpg' || $ext == 'jpeg' || $ext == 'png')
+                                                                                <i class="fas fa-file-image text-secondary"></i>
+                                                                                FILE TUGAS
+                                                                            @else
+                                                                                <i class="fas fa-file-alt text-secondaru"></i>
+                                                                                FILE TUGAS
+                                                                            @endif
+                                                                        </a>
+                                                                        <hr>
+                                                                    @endif
+                                                                    @if (checkDateDiff($item->end_time))
+                                                                        <button class="btn btn-primary btn-sm showFormUpload"
+                                                                            data-id="{{ $item->hashid }}"><i
+                                                                                class="fa fa-edit"></i> Edit</button>
+                                                                    @endif
                                                                 @endcan
                                                             @else
                                                                 @if (checkDateDiff($item->end_time))

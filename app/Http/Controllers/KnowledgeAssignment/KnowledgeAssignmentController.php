@@ -30,12 +30,15 @@ class KnowledgeAssignmentController extends Controller
     {
         $request->validate([
             'file_type' => 'required',
-            'file' => $request->type == 'link' ? 'nullable' : 'required|mimes:pdf,doc,docx,xlx,xlsx,jpg,png,jpeg,ppt',
-            'link' => $request->type = 'file' ? 'nullable' : 'required'
+            'file' => $request->file_type == 'link' ? 'nullable' : 'required|mimes:pdf,doc,docx,xlx,xlsx,jpg,png,jpeg,ppt',
+            'link' => $request->file_type == 'file' ? 'nullable' : 'required'
         ]);
 
         try {
             $attachment = '';
+
+            $assignment = Assignment::find(Hashids::decode($request->hashid)[0]);
+            $checkAssessment = KnowledgeAssessment::where(['assignment_id' => $assignment->id, 'student_id' => getInfoLogin()->userable_id]);
 
             if ($request->file_type == 'file') {
                 if ($request->hasFile('file')) {
@@ -43,22 +46,40 @@ class KnowledgeAssignmentController extends Controller
                     $filename = 'file_' . rand(0, 9999999) . '_' . rand(0, 9999999) . '.' . $file->getClientOriginalExtension();
                     $file->move(public_path('storages/knowledge-assessments'), $filename);
                     $attachment = $filename;
+
+                    if($checkAssessment->count() > 0){
+                        $skillAssessment = $checkAssessment->first();
+                        if($skillAssessment->attachment_type == 'file' && file_exists(public_path('storages/knowledge-assessments/'. $skillAssessment->attachment))){
+                            File::delete(public_path('storages/knowledge-assessments/'. $skillAssessment->attachment));
+                        }
+                    }
                 }
             } else {
                 $attachment = $request->link;
+                if($checkAssessment->count() > 0){
+                    $skillAssessment = $checkAssessment->first();
+                    if($skillAssessment->attachment_type == 'file' && file_exists(public_path('storages/knowledge-assessments/'. $skillAssessment->attachment))){
+                        File::delete(public_path('storages/knowledge-assessments/'. $skillAssessment->attachment));
+                    }
+                }
             }
 
-            $assignment = Assignment::find(Hashids::decode($request->hashid)[0]);
-
-            KnowledgeAssessment::create([
-                'assignment_id' => $assignment->id,
-                'student_id' => getInfoLogin()->userable_id,
-                'attachment_type' => $request->file_type,
-                'attachment' => $attachment,
-                'grade' => $assignment->course->subject->grade,
-                'is_finished' => false
-            ]);
-
+            if($checkAssessment->count() > 0){
+                $checkAssessment->update([
+                    'attachment_type' => $request->file_type,
+                    'attachment' => $attachment,
+                    'grade' => $assignment->course->subject->grade,
+                ]);
+            } else {
+                KnowledgeAssessment::create([
+                    'assignment_id' => $assignment->id,
+                    'student_id' => getInfoLogin()->userable_id,
+                    'attachment_type' => $request->file_type,
+                    'attachment' => $attachment,
+                    'grade' => $assignment->course->subject->grade,
+                    'is_finished' => false
+                ]);
+            }
 
             return response()->json([
                 'message' => 'Data telah diupload'
