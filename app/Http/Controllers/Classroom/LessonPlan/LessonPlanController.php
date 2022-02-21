@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\LessonPlan;
+namespace App\Http\Controllers\Classroom\LessonPlan;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LessonPlanRequest;

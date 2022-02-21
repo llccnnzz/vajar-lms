@@ -56,7 +56,7 @@ table = initDataTable(
                             icon = `<i class="bx bx-video mr-2"></i>`;
                             break;
                         case "audio":
-                            icon = `<i class="bx bx-headphones mr-2"></i>`;
+                            icon = `<i class="bx bx-headphone mr-2"></i>`;
                             break;
                     }
                 } else {
