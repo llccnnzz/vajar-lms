@@ -31,21 +31,24 @@ class StudentPresenceController extends Controller
         if ($data[0] == 'a') {
 
             $attendanceStatus = $this->getAttendancePresenceStatus();
+            $todaysAttendance = Attendance::whereDate('date', Carbon::today())->where('type', 'school')->where('checkin', '!=', null)->first();
 
             if (!$attendanceStatus) return response()->json([
                 'message' => 'Anda belum bisa absen masuk sebelum jam yang telah ditentukan !'
             ], 400);
 
-            Attendance::create([
-                'type' => 'school',
-                'course_id' => null,
-                'student_id' => Auth::user()->userable->id,
-                'study_year_id' => $studyYear->id,
-                'semester' => $studyYear->semester,
-                'checkin' => Carbon::now(),
-                'date' => Carbon::now(),
-                'status' => $attendanceStatus,
-            ]);
+            if (!$todaysAttendance) {
+                Attendance::create([
+                    'type' => 'school',
+                    'course_id' => null,
+                    'student_id' => Auth::user()->userable->id,
+                    'study_year_id' => $studyYear->id,
+                    'semester' => $studyYear->semester,
+                    'checkin' => Carbon::now(),
+                    'date' => Carbon::now(),
+                    'status' => $attendanceStatus,
+                ]);
+            }
 
             return response()->json([
                 'message' => 'Absensi masuk berhasil ! Terimakasih :)'
@@ -53,11 +56,12 @@ class StudentPresenceController extends Controller
         } else {
 
             if ($this->isExitAttendanceOpened()) {
-                $attendance = Attendance::whereDate('date', Carbon::today())->where('checkin', '!=', null);
+                $attendance = Attendance::whereDate('date', Carbon::today())->where('type', 'school')->where('checkin', '!=', null)->first();
 
                 if ($attendance) {
 
                     $attendance->checkout = Carbon::now();
+                    $attendance->save();
 
                     return response()->json([
                         'message' => 'Absensi pulang berhasil ! terimakasih :)'
