@@ -39,9 +39,15 @@
             </button>
         </div>
         <div class="dropdown d-sm-inline-block">
-            <button type="button" class="btn header-item" id="">
-                <i data-feather="calendar" class="icon-lg"></i>
-            </button>
+            @if(getInfoLogin()->roles[0]->name == 'Siswa')
+                <button type="button" data-toggle="ajax" data-target="{{ route('students.calendar') }}" class="btn header-item" id="">
+                    <i data-feather="calendar" class="icon-lg"></i>
+                </button>
+            @else
+                <button type="button" class="btn header-item" id="">
+                    <i data-feather="calendar" class="icon-lg"></i>
+                </button>
+            @endif
         </div>
 
         @php
