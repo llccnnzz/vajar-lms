@@ -47,6 +47,7 @@ use App\Http\Controllers\Classroom\SkillAssessment\SkillAssessmentController;
 use App\Http\Controllers\Classroom\SemesterAssessment\SemesterAssessmentController;
 use App\Http\Controllers\EPresence\EPresenceController;
 use App\Http\Controllers\StudentPresence\StudentPresenceController;
+use App\Http\Controllers\Dashboard\Student\CalendarController;
 use App\Models\Student;
 use App\Models\VideoConference;
 
@@ -434,6 +435,12 @@ Route::middleware('maintenance')->group(function () {
         Route::post('{course}/class-detail/presence', [StudentClassDetailController::class, 'presence'])->middleware('attendance.protector')->name('students.class-detail.presence');
         Route::prefix('classroom/{course}')->group(function () {
             Route::get('video-conference/{videoConference}/conference-room', [VideoConferenceController::class, 'studentMeetingRoom'])->name('student.classroom.conference-room');
+        });
+
+        // Calendar
+        Route::prefix('calendar')->group(function(){
+            Route::get('', [CalendarController::class, 'index'])->name('students.calendar');
+            Route::get('getEvents', [CalendarController::class, 'getEvents'])->name('students.calendar.getEvents');
         });
 
         // Presence
