@@ -10,4 +10,9 @@ use Mtvs\EloquentHashids\HashidRouting;
 class CoreCompetence extends Model
 {
      use HasFactory, HasHashid, HashidRouting;
+
+     public function basicCompetence()
+     {
+        return $this->hasMany(BasicCompetence::class);
+     }
 }

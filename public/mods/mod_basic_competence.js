@@ -16,6 +16,13 @@ table = initDataTable(
             },
         },
         {
+            name: "code",
+            data: "code",
+            mRender(data, type, row) {
+                return `${row.core_competence.code}.${data}`;
+            },
+        },
+        {
             name: "name",
             data: "name",
         },
