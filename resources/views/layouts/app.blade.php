@@ -216,6 +216,13 @@
     <script src="{{ asset('assets/libs/select2/select2.full.min.js') }}"></script>
     <script src="{{ asset('assets/libs/choices.js/public/assets/scripts/choices.min.js') }}"></script>
     <script src="{{ asset('assets/libs/dropify/js/dropify.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/@fullcalendar/core/main.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/@fullcalendar/bootstrap/main.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/@fullcalendar/daygrid/main.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/@fullcalendar/interaction/main.min.js')  }}"></script>
+
+    {{-- <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.2/main.min.js"></script> --}}
+
     <!-- datepicker js -->
     <script src="{{ asset('assets/libs/flatpickr/flatpickr.min.js') }}"></script>
 
@@ -228,12 +235,12 @@
     <script src="{{ asset('assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
     <script src="{{ asset('assets/js/pages/html5-qrcode.min.js') }}"></script>
 
-    <script src="{{ asset('assets/js/app.js') }}"></script>
-    <script src="{{ asset('mods/mod_main.js') }}"></script>
-
     <script src="{{ asset('assets/libs/dropzone/min/dropzone.min.js') }}"></script>
     <script src='{{ asset('assets/libs/jitsi/external_api.js') }}'></script>
-
+    
+    <script src="{{ asset('assets/js/app.js') }}"></script>
+    <script src="{{ asset('mods/mod_main.js') }}"></script>
+    
     @stack('js')
 
 @endsection

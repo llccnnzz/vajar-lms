@@ -34,8 +34,8 @@
                             <div class="table-responsive">
                                 <table class="table" cellpadding="10">
                                     <tr>
-                                        <th>Materi</th>
-                                        <td width="1%">:</td>
+                                        <th style="vertical-align: top">Materi</th>
+                                        <td style="vertical-align: top" width="1%">:</td>
                                         <td>
                                             @foreach ($item->assignmentAttachment as $attachment)
                                                 @if ($attachment->attachment_type == 'link')
@@ -105,16 +105,16 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <th>Tugas</th>
-                                        <td>:</td>
+                                        <th style="vertical-align: top">Tugas</th>
+                                        <td style="vertical-align: top">:</td>
                                         <td>{{ $item->name }}</td>
                                     </tr>
                                     <tr>
                                         <td colspan="3">
                                             <table cellpadding="5">
                                                 <tr>
-                                                    <td>Status</td>
-                                                    <td width="1%">:</td>
+                                                    <td style="vertical-align: top">Status</td>
+                                                    <td style="vertical-align: top" width="1%">:</td>
                                                     <td>
                                                         @if ($item->skill_assessment->count() > 0)
                                                             <span class="badge badge-soft-success p-2">Telah
@@ -126,28 +126,60 @@
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td>Keterangan</td>
-                                                    <td width="1%">:</td>
+                                                    <td style="vertical-align: top">Keterangan</td>
+                                                    <td style="vertical-align: top" width="1%">:</td>
                                                     <td>{{ $item->description }}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td>Tenggat Waktu</td>
-                                                    <td width="1%">:</td>
+                                                    <td style="vertical-align: top">Tenggat Waktu</td>
+                                                    <td style="vertical-align: top" width="1%">:</td>
                                                     <td>{{ diffHumanReadable($item->end_time) }}</td>
                                                 </tr>
                                                 @if ($item->is_uploaded)
                                                     <tr>
-                                                        <td>File Lampiran</td>
-                                                        <td width="1%">:</td>
+                                                        <td style="vertical-align: top">File Lampiran</td>
+                                                        <td width="1%" style="vertical-align: top">:</td>
                                                         <td>
                                                             @if ($item->skill_assessment->count() > 0)
                                                                 @can('create-student-dashboard-assignment')
-                                                                    <a href="{{ route('students.knowledge-assignment.download-tugas', $item->skill_assessment[0]->attachment) }}"
-                                                                        target="_blank"
-                                                                        style="margin-right: 10px;white-space: nowrap">
-                                                                        <i class="fas fa-file-word text-primary"></i>
-                                                                        FILE TUGAS
-                                                                    </a>
+                                                                    @if($item->skill_assessment[0]->attachment_type == 'link')
+                                                                        <a href="{{ $item->skill_assessment[0]->attachment }}" target="_blank" rel="noopener noreferrer">
+                                                                            <i class="fa fa-external-link-alt"></i>
+                                                                            Lihat Tugas
+                                                                        </a>
+                                                                        <hr>
+                                                                    @else
+                                                                        <a href="{{ route('students.knowledge-assignment.download-tugas', $item->skill_assessment[0]->attachment) }}"
+                                                                            target="_blank"
+                                                                            style="margin-right: 10px;white-space: nowrap">
+                                                                            @php $exts = explode('.', $item->skill_assessment[0]->attachment);$ext = end($exts); @endphp
+                                                                            @if($ext == 'pdf')
+                                                                                <i class="fas fa-file-pdf text-danger"></i>
+                                                                                FILE TUGAS
+                                                                            @elseif($ext == 'ppt')
+                                                                                <i class="fas fa-file-ppt text-danger"></i>
+                                                                                FILE TUGAS
+                                                                            @elseif($ext == 'doc' || $ext == 'docx')
+                                                                                <i class="fas fa-file-word text-primary"></i>
+                                                                                FILE TUGAS
+                                                                            @elseif($ext == 'xls' || $ext == 'xlsx')
+                                                                                <i class="fas fa-file-excel text-success"></i>
+                                                                                FILE TUGAS
+                                                                            @elseif($ext == 'jpg' || $ext == 'jpeg' || $ext == 'png')
+                                                                                <i class="fas fa-file-image text-secondary"></i>
+                                                                                FILE TUGAS
+                                                                            @else
+                                                                                <i class="fas fa-file-alt text-secondaru"></i>
+                                                                                FILE TUGAS
+                                                                            @endif
+                                                                        </a>
+                                                                        <hr>
+                                                                    @endif
+                                                                    @if (checkDateDiff($item->end_time))
+                                                                        <button class="btn btn-primary btn-sm showFormUpload"
+                                                                            data-id="{{ $item->hashid }}"><i
+                                                                                class="fa fa-edit"></i> Edit</button>
+                                                                    @endif
                                                                 @endcan
                                                             @else
                                                                 @if (checkDateDiff($item->end_time))

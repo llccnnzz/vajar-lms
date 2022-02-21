@@ -154,7 +154,7 @@ class TeacherDashboardController extends Controller
     public function getSubjects($id)
     {
         if($id == 'non-jurusan'){
-            $subjects = Subject::whereNull('major_id')->get();
+            $subjects = Subject::whereNull('major_id')->whereIsActive(true)->get();
             $subjects = $subjects->map(function($subject){
                 return [
                     'value' => $subject->hashid,
@@ -178,7 +178,7 @@ class TeacherDashboardController extends Controller
     public function getClasses($id)
     {
         if($id == 'non-jurusan'){
-            $classGroups = ClassGroup::all();
+            $classGroups = ClassGroup::whereIsActive(true)->get();
             $classGroups = $classGroups->map(function($classGroup){
                 return [
                     'value' => $classGroup->hashid,

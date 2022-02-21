@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
-use App\Http\Controllers\BasicCompetence\BasicCompetenceController;
+use App\Http\Controllers\Classroom\BasicCompetence\BasicCompetenceController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Classroom\ClassAttendance\ClassAttendanceController;
 use App\Http\Controllers\Classroom\ClassroomController;
@@ -22,7 +22,7 @@ use App\Http\Controllers\Dashboard\Student\KnowledgeTaskController;
 use App\Http\Controllers\Dashboard\Student\StudentClassDetailController;
 use App\Http\Controllers\Dashboard\Student\StudentDashboardController;
 use App\Http\Controllers\Dashboard\Teacher\TeacherDashboardController;
-use App\Http\Controllers\LessonPlan\LessonPlanController;
+use App\Http\Controllers\Classroom\LessonPlan\LessonPlanController;
 use App\Http\Controllers\Major\MajorController;
 use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Role\RoleController;
@@ -41,14 +41,14 @@ use App\Http\Controllers\Teacher\TeacherDetailController;
 use App\Http\Controllers\KnowledgeAssignment\KnowledgeAssignmentController;
 use App\Http\Controllers\SkillAssignment\SkillAssignmentController;
 use App\Models\HolidaySetting;
-use App\Http\Controllers\VideoConference\VideoConferenceControlelr;
-use App\Http\Controllers\VideoConference\VideoConferenceController;
+use App\Http\Controllers\Classroom\VideoConference\VideoConferenceController;
 use App\Http\Controllers\Classroom\SkillAssessment\SkillAssessmentController;
 use App\Http\Controllers\Classroom\SemesterAssessment\SemesterAssessmentController;
 use App\Http\Controllers\Course\CourseController;
 use App\Http\Controllers\Course\CourseDetailController;
 use App\Http\Controllers\EPresence\EPresenceController;
 use App\Http\Controllers\StudentPresence\StudentPresenceController;
+use App\Http\Controllers\Dashboard\Student\CalendarController;
 use App\Models\Student;
 use App\Models\VideoConference;
 
@@ -458,6 +458,12 @@ Route::middleware('maintenance')->group(function () {
         Route::post('{course}/class-detail/presence', [StudentClassDetailController::class, 'presence'])->middleware('attendance.protector')->name('students.class-detail.presence');
         Route::prefix('classroom/{course}')->group(function () {
             Route::get('video-conference/{videoConference}/conference-room', [VideoConferenceController::class, 'studentMeetingRoom'])->name('student.classroom.conference-room');
+        });
+
+        // Calendar
+        Route::prefix('calendar')->group(function(){
+            Route::get('', [CalendarController::class, 'index'])->name('students.calendar');
+            Route::get('getEvents', [CalendarController::class, 'getEvents'])->name('students.calendar.getEvents');
         });
 
         // Presence
