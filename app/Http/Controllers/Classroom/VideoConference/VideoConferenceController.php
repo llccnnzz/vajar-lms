@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\VideoConference;
+namespace App\Http\Controllers\Classroom\VideoConference;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VideoConferenceRequest;
