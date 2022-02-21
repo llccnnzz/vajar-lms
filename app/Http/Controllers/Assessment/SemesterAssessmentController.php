@@ -20,7 +20,7 @@ class SemesterAssessmentController extends Controller
     {
         $data = [
             'title' => 'Daftar Nilai Semester Siswa',
-            'mods' => 'semester_assessment',
+            'mods' => 'student_assessment_semester',
             'studyYear' => StudyYear::all(),
             'classGroup' => ClassGroup::where('status', true)->with('degree')->get(),
         ];
@@ -29,21 +29,24 @@ class SemesterAssessmentController extends Controller
 
     public function getData(Request $request)
     {
-        $courseId = Hashids::decode($request->course)[0];
-        $periodeId = Hashids::decode($request->periode)[0];
-        $query = null;
-        $query = SemesterAssessment::where(['course_id' => $courseId, 'study_year_id' => $periodeId, 'semester' => $request->semester])->with('student');
-        return DataTables::of($query->get())->addColumn('identity_number', function ($data) {
-            return $data->student->identity_number;
-        })->addColumn('student_name', function ($data) {
-            return $data->student->name;
-        })->addColumn('gender', function ($data) {
-            return $data->student->gender == 'male' ? 'L' : 'P';
-        })->addColumn('status', function ($data) {
-            return $data->student->status;
-        })->addColumn('birthday', function ($data) {
-            return $data->student->birthplace . ', ' . $data->student->birthdate;
-        })->make();
+        if (($request->course != null || $request->course != '') && ($request->periode != null || $request->periode != '')) {
+            $courseId = Hashids::decode($request->course)[0];
+            $periodeId = Hashids::decode($request->periode)[0];
+            $query = SemesterAssessment::where(['course_id' => $courseId, 'study_year_id' => $periodeId, 'semester' => $request->semester])->with('student');
+            return DataTables::of($query->get())->addColumn('identity_number', function ($data) {
+                return $data->student->identity_number;
+            })->addColumn('student_name', function ($data) {
+                return $data->student->name;
+            })->addColumn('gender', function ($data) {
+                return $data->student->gender == 'male' ? 'L' : 'P';
+            })->addColumn('status', function ($data) {
+                return $data->student->status;
+            })->addColumn('birthday', function ($data) {
+                return $data->student->birthplace . ', ' . $data->student->birthdate;
+            })->make();
+        } else {
+            return DataTables::of([])->make();
+        }
     }
 
     public function getCourse(Request $request)

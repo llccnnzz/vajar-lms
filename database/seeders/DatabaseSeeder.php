@@ -35,7 +35,8 @@ class DatabaseSeeder extends Seeder
             AssignmentAttachmentSeeder::class,
             NotificationSeeder::class,
             PresenceTokenSeeder::class,
-            TeachingMaterialSeeder::class
+            TeachingMaterialSeeder::class,
+            SemesterAssessmentSeeder::class,
         ]);
     }
 }
