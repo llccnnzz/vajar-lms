@@ -45,31 +45,39 @@ $monthArray = [
             <td>{{ $student->name }}</td>
             @for($i = 1;$i <= date('t', strtotime($studyYear->year .'-'. str_pad($month, 2, 0, STR_PAD_LEFT) .'-01'));$i++)
                 @if($student->attendance->count() > 0)
+                    @php $rowStatus = true; @endphp
                     @foreach($student->attendance as $item)
                         @if($item->type == 'school' && date('d', strtotime($item->date)) == $i)
                             @switch($item->status)
                                 @case('present')
-                                    <td style="text-align: center">H</td>
+                                    @php $rowStatus = false; @endphp
+                                    <td class="text-center">H</td>
                                     @break
                                 @case('permission')
-                                    <td style="text-align: center">I</td>
+                                    @php $rowStatus = false; @endphp
+                                    <td class="text-center">I</td>
                                     @break
                                 @case('sick')
-                                    <td style="text-align: center">S</td>
+                                    @php $rowStatus = false; @endphp
+                                    <td class="text-center">S</td>
                                     @break
                                 @case('absent')
-                                    <td style="text-align: center">A</td>
+                                    @php $rowStatus = false; @endphp
+                                    <td class="text-center">A</td>
                                     @break
                                 @case('late')
-                                    <td style="text-align: center">T</td>
+                                    @php $rowStatus = false; @endphp
+                                    <td class="text-center">T</td>
                                     @break
                                 @default
-                                    <td style="text-align: center">-</td>
+                                    @php $rowStatus = false; @endphp
+                                    <td class="text-center">-</td>
                             @endswitch
-                        @else
-                            <td style="text-align: center">-</td>
                         @endif
                     @endforeach
+                    @if($rowStatus)
+                        <td class="text-center">-</td>
+                    @endif
                 @else
                     <td style="text-align: center">-</td>
                 @endif
