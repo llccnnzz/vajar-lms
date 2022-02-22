@@ -109,7 +109,9 @@
             </a>
             <ul class="submenu" aria-expanded="false">
                 <li><a href="#" data-toggle="ajax">Presensi Kelas Ajar</a></li>
-                <li><a href="#" data-toggle="ajax">Presensi Sekolah</a></li>
+                @can('read-school-present')
+                    <li><a href="{{ route('school-presents') }}" data-toggle="ajax">Presensi Sekolah</a></li>
+                @endcan
             </ul>
         </li>
         @canany(['read-semester-assessment'])
