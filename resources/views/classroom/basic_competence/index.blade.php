@@ -23,6 +23,7 @@
             <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap" style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;" data-url="{{ route('classroom.basic-competences.getData', ['course' => hashId(getClassroomInfo()->id)]) }}" width="100%">
                 <thead class="table-light">
                     <th>No</th>
+                    <th>Kode</th>
                     <th>Nama</th>
                     <th>Kompentensi Inti</th>
                     <th>Semester</th>

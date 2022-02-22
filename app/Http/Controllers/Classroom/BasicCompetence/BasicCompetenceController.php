@@ -34,7 +34,8 @@ class BasicCompetenceController extends Controller
 
     public function getData(Course $course)
     {
-        return DataTables::of($course->basicComptence()->with(['course', 'coreCompetence']))->addColumn('core_competence_name', function($data) {
+        return DataTables::of($course->basicComptence()->with(['course', 'coreCompetence']))
+        ->addColumn('core_competence_name', function($data) {
             return $data->coreCompetence->name;
         })->make();
     }
@@ -58,12 +59,16 @@ class BasicCompetenceController extends Controller
     public function store(BasicCompetenceRequest $request)
     {
 
+        $courseId = getClassroomInfo()->id;
+        $lastBasicCompetence = BasicCompetence::where('course_id', $courseId)->where('core_competence_id', $request->core_competence_id)->orderBy('id', 'DESC')->get();
+
         $request->merge([
-            'course_id' => getClassroomInfo()->id
+            'course_id' => $courseId,
+            'code' => $lastBasicCompetence->count() > 0 ? ((int) $lastBasicCompetence[0]->code) + 1 : 1,
         ]);
 
         BasicCompetence::create($request->only([
-            'name', 'core_competence_id', 'semester', 'course_id'
+            'name', 'core_competence_id', 'semester', 'course_id', 'code'
         ]));
 
         return response()->json([
@@ -105,8 +110,15 @@ class BasicCompetenceController extends Controller
      */
     public function update(Course $course, BasicCompetence $basicCompetence, BasicCompetenceRequest $request)
     {
+
+        $lastBasicCompetence = BasicCompetence::where('course_id', getClassroomInfo()->id)->where('core_competence_id', $request->core_competence_id)->orderBy('id', 'DESC')->get();
+
+        $request->merge([
+            'code' => $lastBasicCompetence->count() > 0 ? ((int) $lastBasicCompetence[0]->code) + 1 : 1,
+        ]);
+
         $basicCompetence->update($request->only([
-            'name', 'core_competence_id', 'semester'
+            'name', 'core_competence_id', 'semester', 'code'
         ]));
 
         return response()->json([
