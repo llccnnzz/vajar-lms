@@ -69,18 +69,25 @@
                                         <div class="card-body">
                                             <div class="author-box-details text-center mt-2">
                                                 <div class="author-box-name">
-                                                    <p style="color:#6777ef;"><b>IPA X IPA 1_MIPA Fisika (3947HBM)</b></p>
-                                                    <small class="text-muted">
-                                                        Suryadi, S.pd </small>
+                                                    <h5 style="color:#6777ef;"><b>{{ $title }}</b></h5>
                                                     <br>
-                                                    <small class="text-muted">Mata Pelajaran MIPA Fisika Kelas Kelas X 6
-                                                        Pertemuan</small>
+                                                    <h6 class="text-muted">
+                                                        {{ $course->teacher->name }} </h6>
+                                                    <p class="text-muted">Mata Pelajaran {{ $course->subject->name }}
+                                                        Kelas {{ $course->classGroup->degree->degree }}
+                                                        {{ $course->number_of_meetings }}
+                                                        Pertemuan</p>
                                                 </div>
-                                                <p class="text-center mb-0" style="font-weight: 700; font-size: 16px;">35
-                                                    Siswa | Max KD : 7 | KKM : 75</p>
+                                                <p class="text-center mb-0" style="font-weight: 700; font-size: 16px;">
+                                                    Siswa {{ $studentCount }} | Jumlah KD :
+                                                    {{ $course->basicComptence->count() }} | KKM :
+                                                    {{ $course->subject->grade }}
+                                                </p>
                                                 <center>
                                                     <small>
-                                                        Kelas dibuat pada 12 Januari 2021 Pukul 09:18:13 </small>
+                                                        Kelas dibuat pada
+                                                        {{ $course->created_at->locale('id')->isoFormat('LLLL') }}
+                                                    </small>
                                                 </center>
                                             </div>
                                         </div>
@@ -102,48 +109,14 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
-                                                        <td>KD 3</td>
-                                                        <td>0</td>
-                                                        <td>4</td>
-                                                        <td>4</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>KD 4</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                        <td>4</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>KD 5</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                        <td>4</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>KD 6</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                        <td>4</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>KD 7</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>KD 8</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                        <td>4</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>KD 9</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                    </tr>
+                                                    @foreach ($basicComptenceWithCount as $item)
+                                                        <tr>
+                                                            <td>KD {{ $item['code'] }}</td>
+                                                            <td>{{ $item['teachingMaterial'] }}</td>
+                                                            <td>{{ $item['knowledge'] }}</td>
+                                                            <td>{{ $item['skill'] }}</td>
+                                                        </tr>
+                                                    @endforeach
                                                 </tbody>
                                             </table>
                                         </div>

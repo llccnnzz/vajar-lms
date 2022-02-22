@@ -1,4 +1,4 @@
-const tableRpp = initDataTable(
+initDataTable(
     "#dataTableRpp",
     [{
             name: "hashid",
@@ -27,7 +27,8 @@ const tableRpp = initDataTable(
     ]
 );
 
-const tableStudentIncident = initDataTable('#dataTableStudentIncident', [{
+
+initDataTable('#dataTableStudentIncident', [{
         name: 'hashid',
         data: 'hashid',
         width: "1%",
@@ -107,7 +108,7 @@ typeDictionary = {
     link: ["youtube", "article"],
 };
 
-const tableTeachingMaterial = initDataTable(
+initDataTable(
     "#dataTableTeachingMaterial",
     [{
             name: "hashid",
@@ -185,7 +186,7 @@ const tableTeachingMaterial = initDataTable(
 );
 
 
-const tableStudentList = initDataTable('#dataTableStudentList', [{
+initDataTable('#dataTableStudentList', [{
         name: 'hashid',
         data: 'hashid',
         width: "1%",

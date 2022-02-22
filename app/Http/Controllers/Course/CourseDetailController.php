@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Course;
 
 use App\Http\Controllers\Controller;
+use App\Models\Assignment;
+use App\Models\AssignmentDetail;
 use App\Models\BasicCompetence;
 use App\Models\CoreCompetence;
 use App\Models\Course;
@@ -17,10 +19,45 @@ class CourseDetailController extends Controller
             'title' => $coursename,
             'mods' => 'course_detail',
             'course' => $course,
-            'basicComptence' => BasicCompetence::where('course_id', $course->id)->with('coreCompetence')->get(),
-            'coreCompetence' => CoreCompetence::all()
+            'basicComptenceWithCount' => self::basicCompetence($course, true),
+            'basicComptence' => self::basicCompetence($course, false),
+            'coreCompetence' => CoreCompetence::all(),
+            'studentCount' => $course->classGroup->studentClass->count(),
         ];
 
         return view($this->defaultLayout('course.detail.index'), $data);
+    }
+
+    protected function basicCompetence($course, $count)
+    {
+        $data = [];
+        $basicComptence = BasicCompetence::where('course_id', $course->id)->with('coreCompetence')->get();
+        $assignmentDetail = AssignmentDetail::whereHas('assignment', function ($q) use ($course) {
+            $q->where('course_id', $course->id);
+        })->get();
+
+        $knowledgeCount = 0;
+        $skillCount = 0;
+        foreach ($basicComptence as $bcIdx => $bc) {
+            foreach ($assignmentDetail as $adIdx => $ad) {
+                if ($bc->id == $ad->basic_competence_id) {
+                    if ($ad->assignment->type == 'knowledge') {
+                        $knowledgeCount++;
+                    } else {
+                        $skillCount++;
+                    }
+                }
+            }
+            $data[] = [
+                'code' => $bc->coreCompetence->code . '.' . $bc->code,
+                'teachingMaterial' => $bc->teachingMaterial->count(),
+                'knowledge' => $knowledgeCount,
+                'skill' => $skillCount,
+            ];
+            $knowledgeCount = 0;
+            $skillCount = 0;
+        }
+
+        return $count == true ? $data : $basicComptence;
     }
 }

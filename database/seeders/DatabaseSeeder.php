@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
             PresenceTokenSeeder::class,
             TeachingMaterialSeeder::class,
             SemesterAssessmentSeeder::class,
+            AssignmentDetailSeeder::class,
         ]);
     }
 }
