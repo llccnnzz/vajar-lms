@@ -143,31 +143,34 @@
                                         @foreach ($students as $student)
                                             <tr>
                                                 <td class="first-col-no text-center">{{ $loop->iteration }}</td>
-                                                <td class="first-col">
-                                                    <a href="{{ route('student.detail', ['student' => hashId($student->id)]) }}"
-                                                        target="_blank" data-bs-toggle="ajax"><span class="search-siswa"
-                                                            style="cursor:pointer;">{{ $student->name }}</span></a>
-                                                </td>
+                                                <td class="first-col"><a href="javascript:void(0)"><span
+                                                            class="search-siswa" data-nisn="5724"
+                                                            style="cursor:pointer;">{{ $student->name }}</span></a></td>
                                                 @for ($i = 1; $i <= $course->number_of_meetings; $i++)
                                                     @if ($student->attendance->count() > 0)
                                                         @foreach ($student->attendance as $item)
-                                                            @if ($i == $item->number_of_meetings)
+                                                            @if ($item->type == 'course' && $item->number_of_meetings == $i)
                                                                 @switch($item->status)
                                                                     @case('present')
-                                                                        <td class="text-center">H</td>
+                                                                        <td>H</td>
                                                                     @break
                                                                     @case('permission')
-                                                                        <td class="text-center">I</td>
+                                                                        <td>I</td>
                                                                     @break
                                                                     @case('sick')
-                                                                        <td class="text-center">S</td>
+                                                                        <td>S</td>
                                                                     @break
                                                                     @case('absent')
-                                                                        <td class="text-center">A</td>
+                                                                        <td>A</td>
+                                                                    @break
+                                                                    @case('late')
+                                                                        <td>T</td>
                                                                     @break
                                                                     @default
-                                                                        <td class="text-center">-</td>
+                                                                        <td>-</td>
                                                                 @endswitch
+                                                            @else
+                                                                <td>-</td>
                                                             @endif
                                                         @endforeach
                                                     @else
