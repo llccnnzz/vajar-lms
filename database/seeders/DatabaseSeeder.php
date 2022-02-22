@@ -38,6 +38,7 @@ class DatabaseSeeder extends Seeder
             TeachingMaterialSeeder::class,
             SemesterAssessmentSeeder::class,
             AssignmentDetailSeeder::class,
+            AttendanceSeeder::class,
         ]);
     }
 }

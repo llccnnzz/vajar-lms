@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Course;
 
 use App\Http\Controllers\Controller;
-use App\Models\Assignment;
 use App\Models\AssignmentDetail;
 use App\Models\BasicCompetence;
 use App\Models\CoreCompetence;
 use App\Models\Course;
-use Illuminate\Http\Request;
+use App\Models\Student;
 
 class CourseDetailController extends Controller
 {
@@ -23,6 +22,9 @@ class CourseDetailController extends Controller
             'basicComptence' => self::basicCompetence($course, false),
             'coreCompetence' => CoreCompetence::all(),
             'studentCount' => $course->classGroup->studentClass->count(),
+            'students' => Student::whereHas('studentClass', function ($q) use ($course) {
+                $q->where(['class_group_id' => $course->class_group_id, 'study_year_id' => $course->study_year_id]);
+            })->with('attendance')->get(),
         ];
 
         return view($this->defaultLayout('course.detail.index'), $data);

@@ -134,105 +134,48 @@
                                         <tr>
                                             <th class="text-center first-col-no-header">NO</th>
                                             <th class="text-center first-col-header">NAMA SISWA</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
+                                            @for ($i = 1; $i <= $course->number_of_meetings; $i++)
+                                                <th>Pertemuan ke-{{ $i }}</th>
+                                            @endfor
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr>
-                                            <td class="first-col-no text-center">1</td>
-                                            <td class="first-col"><a href="javascript:void(0)"><span
-                                                        class="search-siswa" data-nisn="5724"
-                                                        style="cursor:pointer;">AGUSTINA DWI ROHALIYANI</span></a></td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="first-col-no text-center">2</td>
-                                            <td class="first-col"><a href="javascript:void(0)"><span
-                                                        class="search-siswa" data-nisn="5724"
-                                                        style="cursor:pointer;">AGUSTINA DWI ROHALIYANI</span></a></td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                        </tr>
+                                        @foreach ($students as $student)
+                                            <tr>
+                                                <td class="first-col-no text-center">{{ $loop->iteration }}</td>
+                                                <td class="first-col">
+                                                    <a href="{{ route('student.detail', ['student' => hashId($student->id)]) }}"
+                                                        target="_blank" data-bs-toggle="ajax"><span class="search-siswa"
+                                                            style="cursor:pointer;">{{ $student->name }}</span></a>
+                                                </td>
+                                                @for ($i = 1; $i <= $course->number_of_meetings; $i++)
+                                                    @if ($student->attendance->count() > 0)
+                                                        @foreach ($student->attendance as $item)
+                                                            @if ($i == $item->number_of_meetings)
+                                                                @switch($item->status)
+                                                                    @case('present')
+                                                                        <td class="text-center">H</td>
+                                                                    @break
+                                                                    @case('permission')
+                                                                        <td class="text-center">I</td>
+                                                                    @break
+                                                                    @case('sick')
+                                                                        <td class="text-center">S</td>
+                                                                    @break
+                                                                    @case('absent')
+                                                                        <td class="text-center">A</td>
+                                                                    @break
+                                                                    @default
+                                                                        <td class="text-center">-</td>
+                                                                @endswitch
+                                                            @endif
+                                                        @endforeach
+                                                    @else
+                                                        <td>-</td>
+                                                    @endif
+                                                @endfor
+                                            </tr>
+                                        @endforeach
                                     </tbody>
                                 </table>
                             </div>
