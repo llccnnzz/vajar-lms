@@ -15,7 +15,7 @@
                 <div class="col-md-4">
                     <div class="form-group">
                         <label for="">Tahun Ajaran</label>
-                        <select name="year" id="year" class="form-control js-choices">
+                        <select name="year" id="year" class="form-control js-choices filter-form">
                             <option value="">Pilih Tahun Ajaran</option>
                             @foreach ($studyYear as $item)
                                 <option value="{{ $item->hashid }}">{{ $item->year . '/' . ($item->year + 1) }}</option>
@@ -26,7 +26,7 @@
                 <div class="col-md-4">
                     <div class="form-group">
                         <label for="">Semester</label>
-                        <select name="semester" id="semester" class="form-control js-choices">
+                        <select name="semester" id="semester" class="form-control js-choices filter-form">
                             <option value="">Pilih Tahun Ajaran</option>
                             <option value="1">Ganjil</option>
                             <option value="2">Genap</option>
@@ -36,7 +36,7 @@
                 <div class="col-md-4">
                     <div class="form-group">
                         <label for="">Kelas</label>
-                        <select name="class_group" id="class_group" class="form-control js-choices">
+                        <select name="class_group" id="class_group" class="form-control js-choices filter-form">
                             <option value="">Pilih Kelas</option>
                             @foreach ($classGroup as $item)
                                 <option value="{{ $item->hashid }}">

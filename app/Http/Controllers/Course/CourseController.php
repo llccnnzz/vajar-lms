@@ -37,10 +37,21 @@ class CourseController extends Controller
         return view($this->defaultLayout, $data);
     }
 
-    public function getData()
+    public function getData(Request $request)
     {
+
+        $course = Course::with(['subject', 'studyYear', 'classGroup', 'teacher']);
+
+        $course->when($request->has('study_year_id'), function($q) use ($request) {
+            $q->where('study_year_id', Hashids::decode($request->study_year_id)[0]);
+        })->when($request->has('semester'), function($q) use ($request) {
+            $q->where('semester', $request->semester);
+        })->when($request->has('class_group_id'), function($q) use ($request) {
+            $q->where('class_group_id', Hashids::decode($request->class_group_id)[0]);
+        });
+
         return DataTables::of(
-            Course::with(['subject', 'studyYear', 'classGroup', 'teacher'])->orderBy('created_at', 'DESC')->get()
+            $course->orderBy('created_at', 'DESC')->get()
         )
             ->addColumn('teacher_name', function ($course) {
                 return $course->teacher->name;

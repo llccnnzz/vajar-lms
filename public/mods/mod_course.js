@@ -172,6 +172,22 @@ if ($(".dropify").length > 0) {
     $(".dropify").dropify();
 }
 
+$(".filter-form").on("change", function (e) {
+    let params = {};
+    if ($("#year").val() != "") params.study_year_id = $("#year").val();
+    if ($("#semester").val() != "") params.semester = $("#semester").val();
+    if ($("#class_group").val() != "")
+        params.class_group_id = $("#class_group").val();
+
+    table.ajax
+        .url(
+            `${$("meta[name=base-url]").attr(
+                "content"
+            )}/administrator/course/getData?${$.param(params)}`
+        )
+        .load();
+});
+
 async function updateStatus(el, hashid) {
     const data = await $.ajax({
         url: `${$("meta[name=base-url]").attr(
