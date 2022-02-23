@@ -3,12 +3,12 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="myModalLabel">
+                    <h5 class="modal-title" id="add-course-modal">
                         Tambah Course Baru
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="{{ $action }}" method="post" data-request="ajax" enctype="multipart/form-data" data-success-callback="{{ route('course') }}">
+                <form id="course-form" action="{{ $action }}" method="post" data-request="ajax" enctype="multipart/form-data" data-success-callback="{{ route('course') }}">
                     @csrf
                     <div class="modal-body">
                         <div class="form-group mb-3">
@@ -31,7 +31,7 @@
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Mata Pelajaran <span class="text-danger">*</span></label>
-                            <select name="subject_id" id="teacher-id" class="form-control">
+                            <select name="subject_id" id="subject-id" class="form-control">
                                 <option value="">Pilih Mata Pelajaran</option>
                                 @foreach ($subjects as $subject)
                                     <option value="{{ $subject->hashid }}">{{ $subject->name }}</option>
@@ -40,7 +40,7 @@
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Tahun Ajaran <span class="text-danger">*</span></label>
-                            <select name="study_year_id" id="teacher-id" class="form-control">
+                            <select name="study_year_id" id="study-year-id" class="form-control">
                                 <option value="">Pilih Tahun Ajaran</option>
                                 @foreach ($studyYears as $studyYear)
                                     <option value="{{ $studyYear->hashid }}">{{ $studyYear->year }} / {{ $studyYear->year + 1 }}</option>
@@ -49,21 +49,21 @@
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Semester <span class="text-danger">*</span></label>
-                            <select name="semester" id="" class="form-control">
+                            <select name="semester" id="semester" class="form-control">
                                 <option value="1">Ganjil</option>
                                 <option value="2">Genap</option>
                             </select>
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Status <span class="text-danger">*</span></label>
-                            <select name="status" id="" class="form-control">
+                            <select name="status" id="stts" class="form-control">
                                 <option value="open">Dibuka</option>
                                 <option value="close">Ditutup</option>
                             </select>
                         </div>
                         <div class="form-group mb-3">
                             <label for="">Jumlah Pertemuan <span class="text-danger">*</span></label>
-                            <input name="meeting_numbers" type="number" class="form-control" value="1">
+                            <input name="meeting_numbers" id="meeting-number" type="number" class="form-control" value="1">
                         </div>
                         <div class="form-group mb-3 attachment-media">
                             <label for="attachment-media">Thumbnail</label>
@@ -71,7 +71,7 @@
                         </div>
                         <div class="form-group">
                             <label for="">Keterangan</label>
-                            <textarea class="form-control" name="description" id="" cols="30" rows="3"></textarea>
+                            <textarea class="form-control" name="description" id="description" cols="30" rows="3"></textarea>
                         </div>
                     </div>
                     <div class="modal-footer">

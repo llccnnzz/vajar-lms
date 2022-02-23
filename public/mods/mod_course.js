@@ -130,7 +130,7 @@ table = initDataTable(
 
                 if (userPermissions.includes("update-course")) {
                     render += `
-                        <button class="btn btn-sm btn-primary waves-effect waves-light edit-btn" data-toggle="edit" data-id="${data}"><i class="bx bx-edit-alt"></i></button>
+                        <button class="btn btn-sm btn-primary waves-effect waves-light edit-btn" data-id="${data}"><i class="bx bx-edit-alt"></i></button>
                         `;
                 }
 
@@ -159,18 +159,39 @@ table.on("responsive-display", function () {
 function scanEditBtn() {
     $(".edit-btn").on("click", async function (e) {
         e.preventDefault();
-        const data = await $.ajax({
+        const { data } = await $.ajax({
             url: `${$("meta[name=base-url]").attr(
                 "content"
             )}/administrator/course/${$(this).data("id")}/show`,
             dataType: "json",
         });
+        $("#class-group-id").val(data.class_group.hashid);
+        $("#teacher-id").val(data.teacher.hashid);
+        $("#subject-id").val(data.subject.hashid);
+        $("#study-year-id").val(data.study_year.hashid);
+        $("#semester").val(data.semester);
+        $("#stts").val(data.status);
+        $("#meeting-number").val(data.number_of_meetings);
+        $("#description").html(data.description);
+        $("#course-form").data(
+            "action",
+            `${$("meta[name=base-url]").attr(
+                "content"
+            )}/administrator/course/${$(this).data("id")}/update`
+        );
+        $("#add-course-modal").html("Edit Course");
+        $("#course").modal("show");
     });
 }
 
 if ($(".dropify").length > 0) {
     $(".dropify").dropify();
 }
+
+$(".add-course-btn").on("click", function () {
+    $("#add-course-modal").html("Tambah Course Baru");
+    $("#course-form")[0].reset();
+});
 
 $(".filter-form").on("change", function (e) {
     let params = {};

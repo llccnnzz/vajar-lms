@@ -123,4 +123,44 @@ class CourseController extends Controller
             'message' => 'Berhasil mengupdate status'
         ]);
     }
+
+    public function show(Course $course)
+    {
+
+        $course = Course::where('id', $course->id)->with(['classGroup', 'studyYear', 'subject', 'teacher'])->first();
+
+        return response()->json([
+            'data' => $course,
+        ]);
+    }
+
+    public function update(Course $course, Request $request)
+    {
+        if ($request->hasFile('thumbnail_img')) {
+            if ($course->thumbnail != 'default-course.png') {
+                $imgPath = public_path('storages/course-thumbnails' . '/' . $course->thumbnail);
+                if (file_exists($imgPath)) unlink($imgPath);
+            }
+            $randomName = Str::random(16) . '.' . $request->file('thumbnail_img')->getClientOriginalExtension();
+            $request->file('thumbnail_img')->move(public_path('storages/course-thumbnails'), $randomName);
+            $request->merge([
+                'thumbnail' => $randomName
+            ]);
+        }
+
+        $request->merge([
+            'class_group_id' => Hashids::decode($request->class_group_id)[0],
+            'study_year_id' => Hashids::decode($request->study_year_id)[0],
+            'teacher_id' => Hashids::decode($request->teacher_id)[0],
+            'subject_id' => Hashids::decode($request->subject_id)[0],
+        ]);
+
+        $request->update([
+            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'number_of_meetings', 'description', 'status'
+        ]);
+
+        return response()->json([
+            'message' => 'Berhasil mengupdate course'
+        ]);
+    }
 }

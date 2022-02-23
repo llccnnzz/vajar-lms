@@ -59,7 +59,7 @@
                             Delete</button>
                     @endcan
                     @can('create-course')
-                        <button class="btn btn-primary add waves-effect waves-light" data-bs-toggle="modal" data-bs-target="#course">
+                        <button class="btn btn-primary add waves-effect waves-light add-course-btn" data-bs-toggle="modal" data-bs-target="#course">
                             <i class="fa fa-plus"></i>
                             Tambah Course Baru
                         </button>
