@@ -115,6 +115,18 @@
                             <div class="mb-3">
                                 <div class="row">
                                     <div class="col-md-4 col-sm-4 col-12">
+                                        <label for="">Izinkan pengumpulan terlambat</label>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-check form-switch form-switch-md" dir="ltr">
+                                            <input type="checkbox" class="form-check-input" name="allow_late_collection" id="customSwitchsizemd" value="1" {{ isset($assignment) && $assignment->is_uploaded ? 'checked' : ''}}>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="row">
+                                    <div class="col-md-4 col-sm-4 col-12">
                                         <label for="">Upload Tugas</label>
                                     </div>
                                     <div class="col">

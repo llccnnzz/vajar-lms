@@ -76,9 +76,9 @@ class SkillAssessmentController extends Controller
                     'course_id' => $course->id,
                     'is_uploaded' => $request->has('is_uploaded') ? $request->is_uploaded : 0,
                     'type' => 'skill',
-                    'number_of_meeting' => 1,
-                    'day_assessment' => 1,
-                    'allow_late_collection' => true
+                    'number_of_meeting' => 0,
+                    'day_assessment' => 0,
+                    'allow_late_collection' => $request->has('allow_late_collection') ? $request->allow_late_collection : 0
                 ]);
 
                 $assignment = Assignment::create($request->only('course_id', 'name', 'type', 'number_of_meeting', 'scheme', 'day_assessment', 'description', 'start_time', 'end_time', 'is_uploaded', 'allow_late_collection'));
