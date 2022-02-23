@@ -260,10 +260,9 @@ Route::middleware('maintenance')->group(function () {
             Route::post('{course}/update', [CourseController::class, 'update'])->middleware('can:update-course')->name('course.update');
             Route::post('multipleDelete', [CourseController::class, 'multipleDelete'])->middleware('can:delete-course')->name('course.bulk-delete');
             Route::delete('{course}/delete', [CourseController::class, 'destroy'])->middleware('can:delete-course')->name('course.delete');
-            Route::get('{course}/updateStatus', [CourseController::class, 'updateStatus'])->middleware('can:update-course')->name('course.updateStatus');
-
 
             Route::prefix('{course}')->group(function () {
+                Route::get('update-status', [CourseController::class, 'updateStatus'])->middleware('can:update-course')->name('course.updateStatus');
                 Route::get('detail', [CourseDetailController::class, 'index'])->name('course.detail');
                 Route::get('getDataLessonPlan', [LessonPlanController::class, 'getData'])->name('course.lesson-plan.getData');
                 Route::get('getDataStudentIncident', [StudentIncidentController::class, 'getData'])->name('course.student-incidents.getData');

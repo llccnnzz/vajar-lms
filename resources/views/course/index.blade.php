@@ -59,9 +59,10 @@
                             Delete</button>
                     @endcan
                     @can('create-course')
-                        <button class="btn btn-primary add waves-effect waves-light" data-toggle="ajax"
-                            data-target="{{ route('course.create') }}"><i class="fa fa-plus"></i> Tambah Course
-                            Baru</button>
+                        <button class="btn btn-primary add waves-effect waves-light" data-bs-toggle="modal" data-bs-target="#course">
+                            <i class="fa fa-plus"></i>
+                            Tambah Course Baru
+                        </button>
                     @endcan
                 </div>
             </div>
@@ -86,4 +87,5 @@
             </table>
         </div><!-- end card-body -->
     </div>
+@include('course.form')
 @endsection

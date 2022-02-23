@@ -3,22 +3,35 @@
 namespace App\Http\Controllers\Course;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CourseRequest;
 use App\Models\ClassGroup;
 use App\Models\Course;
 use App\Models\StudyYear;
+use App\Models\Subject;
+use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Str;
 
 class CourseController extends Controller
 {
     public function index()
     {
+
+        $teachers = Teacher::where('status', true)->get();
+        $subjects = Subject::where('status', true)->get();
+        $studyYears = StudyYear::where('status', true)->get();
+
         $data = [
             'title' => 'Course',
             'mods' => 'course',
+            'action' => route('course.store'),
             'studyYear' => StudyYear::all(),
             'classGroup' => ClassGroup::with(['degree', 'major'])->get(),
+            'teachers' => $teachers,
+            'subjects' => $subjects,
+            'studyYears' => $studyYears,
         ];
 
         return view($this->defaultLayout, $data);
@@ -59,5 +72,44 @@ class CourseController extends Controller
             ->addColumn('hashid', function ($course) {
                 return Hashids::encode($course->id);
             })->make();
+    }
+
+    public function store(CourseRequest $request)
+    {
+
+        $request->merge([
+            'class_group_id' => Hashids::decode($request->class_group_id)[0],
+            'study_year_id' => Hashids::decode($request->study_year_id)[0],
+            'teacher_id' => Hashids::decode($request->teacher_id)[0],
+            'subject_id' => Hashids::decode($request->subject_id)[0],
+        ]);
+
+        if ($request->hasFile('thumbnail_img')) {
+            $randomName = Str::random(16) . '.' . $request->file('thumbnail_img')->getClientOriginalExtension();
+            $request->file('thumbnail_img')->move(public_path('storages/course-thumbnails'), $randomName);
+            $request->merge([
+                'thumbnail' => $randomName
+            ]);
+        } else {
+            $request->merge(['thumbnail' => 'default-course.png']);
+        }
+
+        Course::create($request->only([
+            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'number_of_meetings', 'description', 'status'
+        ]));
+
+        return response()->json([
+            'message' => 'Berhasil menambah course baru'
+        ]);
+    }
+
+    public function updateStatus(Course $course, Request $request)
+    {
+        $course->status = $course->status == 'open' ? 'close' : 'open';
+        $course->save();
+
+        return response()->json([
+            'message' => 'Berhasil mengupdate status'
+        ]);
     }
 }
