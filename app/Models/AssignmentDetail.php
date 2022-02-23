@@ -18,4 +18,9 @@ class AssignmentDetail extends Model
      {
           return $this->belongsTo(BasicCompetence::class);
      }
+
+     public function assignment()
+     {
+          return $this->belongsTo(Assignment::class);
+     }
 }

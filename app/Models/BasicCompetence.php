@@ -16,11 +16,21 @@ class BasicCompetence extends Model
 
     public function course()
     {
-    return $this->belongsTo(Course::class);
+        return $this->belongsTo(Course::class);
     }
 
     public function coreCompetence()
     {
         return $this->belongsTo(CoreCompetence::class);
+    }
+
+    public function teachingMaterial()
+    {
+        return $this->hasMany(TeachingMaterial::class);
+    }
+
+    public function assignmentDetail()
+    {
+        return $this->hasMany(AssignmentDetail::class);
     }
 }

@@ -11,6 +11,7 @@ class ClassGroup extends Model
 {
       use HasFactory, HasHashid, HashidRouting;
       protected $guarded = [];
+      protected $appends = ['hashid'];
 
       public function degree()
       {
