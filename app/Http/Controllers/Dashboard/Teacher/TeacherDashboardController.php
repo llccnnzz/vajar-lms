@@ -154,7 +154,7 @@ class TeacherDashboardController extends Controller
     public function getSubjects($id)
     {
         if($id == 'non-jurusan'){
-            $subjects = Subject::whereNull('major_id')->whereIsActive(true)->get();
+            $subjects = Subject::whereNull('major_id')->whereStatus(true)->get();
             $subjects = $subjects->map(function($subject){
                 return [
                     'value' => $subject->hashid,
@@ -163,7 +163,7 @@ class TeacherDashboardController extends Controller
             });
         } else {
             $ids = Hashids::decode($id)[0];
-            $subjects = Subject::where('major_id', $ids)->get();
+            $subjects = Subject::where('major_id', $ids)->whereStatus(true)->get();
             $subjects = $subjects->map(function($subject){
                 return [
                     'value' => $subject->hashid,
@@ -178,7 +178,7 @@ class TeacherDashboardController extends Controller
     public function getClasses($id)
     {
         if($id == 'non-jurusan'){
-            $classGroups = ClassGroup::whereIsActive(true)->get();
+            $classGroups = ClassGroup::whereStatus(true)->get();
             $classGroups = $classGroups->map(function($classGroup){
                 return [
                     'value' => $classGroup->hashid,
@@ -187,7 +187,7 @@ class TeacherDashboardController extends Controller
             });
         } else {
             $ids = Hashids::decode($id)[0];
-            $classGroups = ClassGroup::where('major_id', $ids)->get();
+            $classGroups = ClassGroup::where('major_id', $ids)->whereStatus(true)->get();
             $classGroups = $classGroups->map(function($classGroup){
                 return [
                     'value' => $classGroup->hashid,
