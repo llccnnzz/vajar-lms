@@ -143,6 +143,13 @@ table = initDataTable(
                 )}/administrator/course/${data}/detail"><i class="bx bxs-user-detail"></i></button>
             `;
                 }
+
+                if (userPermissions.includes("delete-course")) {
+                    render += `
+                    <button class="btn btn-sm btn-danger waves-effect waves-light" title="hapus" data-toggle="delete" data-id="${data}"><i class="bx bx-trash"></i></button>
+                `;
+                }
+
                 return render;
             },
         },

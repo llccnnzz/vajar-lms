@@ -69,18 +69,25 @@
                                         <div class="card-body">
                                             <div class="author-box-details text-center mt-2">
                                                 <div class="author-box-name">
-                                                    <p style="color:#6777ef;"><b>IPA X IPA 1_MIPA Fisika (3947HBM)</b></p>
-                                                    <small class="text-muted">
-                                                        Suryadi, S.pd </small>
+                                                    <h5 style="color:#6777ef;"><b>{{ $title }}</b></h5>
                                                     <br>
-                                                    <small class="text-muted">Mata Pelajaran MIPA Fisika Kelas Kelas X 6
-                                                        Pertemuan</small>
+                                                    <h6 class="text-muted">
+                                                        {{ $course->teacher->name }} </h6>
+                                                    <p class="text-muted">Mata Pelajaran {{ $course->subject->name }}
+                                                        Kelas {{ $course->classGroup->degree->degree }}
+                                                        {{ $course->number_of_meetings }}
+                                                        Pertemuan</p>
                                                 </div>
-                                                <p class="text-center mb-0" style="font-weight: 700; font-size: 16px;">35
-                                                    Siswa | Max KD : 7 | KKM : 75</p>
+                                                <p class="text-center mb-0" style="font-weight: 700; font-size: 16px;">
+                                                    Siswa {{ $studentCount }} | Jumlah KD :
+                                                    {{ $course->basicComptence->count() }} | KKM :
+                                                    {{ $course->subject->grade }}
+                                                </p>
                                                 <center>
                                                     <small>
-                                                        Kelas dibuat pada 12 Januari 2021 Pukul 09:18:13 </small>
+                                                        Kelas dibuat pada
+                                                        {{ $course->created_at->locale('id')->isoFormat('LLLL') }}
+                                                    </small>
                                                 </center>
                                             </div>
                                         </div>
@@ -102,48 +109,14 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
-                                                        <td>KD 3</td>
-                                                        <td>0</td>
-                                                        <td>4</td>
-                                                        <td>4</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>KD 4</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                        <td>4</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>KD 5</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                        <td>4</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>KD 6</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                        <td>4</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>KD 7</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>KD 8</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                        <td>4</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>KD 9</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                        <td>0</td>
-                                                    </tr>
+                                                    @foreach ($basicComptenceWithCount as $item)
+                                                        <tr>
+                                                            <td>KD {{ $item['code'] }}</td>
+                                                            <td>{{ $item['teachingMaterial'] }}</td>
+                                                            <td>{{ $item['knowledge'] }}</td>
+                                                            <td>{{ $item['skill'] }}</td>
+                                                        </tr>
+                                                    @endforeach
                                                 </tbody>
                                             </table>
                                         </div>
@@ -161,105 +134,64 @@
                                         <tr>
                                             <th class="text-center first-col-no-header">NO</th>
                                             <th class="text-center first-col-header">NAMA SISWA</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
-                                            <th>Pertemuan ke-1</th>
+                                            @for ($i = 1; $i <= $course->number_of_meetings; $i++)
+                                                <th>Pertemuan ke-{{ $i }}</th>
+                                            @endfor
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr>
-                                            <td class="first-col-no text-center">1</td>
-                                            <td class="first-col"><a href="javascript:void(0)"><span
-                                                        class="search-siswa" data-nisn="5724"
-                                                        style="cursor:pointer;">AGUSTINA DWI ROHALIYANI</span></a></td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="first-col-no text-center">2</td>
-                                            <td class="first-col"><a href="javascript:void(0)"><span
-                                                        class="search-siswa" data-nisn="5724"
-                                                        style="cursor:pointer;">AGUSTINA DWI ROHALIYANI</span></a></td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                            <td>-</td>
-                                        </tr>
+                                        @foreach ($students as $student)
+                                            <tr>
+                                                <td class="first-col-no text-center">{{ $loop->iteration }}</td>
+                                                <td class="first-col"><a href="javascript:void(0)"><span
+                                                            class="search-siswa" data-nisn="5724"
+                                                            style="cursor:pointer;">{{ $student->name }}</span></a></td>
+                                                @for ($i = 1; $i <= $course->number_of_meetings; $i++)
+                                                    @if ($student->attendance->count() > 0)
+                                                        @php $rowStatus = true; @endphp
+                                                        @foreach ($student->attendance as $item)
+                                                            @if ($item->type == 'course' && $item->number_of_meetings == $i)
+                                                                @switch($item->status)
+                                                                    @case('present')
+                                                                        @php $rowStatus = false; @endphp
+                                                                        <td class="text-center">H</td>
+                                                                    @break
+
+                                                                    @case('permission')
+                                                                        @php $rowStatus = false; @endphp
+                                                                        <td class="text-center">I</td>
+                                                                    @break
+
+                                                                    @case('sick')
+                                                                        @php $rowStatus = false; @endphp
+                                                                        <td class="text-center">S</td>
+                                                                    @break
+
+                                                                    @case('absent')
+                                                                        @php $rowStatus = false; @endphp
+                                                                        <td class="text-center">A</td>
+                                                                    @break
+
+                                                                    @case('late')
+                                                                        @php $rowStatus = false; @endphp
+                                                                        <td class="text-center">T</td>
+                                                                    @break
+
+                                                                    @default
+                                                                        @php $rowStatus = false; @endphp
+                                                                        <td class="text-center">-</td>
+                                                                @endswitch
+                                                            @endif
+                                                        @endforeach
+                                                        @if ($rowStatus)
+                                                            <td class="text-center">-</td>
+                                                        @endif
+                                                    @else
+                                                        <td class="text-center">-</td>
+                                                    @endif
+                                                @endfor
+                                            </tr>
+                                        @endforeach
                                     </tbody>
                                 </table>
                             </div>

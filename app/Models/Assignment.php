@@ -36,6 +36,6 @@ class Assignment extends Model
 
     public function assignmentDetail()
     {
-        return $this->hasMany(assignmentDetail::class);
+        return $this->hasMany(AssignmentDetail::class);
     }
 }

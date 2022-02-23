@@ -49,6 +49,7 @@ use App\Http\Controllers\Course\CourseDetailController;
 use App\Http\Controllers\EPresence\EPresenceController;
 use App\Http\Controllers\StudentPresence\StudentPresenceController;
 use App\Http\Controllers\Dashboard\Student\CalendarController;
+use App\Http\Controllers\SchoolPresent\SchoolPresentController;
 use App\Models\Student;
 use App\Models\VideoConference;
 
@@ -282,6 +283,13 @@ Route::middleware('maintenance')->group(function () {
             Route::post('{shift}/update', [ShiftController::class, 'update'])->middleware('can:update-shift')->name('shift.update');
             Route::delete('{shift}/delete', [ShiftController::class, 'destroy'])->middleware('can:delete-shift')->name('shift.delete');
             Route::post('multipleDelete', [ShiftController::class, 'multipleDelete'])->middleware('can:delete-shift')->name('shift.multipleDelete');
+        });
+
+        Route::prefix('school-present')->middleware('can:read-school-present')->group(function(){
+            Route::get('', [SchoolPresentController::class, 'index'])->name('school-presents');
+            Route::get('{year}/{month}/{classGrouop}/getData', [SchoolPresentController::class, 'getData'])->name('school-presents.getData');
+            Route::get('{year}/{month}/{classGrouop}/print-pdf', [SchoolPresentController::class, 'printPdf'])->name('school-presents.printPdf');
+            Route::get('{year}/{month}/{classGrouop}/print-excel', [SchoolPresentController::class, 'printExcel'])->name('school-presents.printExcel');
         });
 
         // Settings

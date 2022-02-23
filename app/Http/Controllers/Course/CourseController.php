@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\StudyYear;
 use App\Models\Subject;
 use App\Models\Teacher;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
@@ -139,7 +140,9 @@ class CourseController extends Controller
         if ($request->hasFile('thumbnail_img')) {
             if ($course->thumbnail != 'default-course.png') {
                 $imgPath = public_path('storages/course-thumbnails' . '/' . $course->thumbnail);
-                if (file_exists($imgPath)) unlink($imgPath);
+                if (file_exists($imgPath)) {
+                    unlink($imgPath);
+                }
             }
             $randomName = Str::random(16) . '.' . $request->file('thumbnail_img')->getClientOriginalExtension();
             $request->file('thumbnail_img')->move(public_path('storages/course-thumbnails'), $randomName);
@@ -162,5 +165,51 @@ class CourseController extends Controller
         return response()->json([
             'message' => 'Berhasil mengupdate course'
         ]);
+    }
+
+    public function destroy(Course $course)
+    {
+        try {
+            $course->delete();
+            return response()->json([
+                'message' => 'Data telah dihapus'
+            ]);
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data tidak dapat dihapus karena sudah digunakan'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTrace()
+                ]);
+            }
+        }
+    }
+
+    public function multipleDelete(Request $request)
+    {
+        try {
+            $id = [];
+            foreach ($request->hashid as $hashid) {
+                array_push($id, Hashids::decode($hashid));
+            }
+            Course::destroy($id);
+            return response()->json([
+                'message' => 'Data telah dihapus'
+            ]);
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data tidak dapat dihapus karena sudah digunakan'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTrace()
+                ]);
+            }
+        }
     }
 }
