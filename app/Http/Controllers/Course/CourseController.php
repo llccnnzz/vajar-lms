@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ClassGroup;
 use App\Models\Course;
 use App\Models\StudyYear;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
@@ -59,5 +60,51 @@ class CourseController extends Controller
             ->addColumn('hashid', function ($course) {
                 return Hashids::encode($course->id);
             })->make();
+    }
+
+    public function destroy(Course $course)
+    {
+        try {
+            $course->delete();
+            return response()->json([
+                'message' => 'Data telah dihapus'
+            ]);
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data tidak dapat dihapus karena sudah digunakan'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTrace()
+                ]);
+            }
+        }
+    }
+
+    public function multipleDelete(Request $request)
+    {
+        try {
+            $id = [];
+            foreach ($request->hashid as $hashid) {
+                array_push($id, Hashids::decode($hashid));
+            }
+            Course::destroy($id);
+            return response()->json([
+                'message' => 'Data telah dihapus'
+            ]);
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data tidak dapat dihapus karena sudah digunakan'
+                ], 500);
+            } else {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTrace()
+                ]);
+            }
+        }
     }
 }
