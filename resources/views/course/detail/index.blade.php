@@ -148,33 +148,46 @@
                                                             style="cursor:pointer;">{{ $student->name }}</span></a></td>
                                                 @for ($i = 1; $i <= $course->number_of_meetings; $i++)
                                                     @if ($student->attendance->count() > 0)
+                                                        @php $rowStatus = true; @endphp
                                                         @foreach ($student->attendance as $item)
                                                             @if ($item->type == 'course' && $item->number_of_meetings == $i)
                                                                 @switch($item->status)
                                                                     @case('present')
-                                                                        <td>H</td>
+                                                                        @php $rowStatus = false; @endphp
+                                                                        <td class="text-center">H</td>
                                                                     @break
+
                                                                     @case('permission')
-                                                                        <td>I</td>
+                                                                        @php $rowStatus = false; @endphp
+                                                                        <td class="text-center">I</td>
                                                                     @break
+
                                                                     @case('sick')
-                                                                        <td>S</td>
+                                                                        @php $rowStatus = false; @endphp
+                                                                        <td class="text-center">S</td>
                                                                     @break
+
                                                                     @case('absent')
-                                                                        <td>A</td>
+                                                                        @php $rowStatus = false; @endphp
+                                                                        <td class="text-center">A</td>
                                                                     @break
+
                                                                     @case('late')
-                                                                        <td>T</td>
+                                                                        @php $rowStatus = false; @endphp
+                                                                        <td class="text-center">T</td>
                                                                     @break
+
                                                                     @default
-                                                                        <td>-</td>
+                                                                        @php $rowStatus = false; @endphp
+                                                                        <td class="text-center">-</td>
                                                                 @endswitch
-                                                            @else
-                                                                <td>-</td>
                                                             @endif
                                                         @endforeach
+                                                        @if ($rowStatus)
+                                                            <td class="text-center">-</td>
+                                                        @endif
                                                     @else
-                                                        <td>-</td>
+                                                        <td class="text-center">-</td>
                                                     @endif
                                                 @endfor
                                             </tr>
