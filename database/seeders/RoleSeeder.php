@@ -89,7 +89,9 @@ class RoleSeeder extends Seeder
             'read-student-class-list',
             'read-course-setting', 'update-course-setting',
             'read-class-attendance', 'create-class-attendance', 'update-class-attendance', 'print-class-attendance',
-            'read-monitoring-activity'
+            'read-monitoring-activity',
+            'read-teacher-skill-assessment', 'create-teacher-skill-assessment', 'update-teacher-skill-assessment', 'delete-teacher-skill-assessment',
+            'read-teacher-semester-assessment',
         ]);
     }
 }

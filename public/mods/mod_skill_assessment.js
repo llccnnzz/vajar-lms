@@ -1,7 +1,6 @@
-if($('#dataTable').length){
-    initDataTable('#dataTable', 
-        [
-            {
+if ($('#dataTable').length) {
+    initDataTable('#dataTable',
+        [{
                 name: "hashid",
                 data: "hashid",
                 sortable: false,
@@ -15,15 +14,15 @@ if($('#dataTable').length){
                 name: 'scheme',
                 data: 'scheme',
                 sClass: 'nowrap',
-                mRender: function(data, type, row, meta){
+                mRender: function (data, type, row, meta) {
                     var render = ``,
                         scheme = ``
 
-                    if(data == 'practice'){
+                    if (data == 'practice') {
                         scheme = 'Unjuk Kerja / Praktek'
-                    } else if(data == 'project'){
+                    } else if (data == 'project') {
                         scheme = 'Proyek'
-                    } else if(data == 'portfolio'){
+                    } else if (data == 'portfolio') {
                         scheme = 'Portfolio'
                     } else {
                         scheme = 'Produk'
@@ -47,7 +46,7 @@ if($('#dataTable').length){
                 sortable: false,
                 width: '60',
                 sClass: 'nowrap text-center',
-                mRender: function(data){
+                mRender: function (data) {
                     var render = ``
 
                     $.each(data, (key, val) => {
@@ -66,9 +65,9 @@ if($('#dataTable').length){
                 name: 'end_time',
                 data: 'end_time',
                 sClass: 'nowrap-normal',
-                mRender: function(data, type, row){
+                mRender: function (data, type, row) {
                     var render = ``
-                    
+
                     render += `
                         ${row.time}<br>
                         <span class="badge badge-soft-danger p-2"><strong><b>${row.sum_assessment}</b></strong>/${row.student_count} Siswa sudah mengerjakan.</span>
@@ -83,19 +82,26 @@ if($('#dataTable').length){
                 sortable: false,
                 width: '150px',
                 sClass: 'text-center',
-                mRender: function(data, type, row){
+                mRender: function (data, type, row) {
                     var render = ``
+                    if (userPermissions.includes('update-teacher-skill-assessment')) {
+                        render += `<button class="btn btn-sm btn-success update-ratings" data-id="${data}"><i class="fa fa-pencil-alt"></i> Nilai</button> `
+                    }
 
-                    render += `<button class="btn btn-sm btn-success update-ratings" data-id="${data}"><i class="fa fa-pencil-alt"></i> Nilai</button> `
-                    render += `<button class="btn btn-sm btn-primary update-skill-assessment" data-id="${data}"><i class="fa fa-edit"></i></button> `
-                    render += `<button class="btn btn-sm btn-danger" data-toggle="delete" data-id="${data}"><i class="fa fa-trash"></i></button> `
+                    if (userPermissions.includes('update-teacher-skill-assessment')) {
+                        render += `<button class="btn btn-sm btn-primary update-skill-assessment" data-id="${data}"><i class="fa fa-edit"></i></button> `
+                    }
+
+                    if (userPermissions.includes('delete-teacher-skill-assessment')) {
+                        render += `<button class="btn btn-sm btn-danger" data-toggle="delete" data-id="${data}"><i class="fa fa-trash"></i></button> `
+                    }
 
                     return render
                 }
             }
         ],
-        function(){
-            $('.update-ratings').unbind().on('click', async function(e){
+        function () {
+            $('.update-ratings').unbind().on('click', async function (e) {
                 e.preventDefault()
 
                 swal.fire({
@@ -106,19 +112,19 @@ if($('#dataTable').length){
                         swal.showLoading()
                     }
                 })
-                    
+
                 var url = `${window.location.href}/${$(this).data('id')}/modal-rating`
                 const res = await fetchModal(url)
                 $('v-modal').html(res)
                 swal.close()
-        
+
                 if ($('.js-choices').length) {
                     new Choices('.js-choices', {
                         duplicateItemsAllowed: false,
                         position: 'bottom',
                     })
                 }
-        
+
                 $('#ratingTable').DataTable({
                     responsive: true,
                     paging: false
@@ -126,42 +132,42 @@ if($('#dataTable').length){
                 $('.dropify').dropify()
                 $('.modal').modal('dispose')
                 $('.modal').modal('show')
-                setTimeout(function(){
+                setTimeout(function () {
                     $('body').attr('style', 'overflow: hidden')
                 }, 400)
                 fileAct()
                 mainAct()
 
-                $('button[data-bs-dismiss="modal"]').click(function(){
-                    setTimeout(function(){
+                $('button[data-bs-dismiss="modal"]').click(function () {
+                    setTimeout(function () {
                         $('body').removeAttr('style')
                     }, 400)
                 })
-                
-                $('.theory-score').unbind().on('change', function(e){
+
+                $('.theory-score').unbind().on('change', function (e) {
                     onChangeScore(e)
                 })
-                
-                $('.process-score').unbind().on('change', function(e){
+
+                $('.process-score').unbind().on('change', function (e) {
                     onChangeScore(e)
                 })
-                
-                $('.result-score').unbind().on('change', function(e){
+
+                $('.result-score').unbind().on('change', function (e) {
                     onChangeScore(e)
                 })
-                
-                $('.rhetoric-score').unbind().on('change', function(e){
+
+                $('.rhetoric-score').unbind().on('change', function (e) {
                     onChangeScore(e)
                 })
-                
-                $('.feedback-score').unbind().on('change', function(e){
+
+                $('.feedback-score').unbind().on('change', function (e) {
                     onChangeScore(e)
                 })
             })
 
-            $('.update-skill-assessment').unbind().on('click', async function(e){
+            $('.update-skill-assessment').unbind().on('click', async function (e) {
                 e.preventDefault()
-                
+
                 swal.fire({
                     title: 'Processing',
                     html: 'Loading...',
@@ -170,37 +176,37 @@ if($('#dataTable').length){
                         swal.showLoading()
                     }
                 })
-                    
+
                 var url = `${window.location.href}/${$(this).data('id')}/modal-update`
                 const res = await fetchModal(url)
                 $('v-modal').html(res)
                 swal.close()
-        
+
                 if ($('.js-choices').length) {
                     new Choices('.js-choices', {
                         duplicateItemsAllowed: false,
                         position: 'bottom',
                     })
                 }
-        
+
                 $('.dropify').dropify()
                 $('.modal').modal('dispose')
                 $('.modal').modal('show')
-                setTimeout(function(){
+                setTimeout(function () {
                     $('body').attr('style', 'padding-right: 21px')
                 }, 400)
                 fileAct()
                 mainAct()
 
-                $('button[data-bs-dismiss="modal"]').click(function(){
-                    setTimeout(function(){
+                $('button[data-bs-dismiss="modal"]').click(function () {
+                    setTimeout(function () {
                         $('body').removeAttr('style')
                     }, 400)
                 })
-                
-                $('.delete-instruksi').unbind().on('click', function(e){
+
+                $('.delete-instruksi').unbind().on('click', function (e) {
                     e.preventDefault()
-                    
+
                     swal.fire({
                         title: 'Delete?',
                         icon: 'question',
@@ -210,7 +216,7 @@ if($('#dataTable').length){
                         confirmButtonText: 'Delete',
                         cancelButtonText: 'Batal'
                     }).then(async res => {
-                        if(res.isConfirmed){
+                        if (res.isConfirmed) {
                             swal.fire({
                                 title: 'Processing',
                                 html: 'Loading...',
@@ -221,17 +227,17 @@ if($('#dataTable').length){
                             })
 
                             var res = await deleteInstruksi($(this).data('id'))
-            
-                            if(res.status == 200){
+
+                            if (res.status == 200) {
                                 $(`#${$(this).data('id')}`).remove()
-                                
-                                if($('.delete-instruksi').length == 0){
+
+                                if ($('.delete-instruksi').length == 0) {
                                     $('#tableContent').remove()
                                 }
                             } else {
                                 showToast('warning', res.response.message)
                             }
-        
+
                             swal.close()
                         }
                     })
@@ -243,8 +249,8 @@ if($('#dataTable').length){
 
 modalAct()
 
-function modalAct(){
-    $('#create').unbind().on('click', async function(e){
+function modalAct() {
+    $('#create').unbind().on('click', async function (e) {
         e.preventDefault()
 
         swal.fire({
@@ -256,7 +262,7 @@ function modalAct(){
                 swal.showLoading()
             }
         })
-            
+
         var url = `${window.location.href}/modal-create`
         const res = await fetchModal(url)
         $('v-modal').html(res)
@@ -269,8 +275,8 @@ function modalAct(){
             })
         }
 
-        $('button[data-bs-dismiss="modal"]').click(function(){
-            setTimeout(function(){
+        $('button[data-bs-dismiss="modal"]').click(function () {
+            setTimeout(function () {
                 $('body').removeAttr('style')
             }, 400)
         })
@@ -283,7 +289,7 @@ function modalAct(){
     })
 }
 
-async function fetchModal(url){
+async function fetchModal(url) {
     const res = await fetch(url, {
         headers: {
             'X-Requested-With': 'XMLHttpRequest'
@@ -292,19 +298,18 @@ async function fetchModal(url){
     return await res.text()
 }
 
-function fileAct()
-{
-    $('.file-link').on('change', function(e){
+function fileAct() {
+    $('.file-link').on('change', function (e) {
         e.preventDefault()
         var val = $($(this).data('id')).find('.file-link').val()
 
-        if(val == 1){
+        if (val == 1) {
             $($(this).data('id')).find('.uploadFile').hide()
             $($(this).data('id')).find('.uploadFile').removeClass('d-none')
             $($(this).data('id')).find('.uploadFile').show('fade')
             $($(this).data('id')).find('.inputLink').hide('fade')
             $($(this).data('id')).find('.inputLink').addClass('d-none')
-        } else if(val == 2) {
+        } else if (val == 2) {
             $($(this).data('id')).find('.inputLink').hide()
             $($(this).data('id')).find('.inputLink').removeClass('d-none')
             $($(this).data('id')).find('.inputLink').show('fade')
@@ -319,7 +324,7 @@ function fileAct()
     })
 
     flatpickr("#start_time", {
-        defaultDate:new Date($('#start_time').val()),
+        defaultDate: new Date($('#start_time').val()),
         enableTime: true,
         dateFormat: 'Y-m-d H:i'
     })
@@ -330,20 +335,19 @@ function fileAct()
         dateFormat: 'Y-m-d H:i'
     })
 
-    $('#addForm').unbind().on('click', function(){
+    $('#addForm').unbind().on('click', function () {
         $('#content').append(createElement())
         $('.dropify').dropify()
         fileAct()
         mainAct()
 
-        $('.delete-el').unbind().on('click', function(){
+        $('.delete-el').unbind().on('click', function () {
             $($(this).data('id')).remove()
         })
     })
 }
 
-function createElement()
-{
+function createElement() {
     var randomId = Math.floor(Math.random() * 1000)
     var element = `
         <div class="element" id="ID${ randomId }">
@@ -397,8 +401,7 @@ function createElement()
     return element
 }
 
-async function deleteInstruksi(hashid)
-{
+async function deleteInstruksi(hashid) {
     const url = `${window.location.href}/${hashid}/delete-instruksi`
     const res = await fetch(url, {
         method: 'delete',
@@ -408,11 +411,13 @@ async function deleteInstruksi(hashid)
         }
     })
 
-    return {status: await res.status, response: await res.json()}
+    return {
+        status: await res.status,
+        response: await res.json()
+    }
 }
 
-function onChangeScore(e)
-{
+function onChangeScore(e) {
     var target = $(e.target).data('id'),
         theoryScore = $(`#${target}`).find('.theory-score').val() == '' ? 0 : $(`#${target}`).find('.theory-score').val(),
         scheme = $('input[name="scheme"]').val(),
@@ -423,25 +428,25 @@ function onChangeScore(e)
         feedbackScore = $(`#${target}`).find('.feedback-score').val() == '' ? 0 : $(`#${target}`).find('.feedback-score').val(),
         totalScore = 0,
         score = 0
-    
-    if(scheme == 'product'){
+
+    if (scheme == 'product') {
         unitValue = 100 / 12
         totalScore = parseFloat(theoryScore) + parseFloat(processScore) + parseFloat(resultScore)
         score = parseFloat(totalScore) * parseFloat(unitValue)
     }
-    
-    if(scheme == 'project'){
+
+    if (scheme == 'project') {
         unitValue = 100 / 24
         totalScore = parseFloat(theoryScore) + parseFloat(processScore) + parseFloat(resultScore)
         score = parseFloat(totalScore) * parseFloat(unitValue)
     }
-    
-    if(scheme == 'practice'){
+
+    if (scheme == 'practice') {
         unitValue = 100 / 12
         totalScore = parseFloat(theoryScore) + parseFloat(processScore) + parseFloat(rhetoricScore) + parseFloat(feedbackScore)
         score = parseFloat(totalScore) * parseFloat(unitValue)
     }
-    
+
     $(`#${target}`).find('.total-score').val(totalScore.toFixed(0))
     $(`#${target}`).find('.total-score').text(totalScore.toFixed(0))
     $(`#${target}`).find('.score').val(score.toFixed(0))
