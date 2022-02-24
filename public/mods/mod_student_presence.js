@@ -14,6 +14,15 @@ $(function () {
         }
         to = setTimeout(async () => {
             try {
+                swal.fire({
+                    title: "Processing",
+                    html: "Loading...",
+                    allowEscapekey: false,
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        swal.showLoading();
+                    },
+                });
                 const data = await $.ajax({
                     url: `${$("meta[name=base-url]").attr(
                         "content"
@@ -25,9 +34,20 @@ $(function () {
                         data: decodedText,
                     },
                 });
+                swal.close();
+                pushState(
+                    `${$("meta[name=base-url]").attr(
+                        "content"
+                    )}/student/dashboard`
+                );
                 showToast("success", data.message);
             } catch (err) {
-                showToast("danger", err.responseJSON.message);
+                if (err.responseJSON) {
+                    showToast("danger", err.responseJSON.message);
+                } else {
+                    console.error(err);
+                    showToast("danger", "Kesalahan saat mengenali QR Code");
+                }
             }
         }, 100);
     }
