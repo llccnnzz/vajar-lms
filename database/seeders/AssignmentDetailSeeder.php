@@ -22,6 +22,14 @@ class AssignmentDetailSeeder extends Seeder
             [
                 'assignment_id' => 2,
                 'basic_competence_id' => 2,
+            ],
+            [
+                'assignment_id' => 3,
+                'basic_competence_id' => 1,
+            ],
+            [
+                'assignment_id' => 3,
+                'basic_competence_id' => 2,
             ]
         ]);
     }

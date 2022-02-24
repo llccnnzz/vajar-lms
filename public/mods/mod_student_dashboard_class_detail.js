@@ -136,8 +136,7 @@ if (typeof table2 == "undefined") {
 
 table = initDataTable(
     $("#dataTable-assignment-knowledge"),
-    [
-        {
+    [{
             name: "hashid",
             data: "hashid",
             sortable: false,
@@ -193,9 +192,9 @@ table = initDataTable(
             data: "status",
             mRender: function (data) {
                 // console.log(data == "Sudah Dikerjakan")
-                return data == "Sudah Dikerjakan"
-                    ? `<span class="badge bg-success">${data}</span>`
-                    : `<span class="badge bg-danger">${data}</span>`;
+                return data == "Sudah Dikerjakan" ?
+                    `<span class="badge bg-success">${data}</span>` :
+                    `<span class="badge bg-danger">${data}</span>`;
             },
         },
         {
@@ -212,11 +211,11 @@ table = initDataTable(
                     )
                 ) {
                     render =
-                        data == "upload"
-                            ? `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>`
-                            : data == "download"
-                            ? `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>`
-                            : "";
+                        data == "upload" ?
+                        `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>` :
+                        data == "download" ?
+                        `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>` :
+                        "";
                 }
 
                 return render;
@@ -252,8 +251,7 @@ table = initDataTable(
 
 table2 = initDataTable(
     $("#dataTable-assignment-skill"),
-    [
-        {
+    [{
             name: "hashid",
             data: "hashid",
             sortable: false,
@@ -274,19 +272,19 @@ table2 = initDataTable(
                 let render = ``;
                 switch (data) {
                     case "writing_test":
-                        render = `<span class="badge bg-danger">Tes Tulis</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        render = `<span class="badge bg-danger">Tes Tulis</span>`;
                         break;
                     case "oral_test":
-                        render = `<span class="badge bg-danger">Tes Lisan</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        render = `<span class="badge bg-danger">Tes Lisan</span>`;
                         break;
                     case "assignment":
-                        render = `<span class="badge bg-danger">Penugasan</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        render = `<span class="badge bg-danger">Penugasan</span>`;
                         break;
                     case "practice":
-                        render = `<span class="badge bg-danger">Praktek</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        render = `<span class="badge bg-danger">Praktek</span>`;
                         break;
                     case "product":
-                        render = `<span class="badge bg-danger">Produk</span> <span class="badge bg-success">PH-${row.day_assessment}</span>`;
+                        render = `<span class="badge bg-danger">Produk</span>`;
                         break;
                 }
 
@@ -309,9 +307,9 @@ table2 = initDataTable(
             data: "status",
             mRender: function (data) {
                 // console.log(data == "Sudah Dikerjakan")
-                return data == "Sudah Dikerjakan"
-                    ? `<span class="badge bg-success">${data}</span>`
-                    : `<span class="badge bg-danger">${data}</span>`;
+                return data == "Sudah Dikerjakan" ?
+                    `<span class="badge bg-success">${data}</span>` :
+                    `<span class="badge bg-danger">${data}</span>`;
             },
         },
         {
@@ -328,11 +326,11 @@ table2 = initDataTable(
                     )
                 ) {
                     render =
-                        data == "upload"
-                            ? `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>`
-                            : data == "download"
-                            ? `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>`
-                            : "";
+                        data == "upload" ?
+                        `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>` :
+                        data == "download" ?
+                        `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>` :
+                        "";
                 }
 
                 return render;

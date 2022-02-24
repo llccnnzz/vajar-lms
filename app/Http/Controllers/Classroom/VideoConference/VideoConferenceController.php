@@ -6,7 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\VideoConferenceRequest;
 use App\Models\Attendance;
 use App\Models\Course;
+use App\Models\Notification;
+use App\Models\Student;
+use App\Models\StudentClass;
 use App\Models\StudyYear;
+use App\Models\User;
 use App\Models\VideoConference;
 use App\Models\VideoConferenceLog;
 use Carbon\Carbon;
@@ -80,9 +84,24 @@ class VideoConferenceController extends Controller
             'start_time' => Carbon::createFromFormat('d-m-Y H:i', $request->start_time),
         ]);
 
-        VideoConference::create($request->only([
+        $videoConference = VideoConference::create($request->only([
             'name', 'course_id', 'code', 'start_time', 'meeting_number'
         ]));
+
+        $studentClass = StudentClass::with('student')->where(['class_group_id' => $course->class_group_id, 'study_year_id' => getStudyYear()->id])->get();
+        foreach ($studentClass as $key => $value) {
+            $user = User::where(['userable_type' => Student::class, 'userable_id' => $value->student_id])->first();
+            Notification::create([
+                'user_id' => $user->id,
+                'name' => 'Video Conference',
+                'message' => $videoConference->name . ' pada tanggal ' . Carbon::parse($videoConference->start_time)->locale('id')->isoFormat('LLLL'),
+                'sourceable_type' => VideoConference::class,
+                'sourceable_id' => $videoConference->id,
+                'path' => route('student.classroom.conference-room', ['videoConference' => $videoConference->hashid, 'course' => $videoConference->course->hashid]),
+                'is_read' => false,
+                'created_at' => Carbon::now()
+            ]);
+        }
 
         return response()->json([
             'message' => 'Berhasil membuat video conference baru'
@@ -131,6 +150,12 @@ class VideoConferenceController extends Controller
         $videoConference->update($request->only([
             'name', 'start_time', 'started_at', 'meeting_number'
         ]));
+        $notifications = Notification::where(['sourceable_id' => $videoConference->id, 'sourceable_type' => VideoConference::class])->get();
+        foreach ($notifications as $key => $value) {
+            $value->update([
+                'message' => $videoConference->name . ' pada tanggal ' .  Carbon::parse($videoConference->start_time)->locale('id')->isoFormat('LLLL'),
+            ]);
+        }
 
         return response()->json([
             'message' => 'Berhasil mengupdate video conference'
@@ -162,6 +187,7 @@ class VideoConferenceController extends Controller
         try {
 
             $videoConference->delete();
+            Notification::where(['sourceable_id' => $videoConference->id, 'sourceable_type' => VideoConference::class])->delete();
 
             return response()->json([
                 'message' => 'Berhasil menghapus video conference'
@@ -183,6 +209,21 @@ class VideoConferenceController extends Controller
     {
         $videoConference->end_time = Carbon::now();
         $videoConference->save();
+
+        $studentClass = StudentClass::with('student')->where(['class_group_id' => $course->class_group_id, 'study_year_id' => getStudyYear()->id])->get();
+        foreach ($studentClass as $key => $value) {
+            $user = User::where(['userable_type' => Student::class, 'userable_id' => $value->student_id])->first();
+            Notification::create([
+                'user_id' => $user->id,
+                'name' => 'Video Conference',
+                'message' => $videoConference->name . ' telah berakhir pada ' . Carbon::parse($videoConference->end_time)->locale('id')->isoFormat('LLLL'),
+                'sourceable_type' => VideoConference::class,
+                'sourceable_id' => $videoConference->id,
+                'path' => '#',
+                'is_read' => false,
+                'created_at' => Carbon::now()
+            ]);
+        }
 
         return response()->json([
             'status' => 'success',

@@ -70,10 +70,10 @@ initDataTable('#dataTable', [{
             mRender: function (data) {
                 var render = ``
                 if (userPermissions.includes('update-student-incident')) {
-                    render += `<button class="btn btn-sm btn-primary waves-effect edit waves-light" data-id="${data}"><i class="bx bx-edit-alt"></i></button>`
+                    render += `<button class="btn btn-sm btn-primary waves-effect edit waves-light mx-1" data-id="${data}"><i class="bx bx-edit-alt"></i></button>`
                 }
                 if (userPermissions.includes('delete-student-incident')) {
-                    render += `<button class="btn btn-sm btn-danger waves-effect waves-light" data-toggle="delete" data-id="${data}"><i class="bx bx-trash"></i></button>`
+                    render += `<button class="btn btn-sm btn-danger waves-effect waves-light mx-1" data-toggle="delete" data-id="${data}"><i class="bx bx-trash"></i></button>`
                 }
                 return render
             }
@@ -95,7 +95,7 @@ initDataTable('#dataTable', [{
                     if (res.status == 200) {
                         $('#myModal').modal('show')
                         $('#myModal').find('#date').val(res.data.data.date)
-                        $('#myModal').find('#student').val(res.data.data.student_id)
+                        $('#myModal').find('#student').val(res.data.student_id)
                         $('#myModal').find('#incident').val(res.data.data.incident)
                         $('#myModal').find('#attitude_item').val(res.data.data.attitude_item)
                         $('#myModal').find('#attitude_value').val(res.data.data.attitude_value)

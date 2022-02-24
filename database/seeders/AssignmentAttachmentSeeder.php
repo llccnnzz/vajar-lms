@@ -30,6 +30,11 @@ class AssignmentAttachmentSeeder extends Seeder
                 'attachment_type' => 'link',
                 'attachment' => 'https://webmediadigital.com',
             ],
+            [
+                'assignment_id' => 3,
+                'attachment_type' => 'link',
+                'attachment' => 'https://webmediadigital.com',
+            ],
         ]);
     }
 }
