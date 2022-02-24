@@ -42,7 +42,7 @@
                             <select name="basic_competence_id" class="form-control" id="basic-competence">
                                 <option value="">Pilih Kompetensi Dasar</option>
                                 @foreach ($basicCompetences as $basicCompetence)
-                                    <option value="{{ $basicCompetence->id }}">{{ $basicCompetence->name }}</option>
+                                    <option value="{{ $basicCompetence->id }}">({{ $basicCompetence->coreCompetence->code }}.{{ $basicCompetence->code }}) {{ $basicCompetence->name }}</option>
                                 @endforeach
                             </select>
                         </div>
