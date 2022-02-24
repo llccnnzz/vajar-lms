@@ -6,9 +6,9 @@
     font-weight: bold !important;
 }
 
-#qr-scanner__dashboard_section_swaplink {
+/* #qr-scanner__dashboard_section_swaplink {
     display: none !important;
-}
+} */
 
 #qr-scanner__dashboard_section_csr div button,
 #qr-scanner__dashboard_section_csr span button {
