@@ -88,28 +88,34 @@
                 </a>
             </li>
         @endcan
-        <li>
-            <a href="#" data-toggle="ajax">
-                <i data-feather="book-open"></i>
-                <span data-key="t-course">Course</span>
-            </a>
-        </li>
+        @can('read-course')
+            <li>
+                <a href="{{ route('course') }}" data-toggle="ajax">
+                    <i data-feather="book-open"></i>
+                    <span data-key="t-course">Course</span>
+                </a>
+            </li>
+        @endcan
         <li>
             <a href="#" data-toggle="ajax">
                 <i data-feather="briefcase"></i>
                 <span data-key="t-library">Library</span>
             </a>
         </li>
-        <li>
-            <a href="javascript: void(0)" class="has-arrow">
-                <i data-feather="user-check"></i>
-                <span data-key="t-attendace">Presensi Siswa</span>
-            </a>
-            <ul class="submenu" aria-expanded="false">
-                <li><a href="#" data-toggle="ajax">Presensi Kelas Ajar</a></li>
-                <li><a href="#" data-toggle="ajax">Presensi Sekolah</a></li>
-            </ul>
-        </li>
+        @canany(['read-school-present'])
+            <li>
+                <a href="javascript: void(0)" class="has-arrow">
+                    <i data-feather="user-check"></i>
+                    <span data-key="t-attendance">Presensi Siswa</span>
+                </a>
+                <ul class="submenu" aria-expanded="false">
+                    <li><a href="#" data-toggle="ajax">Presensi Kelas Ajar</a></li>
+                    @can('read-school-present')
+                        <li><a href="{{ route('school-presents') }}" data-toggle="ajax">Presensi Sekolah</a></li>
+                    @endcan
+                </ul>
+            </li>
+        @endcanany
         @canany(['read-semester-assessment'])
             <li>
                 <a href="javascript: void(0)" class="has-arrow">
@@ -178,7 +184,8 @@
             @endcan
             @can('read-class-attendance')
                 <li>
-                    <a href="{{ route('classroom.class-attendance.index', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax">
+                    <a href="{{ route('classroom.class-attendance.index', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
                         <i data-feather="calendar"></i>
                         <span data-key="t-teacher-attendance">Absensi Kelas</span>
                     </a>
@@ -229,23 +236,34 @@
                     </a>
                 </li>
             @endcan
-            <li>
-                <a href="javascript: void(0)" class="has-arrow">
-                    <i data-feather="clipboard"></i>
-                    <span data-key="t-teacher-score">Penilaian</span>
-                </a>
-                <ul class="submenu" aria-expanded="false">
-                    <li><a href="#" data-toggle="ajax"> Pengetahuan</a></li>
-                    <li><a href="{{ route('classroom.skill-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax"> Keterampilan</a></li>
-                    <li><a href="{{ route('classroom.semester-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax"> Semester</a></li>
-                </ul>
-            </li>
-            <li>
-                <a href="#" data-toggle="ajax">
-                    <i data-feather="monitor"></i>
-                    <span data-key="t-teacher-activity">Monitor Aktifitas</span>
-                </a>
-            </li>
+            @canany(['read-teacher-skill-assessment', 'read-teacher-semester-assessment'])
+                <li>
+                    <a href="javascript: void(0)" class="has-arrow">
+                        <i data-feather="clipboard"></i>
+                        <span data-key="t-teacher-score">Penilaian</span>
+                    </a>
+                    <ul class="submenu" aria-expanded="false">
+                        <li><a href="#" data-toggle="ajax"> Pengetahuan</a></li>
+                        @can('read-teacher-skill-assessment')
+                            <li><a href="{{ route('classroom.skill-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                                    data-toggle="ajax"> Keterampilan</a></li>
+                        @endcan
+                        @can('read-teacher-semester-assessment')
+                            <li><a href="{{ route('classroom.semester-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                                    data-toggle="ajax"> Semester</a></li>
+                        @endcan
+                    </ul>
+                </li>
+            @endcanany
+            @can('read-monitoring-activity')
+                <li>
+                    <a href="{{ route('classroom.activity-monitoring', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
+                        <i data-feather="monitor"></i>
+                        <span data-key="t-teacher-activity">Monitor Aktifitas</span>
+                    </a>
+                </li>
+            @endcan
             @can('read-course-setting')
                 <li>
                     <a href="{{ route('classroom.settings', ['course' => hashId(getClassroomInfo()->id)]) }}"
@@ -271,7 +289,7 @@
             {{-- <li>
                 <a href="#" data-toggle="ajax">
                     <i data-feather="user-check"></i>
-                    <span data-key="t-teacher-attendace">Absensi</span>
+                    <span data-key="t-teacher-attendance">Absensi</span>
                 </a>
             </li> --}}
             <li>

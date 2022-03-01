@@ -10,4 +10,5 @@ use Mtvs\EloquentHashids\HashidRouting;
 class Notification extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
+    protected $guarded = [];
 }

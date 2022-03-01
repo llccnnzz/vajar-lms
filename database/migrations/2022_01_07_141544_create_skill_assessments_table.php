@@ -17,9 +17,9 @@ class CreateSkillAssessmentsTable extends Migration
             $table->id();
             $table->unsignedBigInteger('assignment_id');
             $table->unsignedBigInteger('student_id');
-            $table->enum('attachment_type', ['file', 'link']);
-            $table->string('attachment');
-            $table->tinyText('comment')->nullable();
+            $table->enum('attachment_type', ['file', 'link'])->nullable();
+            $table->string('attachment')->nullable();
+            // $table->tinyText('comment')->nullable();
             $table->double('grade');
             $table->double('theory_score')->nullable();
             $table->double('process_score')->nullable();

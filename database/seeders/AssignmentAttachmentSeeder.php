@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\AssigmentAttachment;
+use App\Models\AssignmentAttachment;
 use Illuminate\Database\Seeder;
 
 class AssignmentAttachmentSeeder extends Seeder
@@ -14,7 +14,7 @@ class AssignmentAttachmentSeeder extends Seeder
      */
     public function run()
     {
-        AssigmentAttachment::insert([
+        AssignmentAttachment::insert([
             [
                 'assignment_id' => 1,
                 'attachment_type' => 'file',
@@ -27,6 +27,11 @@ class AssignmentAttachmentSeeder extends Seeder
             ],
             [
                 'assignment_id' => 2,
+                'attachment_type' => 'link',
+                'attachment' => 'https://webmediadigital.com',
+            ],
+            [
+                'assignment_id' => 3,
                 'attachment_type' => 'link',
                 'attachment' => 'https://webmediadigital.com',
             ],

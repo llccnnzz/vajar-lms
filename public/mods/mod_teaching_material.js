@@ -13,8 +13,7 @@ typeDictionary = {
 
 table = initDataTable(
     "#dataTable",
-    [
-        {
+    [{
             name: "hashid",
             data: "hashid",
             sortable: false,
@@ -56,7 +55,7 @@ table = initDataTable(
                             icon = `<i class="bx bx-video mr-2"></i>`;
                             break;
                         case "audio":
-                            icon = `<i class="bx bx-headphones mr-2"></i>`;
+                            icon = `<i class="bx bx-headphone mr-2"></i>`;
                             break;
                     }
                 } else {
@@ -67,9 +66,9 @@ table = initDataTable(
                     }
                     link = data;
                 }
-                return data
-                    ? `<a href="${link}" target="_blank">${icon} Buka File Lampiran</a>`
-                    : "-";
+                return data ?
+                    `<a href="${link}" target="_blank">${icon} Buka File Lampiran</a>` :
+                    "-";
             },
         },
         {
@@ -127,7 +126,9 @@ async function editBtnAction() {
     const res = await fetch(
         `${window.location.href}/${$(this).data("id")}/show`
     );
-    const { data } = await res.json();
+    const {
+        data
+    } = await res.json();
     $("#type").val(data.teaching_material.type).trigger("change");
     $("#name").val(data.teaching_material.name);
     $("#core-competence").val(data.teaching_material.core_competence_id);

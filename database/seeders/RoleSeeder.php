@@ -49,6 +49,8 @@ class RoleSeeder extends Seeder
             'read-shift', 'create-shift', 'update-shift', 'delete-shift',
             'read-holiday-settings', 'update-holiday-settings',
             'read-semester-assessment',
+            'read-course', 'create-course', 'update-course', 'delete-course',
+            'read-school-present',
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
@@ -66,6 +68,8 @@ class RoleSeeder extends Seeder
             'read-shift', 'create-shift', 'update-shift', 'delete-shift',
             'read-holiday-settings', 'update-holiday-settings',
             'read-semester-assessment',
+            'read-course', 'create-course', 'update-course', 'delete-course',
+            'read-school-present',
         ]);
         $student->givePermissionTo([
             'read-dashboard',
@@ -85,6 +89,9 @@ class RoleSeeder extends Seeder
             'read-student-class-list',
             'read-course-setting', 'update-course-setting',
             'read-class-attendance', 'create-class-attendance', 'update-class-attendance', 'print-class-attendance',
+            'read-monitoring-activity',
+            'read-teacher-skill-assessment', 'create-teacher-skill-assessment', 'update-teacher-skill-assessment', 'delete-teacher-skill-assessment',
+            'read-teacher-semester-assessment',
         ]);
     }
 }

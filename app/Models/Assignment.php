@@ -11,6 +11,9 @@ class Assignment extends Model
 {
     use HasFactory, HasHashid, HashidRouting;
 
+    protected $guarded = [];
+    protected $appends = ['hashid'];
+
     public function course()
     {
         return $this->belongsTo(Course::class);
@@ -28,6 +31,11 @@ class Assignment extends Model
 
     public function assignmentAttachment()
     {
-        return $this->hasMany(AssigmentAttachment::class);
+        return $this->hasMany(AssignmentAttachment::class);
+    }
+
+    public function assignmentDetail()
+    {
+        return $this->hasMany(AssignmentDetail::class);
     }
 }

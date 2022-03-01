@@ -16,19 +16,19 @@ class NotificationSeeder extends Seeder
     public function run()
     {
 
-        $notifications = [];
+        // $notifications = [];
 
-        for ($i = 0; $i < 6; $i++) {
-            $notifications[] = [
-                'user_id' => 3,
-                'name' => 'Testing Notifikasi ' . ($i + 1),
-                'message' => 'Hello world 1234',
-                'path' => '#',
-                'is_read' => false,
-                'created_at' => Carbon::now()
-            ];
-        }
+        // for ($i = 0; $i < 6; $i++) {
+        //     $notifications[] = [
+        //         'user_id' => 3,
+        //         'name' => 'Testing Notifikasi ' . ($i + 1),
+        //         'message' => 'Hello world 1234',
+        //         'path' => '#',
+        //         'is_read' => false,
+        //         'created_at' => Carbon::now()
+        //     ];
+        // }
 
-        Notification::insert($notifications);
+        // Notification::insert($notifications);
     }
 }

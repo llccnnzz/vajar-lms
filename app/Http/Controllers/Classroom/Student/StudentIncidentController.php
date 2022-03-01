@@ -6,8 +6,12 @@ use App\Exports\Classroom\StudentIncidentExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StudentIncidentRequest;
 use App\Models\Course;
+use App\Models\Notification;
+use App\Models\Student;
 use App\Models\StudentClass;
 use App\Models\StudentIncident;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
@@ -51,6 +55,17 @@ class StudentIncidentController extends Controller
         try {
             $request->merge(['course_id' => $course->id, 'student_id' => Hashids::decode($request->student)[0]]);
             $studentIncident = StudentIncident::create($request->only('course_id', 'student_id', 'incident', 'attitude_item', 'attitude_value', 'follow_up', 'date'));
+            $user = User::where(['userable_type' => Student::class, 'userable_id' => $studentIncident->student_id])->first();
+            Notification::create([
+                'user_id' => $user->id,
+                'name' => 'Kejadian Siswa',
+                'message' => $studentIncident->incident . ' pada tanggal ' . localDateFormat($studentIncident->date),
+                'sourceable_type' => StudentIncident::class,
+                'sourceable_id' => $studentIncident->id,
+                'path' => '#',
+                'is_read' => false,
+                'created_at' => Carbon::now()
+            ]);
             return response()->json([
                 'message' => 'Data telah ditambahkan'
             ]);
@@ -66,7 +81,8 @@ class StudentIncidentController extends Controller
     {
         try {
             return response()->json([
-                'data' => $studentIncident
+                'data' => $studentIncident,
+                'student_id' => Hashids::encode($studentIncident->student_id)
             ]);
         } catch (Exception $e) {
             return response()->json([
@@ -81,6 +97,30 @@ class StudentIncidentController extends Controller
         try {
             $request->merge(['course_id' => $course->id, 'student_id' => Hashids::decode($request->student)[0]]);
             $studentIncident->update($request->only('course_id', 'student_id', 'incident', 'attitude_item', 'attitude_value', 'follow_up', 'date'));
+            $user = User::where(['userable_type' => Student::class, 'userable_id' => $studentIncident->student_id])->first();
+
+            $notification = Notification::where(['sourceable_type' => StudentIncident::class, 'sourceable_id' => $studentIncident->id])->first();
+            if ($notification->user_id == $user->id) {
+                $notification->update([
+                    'user_id' => $user->id,
+                    'message' => $studentIncident->incident . ' pada tanggal ' . localDateFormat($studentIncident->date),
+                    'is_read' => false,
+                ]);
+            } else {
+                $notification->delete();
+                Notification::create([
+                    'user_id' => $user->id,
+                    'name' => 'Kejadian Siswa',
+                    'message' => $studentIncident->incident . ' pada tanggal ' . localDateFormat($studentIncident->date),
+                    'sourceable_type' => StudentIncident::class,
+                    'sourceable_id' => $studentIncident->id,
+                    'path' => '#',
+                    'is_read' => false,
+                    'created_at' => Carbon::now()
+                ]);
+            }
+
+
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
@@ -105,6 +145,7 @@ class StudentIncidentController extends Controller
     {
         try {
             $studentIncident->delete();
+            $notification = Notification::where(['sourceable_type' => StudentIncident::class, 'sourceable_id' => $studentIncident->id])->delete();
             return response()->json([
                 'message' => 'Data telah dihapus'
             ]);

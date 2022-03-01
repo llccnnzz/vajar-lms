@@ -73,6 +73,16 @@ class PermissionSeeder extends Seeder
             'join-student-dashboard-video-conference',
             # Class Attendance
             'read-class-attendance', 'create-class-attendance', 'update-class-attendance', 'print-class-attendance',
+            # Monitoring Activity
+            'read-monitoring-activity',
+            # Course
+            'read-course', 'create-course', 'update-course', 'delete-course',
+            # School Present
+            'read-school-present',
+            # Teacher skill assessment
+            'read-teacher-skill-assessment', 'create-teacher-skill-assessment', 'update-teacher-skill-assessment', 'delete-teacher-skill-assessment',
+            # Teacher semester assessment
+            'read-teacher-semester-assessment',
         ]);
 
         $this->insertPermission($webPermission);

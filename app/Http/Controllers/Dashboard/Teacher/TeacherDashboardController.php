@@ -154,31 +154,47 @@ class TeacherDashboardController extends Controller
     public function getSubjects($id)
     {
         if($id == 'non-jurusan'){
-
-        } else {
-            $ids = Hashids::decode($id)[0];
-            $subjects = Subject::where('major_id', $ids)->get();
+            $subjects = Subject::whereNull('major_id')->whereStatus(true)->get();
             $subjects = $subjects->map(function($subject){
                 return [
                     'value' => $subject->hashid,
                     'label' => $subject->name,
                 ];
             });
-
-            return response()->json($subjects);
+        } else {
+            $ids = Hashids::decode($id)[0];
+            $subjects = Subject::where('major_id', $ids)->whereStatus(true)->get();
+            $subjects = $subjects->map(function($subject){
+                return [
+                    'value' => $subject->hashid,
+                    'label' => $subject->name,
+                ];
+            });
         }
+
+        return response()->json($subjects);
     }
 
     public function getClasses($id)
     {
-        $ids = Hashids::decode($id)[0];
-        $classGroups = ClassGroup::where('major_id', $ids)->get();
-        $classGroups = $classGroups->map(function($classGroup){
-            return [
-                'value' => $classGroup->hashid,
-                'label' => $classGroup->name,
-            ];
-        });
+        if($id == 'non-jurusan'){
+            $classGroups = ClassGroup::whereStatus(true)->get();
+            $classGroups = $classGroups->map(function($classGroup){
+                return [
+                    'value' => $classGroup->hashid,
+                    'label' => $classGroup->degree->degree .' '. $classGroup->name,
+                ];
+            });
+        } else {
+            $ids = Hashids::decode($id)[0];
+            $classGroups = ClassGroup::where('major_id', $ids)->whereStatus(true)->get();
+            $classGroups = $classGroups->map(function($classGroup){
+                return [
+                    'value' => $classGroup->hashid,
+                    'label' => $classGroup->degree->degree .' '. $classGroup->name,
+                ];
+            });
+        }
 
         return response()->json($classGroups);
     }
@@ -194,18 +210,28 @@ class TeacherDashboardController extends Controller
         try {
             $subject = Subject::find(Hashids::decode($request->subject_id)[0]);
             $class_group = ClassGroup::find(Hashids::decode($request->class_id)[0]);
-
-            Course::create([
-                'class_group_id' => Hashids::decode($request->class_id)[0],
+            $check = Course::where([
                 'teacher_id' => getInfoLogin()->userable_id,
-                'subject_id' => Hashids::decode($request->subject_id)[0],
-                'study_year_id' => getStudyYear()->id,
-                'thumbnail' => 'default-course.png',
-                'semester' => getStudyYear()->semester,
-                'number_of_meetings' => 16,
-                'description' => 'Kelas '. $subject->name .' Kelas '. $class_group->degree->number .' '. $class_group->name,
-                'status' => 'close'
+                'study_year_id' => getStudyYear()->id
             ]);
+
+            if($check->count() > 0){
+                return response()->json([
+                    'message' => 'Data Mata Pelajaran dan Kelas sudah tersedia'
+                ], 500);
+            } else {
+                Course::create([
+                    'class_group_id' => Hashids::decode($request->class_id)[0],
+                    'teacher_id' => getInfoLogin()->userable_id,
+                    'subject_id' => Hashids::decode($request->subject_id)[0],
+                    'study_year_id' => getStudyYear()->id,
+                    'thumbnail' => 'default-course.png',
+                    'semester' => getStudyYear()->semester,
+                    'number_of_meetings' => 16,
+                    'description' => 'Kelas '. $subject->name .' Kelas '. $class_group->degree->number .' '. $class_group->name,
+                    'status' => 'close'
+                ]);
+            }
 
             return response()->json([
                 'message' => 'Kelas telah ditambahkan'

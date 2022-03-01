@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware\Attendance;
 
-use App\Models\Attendace;
+use App\Models\Attendance;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use Closure;
@@ -27,11 +27,11 @@ class AttendanceProtector
         }
 
         // Check if today student has already presence
-        $todaysAttendance = Attendace::where('student_id', Auth::user()->userable->id)
-          ->where('course_id', $request->course->id)
-          ->where('study_year_id', getStudyYear()->id)
-          ->where('semester', getStudyYear()->semester)
-          ->whereDate('date', Carbon::today())->first();
+        $todaysAttendance = Attendance::where('student_id', Auth::user()->userable->id)
+            ->where('course_id', $request->course->id)
+            ->where('study_year_id', getStudyYear()->id)
+            ->where('semester', getStudyYear()->semester)
+            ->whereDate('date', Carbon::today())->first();
 
         if ($todaysAttendance) {
             return response()->json([

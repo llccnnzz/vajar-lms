@@ -39,9 +39,16 @@
             </button>
         </div>
         <div class="dropdown d-sm-inline-block">
-            <button type="button" class="btn header-item" id="">
-                <i data-feather="calendar" class="icon-lg"></i>
-            </button>
+            @if (getInfoLogin()->roles[0]->name == 'Siswa')
+                <button type="button" data-toggle="ajax" data-target="{{ route('students.calendar') }}"
+                    class="btn header-item" id="">
+                    <i data-feather="calendar" class="icon-lg"></i>
+                </button>
+            @elseif (getInfoLogin()->roles[0]->name == 'Guru')
+                <button type="button" class="btn header-item" id="">
+                    <i data-feather="calendar" class="icon-lg"></i>
+                </button>
+            @endif
         </div>
 
         @php
@@ -49,52 +56,58 @@
             $unreadedNotifications = getNotifications(Auth::user(), 0, false);
         @endphp
 
-        <div class="dropdown d-inline-block">
-            <button type="button" class="btn header-item noti-icon position-relative"
-                id="page-header-notifications-dropdown" data-bs-toggle="dropdown" aria-haspopup="true"
-                aria-expanded="false">
-                <i data-feather="bell" class="icon-lg"></i>
-                @if ($unreadedNotifications->count() > 0)
-                    <span class="badge bg-danger rounded-pill unread-notifications-count">{{ $unreadedNotifications->count() }}</span>
-                @endif
-            </button>
-            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end p-0"
-                aria-labelledby="page-header-notifications-dropdown">
-                <div class="p-3">
-                    <div class="row align-items-center">
-                        <div class="col">
-                            <h6 class="m-0"> Notifications </h6>
-                        </div>
-                        <div class="col-auto">
-                            <a href="{{ route('notifications.read-all', ['user' => Auth::user()->hashid]) }}" class="small text-reset text-decoration-underline read-all-notifications"> Read All ({{ $unreadedNotifications->count() }})</a>
+        @unlessrole('Administrator|Developer')
+            <div class="dropdown d-inline-block">
+                <button type="button" class="btn header-item noti-icon position-relative"
+                    id="page-header-notifications-dropdown" data-bs-toggle="dropdown" aria-haspopup="true"
+                    aria-expanded="false">
+                    <i data-feather="bell" class="icon-lg"></i>
+                    @if ($unreadedNotifications->count() > 0)
+                        <span
+                            class="badge bg-danger rounded-pill unread-notifications-count">{{ $unreadedNotifications->count() }}</span>
+                    @endif
+                </button>
+                <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end p-0"
+                    aria-labelledby="page-header-notifications-dropdown">
+                    <div class="p-3">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h6 class="m-0"> Notifications </h6>
+                            </div>
+                            <div class="col-auto">
+                                <a href="{{ route('notifications.read-all', ['user' => Auth::user()->hashid]) }}"
+                                    class="small text-reset text-decoration-underline read-all-notifications"> Read All
+                                    ({{ $unreadedNotifications->count() }})</a>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div data-simplebar style="max-height: 230px;">
-                    @forelse (getNotifications(Auth::user()) as $notification)
-                        <a href="{{ $notification->path }}" class="text-reset notification-item" data-toggle="ajax">
-                            <div class="d-flex">
-                                <div class="flex-shrink-0 me-3">
-                                    <i class='bx bxs-bell notification-icon {{ $notification->is_read ? 'text-secondary' : 'text-primary' }}' style="font-size: 25px;"></i>
-                                </div>
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">{{ $notification->name }}</h6>
-                                    <div class="font-size-13 text-muted">
-                                        <p class="mb-1">{{ $notification->message }}</p>
-                                        <p class="mb-0">
-                                            <i class="mdi mdi-clock-outline"></i>
-                                            <span>{{ $notification->created_at->diffInDays(getCurrentTime()) > 4 ? $notification->created_at->format('d M Y H:i') : $notification->created_at->diffForHumans() }}</span>
-                                        </p>
+                    <div data-simplebar style="max-height: 230px;">
+                        @forelse (getNotifications(Auth::user()) as $notification)
+                            <a href="{{ $notification->path }}" class="text-reset notification-item" data-toggle="ajax">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0 me-3">
+                                        <i class='bx bxs-bell notification-icon {{ $notification->is_read ? 'text-secondary' : 'text-primary' }}'
+                                            style="font-size: 25px;"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">{{ $notification->name }}</h6>
+                                        <div class="font-size-13 text-muted">
+                                            <p class="mb-1">{{ $notification->message }}</p>
+                                            <p class="mb-0">
+                                                <i class="mdi mdi-clock-outline"></i>
+                                                <span>{{ $notification->created_at->diffInDays(getCurrentTime()) > 4? $notification->created_at->format('d M Y H:i'): $notification->created_at->diffForHumans() }}</span>
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </a>
-                    @empty
-                        <h5 class="text-center mt-3 mb-4">There's no Notifications</h5>
-                    @endforelse
+                            </a>
+                        @empty
+                            <h5 class="text-center mt-3 mb-4">There's no Notifications</h5>
+                        @endforelse
+                    </div>
                 </div>
             </div>
-        </div>
+        @endunlessrole
 
         <div class="dropdown d-inline-block">
             <button type="button" class="btn header-item bg-soft-light border-start border-end"

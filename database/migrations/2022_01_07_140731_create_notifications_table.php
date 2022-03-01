@@ -18,6 +18,8 @@ class CreateNotificationsTable extends Migration
             $table->unsignedBigInteger('user_id');
             $table->string('name');
             $table->string('message');
+            $table->string('sourceable_type')->nullable();
+            $table->string('sourceable_id')->nullable();
             $table->string('path');
             $table->boolean('is_read')->default(false);
             $table->timestamps();

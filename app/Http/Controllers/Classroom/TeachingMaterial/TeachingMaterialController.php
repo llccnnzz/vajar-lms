@@ -8,12 +8,18 @@ use App\Http\Requests\TeachingMaterialUpdateRequest;
 use App\Models\BasicCompetence;
 use App\Models\CoreCompetence;
 use App\Models\Course;
+use App\Models\Notification;
+use App\Models\Student;
+use App\Models\StudentClass;
 use App\Models\TeachingMaterial;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use DataTables;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\File;
+use Illuminate\Support\Facades\Auth;
 use Vinkla\Hashids\Facades\Hashids;
 
 class TeachingMaterialController extends Controller
@@ -58,6 +64,23 @@ class TeachingMaterialController extends Controller
             'type', 'name', 'core_competence_id', 'basic_competence_id', 'description', 'course_id', 'attachment', 'is_share'
         ]));
 
+        if ($request->is_share == true) {
+            $studentClass = StudentClass::with('student')->where(['class_group_id' => getClassroomInfo()->class_group_id, 'study_year_id' => getStudyYear()->id])->get();
+            foreach ($studentClass as $key => $value) {
+                $user = User::where(['userable_type' => Student::class, 'userable_id' => $value->student_id])->first();
+                Notification::create([
+                    'user_id' => $user->id,
+                    'name' => 'Materi / Bahan Ajar',
+                    'message' => Auth::user()->userable->name . ' telah menambahkan materi / bahan ajar baru pada kelas ' . getClassroomInfo()->classGroup->name,
+                    'sourceable_type' => TeachingMaterial::class,
+                    'sourceable_id' => $teachingMaterial->id,
+                    'path' => route('students.class-detail', hashId(getClassroomInfo()->id)),
+                    'is_read' => false,
+                    'created_at' => Carbon::now()
+                ]);
+            }
+        }
+
         return response()->json([
             'status' => 'success',
             'message' => 'Berhasil menambahkan materi dan bahan ajar',
@@ -76,11 +99,11 @@ class TeachingMaterialController extends Controller
             }
 
             $teachingMaterial->delete();
+            Notification::where(['sourceable_id' => $teachingMaterial->id, 'sourceable_type' => TeachingMaterial::class])->delete();
 
             return response()->json([
                 'message' => 'Berhasil menghapus materi / bahan ajar'
             ]);
-
         } catch (QueryException $e) {
             if ($e->getCode() == 2300) {
                 return response()->json([
@@ -136,6 +159,23 @@ class TeachingMaterialController extends Controller
             'name', 'type', 'core_competence_id', 'basic_competence_id', 'attachment', 'description', 'is_share'
         ]));
 
+        if ($request->is_share == true) {
+            $studentClass = StudentClass::with('student')->where(['class_group_id' => getClassroomInfo()->class_group_id, 'study_year_id' => getStudyYear()->id])->get();
+            foreach ($studentClass as $key => $value) {
+                $user = User::where(['userable_type' => Student::class, 'userable_id' => $value->student_id])->first();
+                Notification::create([
+                    'user_id' => $user->id,
+                    'name' => 'Materi / Bahan Ajar',
+                    'message' => Auth::user()->userable->name . ' telah merubah materi / bahan ajar pada kelas ' . getClassroomInfo()->classGroup->name,
+                    'sourceable_type' => TeachingMaterial::class,
+                    'sourceable_id' => $teachingMaterial->id,
+                    'path' => route('students.class-detail', hashId(getClassroomInfo()->id)),
+                    'is_read' => false,
+                    'created_at' => Carbon::now()
+                ]);
+            }
+        }
+
         return response()->json([
             'status' => 'success',
             'message' => 'Berhasil mengupdate materi / bahan ajar'
@@ -145,12 +185,12 @@ class TeachingMaterialController extends Controller
     public function getData(Course $course, Request $request)
     {
         return DataTables::of($course->teachingMaterial()->with(['coreCompetence', 'basicCompetence', 'course']))
-          ->addColumn('core_competence_name', function($data) {
-              return $data->coreCompetence->name;
-          })
-          ->addColumn('basic_competence_name', function($data) {
-              return $data->basicCompetence->name;
-          })->make();
+            ->addColumn('core_competence_name', function ($data) {
+                return $data->coreCompetence->name;
+            })
+            ->addColumn('basic_competence_name', function ($data) {
+                return $data->basicCompetence->name;
+            })->make();
     }
 
     private function uploadTeachingMaterial(Request $request)
