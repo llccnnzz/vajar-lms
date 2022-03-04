@@ -14,7 +14,7 @@ use PDF;
 
 class SchoolPresentController extends Controller
 {
-    
+
     public function index()
     {
         $data = [
@@ -29,17 +29,17 @@ class SchoolPresentController extends Controller
 
     public function getData($year, $month, $classGroup)
     {
-        if(\Request::ajax()){
+        if (\Request::ajax()) {
             $data = [
                 'studyYear' => StudyYear::find(Hashids::decode($year)[0]),
                 'month' => $month,
-                'students' => Student::whereHas('studentClass', function($q) use ($year, $classGroup) {
+                'students' => Student::whereHas('studentClass', function ($q) use ($year, $classGroup) {
                     $q->where(['class_group_id' => Hashids::decode($classGroup)[0], 'study_year_id' => Hashids::decode($year)[0]]);
-                })->with(['attendance' => function($q) use ($month) {
+                })->with(['attendance' => function ($q) use ($month) {
                     $q->whereMonth('date', $month);
                 }])->get()
             ];
-    
+
             return view('school-present.view-present', $data);
         } else {
             abort(403);
@@ -50,9 +50,9 @@ class SchoolPresentController extends Controller
     {
         $data = [
             'title' => 'Cetak Presensi Sekolah',
-            'students' => Student::whereHas('studentClass', function($q) use ($year, $classGroup) {
+            'students' => Student::whereHas('studentClass', function ($q) use ($year, $classGroup) {
                 $q->where(['class_group_id' => Hashids::decode($classGroup)[0], 'study_year_id' => Hashids::decode($year)[0]]);
-            })->with(['attendance' => function($q) use ($month) {
+            })->with(['attendance' => function ($q) use ($month) {
                 $q->whereMonth('date', $month);
             }])->get(),
             'studyYear' => StudyYear::find(Hashids::decode($year)[0]),
@@ -60,7 +60,7 @@ class SchoolPresentController extends Controller
             'month' => $month
         ];
 
-        $customPaper = array(0,0, 612.283,790.866);
+        $customPaper = array(0, 0, 612.283, 790.866);
         $pdf = PDF::loadview('school-present.print-pdf', $data)->setPaper($customPaper, 'landscape');
         return $pdf->stream();
     }
@@ -84,8 +84,7 @@ class SchoolPresentController extends Controller
         $studyYear = StudyYear::find(Hashids::decode($year)[0]);
         $classGroup = ClassGroup::find(Hashids::decode($classGroup)[0]);
 
-        $filename = 'Presensi Sekolah Kelas ('. $classGroup->degree->degree .')  '. $classGroup->name .' Tahun Ajaran '. $studyYear->year . '-' . ($studyYear->year + 1) .' Bulan '. $monthArray[$month] .'.xlsx';
+        $filename = 'Presensi Sekolah Kelas (' . $classGroup->degree->degree . ')  ' . $classGroup->name . ' Tahun Ajaran ' . $studyYear->year . '-' . ($studyYear->year + 1) . ' Bulan ' . $monthArray[$month] . '.xlsx';
         return Excel::download(new SchoolPresentExport($studyYear->hashid, $month, $classGroup->hashid), $filename);
     }
-
 }

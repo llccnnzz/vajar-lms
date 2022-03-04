@@ -423,6 +423,10 @@ Route::middleware('maintenance')->group(function () {
                 // Class Attendance
                 Route::prefix('class-attendance')->middleware('can:read-class-attendance')->group(function () {
                     Route::get('', [ClassAttendanceController::class, 'index'])->name('classroom.class-attendance.index');
+                    Route::get('{year}/{month}/getData', [ClassAttendanceController::class, 'getData'])->name('classroom.class-attendance.getData');
+                    Route::get('{year}/{month}/{filter}/getDataByName', [ClassAttendanceController::class, 'getDataByName'])->name('classroom.class-attendance.getDataByName');
+                    Route::get('{year}/{month}/{filter}/print-excel-by-name', [ClassAttendanceController::class, 'printExcelByName'])->name('classroom.class-attendance.printExcelByName');
+                    Route::get('{year}/{month}/print-excel', [ClassAttendanceController::class, 'printExcel'])->name('classroom.class-attendance.printExcel');
                 });
 
                 // Activity Log
