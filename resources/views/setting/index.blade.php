@@ -8,7 +8,6 @@
 @endsection
 
 @section('content')
-
     <div class="col-md-7">
         {{-- <div class="card shadow-sm mb-3">
             <div class="card-body"> --}}
@@ -30,6 +29,18 @@
                 <a class="nav-link" data-bs-toggle="tab" href="#config" role="tab" aria-selected="false">
                     <span class="d-block"><i class="dripicons-gear"></i></span>
                     <span class="d-none d-sm-block">Config</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#update" role="tab" aria-selected="false">
+                    <span class="d-block"><i class="dripicons-folder"></i></span>
+                    <span class="d-none d-sm-block">Update</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#plugin" role="tab" aria-selected="false">
+                    <span class="d-block"><i class="dripicons-meter"></i></span>
+                    <span class="d-none d-sm-block">Plugin</span>
                 </a>
             </li>
         </ul>
@@ -112,6 +123,26 @@
                             </div>
                         </div>
                     @endforeach
+                </div>
+            </div>
+            <div class="tab-pane" id="update" role="tabpanel">
+                <h5 class="mb-0 mt-3">Update Aplikasi</h5>
+                <p>Anda bisa melakukan update aplikasi pada halaman ini.</p>
+                <div class="list-group mb-5 mt-3">
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <i class="mdi mdi-alert-outline me-2"></i>
+                        <strong>Info!</strong> Fitur ini akan seger hadir.
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane" id="plugin" role="tabpanel">
+                <h5 class="mb-0 mt-3">Plugin</h5>
+                <p>Anda bisa menambahkan plugin aplikasi pada halaman ini.</p>
+                <div class="list-group mb-5 mt-3">
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <i class="mdi mdi-alert-outline me-2"></i>
+                        <strong>Info!</strong> Fitur ini akan seger hadir.
+                    </div>
                 </div>
             </div>
         </div>
