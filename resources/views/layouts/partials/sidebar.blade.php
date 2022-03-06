@@ -96,12 +96,12 @@
                 </a>
             </li>
         @endcan
-        <li>
+        {{-- <li>
             <a href="#" data-toggle="ajax">
                 <i data-feather="briefcase"></i>
                 <span data-key="t-library">Library</span>
             </a>
-        </li>
+        </li> --}}
         @canany(['read-school-present'])
             <li>
                 <a href="javascript: void(0)" class="has-arrow">
