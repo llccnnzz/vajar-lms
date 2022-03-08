@@ -429,6 +429,10 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('{year}/{month}/{filter}/getDataByName', [ClassAttendanceController::class, 'getDataByName'])->name('classroom.class-attendance.getDataByName');
                     Route::get('{year}/{month}/{filter}/print-excel-by-name', [ClassAttendanceController::class, 'printExcelByName'])->name('classroom.class-attendance.printExcelByName');
                     Route::get('{year}/{month}/print-excel', [ClassAttendanceController::class, 'printExcel'])->name('classroom.class-attendance.printExcel');
+                    Route::get('{year}/{month}/{filter}/print-pdf-by-name', [ClassAttendanceController::class, 'printPdfByName'])->name('classroom.class-attendance.printPdfByName');
+                    Route::get('{year}/{month}/print-pdf', [ClassAttendanceController::class, 'printPdf'])->name('classroom.class-attendance.printPdf');
+                    Route::get('getDataAttendance', [ClassAttendanceController::class, 'getDataAttendance'])->name('classroom.class-attendance.getDataAttendance');
+                    Route::post('attendance', [ClassAttendanceController::class, 'postAttendance'])->middleware('can:create-class-attendance')->name('classroom.class-attendance.post-attendance');
                 });
 
                 // Activity Log
