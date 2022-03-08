@@ -108,6 +108,8 @@ Route::middleware('maintenance')->group(function () {
         // Dashboard
         Route::prefix('dashboard')->middleware('can:read-dashboard')->group(function () {
             Route::get('', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+            Route::get('student-by-gender', [AdminDashboardController::class, 'studentByGenderChart'])->name('student-by-gender');
+            Route::get('student-by-major', [AdminDashboardController::class, 'studentByMajorChart'])->name('student-by-major');
         });
 
         // Users

@@ -81,7 +81,8 @@
                             <div class="col-6">
                                 <span class="text-muted mb-3 lh-1 d-block text-truncate">Jumlah Pelajaran</span>
                                 <h4 class="mb-3">
-                                    <span class="counter-value" data-target="865.2">0</span>k
+                                    <span class="counter-value"
+                                        data-target="{{ $courseCount }}">{{ $courseCount }}</span>
                                 </h4>
                             </div>
                         </div>
@@ -100,7 +101,8 @@
                             <div class="col-6">
                                 <span class="text-muted mb-3 lh-1 d-block text-truncate">Jumlah Siswa Ajar</span>
                                 <h4 class="mb-3">
-                                    <span class="counter-value" data-target="865.2">0</span>k
+                                    <span class="counter-value"
+                                        data-target="{{ $studentCount }}">{{ $studentCount }}</span>
                                 </h4>
                             </div>
                         </div>
@@ -119,7 +121,8 @@
                             <div class="col-6">
                                 <span class="text-muted mb-3 lh-1 d-block text-truncate">Jumlah Kelas Ajar</span>
                                 <h4 class="mb-3">
-                                    <span class="counter-value" data-target="865.2">0</span>k
+                                    <span class="counter-value"
+                                        data-target="{{ $classCount }}">{{ $classCount }}</span>
                                 </h4>
                             </div>
                         </div>
@@ -136,14 +139,15 @@
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-6">
-                                <span class="text-muted mb-3 lh-1 d-block text-truncate">My Wallet</span>
+                                <span class="text-muted mb-3 lh-1 d-block text-truncate">Jumlah Jurusan</span>
                                 <h4 class="mb-3">
-                                    <span class="counter-value" data-target="865.2">0</span>k
+                                    <span class="counter-value"
+                                        data-target="{{ $majorCount }}">{{ $majorCount }}</span>
                                 </h4>
                             </div>
                         </div>
                         <div class="text-nowrap">
-                            <span class="ms-1 text-muted font-size-13">Since last week</span>
+                            <span class="ms-1 text-muted font-size-13">Jumlah Jurusan Ajar</span>
                         </div>
                     </div><!-- end card body -->
                 </div><!-- end card -->

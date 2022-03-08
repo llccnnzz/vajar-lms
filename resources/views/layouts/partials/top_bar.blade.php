@@ -136,7 +136,9 @@
                         data-message="Apakah anda yakin ingin keluar?" data-redirect="true"><i
                             class="mdi mdi-logout font-size-16 align-middle me-1"></i> Logout</a>
                 @else
-                    <a class="dropdown-item" href="#"><i class="mdi mdi-account font-size-16 align-middle me-1"></i>
+                    <a class="dropdown-item"
+                        href="{{ route('classroom.settings', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax"><i class="mdi mdi-account font-size-16 align-middle me-1"></i>
                         Pengaturan Kelas</a>
                     <a class="dropdown-item" href="{{ route('classroom.signout') }}"><i
                             class="mdi mdi-logout font-size-16 align-middle me-1"></i> Keluar Kelas</a>

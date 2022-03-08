@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\Major;
 use App\Models\Subject;
 use App\Models\ClassGroup;
+use App\Models\StudentClass;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use File;
@@ -24,10 +25,42 @@ class TeacherDashboardController extends Controller
             'courses' => $this->getCourse(),
             'mods' =>    'teacher_dashboard',
             'announcements' => $this->getAnnouncements(),
+            'courseCount' => $this->getCourseCount()->count(),
+            'classCount' => $this->getClassCount()->count(),
+            'studentCount' => $this->getStudentCount($this->getClassCount()),
+            'majorCount' => $this->getMajorCount($this->getClassCount()),
             'majors' => Major::all(),
         ];
 
         return view($this->defaultLayout('dashboard.index'), $data);
+    }
+
+    protected function getCourseCount()
+    {
+        $courses = Course::select('subject_id')->where(['teacher_id' => auth()->user()->userable_id, 'study_year_id' => \getStudyYear()->id])->groupBy('subject_id')->get();
+        return $courses;
+    }
+    protected function getClassCount()
+    {
+        $courses = Course::select('class_group_id')->where(['teacher_id' => auth()->user()->userable_id, 'study_year_id' => \getStudyYear()->id])->groupBy('class_group_id')->get();
+        return $courses;
+    }
+    protected function getStudentCount($classGroup)
+    {
+        $studentCount = 0;
+        foreach ($classGroup as $class) {
+            $studentCount += StudentClass::where(['class_group_id' => $class->class_group_id, 'study_year_id' => getStudyYear()->id])->count();
+        }
+        return $studentCount;
+    }
+
+    protected function getMajorCount($classGroup)
+    {
+        $majorCount = 0;
+        foreach ($classGroup as $class) {
+            $majorCount += ClassGroup::select('major_id')->where(['id' => $class->class_group_id])->count();
+        }
+        return $majorCount;
     }
 
     protected function getAnnouncements()
@@ -153,9 +186,9 @@ class TeacherDashboardController extends Controller
 
     public function getSubjects($id)
     {
-        if($id == 'non-jurusan'){
+        if ($id == 'non-jurusan') {
             $subjects = Subject::whereNull('major_id')->whereStatus(true)->get();
-            $subjects = $subjects->map(function($subject){
+            $subjects = $subjects->map(function ($subject) {
                 return [
                     'value' => $subject->hashid,
                     'label' => $subject->name,
@@ -164,7 +197,7 @@ class TeacherDashboardController extends Controller
         } else {
             $ids = Hashids::decode($id)[0];
             $subjects = Subject::where('major_id', $ids)->whereStatus(true)->get();
-            $subjects = $subjects->map(function($subject){
+            $subjects = $subjects->map(function ($subject) {
                 return [
                     'value' => $subject->hashid,
                     'label' => $subject->name,
@@ -177,21 +210,21 @@ class TeacherDashboardController extends Controller
 
     public function getClasses($id)
     {
-        if($id == 'non-jurusan'){
+        if ($id == 'non-jurusan') {
             $classGroups = ClassGroup::whereStatus(true)->get();
-            $classGroups = $classGroups->map(function($classGroup){
+            $classGroups = $classGroups->map(function ($classGroup) {
                 return [
                     'value' => $classGroup->hashid,
-                    'label' => $classGroup->degree->degree .' '. $classGroup->name,
+                    'label' => $classGroup->degree->degree . ' ' . $classGroup->name,
                 ];
             });
         } else {
             $ids = Hashids::decode($id)[0];
             $classGroups = ClassGroup::where('major_id', $ids)->whereStatus(true)->get();
-            $classGroups = $classGroups->map(function($classGroup){
+            $classGroups = $classGroups->map(function ($classGroup) {
                 return [
                     'value' => $classGroup->hashid,
-                    'label' => $classGroup->degree->degree .' '. $classGroup->name,
+                    'label' => $classGroup->degree->degree . ' ' . $classGroup->name,
                 ];
             });
         }
@@ -215,7 +248,7 @@ class TeacherDashboardController extends Controller
                 'study_year_id' => getStudyYear()->id
             ]);
 
-            if($check->count() > 0){
+            if ($check->count() > 0) {
                 return response()->json([
                     'message' => 'Data Mata Pelajaran dan Kelas sudah tersedia'
                 ], 500);
@@ -228,7 +261,7 @@ class TeacherDashboardController extends Controller
                     'thumbnail' => 'default-course.png',
                     'semester' => getStudyYear()->semester,
                     'number_of_meetings' => 16,
-                    'description' => 'Kelas '. $subject->name .' Kelas '. $class_group->degree->number .' '. $class_group->name,
+                    'description' => 'Kelas ' . $subject->name . ' Kelas ' . $class_group->degree->number . ' ' . $class_group->name,
                     'status' => 'close'
                 ]);
             }
@@ -236,7 +269,7 @@ class TeacherDashboardController extends Controller
             return response()->json([
                 'message' => 'Kelas telah ditambahkan'
             ]);
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()
