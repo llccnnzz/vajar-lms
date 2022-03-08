@@ -38,6 +38,9 @@
                                     class="fa fa-file-excel"></i>
                                 Cetak
                                 Excel</a>
+                            <a href="" id="printPdf" target="_blank" class="btn btn-light btn-export-pdf waves-effect waves-light"><i class="fa fa-file-pdf"></i>
+                                Cetak
+                                PDF</a>
                         </div>
                     </div>
                     <div class="row mb-4">
@@ -54,21 +57,12 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="">Bulan</label>
-                                <select name="month" class="form-control" id="month">
-                                    <option value="">Pilih Bulan</option>
-                                    <option value="1">Januari</option>
-                                    <option value="2">Februari</option>
-                                    <option value="3">Maret</option>
-                                    <option value="4">April</option>
-                                    <option value="5">Mei</option>
-                                    <option value="6">Juni</option>
-                                    <option value="7">Juli</option>
-                                    <option value="8">Agustus</option>
-                                    <option value="9">September</option>
-                                    <option value="10">Oktober</option>
-                                    <option value="11">November</option>
-                                    <option value="12">Desember</option>
+                                <label for="">Pertemuan</label>
+                                <select name="number_of_meeting_attendance_recap" class="form-control js-choices" id="number-of-meeting-attendance-recap">
+                                    <option value="">Pilih Pertemuan</option>
+                                    @for ($i = 0; $i < $course->number_of_meetings; $i++)
+                                        <option value="{{ $i + 1 }}">Pertemuan {{ $i + 1 }}</option>
+                                    @endfor
                                 </select>
                             </div>
                         </div>
@@ -87,15 +81,40 @@
                     <div class="d-none" id="viewData"></div>
                 </div>
                 <div class="tab-pane" id="class-attendance" role="tabpanel">
-                    <p class="mb-0">
-                        Food truck fixie locavore, accusamus mcsweeney's marfa nulla
-                        single-origin coffee squid. Exercitation +1 labore velit, blog
-                        sartorial PBR leggings next level wes anderson artisan four loko
-                        farm-to-table craft beer twee. Qui photo booth letterpress,
-                        commodo enim craft beer mlkshk aliquip jean shorts ullamco ad
-                        vinyl cillum PBR. Homo nostrud organic, assumenda labore
-                        aesthetic magna 8-bit.
-                    </p>
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="">Pertemuan</label>
+                                <select name="number_of_meeting" class="form-control js-choices" id="number-of-meeting">
+                                    <option value="">Pilih Pertemuan</option>
+                                    @for ($i = 0; $i < $course->number_of_meetings; $i++)
+                                        <option value="{{ $i + 1 }}">Pertemuan {{ $i + 1 }}</option>
+                                    @endfor
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="no-data-attendance">
+                        <img src="{{ asset('assets/images/illustration/empty.svg') }}" class="mx-auto d-block"
+                            style="max-width: 400px" alt="">
+                        <h4 class="text-center">Opps! Tidak ada data untuk ditampilkan</h4>
+                    </div>
+                    <div class="d-none" id="viewDataAttendance">
+                        <table id="dataTable"
+                                            class="table align-middle datatable dataTable dt-responsive table-check nowrap"
+                                            style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"
+                                            data-url="{{ route('classroom.class-attendance.getDataAttendance', ['course' => Hashids::encode($course->id)]) }}"
+                                            width="100%">
+                            <thead class="table-light">
+                                <th>No</th>
+                                <th>NISN</th>
+                                <th>Nama</th>
+                                <th>JK</th>
+                                <th>Pertemuan</th>
+                                <th>Status</th>
+                            </thead>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div><!-- end card-body -->
