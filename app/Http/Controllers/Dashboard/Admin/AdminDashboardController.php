@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Dashboard\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UserRequest;
 use App\Models\ClassGroup;
 use App\Models\Major;
 use App\Models\Student;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use File;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 
 class AdminDashboardController extends Controller
 {
@@ -71,5 +75,71 @@ class AdminDashboardController extends Controller
             'status' => 'success',
             'data' => $studentByMajor,
         ]);
+    }
+
+    public function profile()
+    {
+        $data = [
+            'title' => 'Profile',
+            'mods' => 'admin_dashboard',
+        ];
+
+        return view($this->defaultLayout('dashboard.admin.profile'), $data);
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $data = [
+            'title' => 'Update Profile',
+            'mods' => 'admin_dashboard',
+            'action' => route('admin.profile.update-profile'),
+        ];
+
+        return view($this->defaultLayout('dashboard.admin.update_profile'), $data);
+    }
+    public function updateAdminProfile(Request $request)
+    {
+        try {
+            $validate = Validator::make($request->all(), [
+                // image 
+                'picture' => 'image|mimes:jpeg,png,jpg|max:2048',
+                'name' => 'required',
+                'email' => 'required|email',
+            ]);
+            if ($validate->fails()) {
+                return response()->json([
+                    'message' => 'Harap isi data dengan benar',
+                ], 500);
+            }
+            if ($request->hasFile('picture')) {
+                $pathUser = public_path('assets/images/users');
+                if (file_exists($pathUser . '/' . getInfoLogin()->picture) && getInfoLogin()->picture != 'default.png') {
+                    File::delete($pathUser . '/' . getInfoLogin()->picture);
+                }
+                $filePicture = $request->file('picture');
+                $fileNameUser = 'users_' . rand(0, 999999999);
+                $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+
+                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+            } else {
+                $fileNameUser = getInfoLogin()->picture;
+            }
+            // update user
+            getInfoLogin()->update([
+                'name' => $request->name,
+                'email' => $request->email,
+                'username' => $request->identity_number,
+                'picture' => $fileNameUser,
+            ]);
+            return \response()->json([
+                'status' => 'success',
+                'message' => 'Profil berhasil diperbarui',
+            ]);
+        } catch (\Exception $e) {
+            //throw $th;
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 500);
+        }
     }
 }

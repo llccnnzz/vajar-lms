@@ -11,6 +11,10 @@
 
 @section('content')
     <div class="row">
+        <div class="mb-3">
+            <button class="btn btn-light waves-effect waves-light mx-1" data-toggle="ajax"
+                data-target="{{ route('course') }}"><i class="fa fa-arrow-left"></i> Kembali</button>
+        </div>
         <div class="col-xl-12">
             <div class="card">
                 <div class="card-body">
