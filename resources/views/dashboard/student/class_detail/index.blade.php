@@ -125,6 +125,38 @@
                     </div>
                 </div>
             </div>
+            <div class="card card-primary mb-2">
+                <div class="card-header">
+                    <h4>Jadwal Video Conference</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        @forelse ($videoConferences as $videoConference)
+                            <div class="col-md-4 col-sm-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5 class="mb-3">{{ $videoConference->name }}</h5>
+                                        <p class="mb-0"><i class='bx bx-folder mr-3'></i>  Pertemuan ke-{{ $videoConference->meeting_number }}</p>
+                                        <p class="mb-0"><i class='bx bx-calendar'></i>  {{ date('d-m-Y | H:i', strtotime($videoConference->start_time)) }}</p>
+                                        @if ($videoConference->started_at == null)
+                                            <button class="btn btn-primary w-100 mt-4" disabled>Video Conference Belum di Mulai</button>
+                                        @elseif ($videoConference->started_at != null && $videoConference->end_time == null)
+                                            <a class="btn btn-primary w-100 mt-4" href="{{ route('student.classroom.conference-room', ['videoConference' => $videoConference->hashid,'course' => $videoConference->course->hashid]) }}">Join</a>
+                                        @else
+                                            <button class="btn btn-primary w-100 mt-4" disabled>Sudah Selesai</button>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="text-center">
+                                <img src="{{ asset('assets/images/meet.svg') }}" alt="" style="width: 100%; max-width: 350px;">
+                                <h3 class="mt-3">Tidak Ada Video Conference di Kelas Ini</h3>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
             <div class="row">
                 <div class="col-md-12">
                     <div class="card card-primary mb-2">
@@ -136,7 +168,7 @@
                                 @forelse ($course->teachingMaterial->where('is_share', true) as $item)
                                     @php
                                         $extension = explode('.', $item->attachment);
-                                        
+
                                     @endphp
                                     <div class="col-md-3 mb-3">
                                         <div class="d-flex">

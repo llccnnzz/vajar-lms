@@ -112,6 +112,13 @@ Route::middleware('maintenance')->group(function () {
             Route::get('student-by-major', [AdminDashboardController::class, 'studentByMajorChart'])->name('student-by-major');
         });
 
+        // Update profile
+        Route::get('profile', [AdminDashboardController::class, 'profile'])->name('admin.profile');
+        Route::get('update-profile', [AdminDashboardController::class, 'updateProfile'])->name('admin.profile.update');
+        Route::post('update-profile', [AdminDashboardController::class, 'updateAdminProfile'])->name('admin.profile.update-profile');
+        Route::get('profile/{user}/update-password', [UserController::class, 'updatePassword'])->name('admin.update-password');
+        Route::post('profile/{user}/update-password', [UserController::class, 'postUpdatePassword'])->name('admin.postUpdatePassword');
+
         // Users
         Route::prefix('users')->middleware('can:read-users')->group(function () {
             Route::get('', [UserController::class, 'index'])->name('users');

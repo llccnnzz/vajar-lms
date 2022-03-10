@@ -8,13 +8,15 @@
                      <div class="col-6">
                          <span class="text-muted mb-3 lh-1 d-block text-truncate">Jumlah Siswa</span>
                          <h4 class="mb-3">
-                             $<span class="counter-value" data-target="865.2">0</span>k
+                             <span class="counter-value"
+                                 data-target="{{ $studentCount }}">{{ $studentCount }}</span>
                          </h4>
                      </div>
                  </div>
                  <div class="text-nowrap">
-                     <span class="badge bg-soft-success text-success">20 Siswa Aktif</span>
-                     <span class="badge bg-soft-danger text-danger">20 Siswa Tidak Aktif</span>
+                     <span class="badge bg-soft-success text-success">{{ $studentCountActive }} Siswa Aktif</span>
+                     <span class="badge bg-soft-danger text-danger">{{ $studentCountInactive }} Siswa Tidak
+                         Aktif</span>
                  </div>
              </div><!-- end card body -->
          </div><!-- end card -->
@@ -29,13 +31,15 @@
                      <div class="col-6">
                          <span class="text-muted mb-3 lh-1 d-block text-truncate">Jumlah Guru</span>
                          <h4 class="mb-3">
-                             $<span class="counter-value" data-target="865.2">0</span>k
+                             <span class="counter-value"
+                                 data-target="{{ $teacherCount }}">{{ $teacherCount }}</span>
                          </h4>
                      </div>
                  </div>
                  <div class="text-nowrap">
-                     <span class="badge bg-soft-success text-success">20 Guru Aktif</span>
-                     <span class="badge bg-soft-danger text-danger">20 Guru Tidak Aktif</span>
+                     <span class="badge bg-soft-success text-success">{{ $teacherCountActive }} Guru Aktif</span>
+                     <span class="badge bg-soft-danger text-danger">{{ $teacherCountInactive }} Guru Tidak
+                         Aktif</span>
                  </div>
              </div><!-- end card body -->
          </div><!-- end card -->
@@ -50,13 +54,15 @@
                      <div class="col-6">
                          <span class="text-muted mb-3 lh-1 d-block text-truncate">Jumlah Kelas</span>
                          <h4 class="mb-3">
-                             $<span class="counter-value" data-target="865.2">0</span>k
+                             <span class="counter-value"
+                                 data-target="{{ $classGroupCount }}">{{ $classGroupCount }}</span>
                          </h4>
                      </div>
                  </div>
                  <div class="text-nowrap">
-                     <span class="badge bg-soft-success text-success">20 Kelas Aktif</span>
-                     <span class="badge bg-soft-danger text-danger">20 Kelas Tidak Aktif</span>
+                     <span class="badge bg-soft-success text-success">{{ $classGroupCountActive }} Kelas Aktif</span>
+                     <span class="badge bg-soft-danger text-danger">{{ $classGroupCountInactive }} Kelas Tidak
+                         Aktif</span>
                  </div>
              </div><!-- end card body -->
          </div><!-- end card -->
@@ -71,13 +77,14 @@
                      <div class="col-6">
                          <span class="text-muted mb-3 lh-1 d-block text-truncate">Jumlah Jurusan</span>
                          <h4 class="mb-3">
-                             $<span class="counter-value" data-target="865.2">0</span>k
+                             <span class="counter-value" data-target="{{ $majorCount }}">{{ $majorCount }}</span>
                          </h4>
                      </div>
                  </div>
                  <div class="text-nowrap">
-                     <span class="badge bg-soft-success text-success">20 Jurusan Aktif</span>
-                     <span class="badge bg-soft-danger text-danger">20 Jurusan Tidak Aktif</span>
+                     <span class="badge bg-soft-success text-success">{{ $majorCountActive }} Jurusan Aktif</span>
+                     <span class="badge bg-soft-danger text-danger">{{ $majorCountInactive }} Jurusan Tidak
+                         Aktif</span>
                  </div>
              </div><!-- end card body -->
          </div><!-- end card -->

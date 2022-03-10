@@ -273,6 +273,12 @@
                     </a>
                 </li>
             @endcan
+            <li>
+                <a href="{{ route('classroom.signout') }}">
+                    <i data-feather="log-out"></i>
+                    <span data-key="t-teacher-settings">Keluar Kelas</span>
+                </a>
+            </li>
         @else
             <li>
                 <a href="#" data-toggle="ajax">

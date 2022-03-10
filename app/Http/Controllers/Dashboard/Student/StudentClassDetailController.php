@@ -11,6 +11,7 @@ use DateTime;
 use DateTimeZone;
 use Illuminate\Http\Request;
 use DataTables;
+use App\Models\VideoConference;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,6 +19,8 @@ class StudentClassDetailController extends Controller
 {
     public function index(Course $course)
     {
+
+        $videoConferenses = VideoConference::where('course_id', $course->id)->orderBy('meeting_number', 'ASC')->get();
 
         $todaysAttendance = Attendance::where('student_id', Auth::user()->userable->id)
             ->where('course_id', $course->id)
@@ -29,6 +32,7 @@ class StudentClassDetailController extends Controller
             'title' => 'Detail Kelas',
             'mods' => 'student_dashboard_class_detail',
             'course' => $course,
+            'videoConferences' => $videoConferenses,
             'coursePresenceMeetingsNumber' => $this->getCourseAttendancesList($course),
             'todayAttendance' => $todaysAttendance,
         ];
