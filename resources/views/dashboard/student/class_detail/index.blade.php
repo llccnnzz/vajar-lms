@@ -8,6 +8,11 @@
 @endsection
 
 @section('content')
+    <div class="mb-4">
+        <div class="text-start">
+            <a href="{{ route('students.dashboard') }}" class="btn btn-light waves-effect mr-2 waves-light" data-toggle="ajax"><i class="fa fa-arrow-left"></i> Kembali</a>
+        </div>
+    </div>
     <div class="row">
         <div class="col-12">
             <div class="row">
@@ -45,10 +50,10 @@
                                 </div>
                                 <div class="flex-grow-1">
                                     <h5>{{ $course->teacher->name }}</h5>
-                                    <p class="mb-0">{{ $course->teacher->identity_number }}</p>
-                                    <p class="mb-0"><span class="badge bg-success">Kelas :
-                                            {{ $course->classgroup->degree->number .' (' .$course->classGroup->major->name .') ' .$course->classGroup->name }}</span>
-                                    </p>
+                                    <div class="mb-0">{{ $course->teacher->identity_number }}</div>
+                                    <div class="mb-0"><span class="badge bg-success">Kelas :
+                                            {{ $course->classgroup->degree->number . ' ' . $course->classGroup->name }}</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -155,13 +160,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="card card-primary mb-2">
+                    <div class="card card-primary shadow-sm mb-2">
                         <div class="card-header">
                             <h4>Tugas Pengetahuan</h4>
                         </div>
                         <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-12">
+                            {{-- <div class="row"> --}}
+                                {{-- <div class="col-md-12"> --}}
                                     <div class="mt-3 table-responsive">
                                         <table id="dataTable-assignment-knowledge"
                                             class="table align-middle datatable dataTable dt-responsive table-check nowrap"
@@ -169,8 +174,8 @@
                                             data-url="{{ route('students.class-detail.getDataAssignmentKnowledge', ['course' => hashId($course->id)]) }}"
                                             width="100%">
                                             <thead class="table-light">
-                                                <th>No</th>
-                                                <th>Tugas</th>
+                                                <th class="all">No</th>
+                                                <th class="all">Tugas</th>
                                                 <th>Skema</th>
                                                 <th>Waktu</th>
                                                 <th>Instruksi</th>
@@ -179,17 +184,17 @@
                                             </thead>
                                         </table>
                                     </div>
-                                </div>
-                            </div>
+                                {{-- </div> --}}
+                            {{-- </div> --}}
                         </div>
                     </div>
-                    <div class="card card-primary mb-2">
+                    <div class="card card-primary shadow-sm mb-2">
                         <div class="card-header">
                             <h4>Tugas Keterampilan</h4>
                         </div>
                         <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-12">
+                            {{-- <div class="row">
+                                <div class="col-md-12"> --}}
                                     <div class="mt-3 table-responsive">
                                         <table id="dataTable-assignment-skill"
                                             class="table align-middle datatable dataTable dt-responsive table-check nowrap"
@@ -197,8 +202,8 @@
                                             data-url="{{ route('students.class-detail.getDataAssignmentSkill', ['course' => hashId($course->id)]) }}"
                                             width="100%">
                                             <thead class="table-light">
-                                                <th>No</th>
-                                                <th>Tugas</th>
+                                                <th class="all">No</th>
+                                                <th class="all">Tugas</th>
                                                 <th>Skema</th>
                                                 <th>Waktu</th>
                                                 <th>Instruksi</th>
@@ -207,8 +212,8 @@
                                             </thead>
                                         </table>
                                     </div>
-                                </div>
-                            </div>
+                                {{-- </div>
+                            </div> --}}
                         </div>
                     </div>
                 </div>

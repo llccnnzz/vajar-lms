@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Response;
 use Vinkla\Hashids\Facades\Hashids;
+use File;
 
 class KnowledgeAssignmentController extends Controller
 {
@@ -47,24 +48,24 @@ class KnowledgeAssignmentController extends Controller
                     $file->move(public_path('storages/knowledge-assessments'), $filename);
                     $attachment = $filename;
 
-                    if($checkAssessment->count() > 0){
+                    if ($checkAssessment->count() > 0) {
                         $skillAssessment = $checkAssessment->first();
-                        if($skillAssessment->attachment_type == 'file' && file_exists(public_path('storages/knowledge-assessments/'. $skillAssessment->attachment))){
-                            File::delete(public_path('storages/knowledge-assessments/'. $skillAssessment->attachment));
+                        if ($skillAssessment->attachment_type == 'file' && file_exists(public_path('storages/knowledge-assessments/' . $skillAssessment->attachment))) {
+                            File::delete(public_path('storages/knowledge-assessments/' . $skillAssessment->attachment));
                         }
                     }
                 }
             } else {
                 $attachment = $request->link;
-                if($checkAssessment->count() > 0){
+                if ($checkAssessment->count() > 0) {
                     $skillAssessment = $checkAssessment->first();
-                    if($skillAssessment->attachment_type == 'file' && file_exists(public_path('storages/knowledge-assessments/'. $skillAssessment->attachment))){
-                        File::delete(public_path('storages/knowledge-assessments/'. $skillAssessment->attachment));
+                    if ($skillAssessment->attachment_type == 'file' && file_exists(public_path('storages/knowledge-assessments/' . $skillAssessment->attachment))) {
+                        File::delete(public_path('storages/knowledge-assessments/' . $skillAssessment->attachment));
                     }
                 }
             }
 
-            if($checkAssessment->count() > 0){
+            if ($checkAssessment->count() > 0) {
                 $checkAssessment->update([
                     'attachment_type' => $request->file_type,
                     'attachment' => $attachment,

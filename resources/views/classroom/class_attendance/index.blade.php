@@ -10,6 +10,11 @@
 @endsection
 
 @section('content')
+    <div class="mb-4">
+        <div class="text-start">
+            <a href="{{ route('classroom.home', hashId(getClassroomInfo()->id), 'encode') }}" class="btn btn-light waves-effect mr-2 waves-light" data-toggle="ajax"><i class="fa fa-arrow-left"></i> Kembali</a>
+        </div>
+    </div>
     <div class="card shadow-sm mb-3">
         <div class="card-header">
             <!-- Nav tabs -->

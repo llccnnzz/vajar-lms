@@ -149,6 +149,8 @@ table = initDataTable(
         {
             name: "name",
             data: "name",
+            // sortable: false,
+            // searchable: false,
         },
         {
             name: "scheme",
@@ -203,19 +205,85 @@ table = initDataTable(
             sortable: false,
             searchable: false,
             mRender: function (data, i, row) {
-                var render = ``;
+                var render = ``, ext = ``;
 
                 if (
                     userPermissions.includes(
                         "create-student-dashboard-class-detail"
                     )
                 ) {
-                    render =
-                        data == "upload" ?
-                        `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>` :
-                        data == "download" ?
-                        `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>` :
-                        "";
+                    // render =
+                    //     data == "upload" ?
+                    //     `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>` :
+                    //     data == "download" ?
+                    //     `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>` :
+                    //     "";
+                    if (row.ext) {
+                        if (row.ext == 'pdf') {
+                            ext = `
+                                <i class="fas fa-file-pdf text-danger"></i>
+                                FILE TUGAS
+                            `
+                        } else if(row.ext == 'doc' || row.ext == 'docx' || row.ext == 'docs') {
+                            ext = `
+                            <i class="fas fa-file-word text-primary"></i>
+                            FILE TUGAS
+                            `
+                        } else if (row.ext == 'ppt' || row.ext == 'pptx') {
+                            ext = `
+                            <i class="fas fa-file-ppt text-danger"></i>
+                            FILE TUGAS
+                            `
+                        } else if (row.ext == 'xls' || row.ext == 'xlsx') {
+                            ext = `
+                                <i class="fas fa-file-excel text-success"></i>
+                                FILE TUGAS
+                            `
+                        } else if (row.ext == 'jpg' || row.ext == 'jpeg' || row.ext == 'png') {
+                            ext = `
+                            <i class="fas fa-file-image text-secondary"></i>
+                            FILE TUGAS
+                            `
+                        } else {
+                            ext = `
+                            <i class="fas fa-file-alt text-secondaru"></i>
+                            FILE TUGAS
+                            `
+                        }
+                    }
+
+                    if (data == 'download') {
+                        if (row.knowledge_assessment && row.knowledge_assessment[0].attachment_type == 'link') {
+                            render = `
+                            <a href="${row.urlDownloadAssignment}" target="_blank" rel="noopener noreferrer">
+                            <i class="fa fa-external-link-alt"></i>
+                                Lihat Tugas
+                            </a>
+                            <hr>
+                            `
+                        } else {
+                            render = `
+                            <a href="${row.urlDownloadAssignment}"
+                            target="_blank"
+                            style="margin-right: 10px;white-space: nowrap">
+                                ${ext}
+                            </a>
+                            `
+                        }
+                        if (row.editAssignment) {
+                            render += `
+                            <button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-edit"></i></button>
+                            `
+                        }
+                    } else if (data == 'upload') {
+                        render = `
+                        <button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>
+                        `
+                    } else {
+                        render = ``
+                    }
+
+                    // return render
                 }
 
                 return render;
@@ -264,6 +332,7 @@ table2 = initDataTable(
         {
             name: "name",
             data: "name",
+            // sortable: false,
         },
         {
             name: "scheme",
@@ -325,12 +394,76 @@ table2 = initDataTable(
                         "create-student-dashboard-class-detail"
                     )
                 ) {
-                    render =
-                        data == "upload" ?
-                        `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>` :
-                        data == "download" ?
-                        `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>` :
-                        "";
+                    // render =
+                    //     data == "upload" ?
+                    //     `<button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>` :
+                    //     data == "download" ?
+                    //     `<a href="${row.urlDownloadAssignment}" target="_blank"><i class="fas fa-file-word text-primary"></i> FILE TUGAS</a>` :
+                    //     "";
+                    if (row.ext) {
+                        if (row.ext == 'pdf') {
+                            ext = `
+                                <i class="fas fa-file-pdf text-danger"></i>
+                                FILE TUGAS
+                            `
+                        } else if(row.ext == 'doc' || row.ext == 'docx' || row.ext == 'docs') {
+                            ext = `
+                            <i class="fas fa-file-word text-primary"></i>
+                            FILE TUGAS
+                            `
+                        } else if (row.ext == 'ppt' || row.ext == 'pptx') {
+                            ext = `
+                            <i class="fas fa-file-ppt text-danger"></i>
+                            FILE TUGAS
+                            `
+                        } else if (row.ext == 'xls' || row.ext == 'xlsx') {
+                            ext = `
+                                <i class="fas fa-file-excel text-success"></i>
+                                FILE TUGAS
+                            `
+                        } else if (row.ext == 'jpg' || row.ext == 'jpeg' || row.ext == 'png') {
+                            ext = `
+                            <i class="fas fa-file-image text-secondary"></i>
+                            FILE TUGAS
+                            `
+                        } else {
+                            ext = `
+                            <i class="fas fa-file-alt text-secondaru"></i>
+                            FILE TUGAS
+                            `
+                        }
+                    }
+
+                    if (data == 'download') {
+                        if (row.knowledge_assessment && row.knowledge_assessment[0].attachment_type == 'link') {
+                            render = `
+                            <a href="${row.urlDownloadAssignment}" target="_blank" rel="noopener noreferrer">
+                            <i class="fa fa-external-link-alt"></i>
+                                Lihat Tugas
+                            </a>
+                            <hr>
+                            `
+                        } else {
+                            render = `
+                            <a href="${row.urlDownloadAssignment}"
+                            target="_blank"
+                            style="margin-right: 10px;white-space: nowrap">
+                                ${ext}
+                            </a>
+                            `
+                        }
+                        if (row.editAssignment) {
+                            render += `
+                            <button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-edit"></i></button>
+                            `
+                        }
+                    } else if (data == 'upload') {
+                        render = `
+                        <button class="btn btn-sm btn-primary waves-effect waves-light showFormUpload" data-url-upload="${row.urlUpload}" data-id="${row.hashid}"><i class="fa fa-upload"></i></button>
+                        `
+                    } else {
+                        render = ``
+                    }
                 }
 
                 return render;
