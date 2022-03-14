@@ -9,7 +9,8 @@
 @endsection
 
 @section('content')
-
+    <button class="btn btn-light waves-effect waves-light mx-1 mb-3" data-toggle="ajax"
+    data-target="{{ route('students.dashboard') }}"><i class="fa fa-arrow-left"></i> Kembali</button>
     <div class="row">
         @if ($assignments->count() > 0)
             @foreach ($assignments as $item)
