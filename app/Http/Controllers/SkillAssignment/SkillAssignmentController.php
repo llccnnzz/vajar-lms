@@ -4,7 +4,10 @@ namespace App\Http\Controllers\SkillAssignment;
 
 use App\Http\Controllers\Controller;
 use App\Models\Assignment;
+use App\Models\Notification;
 use App\Models\SkillAssessment;
+use App\Models\Teacher;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Response;
@@ -48,36 +51,51 @@ class SkillAssignmentController extends Controller
                     $file->move(public_path('storages/skill-assessments'), $filename);
                     $attachment = $filename;
 
-                    if($checkAssessment->count() > 0){
+                    if ($checkAssessment->count() > 0) {
                         $skillAssessment = $checkAssessment->first();
-                        if($skillAssessment->attachment_type == 'file' && file_exists(public_path('storages/skill-assessments/'. $skillAssessment->attachment))){
-                            File::delete(public_path('storages/skill-assessments/'. $skillAssessment->attachment));
+                        if ($skillAssessment->attachment_type == 'file' && file_exists(public_path('storages/skill-assessments/' . $skillAssessment->attachment))) {
+                            File::delete(public_path('storages/skill-assessments/' . $skillAssessment->attachment));
                         }
                     }
                 }
             } else {
                 $attachment = $request->link;
-                if($checkAssessment->count() > 0){
+                if ($checkAssessment->count() > 0) {
                     $skillAssessment = $checkAssessment->first();
-                    if($skillAssessment->attachment_type == 'file' && file_exists(public_path('storages/skill-assessments/'. $skillAssessment->attachment))){
-                        File::delete(public_path('storages/skill-assessments/'. $skillAssessment->attachment));
+                    if ($skillAssessment->attachment_type == 'file' && file_exists(public_path('storages/skill-assessments/' . $skillAssessment->attachment))) {
+                        File::delete(public_path('storages/skill-assessments/' . $skillAssessment->attachment));
                     }
                 }
             }
 
-            if($checkAssessment->count() > 0){
+            if ($checkAssessment->count() > 0) {
                 $checkAssessment->update([
                     'attachment_type' => $request->file_type,
                     'attachment' => $attachment,
                     'grade' => $assignment->course->subject->grade,
                 ]);
             } else {
-                SkillAssessment::create([
+                $course = $assignment->course;
+                $user = User::where(['userable_type' => Teacher::class, 'userable_id' => $course->teacher_id])->first();
+                // return dd($user->id);
+                // return dd($assignment->name);
+                $assessmentUpload = SkillAssessment::create([
                     'assignment_id' => $assignment->id,
                     'student_id' => getInfoLogin()->userable_id,
                     'attachment_type' => $request->file_type,
                     'attachment' => $attachment,
                     'grade' => $assignment->course->subject->grade,
+                ]);
+
+                Notification::create([
+                    'user_id' => $user->id,
+                    'name' => 'Siswa Upload Tugas',
+                    'message' => 'Siswa upload tugas, ' . $assignment->name . ' pada tanggal ' . Carbon::parse($assessmentUpload->created_at)->locale('id')->isoFormat('LLLL'),
+                    'sourceable_type' => SkillAssessment::class,
+                    'sourceable_id' => $assessmentUpload->id,
+                    'path' => route('classroom.skill-assessments', ['course' => $assignment->course->hashid]),
+                    'is_read' => false,
+                    'created_at' => Carbon::now()
                 ]);
             }
 

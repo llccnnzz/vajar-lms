@@ -13,7 +13,10 @@ use App\Models\BasicCompetence;
 use App\Models\Course;
 use App\Models\SkillAssessment;
 use App\Exports\Classroom\ExportRatingSkillAssessment;
+use App\Models\Notification;
 use App\Models\Student;
+use App\Models\StudentClass;
+use App\Models\User;
 use Carbon\Carbon;
 use Vinkla\Hashids\Facades\Hashids;
 use DataTables;
@@ -82,6 +85,22 @@ class SkillAssessmentController extends Controller
                 ]);
 
                 $assignment = Assignment::create($request->only('course_id', 'name', 'type', 'number_of_meeting', 'scheme', 'day_assessment', 'description', 'start_time', 'end_time', 'is_uploaded', 'allow_late_collection'));
+
+                $studentClass = StudentClass::with('student')->where(['class_group_id' => $course->class_group_id, 'study_year_id' => getStudyYear()->id])->get();
+
+                foreach ($studentClass as $key => $value) {
+                    $user = User::where(['userable_type' => Student::class, 'userable_id' => $value->student_id])->first();
+                    Notification::create([
+                        'user_id' => $user->id,
+                        'name' => $request->name,
+                        'message' => $assignment->name . ' pada tanggal ' . Carbon::parse($assignment->start_time)->locale('id')->isoFormat('LLLL'),
+                        'sourceable_type' => SkillAssessment::class,
+                        'sourceable_id' => $assignment->id,
+                        'path' => route('students.skill-assignment'),
+                        'is_read' => false,
+                        'created_at' => Carbon::now()
+                    ]);
+                }
 
                 if ($request->has('basic_competence')) {
                     $assignmentDetail = new Collection();
@@ -434,7 +453,7 @@ class SkillAssessmentController extends Controller
             'portfolio' => 'Portofolio'
         ];
 
-        $filename = 'Nilai '. $course->subject->name .' Skema '. $scheme[$assignment->scheme] .'.xlsx';
+        $filename = 'Nilai ' . $course->subject->name . ' Skema ' . $scheme[$assignment->scheme] . '.xlsx';
         return Excel::download(new ExportRatingSkillAssessment($course, $assignment), $filename);
     }
 }
