@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\ClassAttendance;
 
+use App\Exports\AdminClassAttendanceExport;
 use App\Http\Controllers\Controller;
 use App\Models\ClassGroup;
 use App\Models\Course;
@@ -11,6 +12,7 @@ use App\Models\StudyYear;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use PDF;
+use Excel;
 
 class ClassAttendanceController extends Controller
 {
@@ -82,5 +84,14 @@ class ClassAttendanceController extends Controller
         $customPaper = array(0, 0, 612.283, 790.866);
         $pdf = PDF::loadview('class_attendance.print-pdf', $data)->setPaper($customPaper, 'landscape');
         return $pdf->stream();
+    }
+
+    public function printExcel($classGroup, $course, $year, $semester)
+    {
+        $studyYear = StudyYear::find(Hashids::decode($year)[0]);
+        $classRoom = Course::where(['class_group_id' => hashId($classGroup, 'decode')[0], 'study_year_id' => hashId($year, 'decode')[0], 'semester' => $semester, 'id' => hashId($course, 'decode')[0]])->with('subject')->first();
+
+        $filename = 'Presensi Kelas Ajar (' . $classRoom->classGroup->degree->degree . ')  ' . $classRoom->classGroup->name . ' Tahun Ajaran ' . $studyYear->year . '-' . ($studyYear->year + 1) . ' Semester ' . ($studyYear->semester == 1 ? ' Ganjil ' : ' Genap ') . '.xlsx';
+        return Excel::download(new AdminClassAttendanceExport($classGroup, $course, $year, $semester), $filename);
     }
 }
