@@ -109,7 +109,7 @@
                     <span data-key="t-attendance">Presensi Siswa</span>
                 </a>
                 <ul class="submenu" aria-expanded="false">
-                    <li><a href="#" data-toggle="ajax">Presensi Kelas Ajar</a></li>
+                    <li><a href="{{ route('admin.class-attendance') }}" data-toggle="ajax">Presensi Kelas Ajar</a></li>
                     @can('read-school-present')
                         <li><a href="{{ route('school-presents') }}" data-toggle="ajax">Presensi Sekolah</a></li>
                     @endcan

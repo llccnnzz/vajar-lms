@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\ClassAttendance\ClassAttendanceController as AdminClassAttendanceController;
 use App\Http\Controllers\Classroom\BasicCompetence\BasicCompetenceController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Classroom\ClassAttendance\ClassAttendanceController;
@@ -312,6 +313,16 @@ Route::middleware('maintenance')->group(function () {
             Route::get('/holiday', [HolidaySettingController::class, 'index'])->middleware('can:read-holiday-settings')->name('settings.holiday.index');
             Route::post('/holiday/{holidaySetting}/update', [HolidaySettingController::class, 'update'])->middleware('can:update-holiday-settings')->name('settings.holiday.update');
             Route::post('/holiday/{holidaySetting}/reset', [HolidaySettingController::class, 'reset'])->middleware('can:update-holiday-settings')->name('settings.holiday.reset');
+        });
+
+        // Class Attendance
+        Route::prefix('class-attendance')->middleware('can:read-admin-class-attendance')->group(function () {
+            Route::get('', [AdminClassAttendanceController::class, 'index'])->name('admin.class-attendance');
+            Route::get('getCourse', [AdminClassAttendanceController::class, 'getCourse'])->name('admin.class-attendance.getCourse');
+            Route::get('{classGroup}/{course}/{studyYear}/{semester}/getData', [AdminClassAttendanceController::class, 'getData'])->name('admin.class-attendance.getData');
+            // Route::get('export', [AdminClassAttendanceController::class, 'export'])->name('admin.class-attendance.export');
+            Route::get('{classGroup}/{course}/{studyYear}/{semester}/print-pdf', [AdminClassAttendanceController::class, 'printPdf'])->name('admin.class-attendance.print-pdf');
+            Route::get('{classGroup}/{course}/{studyYear}/{semester}/print-excel', [AdminClassAttendanceController::class, 'printExcel'])->name('admin.class-attendance.print-excel');
         });
     });
 
