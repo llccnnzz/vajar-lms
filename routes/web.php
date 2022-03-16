@@ -50,6 +50,7 @@ use App\Http\Controllers\Course\CourseDetailController;
 use App\Http\Controllers\EPresence\EPresenceController;
 use App\Http\Controllers\StudentPresence\StudentPresenceController;
 use App\Http\Controllers\Dashboard\Student\CalendarController;
+use App\Http\Controllers\Dashboard\Teacher\CalendarController as TeacherCalendarController;
 use App\Http\Controllers\SchoolPresent\SchoolPresentController;
 use App\Models\Student;
 use App\Models\VideoConference;
@@ -459,6 +460,10 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('getData', [ActivityMonitoringController::class, 'getData'])->name('classroom.activity-monitoring.getData');
                 });
             });
+        });
+        Route::prefix('/calendar/events')->group(function () {
+            Route::get('', [TeacherCalendarController::class, 'index'])->name('teachers.calendar');
+            Route::get('get-events', [TeacherCalendarController::class, 'getEvents'])->name('teacher.calendar.get-events');
         });
     });
 

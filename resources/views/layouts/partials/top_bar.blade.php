@@ -45,7 +45,7 @@
                     <i data-feather="calendar" class="icon-lg"></i>
                 </button>
             @elseif (getInfoLogin()->roles[0]->name == 'Guru')
-                <button type="button" class="btn header-item" id="">
+                <button type="button" class="btn header-item" data-toggle="ajax" data-target="{{ route('teachers.calendar') }}" id="">
                     <i data-feather="calendar" class="icon-lg"></i>
                 </button>
             @endif
