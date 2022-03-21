@@ -42,6 +42,7 @@ class StudentClassDetailController extends Controller
 
     public function getDataAssignmentKnowledge(Course $course)
     {
+        // return dd($course->assignment()->whereType('knowledge')->get());
         return DataTables::of($course->assignment()->whereType('knowledge')->get())
             ->addColumn('hashid', function ($data) {
                 return hashId($data->id);
@@ -74,6 +75,17 @@ class StudentClassDetailController extends Controller
             })
             ->addColumn('time', function ($data) {
                 return Carbon::parse($data->start_time)->locale('id')->isoFormat('LLLL') . ' Sampai ' . Carbon::parse($data->end_time)->locale('id')->isoFormat('LLLL');
+            })
+            ->addColumn('ext', function ($data) {
+                if (count($data->knowledge_assessment) > 0) {
+                    $exts = explode('.', $data->knowledge_assessment[0]->attachment);
+                    return end($exts);
+                } else {
+                    return false;
+                }
+            })
+            ->addColumn('editAssignment', function ($data) {
+                return checkDateDiff($data->end_time) ? true : false;
             })
             ->make();
     }
@@ -147,6 +159,17 @@ class StudentClassDetailController extends Controller
             })
             ->addColumn('time', function ($data) {
                 return Carbon::parse($data->start_time)->locale('id')->isoFormat('LLLL') . ' Sampai ' . Carbon::parse($data->end_time)->locale('id')->isoFormat('LLLL');
+            })
+            ->addColumn('ext', function ($data) {
+                if (count($data->knowledge_assessment) > 0) {
+                    $exts = explode('.', $data->knowledge_assessment[0]->attachment);
+                    return end($exts);
+                } else {
+                    return false;
+                }
+            })
+            ->addColumn('editAssignment', function ($data) {
+                return checkDateDiff($data->end_time) ? true : false;
             })
             ->make();
     }

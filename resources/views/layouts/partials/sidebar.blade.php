@@ -102,14 +102,16 @@
                 <span data-key="t-library">Library</span>
             </a>
         </li> --}}
-        @canany(['read-school-present'])
+        @canany(['read-school-present', 'read-admin-class-attendance'])
             <li>
                 <a href="javascript: void(0)" class="has-arrow">
                     <i data-feather="user-check"></i>
                     <span data-key="t-attendance">Presensi Siswa</span>
                 </a>
                 <ul class="submenu" aria-expanded="false">
-                    <li><a href="#" data-toggle="ajax">Presensi Kelas Ajar</a></li>
+                    @can('read-admin-class-attendance')
+                        <li><a href="{{ route('admin.class-attendance') }}" data-toggle="ajax">Presensi Kelas Ajar</a></li>
+                    @endcan
                     @can('read-school-present')
                         <li><a href="{{ route('school-presents') }}" data-toggle="ajax">Presensi Sekolah</a></li>
                     @endcan
@@ -244,14 +246,16 @@
                     </a>
                 </li>
             @endcan
-            @canany(['read-teacher-skill-assessment', 'read-teacher-semester-assessment'])
+            @canany(['read-teacher-skill-assessment', 'read-teacher-semester-assessment', 'read-teacher-knowledge-assessment'])
                 <li>
                     <a href="javascript: void(0)" class="has-arrow">
                         <i data-feather="clipboard"></i>
                         <span data-key="t-teacher-score">Penilaian</span>
                     </a>
                     <ul class="submenu" aria-expanded="false">
-                        <li><a href="#" data-toggle="ajax"> Pengetahuan</a></li>
+                        @can('read-teacher-knowledge-assessment')
+                            <li><a href="{{ route('classroom.knowledge-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax"> Pengetahuan</a></li>
+                        @endcan
                         @can('read-teacher-skill-assessment')
                             <li><a href="{{ route('classroom.skill-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}"
                                     data-toggle="ajax"> Keterampilan</a></li>

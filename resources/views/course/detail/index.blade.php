@@ -103,26 +103,28 @@
                                 <div class="col-lg-8 offset-lg-2">
                                     <div class="card">
                                         <div class="card-body">
-                                            <table class="table table-bordered">
-                                                <thead class="table-light">
-                                                    <tr>
-                                                        <th>KD</th>
-                                                        <th>Jumlah Materi</th>
-                                                        <th>Jumlah Penilaian Pengetahuan</th>
-                                                        <th>Jumlah Penilaian Keterampilan</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @foreach ($basicComptenceWithCount as $item)
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered">
+                                                    <thead class="table-light">
                                                         <tr>
-                                                            <td>KD {{ $item['code'] }}</td>
-                                                            <td>{{ $item['teachingMaterial'] }}</td>
-                                                            <td>{{ $item['knowledge'] }}</td>
-                                                            <td>{{ $item['skill'] }}</td>
+                                                            <th>KD</th>
+                                                            <th>Jumlah Materi</th>
+                                                            <th>Jumlah Penilaian Pengetahuan</th>
+                                                            <th>Jumlah Penilaian Keterampilan</th>
                                                         </tr>
-                                                    @endforeach
-                                                </tbody>
-                                            </table>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach ($basicComptenceWithCount as $item)
+                                                            <tr>
+                                                                <td>KD {{ $item['code'] }}</td>
+                                                                <td>{{ $item['teachingMaterial'] }}</td>
+                                                                <td>{{ $item['knowledge'] }}</td>
+                                                                <td>{{ $item['skill'] }}</td>
+                                                            </tr>
+                                                        @endforeach
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

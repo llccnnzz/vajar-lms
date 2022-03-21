@@ -84,7 +84,11 @@ class PermissionSeeder extends Seeder
             # Teacher semester assessment
             'read-teacher-semester-assessment',
             # WA Gateway
-            'read-wa-gateway', 'update-wa-gateway'
+            'read-wa-gateway', 'update-wa-gateway',
+            # Admin class attendance
+            'read-admin-class-attendance',
+            # Teacher knowledge assessment
+            'read-teacher-knowledge-assessment', 'create-teacher-knowledge-assessment', 'update-teacher-knowledge-assessment', 'delete-teacher-knowledge-assessment',
         ]);
 
         $this->insertPermission($webPermission);

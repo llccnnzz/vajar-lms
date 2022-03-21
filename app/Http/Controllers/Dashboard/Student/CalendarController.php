@@ -21,7 +21,14 @@ class CalendarController extends Controller
 
     public function getEvents()
     {
-        $assignment = Assignment::select(['name as title', 'start_time as start', 'end_time as end'])->get();
+        $assignment = Assignment::select(['name as title', 'start_time as start', 'end_time as end'])->whereHas('course', function ($q) {
+            $q->whereHas('classGroup', function($q){
+                $q->whereHas('studentClass', function($q){
+                    $data = getInfoLogin()->userable->studentClass;
+                    $q->where(['class_group_id' => $data->class_group_id, 'study_year_id', $data->study_year_id]);
+                });
+            });
+        })->get();
         $response = [];
 
         foreach($assignment as $item){

@@ -7,10 +7,12 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\ClassAttendance\ClassAttendanceController as AdminClassAttendanceController;
 use App\Http\Controllers\Classroom\BasicCompetence\BasicCompetenceController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Classroom\ClassAttendance\ClassAttendanceController;
 use App\Http\Controllers\Classroom\ClassroomController;
+use App\Http\Controllers\Classroom\KnowledgeAssessment\KnowledgeAssessmentController;
 use App\Http\Controllers\Classroom\Setting\ClassroomSettingController;
 use App\Http\Controllers\Classroom\Studen\StudentIncidentController as AppStudentIncidentController;
 use App\Http\Controllers\Classroom\Student\StudentIncidentController;
@@ -49,6 +51,7 @@ use App\Http\Controllers\Course\CourseDetailController;
 use App\Http\Controllers\EPresence\EPresenceController;
 use App\Http\Controllers\StudentPresence\StudentPresenceController;
 use App\Http\Controllers\Dashboard\Student\CalendarController;
+use App\Http\Controllers\Dashboard\Teacher\CalendarController as TeacherCalendarController;
 use App\Http\Controllers\SchoolPresent\SchoolPresentController;
 use App\Http\Controllers\WaGateway\WaGatewayController;
 use App\Models\Student;
@@ -319,6 +322,16 @@ Route::middleware('maintenance')->group(function () {
             Route::post('/holiday/{holidaySetting}/update', [HolidaySettingController::class, 'update'])->middleware('can:update-holiday-settings')->name('settings.holiday.update');
             Route::post('/holiday/{holidaySetting}/reset', [HolidaySettingController::class, 'reset'])->middleware('can:update-holiday-settings')->name('settings.holiday.reset');
         });
+
+        // Class Attendance
+        Route::prefix('class-attendance')->middleware('can:read-admin-class-attendance')->group(function () {
+            Route::get('', [AdminClassAttendanceController::class, 'index'])->name('admin.class-attendance');
+            Route::get('getCourse', [AdminClassAttendanceController::class, 'getCourse'])->name('admin.class-attendance.getCourse');
+            Route::get('{classGroup}/{course}/{studyYear}/{semester}/getData', [AdminClassAttendanceController::class, 'getData'])->name('admin.class-attendance.getData');
+            // Route::get('export', [AdminClassAttendanceController::class, 'export'])->name('admin.class-attendance.export');
+            Route::get('{classGroup}/{course}/{studyYear}/{semester}/print-pdf', [AdminClassAttendanceController::class, 'printPdf'])->name('admin.class-attendance.print-pdf');
+            Route::get('{classGroup}/{course}/{studyYear}/{semester}/print-excel', [AdminClassAttendanceController::class, 'printExcel'])->name('admin.class-attendance.print-excel');
+        });
     });
 
     Route::prefix('teacher')->middleware(['auth', 'role:Guru'])->group(function () {
@@ -427,6 +440,22 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('{assignment}/export', [SkillAssessmentController::class, 'exportExcel'])->name('classroom.skill-assessments.export');
                 });
 
+                // knowledge Assessments
+                Route::prefix('knowledge-assessments')->middleware('can:read-teacher-knowledge-assessment')->group(function () {
+                    Route::get('', [KnowledgeAssessmentController::class, 'index'])->name('classroom.knowledge-assessments');
+                    Route::get('getData', [KnowledgeAssessmentController::class, 'getData'])->name('classroom.knowledge-assessments.getData');
+                    Route::get('modal-create', [KnowledgeAssessmentController::class, 'modalCreate'])->name('classroom.knowledge-assessments.modal-create');
+                    Route::post('store', [KnowledgeAssessmentController::class, 'store'])->name('classroom.knowledge-assessments.store')->middleware('can:create-teacher-knowledge-assessment');
+                    Route::get('{assignment}/modal-update', [KnowledgeAssessmentController::class, 'modalUpdate'])->name('classroom.knowledge-assessments.modal-update')->middleware('can:update-teacher-knowledge-assessment');
+                    Route::get('{assignment}/modal-rating', [KnowledgeAssessmentController::class, 'modalRatings'])->name('classroom.knowledge-assessments.modal-rating')->middleware('can:update-teacher-knowledge-assessment');
+                    Route::post('{assignment}/update', [KnowledgeAssessmentController::class, 'update'])->name('classroom.knowledge-assessments.update')->middleware('can:update-teacher-knowledge-assessment');
+                    Route::delete('{assignment}/delete', [KnowledgeAssessmentController::class, 'destroy'])->name('classroom.knowledge-assessments.delete')->middleware('can:delete-teacher-knowledge-assessment');
+                    Route::delete('{assignmentAttachment}/delete-instruksi', [KnowledgeAssessmentController::class, 'deleteInstruksi'])->name('classroom.knowledge-assessments.delete-instruksi')->middleware('can:delete-teacher-knowledge-assessment');
+                    Route::post('{assignment}/create-or-update-assessment', [KnowledgeAssessmentController::class, 'createOrUpdateAssessment'])->name('classroom.knowledge-assessments.create-or-update-assessment')->middleware('can:create-teacher-knowledge-assessment');
+                    Route::get('{knowledgeAssessment}/download', [KnowledgeAssessmentController::class, 'download'])->name('classroom.knowledge-assessments.download-assessment');
+                    Route::get('{assignment}/export', [KnowledgeAssessmentController::class, 'exportExcel'])->name('classroom.knowledge-assessments.export');
+                });
+
                 // Semester Assessments
                 Route::prefix('semester-assessments')->middleware('can:read-teacher-semester-assessment')->group(function () {
                     Route::get('', [SemesterAssessmentController::class, 'index'])->name('classroom.semester-assessments');
@@ -454,6 +483,10 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('getData', [ActivityMonitoringController::class, 'getData'])->name('classroom.activity-monitoring.getData');
                 });
             });
+        });
+        Route::prefix('/calendar/events')->group(function () {
+            Route::get('', [TeacherCalendarController::class, 'index'])->name('teachers.calendar');
+            Route::get('get-events', [TeacherCalendarController::class, 'getEvents'])->name('teacher.calendar.get-events');
         });
     });
 
