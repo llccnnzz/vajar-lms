@@ -51,6 +51,7 @@ class RoleSeeder extends Seeder
             'read-semester-assessment',
             'read-course', 'create-course', 'update-course', 'delete-course',
             'read-school-present',
+            'read-wa-gateway', 'update-wa-gateway'
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
@@ -70,6 +71,7 @@ class RoleSeeder extends Seeder
             'read-semester-assessment',
             'read-course', 'create-course', 'update-course', 'delete-course',
             'read-school-present',
+            'read-wa-gateway', 'update-wa-gateway'
         ]);
         $student->givePermissionTo([
             'read-dashboard',

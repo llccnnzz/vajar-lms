@@ -137,6 +137,14 @@
                 </a>
             </li>
         @endcan
+        @can('read-wa-gateway')
+            <li>
+                <a href="{{ route('wa-gateway') }}" data-toggle="ajax">
+                    <i data-feather="message-circle"></i>
+                    <span data-key="t-announcement">WA Gateway</span>
+                </a>
+            </li>
+        @endcan
         @canany(['read-users', 'read-roles'])
             <li>
                 <a href="javascript: void(0)" class="has-arrow">

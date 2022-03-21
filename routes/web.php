@@ -50,6 +50,7 @@ use App\Http\Controllers\EPresence\EPresenceController;
 use App\Http\Controllers\StudentPresence\StudentPresenceController;
 use App\Http\Controllers\Dashboard\Student\CalendarController;
 use App\Http\Controllers\SchoolPresent\SchoolPresentController;
+use App\Http\Controllers\WaGateway\WaGatewayController;
 use App\Models\Student;
 use App\Models\VideoConference;
 
@@ -198,6 +199,11 @@ Route::middleware('maintenance')->group(function () {
             Route::delete('{announcement}/delete', [AnnouncementController::class, 'destroy'])->middleware('can:delete-announcements')->name('announcements.delete');
             Route::get('{announcement}/updateStatus', [AnnouncementController::class, 'updateStatus'])->middleware('can:update-announcements')->name('announcements.updateStatus');
         });
+
+        Route::prefix('wa-gateway')->middleware('can:read-wa-gateway')->group(function() {
+            Route::get('', [WaGatewayController::class, 'index'])->name('wa-gateway');
+        });
+
         // Student Class
         Route::prefix('student-classes')->middleware('can:read-student-classes')->group(function () {
             Route::get('', [StudentClassController::class, 'index'])->name('student-classes');

@@ -160,6 +160,15 @@ class SettingSeeder extends Seeder
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
+            [
+                'groups' => 'General',
+                'options' => 'ruang_wa_token',
+                'label' => 'WA Gateway Token',
+                'value' => 'isi_dengan_token_dari_ruang_wa',
+                'is_default' => true,
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ],
         ]);
     }
 }
