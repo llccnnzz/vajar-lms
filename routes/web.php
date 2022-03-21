@@ -12,6 +12,7 @@ use App\Http\Controllers\Classroom\BasicCompetence\BasicCompetenceController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
 use App\Http\Controllers\Classroom\ClassAttendance\ClassAttendanceController;
 use App\Http\Controllers\Classroom\ClassroomController;
+use App\Http\Controllers\Classroom\KnowledgeAssessment\KnowledgeAssessmentController;
 use App\Http\Controllers\Classroom\Setting\ClassroomSettingController;
 use App\Http\Controllers\Classroom\Studen\StudentIncidentController as AppStudentIncidentController;
 use App\Http\Controllers\Classroom\Student\StudentIncidentController;
@@ -431,6 +432,22 @@ Route::middleware('maintenance')->group(function () {
                     Route::post('{assignment}/create-or-update-assessment', [SkillAssessmentController::class, 'createOrUpdateAssessment'])->name('classroom.skill-assessments.create-or-update-assessment')->middleware('can:create-teacher-skill-assessment');
                     Route::get('{skillAssessment}/download', [SkillAssessmentController::class, 'download'])->name('classroom.skill-assessments.download-assessment');
                     Route::get('{assignment}/export', [SkillAssessmentController::class, 'exportExcel'])->name('classroom.skill-assessments.export');
+                });
+
+                // knowledge Assessments
+                Route::prefix('knowledge-assessments')->middleware('can:read-teacher-knowledge-assessment')->group(function () {
+                    Route::get('', [KnowledgeAssessmentController::class, 'index'])->name('classroom.knowledge-assessments');
+                    Route::get('getData', [KnowledgeAssessmentController::class, 'getData'])->name('classroom.knowledge-assessments.getData');
+                    Route::get('modal-create', [KnowledgeAssessmentController::class, 'modalCreate'])->name('classroom.knowledge-assessments.modal-create');
+                    Route::post('store', [KnowledgeAssessmentController::class, 'store'])->name('classroom.knowledge-assessments.store')->middleware('can:create-teacher-knowledge-assessment');
+                    Route::get('{assignment}/modal-update', [KnowledgeAssessmentController::class, 'modalUpdate'])->name('classroom.knowledge-assessments.modal-update')->middleware('can:update-teacher-knowledge-assessment');
+                    Route::get('{assignment}/modal-rating', [KnowledgeAssessmentController::class, 'modalRatings'])->name('classroom.knowledge-assessments.modal-rating')->middleware('can:update-teacher-knowledge-assessment');
+                    Route::post('{assignment}/update', [KnowledgeAssessmentController::class, 'update'])->name('classroom.knowledge-assessments.update')->middleware('can:update-teacher-knowledge-assessment');
+                    Route::delete('{assignment}/delete', [KnowledgeAssessmentController::class, 'destroy'])->name('classroom.knowledge-assessments.delete')->middleware('can:delete-teacher-knowledge-assessment');
+                    Route::delete('{assignmentAttachment}/delete-instruksi', [KnowledgeAssessmentController::class, 'deleteInstruksi'])->name('classroom.knowledge-assessments.delete-instruksi')->middleware('can:delete-teacher-knowledge-assessment');
+                    Route::post('{assignment}/create-or-update-assessment', [KnowledgeAssessmentController::class, 'createOrUpdateAssessment'])->name('classroom.knowledge-assessments.create-or-update-assessment')->middleware('can:create-teacher-knowledge-assessment');
+                    Route::get('{knowledgeAssessment}/download', [KnowledgeAssessmentController::class, 'download'])->name('classroom.knowledge-assessments.download-assessment');
+                    Route::get('{assignment}/export', [KnowledgeAssessmentController::class, 'exportExcel'])->name('classroom.knowledge-assessments.export');
                 });
 
                 // Semester Assessments
