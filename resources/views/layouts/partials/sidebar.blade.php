@@ -102,14 +102,16 @@
                 <span data-key="t-library">Library</span>
             </a>
         </li> --}}
-        @canany(['read-school-present'])
+        @canany(['read-school-present', 'read-admin-class-attendance'])
             <li>
                 <a href="javascript: void(0)" class="has-arrow">
                     <i data-feather="user-check"></i>
                     <span data-key="t-attendance">Presensi Siswa</span>
                 </a>
                 <ul class="submenu" aria-expanded="false">
-                    <li><a href="{{ route('admin.class-attendance') }}" data-toggle="ajax">Presensi Kelas Ajar</a></li>
+                    @can('read-admin-class-attendance')
+                        <li><a href="{{ route('admin.class-attendance') }}" data-toggle="ajax">Presensi Kelas Ajar</a></li>
+                    @endcan
                     @can('read-school-present')
                         <li><a href="{{ route('school-presents') }}" data-toggle="ajax">Presensi Sekolah</a></li>
                     @endcan
