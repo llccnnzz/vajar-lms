@@ -39,6 +39,11 @@ class Student extends Model
         return $this->hasMany(skillAssessment::class);
     }
 
+    public function knowledgeAssessment()
+    {
+        return $this->hasMany(knowledgeAssessment::class);
+    }
+
     public function attendance()
     {
         return $this->hasMany(Attendance::class);

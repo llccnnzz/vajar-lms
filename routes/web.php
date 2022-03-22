@@ -445,6 +445,7 @@ Route::middleware('maintenance')->group(function () {
                     Route::post('{assignment}/update', [KnowledgeAssessmentController::class, 'update'])->name('classroom.knowledge-assessments.update')->middleware('can:update-teacher-knowledge-assessment');
                     Route::delete('{assignment}/delete', [KnowledgeAssessmentController::class, 'destroy'])->name('classroom.knowledge-assessments.delete')->middleware('can:delete-teacher-knowledge-assessment');
                     Route::delete('{assignmentAttachment}/delete-instruksi', [KnowledgeAssessmentController::class, 'deleteInstruksi'])->name('classroom.knowledge-assessments.delete-instruksi')->middleware('can:delete-teacher-knowledge-assessment');
+                    Route::delete('{assignmentId}/delete-score', [KnowledgeAssessmentController::class, 'deleteScore'])->name('classroom.knowledge-assessments.delete-score')->middleware('can:delete-teacher-knowledge-assessment');
                     Route::post('{assignment}/create-or-update-assessment', [KnowledgeAssessmentController::class, 'createOrUpdateAssessment'])->name('classroom.knowledge-assessments.create-or-update-assessment')->middleware('can:create-teacher-knowledge-assessment');
                     Route::get('{knowledgeAssessment}/download', [KnowledgeAssessmentController::class, 'download'])->name('classroom.knowledge-assessments.download-assessment');
                     Route::get('{assignment}/export', [KnowledgeAssessmentController::class, 'exportExcel'])->name('classroom.knowledge-assessments.export');
