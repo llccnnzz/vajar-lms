@@ -131,20 +131,12 @@ class StudentPresenceController extends Controller
 
         $message = 'Yth bapak/ibu siswa atas nama *' . $student->name . '* dengan NIS *' . $student->identity_number . '* telah melakukan presensi *' . $presenceType . '* pada jam *' . Carbon::now()->format('H:i:s') . '*' . (!is_null($attendanceStatus) ? ' dengan status presensi *' . $this->getAttendanceStatusTranslation($attendanceStatus) . '*. Terima kasih' : '');
 
-        if ($numberCheck['result']) {
-            if ($numberCheck['onwhatsapp'] == 'true') {
-                Http::asForm()->post('https://app.ruangwa.id/api/send_message', [
-                    'token' => getSetting('ruang_wa_token'),
-                    'number' => $phoneNumber,
-                    'message' => $message,
-                ]);
-            } else {
-                Http::asForm()->post('https://app.ruangwa.id/api/send_sms', [
-                    'accesskey' => env('RUANG_WA_ACCESS_KEY'),
-                    'number' => $phoneNumber,
-                    'message' => $message,
-                ]);
-            }
+        if ($numberCheck['result'] && $numberCheck['onwhatsapp'] == 'true') {
+            Http::asForm()->post('https://app.ruangwa.id/api/send_message', [
+                'token' => getSetting('ruang_wa_token'),
+                'number' => $phoneNumber,
+                'message' => $message,
+            ]);
         }
     }
 
