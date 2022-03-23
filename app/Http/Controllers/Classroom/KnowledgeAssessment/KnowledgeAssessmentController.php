@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Classroom\KnowledgeAssessment;
 
+use App\Exports\Classroom\KnowledgeRatingExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\KnowledgeAssessmentRequest;
 use App\Http\Requests\KnowledgeScoreRequest;
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Vinkla\Hashids\Facades\Hashids;
 use File;
+use Maatwebsite\Excel\Facades\Excel;
 
 class KnowledgeAssessmentController extends Controller
 {
@@ -387,5 +389,17 @@ class KnowledgeAssessmentController extends Controller
         } else {
             abort(403);
         }
+    }
+
+    public function exportExcel(Course $course, Assignment $assignment)
+    {
+        $scheme = [
+            'writing_test' => 'Tes Tulis',
+            'oral_test' => 'Tes Lisan',
+            'assignment' => 'Tugas'
+        ];
+
+        $filename = 'Nilai ' . $course->subject->name . ' Skema ' . $scheme[$assignment->scheme] . '.xlsx';
+        return Excel::download(new KnowledgeRatingExport($course, $assignment), $filename);
     }
 }
