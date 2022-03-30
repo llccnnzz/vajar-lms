@@ -77,7 +77,7 @@
                     style="max-width: 400px" alt="">
                 <h4 class="text-center">Opps! Tidak ada data untuk ditampilkan</h4>
             </div>
-            <div class="d-none" id="viewData" class="table-container table-wrapper mt-3" style="overflow-x: scroll"></div>
+            <div class="d-none" id="viewData"></div>
         </div><!-- end card-body -->
     </div>
 @endsection

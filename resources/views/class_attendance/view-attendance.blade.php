@@ -1,5 +1,5 @@
-{{-- <div> --}}
-    <table id="" class="table table-bordered table-hover table-sm mt-2" style="width: 100%;">
+<div class="table-container table-wrapper mt-3" style="overflow-x: scroll">
+    <table id="table-presence" class="table table-bordered table-hover table-sm mt-2" style="width: 100%;">
         <thead class="table-light">
             <tr>
                 <th class="text-center first-col-no-header">No</th>
@@ -71,4 +71,4 @@
             @endforeach
         </tbody>
     </table>
-{{-- </div> --}}
+</div>
