@@ -40,7 +40,7 @@ class AuthController extends Controller
                             Auth::logout();
                             return response()->json([
                                 'message' => 'Anda belum memiliki kelas, harap hubungi admin'
-                            ], 422);
+                            ], 500);
                         }
 
                         $user->last_login = date('Y-m-d H:i:s');

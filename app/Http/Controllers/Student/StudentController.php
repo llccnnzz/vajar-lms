@@ -12,7 +12,6 @@ use Vinkla\Hashids\Facades\Hashids;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
-use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use App\Exports\ImportStudentTemplates;
 use App\Imports\StudentImports;
