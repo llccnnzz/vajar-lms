@@ -78,8 +78,8 @@ initDataTable('#dataTable', [{
                     $('#myModal').modal('show')
                     $('#myModal').find('#code').val(res.data.data.code)
                     $('#myModal').find('#name').val(res.data.data.name)
-                    $('#myModal').find('#degree').val(res.data.data.degree_id)
-                    $('#myModal').find('#major').val(res.data.data.major_id)
+                    $('#myModal').find('#degree').val(res.data.degree)
+                    $('#myModal').find('#major').val(res.data.major)
                 } else {
                     showToast('success', res.response.message)
                 }

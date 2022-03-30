@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Requests\StudentRequest;
 use App\Models\Student;
+use App\Models\User;
 use App\Models\Major;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
@@ -131,7 +132,7 @@ class StudentController extends Controller
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()
@@ -220,12 +221,12 @@ class StudentController extends Controller
         try {
             $file = $request->file('file');
 
-            Excel::import(New StudentImports, $file);
+            Excel::import(new StudentImports, $file);
 
             return response()->json([
                 'message' => 'Import data berhasil'
             ]);
-        } catch(QueryException $e){
+        } catch (QueryException $e) {
             return response()->json([
                 'message' => $e->getMessage()
             ], 500);
