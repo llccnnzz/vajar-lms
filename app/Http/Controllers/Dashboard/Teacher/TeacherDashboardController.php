@@ -10,6 +10,7 @@ use App\Models\Major;
 use App\Models\Subject;
 use App\Models\ClassGroup;
 use App\Models\StudentClass;
+use App\Models\Teacher;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use File;
@@ -120,15 +121,15 @@ class TeacherDashboardController extends Controller
         $data = [
             'title' => 'Update Profile',
             'mods' => 'teacher_dashboard',
-            'action' => route('teachers.profile.update-profile'),
+            'action' => route('teachers.profile.update-profile', hashId(getInfoLogin()->userable->id)),
         ];
 
         return view($this->defaultLayout('dashboard.teacher.update_profile'), $data);
     }
-    public function updateTeacherProfile(TeacherRequest $request)
+    public function updateTeacherProfile(TeacherRequest $request, Teacher $teacher)
     {
         try {
-            $teacher = getInfoLogin()->userable;
+            // $teacher = getInfoLogin()->userable;
 
             if ($request->hasFile('picture')) {
                 $pathUser = public_path('assets/images/users');
@@ -153,6 +154,7 @@ class TeacherDashboardController extends Controller
             }
             // update teacher
             $teacher->update([
+                'position_id' => $teacher->position_id,
                 'identity_number'   => $request->identity_number,
                 'name' => $request->name,
                 'gender' => $request->gender,

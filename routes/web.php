@@ -356,7 +356,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('profile', [TeacherDashboardController::class, 'profile'])->name('teachers.profile');
             Route::post('createCourse', [TeacherDashboardController::class, 'createCourse'])->name('teachers.createCourse');
             Route::get('update-profile', [TeacherDashboardController::class, 'updateProfile'])->name('teachers.profile.update');
-            Route::post('update-profile', [TeacherDashboardController::class, 'updateTeacherProfile'])->name('teachers.profile.update-profile');
+            Route::post('update-profile/{teacher}', [TeacherDashboardController::class, 'updateTeacherProfile'])->name('teachers.profile.update-profile');
             Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->name('teachers.update-password');
             Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->name('teachers.postUpdatePassword');
         });
