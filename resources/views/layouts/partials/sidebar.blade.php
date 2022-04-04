@@ -41,6 +41,9 @@
                     <span data-key="t-master-data">Master Data</span>
                 </a>
                 <ul class="submenu" aria-expanded="false">
+                    @can('create-position')
+                        <li><a href="{{ route('position') }}" data-toggle="ajax">Data Jabatan</a></li>
+                    @endcan
                     @can('create-majors')
                         <li><a href="{{ route('majors') }}" data-toggle="ajax">Data Jurusan</a></li>
                     @endcan
@@ -246,7 +249,8 @@
                     </a>
                 </li>
             @endcan
-            @canany(['read-teacher-skill-assessment', 'read-teacher-semester-assessment', 'read-teacher-knowledge-assessment'])
+            @canany(['read-teacher-skill-assessment', 'read-teacher-semester-assessment',
+                'read-teacher-knowledge-assessment'])
                 <li>
                     <a href="javascript: void(0)" class="has-arrow">
                         <i data-feather="clipboard"></i>
@@ -254,7 +258,8 @@
                     </a>
                     <ul class="submenu" aria-expanded="false">
                         @can('read-teacher-knowledge-assessment')
-                            <li><a href="{{ route('classroom.knowledge-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}" data-toggle="ajax"> Pengetahuan</a></li>
+                            <li><a href="{{ route('classroom.knowledge-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                                    data-toggle="ajax"> Pengetahuan</a></li>
                         @endcan
                         @can('read-teacher-skill-assessment')
                             <li><a href="{{ route('classroom.skill-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}"

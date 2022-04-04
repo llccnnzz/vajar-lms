@@ -15,6 +15,7 @@ class CreateTeachersTable extends Migration
     {
         Schema::create('teachers', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('position_id');
             $table->string('identity_number');
             $table->string('name');
             $table->enum('gender', ['male', 'female', 'other']);
@@ -29,6 +30,7 @@ class CreateTeachersTable extends Migration
             $table->string('last_education')->nullable();
             $table->softDeletes();
             $table->timestamps();
+            $table->foreign('position_id')->references('id')->on('positions')->onDelete('restrict')->onUpdate('cascade');
         });
     }
 

@@ -89,6 +89,8 @@ class PermissionSeeder extends Seeder
             'read-admin-class-attendance',
             # Teacher knowledge assessment
             'read-teacher-knowledge-assessment', 'create-teacher-knowledge-assessment', 'update-teacher-knowledge-assessment', 'delete-teacher-knowledge-assessment',
+            # Position
+            'read-position', 'create-position', 'update-position', 'delete-position',
         ]);
 
         $this->insertPermission($webPermission);
