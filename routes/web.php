@@ -53,6 +53,7 @@ use App\Http\Controllers\EPresence\EPresenceController;
 use App\Http\Controllers\StudentPresence\StudentPresenceController;
 use App\Http\Controllers\Dashboard\Student\CalendarController;
 use App\Http\Controllers\Dashboard\Teacher\CalendarController as TeacherCalendarController;
+use App\Http\Controllers\Position\PositionController;
 use App\Http\Controllers\SchoolPresent\SchoolPresentController;
 use App\Http\Controllers\WaGateway\WaGatewayController;
 use App\Models\Student;
@@ -158,6 +159,16 @@ Route::middleware('maintenance')->group(function () {
             Route::post('multipleDelete', [MajorController::class, 'multipleDelete'])->middleware('can:delete-majors')->name('majors.bulk-delete');
             Route::get('{major}/updateStatus', [MajorController::class, 'updateStatus'])->middleware('can:update-majors')->name('majors.updateStatus');
         });
+        // Positions
+        Route::prefix('positions')->middleware('can:read-position')->group(function () {
+            Route::get('', [PositionController::class, 'index'])->name('position');
+            Route::get('getData', [PositionController::class, 'getData'])->name('position.getData');
+            Route::post('store', [PositionController::class, 'store'])->middleware('can:create-position')->name('position.store');
+            Route::get('{position}/show', [PositionController::class, 'show'])->middleware('can:update-position')->name('position.edit');
+            Route::post('{position}/update', [PositionController::class, 'update'])->middleware('can:update-position')->name('position.update');
+            Route::delete('{position}/delete', [PositionController::class, 'destroy'])->middleware('can:delete-position')->name('position.delete');
+            Route::post('multipleDelete', [PositionController::class, 'multipleDelete'])->middleware('can:delete-position')->name('position.bulk-delete');
+        });
         // Class groups
         Route::prefix('class-groups')->middleware('can:read-class-groups')->group(function () {
             Route::get('', [ClassGroupController::class, 'index'])->name('class-groups');
@@ -204,7 +215,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{announcement}/updateStatus', [AnnouncementController::class, 'updateStatus'])->middleware('can:update-announcements')->name('announcements.updateStatus');
         });
 
-        Route::prefix('wa-gateway')->middleware('can:read-wa-gateway')->group(function() {
+        Route::prefix('wa-gateway')->middleware('can:read-wa-gateway')->group(function () {
             Route::get('', [WaGatewayController::class, 'index'])->name('wa-gateway');
         });
 
@@ -346,7 +357,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('profile', [TeacherDashboardController::class, 'profile'])->name('teachers.profile');
             Route::post('createCourse', [TeacherDashboardController::class, 'createCourse'])->name('teachers.createCourse');
             Route::get('update-profile', [TeacherDashboardController::class, 'updateProfile'])->name('teachers.profile.update');
-            Route::post('update-profile', [TeacherDashboardController::class, 'updateTeacherProfile'])->name('teachers.profile.update-profile');
+            Route::post('update-profile/{teacher}', [TeacherDashboardController::class, 'updateTeacherProfile'])->name('teachers.profile.update-profile');
             Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->name('teachers.update-password');
             Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->name('teachers.postUpdatePassword');
         });

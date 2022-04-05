@@ -61,6 +61,10 @@ initDataTable('#dataTable', [{
         data: 'last_education',
     },
     {
+        name: 'position_name',
+        data: 'position_name',
+    },
+    {
         name: 'status',
         data: 'status',
         mRender: function (data, type, row, meta) {

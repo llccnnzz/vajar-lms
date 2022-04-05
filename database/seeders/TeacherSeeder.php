@@ -17,6 +17,7 @@ class TeacherSeeder extends Seeder
     {
         Teacher::insert([
             [
+                'position_id' => 1,
                 'identity_number' => '190302123456789',
                 'name' => 'Suyono, S.Kom',
                 'gender' => 'male',
@@ -32,6 +33,7 @@ class TeacherSeeder extends Seeder
                 'created_at' => Carbon::now(),
             ],
             [
+                'position_id' => 1,
                 'identity_number' => '200302123456789',
                 'name' => 'Edy Pramono, S.Pd., M.Kom',
                 'gender' => 'male',
@@ -47,6 +49,7 @@ class TeacherSeeder extends Seeder
                 'created_at' => Carbon::now(),
             ],
             [
+                'position_id' => 1,
                 'identity_number' => '200302123456790',
                 'name' => 'Rina Indrawati, S.T',
                 'gender' => 'female',
@@ -62,6 +65,7 @@ class TeacherSeeder extends Seeder
                 'created_at' => Carbon::now(),
             ],
             [
+                'position_id' => 1,
                 'identity_number' => '300302123456789',
                 'name' => 'Sri Rahayu, S.Pd',
                 'gender' => 'female',
