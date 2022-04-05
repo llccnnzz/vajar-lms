@@ -245,6 +245,8 @@ class TeacherDashboardController extends Controller
             $class_group = ClassGroup::find(Hashids::decode($request->class_id)[0]);
             $check = Course::where([
                 'teacher_id' => getInfoLogin()->userable_id,
+                'subject_id' => $subject->id,
+                'class_group_id' => $class_group->id,
                 'study_year_id' => getStudyYear()->id
             ]);
 
