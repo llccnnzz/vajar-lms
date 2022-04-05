@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             StudyYearSeeder::class,
             ClassGroupSeeder::class,
             StudentSeeder::class,
+            PositionSeeder::class,
             TeacherSeeder::class,
             UserSeeder::class,
             SubjectSeeder::class,

@@ -55,8 +55,12 @@ class ClassGroupController extends Controller
     public function store(ClassGroupRequest $request)
     {
         try {
-            $request->merge(['degree_id' => Hashids::decode($request->degree), 'major_id' => Hashids::decode($request->major)]);
-            $classGroup = ClassGroup::create($request->only('degree_id', 'major_id', 'code', 'name'));
+            $classGroup = ClassGroup::create([
+                'degree_id' => Hashids::decode($request->degree)[0],
+                'major_id' => Hashids::decode($request->major)[0],
+                'code' => $request->code,
+                'name' => $request->name
+            ]);
             return response()->json([
                 'message' => 'Data telah ditambahkan'
             ]);
@@ -87,7 +91,9 @@ class ClassGroupController extends Controller
     {
         try {
             return response()->json([
-                'data' => $classGroup
+                'data' => $classGroup,
+                'degree' => Hashids::encode($classGroup->degree_id),
+                'major' => Hashids::encode($classGroup->major_id)
             ]);
         } catch (Exception $e) {
             return response()->json([
@@ -107,7 +113,7 @@ class ClassGroupController extends Controller
     public function update(ClassGroupRequest $request, ClassGroup $classGroup)
     {
         try {
-            $request->merge(['degree_id' => Hashids::decode($request->degree), 'major_id' => Hashids::decode($request->major)]);
+            $request->merge(['degree_id' => Hashids::decode($request->degree)[0], 'major_id' => Hashids::decode($request->major)[0]]);
             $classGroup->update($request->only('degree_id', 'major_id', 'code', 'name'));
             return response()->json([
                 'message' => 'Data telah diupdate'

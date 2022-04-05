@@ -50,7 +50,7 @@ class StudentImportSheets implements ToCollection, WithHeadingRow
                         'address' => $row['alamat'],
                     ]);
 
-                    User::create([
+                    $user = User::create([
                         'userable_type' => Student::class,
                         'userable_id' => $student->id,
                         'picture' => 'default.png',
@@ -59,6 +59,7 @@ class StudentImportSheets implements ToCollection, WithHeadingRow
                         'username' => $row['nomor_identitas'],
                         'password' => Hash::make($row['nomor_identitas'])
                     ]);
+                    $user->assignRole('Siswa');
                 }
             }
         }

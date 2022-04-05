@@ -2,65 +2,21 @@
 
 namespace App\Exports;
 
-use Illuminate\Database\Eloquent\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use Maatwebsite\Excel\Concerns\WithEvents;
-use Maatwebsite\Excel\Concerns\WithHeadings;
-use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\WithTitle;
-use Maatwebsite\Excel\Events\AfterSheet;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
-class TeacherImportTemplate implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping, WithTitle
+class TeacherImportTemplate implements WithMultipleSheets
 {
     /**
      * @return \Illuminate\Support\Collection
      */
-    public function collection()
+    public function sheets(): array
     {
-        return new Collection([
-            '', '', '', '', '', '', '', '', '', ''
-        ]);
-    }
-
-    public function map($roq): array
-    {
-        return [
-            '', '', '', '', '', '', '', '', '', ''
+        $sheets = [
+            new TeacherImportSheets,
+            new PositionImportSheets
         ];
-    }
 
-    public function headings(): array
-    {
-        return [
-            'NUPTK / NIK',
-            'Nama Lengkap (Gelar)',
-            'Jenis Kelamin (male/female)',
-            'Email',
-            'Nomor Telepon',
-            'Tempat Lahir',
-            'Tanggal Lahir (yyyy-mm-dd)',
-            'Tahun Masuk',
-            'Pendidikan Terakhir',
-            'Alamat'
-        ];
-    }
-
-    public function title(): string
-    {
-        return 'Data Guru';
-    }
-
-    public function registerEvents(): array
-    {
-        return [
-            AfterSheet::class => function (AfterSheet $event) {
-                $event->sheet->getStyle('A1:J1')->applyFromArray([
-                    'font' => [
-                        'bold' => true
-                    ],
-                ]);
-            }
-        ];
+        return $sheets;
     }
 }

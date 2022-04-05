@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Requests\StudentRequest;
 use App\Models\Student;
+use App\Models\User;
 use App\Models\Major;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Exports\ImportStudentTemplates;
 use App\Imports\StudentImports;
 use Excel;
+use File;
 
 class StudentController extends Controller
 {
@@ -52,27 +54,32 @@ class StudentController extends Controller
     {
         try {
             if ($request->hasFile('file')) {
-                $path = public_path('assets/images/users');
-                $file = $request->file('file');
-                $filename = 'students_' . rand(0, 999999999);
-                $filename .= '_' . rand(0, 9999999999) . '.' . $file->getClientOriginalExtension();
-                $file->move($path, $filename);
+                $filePicture = $request->file('file');
+                $fileNameUser = 'users_' . rand(0, 999999999);
+                $fileNameStudent = 'students_' . rand(0, 999999999);
+                $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+                $fileNameStudent .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+
+                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('assets/images/students/' . $fileNameStudent, file_get_contents($filePicture));
             } else {
-                $filename = 'default.png';
+                $fileNameUser = 'default.png';
+                $fileNameStudent = 'default.png';
             }
 
-            $request->merge(['uid' => Str::random(30), 'major_id' => Hashids::decode($request->major_id)[0], 'picture' => $filename]);
+            $request->merge(['uid' => Str::random(30), 'major_id' => Hashids::decode($request->major_id)[0], 'picture' => $fileNameStudent]);
             $student = Student::create($request->only('major_id', 'uid', 'identity_number', 'name', 'gender', 'birthplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'picture', 'address'));
 
-            User::create([
+            $user = User::create([
                 'userable_type' => Student::class,
                 'userable_id' => $student->id,
-                'picture' => $request->picture,
+                'picture' => $fileNameUser,
                 'name' => $request->name,
                 'email' => $request->email,
                 'username' => $request->identity_number,
                 'password' => Hash::make($request->identity_number)
             ]);
+            $user->assignRole('Siswa');
 
             return response()->json([
                 'message' => 'Data telah ditambahkan'
@@ -112,26 +119,43 @@ class StudentController extends Controller
     public function update(Student $student, StudentRequest $request)
     {
         try {
+            $user = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first();
             if ($request->hasFile('file')) {
-                $path = public_path('assets/images/users');
-                if (file_exists($path . '/' . $student->picture) && $student->picture != 'default.png') {
-                    File::delete($path . '/' . $student->picture);
+
+                $pathUser = public_path('assets/images/users');
+                if (file_exists($pathUser . '/' . $user->picture) && $user->picture != 'default.png') {
+                    File::delete($pathUser . '/' . $user->picture);
                 }
-                $file = $request->file('file');
-                $filename = 'students_' . rand(0, 999999999);
-                $filename .= '_' . rand(0, 9999999999) . '.' . $file->getClientOriginalExtension();
-                $file->move($path, $filename);
+                $pathStudent = public_path('assets/images/students');
+                if (file_exists($pathStudent . '/' . $student->picture) && $student->picture != 'default.png') {
+                    File::delete($pathStudent . '/' . $student->picture);
+                }
+
+                $filePicture = $request->file('file');
+                $fileNameUser = 'users_' . rand(0, 999999999);
+                $fileNameStudent = 'students_' . rand(0, 999999999);
+                $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+                $fileNameStudent .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+
+                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('assets/images/students/' . $fileNameStudent, file_get_contents($filePicture));
             } else {
-                $filename = 'default.png';
+                $fileNameUser = 'default.png';
+                $fileNameStudent = 'default.png';
             }
 
-            $request->merge(['major_id' => Hashids::decode($request->major_id)[0], 'picture' => $filename]);
+            $request->merge(['major_id' => Hashids::decode($request->major_id)[0], 'picture' => $fileNameStudent]);
             $student->update($request->only(['identity_number', 'name', 'major_id', 'gender', 'birthlplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'address']));
+            $user->update([
+                'picture' => $fileNameUser,
+                'name' => $request->name,
+                'email' => $request->email,
+            ]);
 
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
-        } catch(Exception $e){
+        } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()
@@ -160,10 +184,14 @@ class StudentController extends Controller
         }
     }
 
-    public function destroy(Student $Student)
+    public function destroy(Student $student)
     {
         try {
-            $Student->delete();
+            $path = public_path('assets/images/students');
+            if (file_exists($path . '/' . $student->picture) && $student->picture != 'default.png') {
+                File::delete($path . '/' . $student->picture);
+            }
+            $student->delete();
             return response()->json([
                 'message' => 'Data telah dihapus'
             ]);
@@ -187,6 +215,12 @@ class StudentController extends Controller
             $id = [];
             foreach ($request->hashid as $hashid) {
                 array_push($id, Hashids::decode($hashid));
+            }
+            $student = Student::whereIn('id', $id)->get();
+            foreach ($student as $t) {
+                if (file_exists(public_path('assets/images/students/' . $t->picture)) && $t->picture != 'default.png') {
+                    File::delete(public_path('assets/images/students/' . $t->picture));
+                }
             }
             Student::destroy($id);
             return response()->json([
@@ -220,12 +254,12 @@ class StudentController extends Controller
         try {
             $file = $request->file('file');
 
-            Excel::import(New StudentImports, $file);
+            Excel::import(new StudentImports, $file);
 
             return response()->json([
                 'message' => 'Import data berhasil'
             ]);
-        } catch(QueryException $e){
+        } catch (QueryException $e) {
             return response()->json([
                 'message' => $e->getMessage()
             ], 500);

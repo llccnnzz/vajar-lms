@@ -8,7 +8,6 @@
 @endsection
 
 @section('content')
-
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <div class="mb-4">
@@ -42,6 +41,7 @@
                     <th>Email</th>
                     <th>Tahun Masuk</th>
                     <th>Pendidikan</th>
+                    <th>Jabatan</th>
                     <th>Status</th>
                     <th></th>
                 </thead>

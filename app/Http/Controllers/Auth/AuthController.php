@@ -35,6 +35,14 @@ class AuthController extends Controller
                     // check authentication
                     if(Auth::attempt(['username' => $request->username, 'password' => $request->password])){
                         $user = Auth::user();
+
+                        if ($user->roles[0]->name == 'Siswa' && $user->userable->studentClass->count() <= 0) {
+                            Auth::logout();
+                            return response()->json([
+                                'message' => 'Anda belum memiliki kelas, harap hubungi admin'
+                            ], 500);
+                        }
+
                         $user->last_login = date('Y-m-d H:i:s');
                         $user->is_online = true;
                         $user->save();

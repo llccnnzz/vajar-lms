@@ -10,7 +10,6 @@
 @endsection
 
 @section('content')
-
     <div class="col-md-6 col-sm-10 col-12">
         <div class="card shadow-sm mb-3">
             <form action="{{ $action }}" method="post" data-request="ajax"
@@ -32,16 +31,35 @@
                             </div>
                         </div>
                     </div>
-                    <div class="form-group mb-3">
-                        <label for="">Jenis Kelamin <span class="text-danger">*</span></label>
-                        <select name="gender" id="gender" class="form-control">
-                            <option value="male"
-                                {{ isset($teacher) ? ($teacher->gender == 'male' ? 'selected' : '') : '' }}>Laki-Laki
-                            </option>
-                            <option value="female"
-                                {{ isset($teacher) ? ($teacher->gender == 'female' ? 'selected' : '') : '' }}>Perempuan
-                            </option>
-                        </select>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="">Jenis Kelamin <span class="text-danger">*</span></label>
+                                <select name="gender" id="gender" class="form-control">
+                                    <option value="male"
+                                        {{ isset($teacher) ? ($teacher->gender == 'male' ? 'selected' : '') : '' }}>
+                                        Laki-Laki
+                                    </option>
+                                    <option value="female"
+                                        {{ isset($teacher) ? ($teacher->gender == 'female' ? 'selected' : '') : '' }}>
+                                        Perempuan
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="">Jabatan <span class="text-danger">*</span></label>
+                                <select name="position" id="position" class="form-control js-choices">
+                                    @foreach ($position as $item)
+                                        <option value="{{ hashId($item->id) }}"
+                                            {{ isset($teacher) ? ($teacher->position_id == $item->id ? 'selected' : '') : '' }}>
+                                            {{ $item->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
                     </div>
                     <div class="row">
                         <div class="col-md-6">
@@ -112,5 +130,4 @@
             </form>
         </div>
     </div>
-
 @endsection

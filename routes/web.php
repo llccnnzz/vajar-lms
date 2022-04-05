@@ -10,8 +10,10 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\ClassAttendance\ClassAttendanceController as AdminClassAttendanceController;
 use App\Http\Controllers\Classroom\BasicCompetence\BasicCompetenceController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
+use App\Http\Controllers\Classroom\BroadcastWa\BroadcastWaController;
 use App\Http\Controllers\Classroom\ClassAttendance\ClassAttendanceController;
 use App\Http\Controllers\Classroom\ClassroomController;
+use App\Http\Controllers\Classroom\KnowledgeAssessment\KnowledgeAssessmentController;
 use App\Http\Controllers\Classroom\Setting\ClassroomSettingController;
 use App\Http\Controllers\Classroom\Studen\StudentIncidentController as AppStudentIncidentController;
 use App\Http\Controllers\Classroom\Student\StudentIncidentController;
@@ -51,7 +53,9 @@ use App\Http\Controllers\EPresence\EPresenceController;
 use App\Http\Controllers\StudentPresence\StudentPresenceController;
 use App\Http\Controllers\Dashboard\Student\CalendarController;
 use App\Http\Controllers\Dashboard\Teacher\CalendarController as TeacherCalendarController;
+use App\Http\Controllers\Position\PositionController;
 use App\Http\Controllers\SchoolPresent\SchoolPresentController;
+use App\Http\Controllers\WaGateway\WaGatewayController;
 use App\Models\Student;
 use App\Models\VideoConference;
 
@@ -155,6 +159,16 @@ Route::middleware('maintenance')->group(function () {
             Route::post('multipleDelete', [MajorController::class, 'multipleDelete'])->middleware('can:delete-majors')->name('majors.bulk-delete');
             Route::get('{major}/updateStatus', [MajorController::class, 'updateStatus'])->middleware('can:update-majors')->name('majors.updateStatus');
         });
+        // Positions
+        Route::prefix('positions')->middleware('can:read-position')->group(function () {
+            Route::get('', [PositionController::class, 'index'])->name('position');
+            Route::get('getData', [PositionController::class, 'getData'])->name('position.getData');
+            Route::post('store', [PositionController::class, 'store'])->middleware('can:create-position')->name('position.store');
+            Route::get('{position}/show', [PositionController::class, 'show'])->middleware('can:update-position')->name('position.edit');
+            Route::post('{position}/update', [PositionController::class, 'update'])->middleware('can:update-position')->name('position.update');
+            Route::delete('{position}/delete', [PositionController::class, 'destroy'])->middleware('can:delete-position')->name('position.delete');
+            Route::post('multipleDelete', [PositionController::class, 'multipleDelete'])->middleware('can:delete-position')->name('position.bulk-delete');
+        });
         // Class groups
         Route::prefix('class-groups')->middleware('can:read-class-groups')->group(function () {
             Route::get('', [ClassGroupController::class, 'index'])->name('class-groups');
@@ -200,6 +214,11 @@ Route::middleware('maintenance')->group(function () {
             Route::delete('{announcement}/delete', [AnnouncementController::class, 'destroy'])->middleware('can:delete-announcements')->name('announcements.delete');
             Route::get('{announcement}/updateStatus', [AnnouncementController::class, 'updateStatus'])->middleware('can:update-announcements')->name('announcements.updateStatus');
         });
+
+        Route::prefix('wa-gateway')->middleware('can:read-wa-gateway')->group(function () {
+            Route::get('', [WaGatewayController::class, 'index'])->name('wa-gateway');
+        });
+
         // Student Class
         Route::prefix('student-classes')->middleware('can:read-student-classes')->group(function () {
             Route::get('', [StudentClassController::class, 'index'])->name('student-classes');
@@ -338,7 +357,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('profile', [TeacherDashboardController::class, 'profile'])->name('teachers.profile');
             Route::post('createCourse', [TeacherDashboardController::class, 'createCourse'])->name('teachers.createCourse');
             Route::get('update-profile', [TeacherDashboardController::class, 'updateProfile'])->name('teachers.profile.update');
-            Route::post('update-profile', [TeacherDashboardController::class, 'updateTeacherProfile'])->name('teachers.profile.update-profile');
+            Route::post('update-profile/{teacher}', [TeacherDashboardController::class, 'updateTeacherProfile'])->name('teachers.profile.update-profile');
             Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->name('teachers.update-password');
             Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->name('teachers.postUpdatePassword');
         });
@@ -387,6 +406,13 @@ Route::middleware('maintenance')->group(function () {
                     Route::delete('{teachingMaterial}/delete', [TeachingMaterialController::class, 'destroy'])->middleware('can:delete-teaching-materials')->name('classroom.teaching-materials.delete');
                 });
 
+                // Broadcast WA
+                Route::prefix('broadcast-wa')->middleware('can:broadcast-wa')->group(function() {
+                    Route::get('', [BroadcastWaController::class, 'index'])->name('classroom.broadcast_wa.index');
+                    Route::post('', [BroadcastWaController::class, 'broadcast']);
+                    Route::get('getData', [BroadcastWaController::class, 'getData'])->name('classroom.broadcast.getData');
+                });
+
                 // Lesson Plan
                 Route::prefix('lesson-plan')->middleware('can:read-lesson-plan')->group(function () {
                     Route::get('', [LessonPlanController::class, 'index'])->name('classroom.lesson-plan.index');
@@ -431,6 +457,23 @@ Route::middleware('maintenance')->group(function () {
                     Route::post('{assignment}/create-or-update-assessment', [SkillAssessmentController::class, 'createOrUpdateAssessment'])->name('classroom.skill-assessments.create-or-update-assessment')->middleware('can:create-teacher-skill-assessment');
                     Route::get('{skillAssessment}/download', [SkillAssessmentController::class, 'download'])->name('classroom.skill-assessments.download-assessment');
                     Route::get('{assignment}/export', [SkillAssessmentController::class, 'exportExcel'])->name('classroom.skill-assessments.export');
+                });
+
+                // knowledge Assessments
+                Route::prefix('knowledge-assessments')->middleware('can:read-teacher-knowledge-assessment')->group(function () {
+                    Route::get('', [KnowledgeAssessmentController::class, 'index'])->name('classroom.knowledge-assessments');
+                    Route::get('getData', [KnowledgeAssessmentController::class, 'getData'])->name('classroom.knowledge-assessments.getData');
+                    Route::get('modal-create', [KnowledgeAssessmentController::class, 'modalCreate'])->name('classroom.knowledge-assessments.modal-create');
+                    Route::post('store', [KnowledgeAssessmentController::class, 'store'])->name('classroom.knowledge-assessments.store')->middleware('can:create-teacher-knowledge-assessment');
+                    Route::get('{assignment}/modal-update', [KnowledgeAssessmentController::class, 'modalUpdate'])->name('classroom.knowledge-assessments.modal-update')->middleware('can:update-teacher-knowledge-assessment');
+                    Route::get('{assignment}/modal-rating', [KnowledgeAssessmentController::class, 'modalRatings'])->name('classroom.knowledge-assessments.modal-rating')->middleware('can:update-teacher-knowledge-assessment');
+                    Route::post('{assignment}/update', [KnowledgeAssessmentController::class, 'update'])->name('classroom.knowledge-assessments.update')->middleware('can:update-teacher-knowledge-assessment');
+                    Route::delete('{assignment}/delete', [KnowledgeAssessmentController::class, 'destroy'])->name('classroom.knowledge-assessments.delete')->middleware('can:delete-teacher-knowledge-assessment');
+                    Route::delete('{assignmentAttachment}/delete-instruksi', [KnowledgeAssessmentController::class, 'deleteInstruksi'])->name('classroom.knowledge-assessments.delete-instruksi')->middleware('can:delete-teacher-knowledge-assessment');
+                    Route::delete('{assignmentId}/delete-score', [KnowledgeAssessmentController::class, 'deleteScore'])->name('classroom.knowledge-assessments.delete-score')->middleware('can:delete-teacher-knowledge-assessment');
+                    Route::post('{assignment}/create-or-update-assessment', [KnowledgeAssessmentController::class, 'createOrUpdateAssessment'])->name('classroom.knowledge-assessments.create-or-update-assessment')->middleware('can:create-teacher-knowledge-assessment');
+                    Route::get('{knowledgeAssessment}/download', [KnowledgeAssessmentController::class, 'download'])->name('classroom.knowledge-assessments.download-assessment');
+                    Route::get('{assignment}/export', [KnowledgeAssessmentController::class, 'exportExcel'])->name('classroom.knowledge-assessments.export');
                 });
 
                 // Semester Assessments

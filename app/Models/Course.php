@@ -68,4 +68,9 @@ class Course extends Model
      {
           return $this->hasMany(Assignment::class);
      }
+
+     public function broadcastLog()
+     {
+         return $this->hasMany(BroadcastLog::class);
+     }
 }

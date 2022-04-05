@@ -10,6 +10,7 @@ use Vinkla\Hashids\Facades\Hashids;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TeacherRequest;
 use App\Imports\TeacherImport;
+use App\Models\Position;
 use App\Models\User;
 use Exception;
 use File;
@@ -36,9 +37,12 @@ class TeacherController extends Controller
     }
     public function getData()
     {
-        return DataTables::of(Teacher::orderBy('created_at', 'DESC')->get())
+        return DataTables::of(Teacher::with('position')->orderBy('created_at', 'DESC')->get())
             ->addColumn('hashid', function ($data) {
                 return Hashids::encode($data->id);
+            })
+            ->addColumn('position_name', function ($data) {
+                return $data->position->name;
             })->make();
     }
 
@@ -47,6 +51,7 @@ class TeacherController extends Controller
         $data = [
             'title' => 'Tambah Guru',
             'mods' => 'teacher',
+            'position' => Position::all(),
             'action' => route('teacher.store')
         ];
 
@@ -69,6 +74,7 @@ class TeacherController extends Controller
                 $fileNameTeacher = 'default.png';
             }
             $teacher = Teacher::create([
+                'position_id' => Hashids::decode($request->position)[0],
                 'identity_number' => $request->identity_number,
                 'name' => $request->name,
                 'gender' => $request->gender,
@@ -119,6 +125,7 @@ class TeacherController extends Controller
             'title' => 'Edit Guru',
             'mods' => 'teacher',
             'teacher' => $teacher,
+            'position' => Position::all(),
             'action' => route('teacher.update', ['teacher' => hashId($teacher->id)]),
         ];
 
@@ -154,6 +161,7 @@ class TeacherController extends Controller
             }
 
             $teacher->update([
+                'position_id' => Hashids::decode($request->position)[0],
                 'identity_number' => $request->identity_number,
                 'name' => $request->name,
                 'gender' => $request->gender,
