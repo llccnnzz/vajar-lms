@@ -192,6 +192,15 @@
                     </a>
                 </li>
             @endcan
+            @can('read-video-conference')
+                <li>
+                    <a href="{{ route('classroom.broadcast_wa.index', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
+                        <i data-feather="message-circle"></i>
+                        <span data-key="t-teacher-video-conference">Broadcast WA</span>
+                    </a>
+                </li>
+            @endcan
             @can('read-class-attendance')
                 <li>
                     <a href="{{ route('classroom.class-attendance.index', ['course' => hashId(getClassroomInfo()->id)]) }}"

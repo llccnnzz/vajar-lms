@@ -87,6 +87,8 @@ class PermissionSeeder extends Seeder
             'read-wa-gateway', 'update-wa-gateway',
             # Admin class attendance
             'read-admin-class-attendance',
+            # Broadcast WA
+            'broadcast-wa',
             # Teacher knowledge assessment
             'read-teacher-knowledge-assessment', 'create-teacher-knowledge-assessment', 'update-teacher-knowledge-assessment', 'delete-teacher-knowledge-assessment',
         ]);

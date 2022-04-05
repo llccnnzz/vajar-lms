@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\ClassAttendance\ClassAttendanceController as AdminClassAttendanceController;
 use App\Http\Controllers\Classroom\BasicCompetence\BasicCompetenceController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
+use App\Http\Controllers\Classroom\BroadcastWa\BroadcastWaController;
 use App\Http\Controllers\Classroom\ClassAttendance\ClassAttendanceController;
 use App\Http\Controllers\Classroom\ClassroomController;
 use App\Http\Controllers\Classroom\KnowledgeAssessment\KnowledgeAssessmentController;
@@ -392,6 +393,13 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('{teachingMaterial}/show', [TeachingMaterialController::class, 'show'])->name('classroom.teaching-materials.show');
                     Route::post('{teachingMaterial}/update', [TeachingMaterialController::class, 'update'])->middleware('can:update-teaching-materials')->name('classroom.teaching-materials.update');
                     Route::delete('{teachingMaterial}/delete', [TeachingMaterialController::class, 'destroy'])->middleware('can:delete-teaching-materials')->name('classroom.teaching-materials.delete');
+                });
+
+                // Broadcast WA
+                Route::prefix('broadcast-wa')->middleware('can:broadcast-wa')->group(function() {
+                    Route::get('', [BroadcastWaController::class, 'index'])->name('classroom.broadcast_wa.index');
+                    Route::post('', [BroadcastWaController::class, 'broadcast']);
+                    Route::get('getData', [BroadcastWaController::class, 'getData'])->name('classroom.broadcast.getData');
                 });
 
                 // Lesson Plan
