@@ -44,7 +44,9 @@ class KnowledgeAssessmentController extends Controller
             $q->with(['basicCompetence' => function ($q) {
                 $q->with(['coreCompetence']);
             }]);
-        }])->with('course')->where('type', 'knowledge')->orderByDesc('id'))->addColumn('time', function ($data) {
+        }])->with(['course'])->where('type', 'knowledge')->whereHas('course', function ($q) {
+            $q->where('teacher_id', getInfoLogin()->userable_id);
+        })->orderByDesc('id'))->addColumn('time', function ($data) {
             return Carbon::parse($data->start_time)->format('d M Y') . ' Pukul ' . Carbon::parse($data->start_time)->format('H:i') . ' Sampai ' . Carbon::parse($data->end_time)->format('d M Y') . ' Pukul ' . Carbon::parse($data->end_time)->format('H:i');
         })->addColumn('sum_assessment', function ($data) {
             return $data->knowledge_assessment->whereNotNull('attachment')->count();
