@@ -1,6 +1,6 @@
     <!-- sample modal content -->
     <div id="course" class="modal fade" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="add-course-modal">
@@ -38,32 +38,44 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="form-group mb-3">
-                            <label for="">Tahun Ajaran <span class="text-danger">*</span></label>
-                            <select name="study_year_id" id="study-year-id" class="form-control">
-                                <option value="">Pilih Tahun Ajaran</option>
-                                @foreach ($studyYears as $studyYear)
-                                    <option value="{{ $studyYear->hashid }}">{{ $studyYear->year }} / {{ $studyYear->year + 1 }}</option>
-                                @endforeach
-                            </select>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="">Tahun Ajaran <span class="text-danger">*</span></label>
+                                    <select name="study_year_id" id="study-year-id" class="form-control">
+                                        <option value="">Pilih Tahun Ajaran</option>
+                                        @foreach ($studyYears as $studyYear)
+                                            <option value="{{ $studyYear->hashid }}">{{ $studyYear->year }} / {{ $studyYear->year + 1 }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="">Semester <span class="text-danger">*</span></label>
+                                    <select name="semester" id="semester" class="form-control">
+                                        <option value="1">Ganjil</option>
+                                        <option value="2">Genap</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
-                        <div class="form-group mb-3">
-                            <label for="">Semester <span class="text-danger">*</span></label>
-                            <select name="semester" id="semester" class="form-control">
-                                <option value="1">Ganjil</option>
-                                <option value="2">Genap</option>
-                            </select>
-                        </div>
-                        <div class="form-group mb-3">
-                            <label for="">Status <span class="text-danger">*</span></label>
-                            <select name="status" id="stts" class="form-control">
-                                <option value="open">Dibuka</option>
-                                <option value="close">Ditutup</option>
-                            </select>
-                        </div>
-                        <div class="form-group mb-3">
-                            <label for="">Jumlah Pertemuan <span class="text-danger">*</span></label>
-                            <input name="meeting_numbers" id="meeting-number" type="number" class="form-control" value="1">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="">Status <span class="text-danger">*</span></label>
+                                    <select name="status" id="stts" class="form-control">
+                                        <option value="open">Dibuka</option>
+                                        <option value="close">Ditutup</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="">Jumlah Pertemuan <span class="text-danger">*</span></label>
+                                    <input name="meeting_numbers" id="meeting-number" type="number" class="form-control" value="1">
+                                </div>
+                            </div>
                         </div>
                         <div class="form-group mb-3 attachment-media">
                             <label for="attachment-media">Thumbnail</label>
