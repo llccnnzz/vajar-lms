@@ -120,12 +120,7 @@
                                             <div class="carousel-item active">
                                                 <div class="testi-contain text-white">
                                                     <i class="bx bxs-quote-alt-left text-success display-6"></i>
-
-                                                    <h4 class="mt-4 fw-medium lh-base text-white">“SMA Negeri 1 Cluring,
-                                                        merupakan salah satu Sekolah Menengah Atas Negeri yang ada di
-                                                        Kabupaten Banyuwangi, Indonesia. Sama dengan SMA pada umumnya di
-                                                        Indonesia masa pendidikan sekolah di SMAN 1 Cluring ditempuh dalam
-                                                        waktu tiga tahun pelajaran, mulai dari Kelas X sampai Kelas XII.”
+                                                    <h4 class="mt-4 fw-medium lh-base text-white">“SMA ABC adalah sekolah menengah atas yang memberikan pengalaman belajar menyenangkan dan mendukung pengembangan potensi siswa. Selama tiga tahun di SMA ABC, saya mendapatkan banyak ilmu dan teman baru yang luar biasa.”</h4>
                                                     </h4>
                                                     <div class="mt-4 pt-3 pb-5">
                                                         <div class="d-flex align-items-start">
