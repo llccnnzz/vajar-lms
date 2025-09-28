@@ -8,7 +8,7 @@
                 </span>
                 <span class="logo-lg">
                     <img src="{{ asset('assets/images/' . getSetting('logo')) }}" alt="" height="28"> <span
-                        class="logo-txt">E-Class</span>
+                        class="logo-txt">VAJAR</span>
                 </span>
             </a>
 
@@ -18,7 +18,7 @@
                 </span>
                 <span class="logo-lg">
                     <img src="{{ asset('assets/images/' . getSetting('logo')) }}" alt="" height="28"> <span
-                        class="logo-txt">E-Class</span>
+                        class="logo-txt">VAJAR</span>
                 </span>
             </a>
         </div>
