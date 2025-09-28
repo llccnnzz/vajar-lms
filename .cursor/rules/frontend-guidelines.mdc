@@ -1,0 +1,84 @@
+---
+globs: *.blade.php,*.js,*.css,resources/views/**/*.php
+description: Frontend development guidelines
+---
+
+# Frontend Development Guidelines
+
+## Blade Template Structure
+- Templates in [resources/views/](mdc:resources/views/)
+- Use layout inheritance
+- Implement component-based structure
+- Follow Laravel Blade best practices
+
+## Asset Management
+- CSS in [resources/css/](mdc:resources/css/)
+- JavaScript in [resources/js/](mdc:resources/js/)
+- Compiled assets in [public/assets/](mdc:public/assets/)
+- Use webpack.mix.js for asset compilation
+
+## UI Components
+
+### Dashboard Components
+- Role-based dashboard layouts
+- Responsive design for all devices
+- Interactive charts and graphs
+- Real-time data updates
+
+### Classroom Interface
+- Video conference integration
+- File upload components
+- Assignment submission forms
+- Real-time notifications
+
+### Assessment Interface
+- Assignment creation forms
+- Grading interfaces
+- Progress tracking
+- Report generation
+
+## JavaScript Guidelines
+- Use modern ES6+ syntax
+- Implement proper error handling
+- Use AJAX for dynamic content
+- Implement real-time features with WebSockets
+
+## CSS Guidelines
+- Use Bootstrap framework
+- Implement responsive design
+- Use CSS Grid and Flexbox
+- Maintain consistent styling
+- Use CSS variables for theming
+
+## Form Handling
+- Use Laravel Request classes for validation
+- Implement client-side validation
+- Handle file uploads properly
+- Use CSRF protection
+- Implement proper error display
+
+## Real-time Features
+- WebSocket integration for notifications
+- Real-time chat functionality
+- Live attendance tracking
+- Dynamic content updates
+
+## Mobile Responsiveness
+- Mobile-first design approach
+- Touch-friendly interfaces
+- Optimized for tablets and phones
+- Progressive Web App features
+
+## Performance Optimization
+- Lazy loading for images
+- Minification of assets
+- CDN integration ready
+- Caching strategies
+- Optimized bundle sizes
+
+## Accessibility
+- Proper ARIA labels
+- Keyboard navigation support
+- Screen reader compatibility
+- Color contrast compliance
+- Focus management

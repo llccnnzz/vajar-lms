@@ -1,0 +1,52 @@
+---
+globs: *.php
+description: Laravel coding conventions and best practices
+---
+
+# Laravel Coding Conventions
+
+## Controller Guidelines
+- Controllers should be in [app/Http/Controllers/](mdc:app/Http/Controllers/)
+- Use resource controllers when possible
+- Keep controllers thin - move business logic to services
+- Always use proper HTTP status codes
+- Implement proper validation using Request classes
+
+## Model Conventions
+- Models in [app/Models/](mdc:app/Models/) directory
+- Use Eloquent relationships properly
+- Implement [HasHashid](mdc:app/Models/User.php) trait for secure URLs
+- Use [SoftDeletes](mdc:app/Models/Student.php) when appropriate
+- Define fillable/guarded properties correctly
+
+## Route Organization
+- Web routes in [routes/web.php](mdc:routes/web.php)
+- API routes in [routes/api.php](mdc:routes/api.php)
+- Use route groups for middleware and prefixes
+- Implement proper route naming conventions
+
+## Middleware Usage
+- Authentication: `auth` middleware
+- Role-based: `role:Administrator|Guru|Siswa`
+- Permission-based: `can:permission-name`
+- Custom middleware for specific features
+
+## Database Conventions
+- Migrations in [database/migrations/](mdc:database/migrations/)
+- Use proper foreign key constraints
+- Implement soft deletes where needed
+- Use timestamps consistently
+
+## Security Best Practices
+- Always validate input using Request classes
+- Use CSRF protection for forms
+- Implement proper authorization checks
+- Sanitize user input
+- Use parameterized queries (Eloquent handles this)
+
+## File Organization
+- Controllers grouped by feature/domain
+- Models with clear relationships
+- Requests for validation
+- Exports for data export functionality
+- Imports for data import functionality

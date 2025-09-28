@@ -1,0 +1,101 @@
+---
+description: Feature development guidelines for e-learning app
+---
+
+# Feature Development Guidelines
+
+## Core Features Overview
+
+### 1. Virtual Classroom System
+- Video conference integration
+- Real-time communication
+- Screen sharing capabilities
+- Recording functionality
+
+### 2. Assignment Management
+- **Knowledge Assessment**: Written tests, assignments, projects
+- **Skill Assessment**: Practical work, portfolios, products
+- **Semester Assessment**: Comprehensive evaluation
+
+### 3. Digital Attendance
+- QR code generation for classes
+- Automatic attendance tracking
+- Manual attendance override
+- Comprehensive reports
+
+### 4. Communication System
+- WhatsApp gateway integration
+- Broadcast messaging
+- Real-time notifications
+- Announcement system
+
+## Development Patterns
+
+### Controller Organization
+```
+app/Http/Controllers/
+├── Dashboard/           # Dashboard controllers by role
+├── Classroom/          # Classroom management
+├── Assessment/         # Assessment system
+├── Auth/              # Authentication
+└── Setting/           # System settings
+```
+
+### Model Relationships
+- Always define proper relationships
+- Use polymorphic relationships where appropriate
+- Implement soft deletes for data integrity
+- Use Hashids for secure URL generation
+
+### Route Organization
+- Group routes by feature
+- Use middleware for access control
+- Implement proper route naming
+- Use resource routes when possible
+
+## Feature-Specific Guidelines
+
+### Video Conference
+- Use [app/Models/VideoConference.php](mdc:app/Models/VideoConference.php)
+- Implement proper logging
+- Handle participant management
+- Manage conference lifecycle
+
+### Assignment System
+- Use [app/Models/Assignment.php](mdc:app/Models/Assignment.php)
+- Implement different assessment types
+- Handle file uploads securely
+- Manage submission deadlines
+
+### Attendance System
+- Use [app/Models/Attendance.php](mdc:app/Models/Attendance.php)
+- Implement QR code generation
+- Handle time-based validation
+- Generate comprehensive reports
+
+### Notification System
+- Use [app/Models/Notification.php](mdc:app/Models/Notification.php)
+- Implement real-time notifications
+- Handle WhatsApp integration
+- Manage broadcast messaging
+
+## Security Considerations
+- Always validate user input
+- Implement proper authorization
+- Use CSRF protection
+- Sanitize file uploads
+- Implement rate limiting
+
+## Performance Optimization
+- Use eager loading for relationships
+- Implement caching where appropriate
+- Optimize database queries
+- Use pagination for large datasets
+- Implement proper indexing
+
+## Testing Guidelines
+- Write unit tests for models
+- Implement feature tests for controllers
+- Test authentication and authorization
+- Test file upload functionality
+- Test real-time features

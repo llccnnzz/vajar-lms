@@ -1,0 +1,81 @@
+---
+description: Role-based access control and permission system
+---
+
+# Role-Based Access Control System
+
+## User Roles
+This application uses a three-tier role system:
+
+### 1. Administrator
+- Full system access
+- User management
+- System configuration
+- Master data management
+- Reports and analytics
+
+### 2. Guru (Teacher)
+- Classroom management
+- Student management within courses
+- Assignment creation and grading
+- Video conference hosting
+- Class attendance tracking
+
+### 3. Siswa (Student)
+- Course enrollment
+- Assignment submission
+- Video conference participation
+- Grade viewing
+- Profile management
+
+## Permission System
+Based on [database/seeders/PermissionSeeder.php](mdc:database/seeders/PermissionSeeder.php):
+
+### Dashboard Permissions
+- `read-dashboard` - Access to dashboard
+
+### User Management
+- `read-users`, `create-users`, `update-users`, `delete-users`
+
+### Academic Management
+- `read-majors`, `create-majors`, `update-majors`, `delete-majors`
+- `read-class-groups`, `create-class-groups`, `update-class-groups`, `delete-class-groups`
+- `read-subjects`, `create-subjects`, `update-subjects`, `delete-subjects`
+
+### Teacher Permissions
+- `read-teacher`, `create-teacher`, `update-teacher`, `delete-teacher`
+- `read-teaching-materials`, `create-teaching-materials`, `update-teaching-materials`, `delete-teaching-materials`
+- `read-video-conference`, `create-video-conference`, `update-video-conference`, `delete-video-conference`
+
+### Student Permissions
+- `read-student`, `create-student`, `update-student`, `delete-student`
+- `read-student-class-list`
+
+### Assessment Permissions
+- `read-teacher-skill-assessment`, `create-teacher-skill-assessment`, `update-teacher-skill-assessment`, `delete-teacher-skill-assessment`
+- `read-teacher-knowledge-assessment`, `create-teacher-knowledge-assessment`, `update-teacher-knowledge-assessment`, `delete-teacher-knowledge-assessment`
+- `read-semester-assessment`
+
+## Implementation Guidelines
+- Always check permissions using `@can` directive in Blade templates
+- Use `middleware('can:permission-name')` in routes
+- Implement proper authorization in controllers
+- Use role-based middleware: `middleware('role:Administrator|Guru|Siswa')`
+
+## Route Protection Examples
+```php
+// Administrator only
+Route::middleware(['auth', 'role:Administrator'])->group(function () {
+    // Admin routes
+});
+
+// Teacher only
+Route::middleware(['auth', 'role:Guru'])->group(function () {
+    // Teacher routes
+});
+
+// Permission-based
+Route::middleware('can:read-users')->group(function () {
+    // User management routes
+});
+```
