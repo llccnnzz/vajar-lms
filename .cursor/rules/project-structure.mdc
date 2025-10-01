@@ -35,9 +35,44 @@ This is a Laravel 8-based Learning Management System (LMS) with the following ke
 4. Real-time Notifications
 5. Comprehensive Reporting System
 
+### Documentation Structure
+- [docs/](mdc:docs/) - Learning documentation directory
+- Document what has been learned and discovered
+- Focus on understanding and insights gained
+- Minimal documentation approach - only essential learnings
+
 ## Development Guidelines
 - Always use Laravel best practices
 - Follow PSR-4 autoloading standards
 - Implement proper validation in Request classes
 - Use Eloquent relationships efficiently
 - Maintain role-based permission checks
+
+## Learning Documentation Plan
+
+### Documentation Approach
+- **Learning Focus**: Document what has been learned and discovered
+- **Insights**: Key insights gained from analysis
+- **Understanding**: Deep understanding of system architecture
+- **Discoveries**: Important discoveries about the codebase
+
+### Documentation Structure
+```
+docs/
+├── system-architecture.md        # What was learned about system architecture
+├── user-rbac-system.md          # Understanding of user and RBAC system
+├── technical-discoveries.md      # Technical discoveries and insights
+└── codebase-insights.md         # Key insights about the codebase
+```
+
+### Documentation Content Standards
+- **System Understanding**: What was learned about the system
+- **Architecture Insights**: Key architectural discoveries
+- **Technical Learnings**: Important technical findings
+- **Codebase Analysis**: Insights gained from code analysis
+
+### Documentation Format
+- Use Markdown format for all documentation
+- Focus on learnings and insights
+- Document discoveries and understanding
+- Keep documentation concise and insightful

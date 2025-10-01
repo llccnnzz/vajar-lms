@@ -1,0 +1,305 @@
+---
+globs: public/mods/*.js,app/Http/Controllers/**/*.php
+description: JavaScript modules and controller structure guidelines
+---
+
+# JavaScript Modules & Controller Structure
+
+## Custom JavaScript Modules
+This application uses modular JavaScript architecture with custom modules in [public/mods/](mdc:public/mods/) directory.
+
+### Module Naming Convention
+- **Format**: `mod_namafitur.js`
+- **Location**: [public/mods/](mdc:public/mods/)
+- **Examples**:
+  - `mod_class_group.js` - Class group management
+  - `mod_student.js` - Student management
+  - `mod_teacher.js` - Teacher management
+  - `mod_knowledge_assessment.js` - Knowledge assessment
+  - `mod_skill_assessment.js` - Skill assessment
+
+### Module Structure Pattern
+```javascript
+// Standard module structure
+initDataTable('#dataTable', [
+    // Column definitions
+    {
+        name: 'hashid',
+        data: 'hashid',
+        sortable: false,
+        searchable: false,
+        mRender: function (data, type, row) {
+            return `
+                <td>
+                    <div class="form-check font-size-16">
+                        <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
+                        <label class="form-check-label"></label>
+                    </div>
+                </td>`
+        }
+    },
+    // Data columns
+    {
+        name: 'field_name',
+        data: 'field_name',
+    },
+    // Action buttons
+    {
+        name: 'hashid',
+        data: 'hashid',
+        sortable: false,
+        searchable: false,
+        mRender: function (data) {
+            var render = ``
+
+            if (userPermissions.includes('update-permission')) {
+                render += `
+                    <button class="btn btn-sm btn-primary waves-effect edit waves-light" data-id="${data}">
+                        <i class="bx bx-edit-alt"></i>
+                    </button>
+                `
+            }
+
+            if (userPermissions.includes('delete-permission')) {
+                render += `
+                    <button class="btn btn-sm btn-danger waves-effect waves-light" data-toggle="delete" data-id="${data}">
+                        <i class="bx bx-trash"></i>
+                    </button>
+                `
+            }
+
+            return render
+        }
+    }
+], function () {
+    // Event handlers and initialization
+    $('.edit').on('click', function () {
+        // Edit functionality
+    })
+});
+```
+
+## Controller Structure Standards
+
+### Base Controller Pattern
+All controllers extend [app/Http/Controllers/Controller.php](mdc:app/Http/Controllers/Controller.php) which provides:
+- Automatic layout switching for AJAX requests
+- Default layout management
+- SPA integration
+
+### Standard Controller Methods
+```php
+class FeatureController extends Controller
+{
+    public function index()
+    {
+        $data = [
+            'title' => 'Feature Title',
+            'mods' => 'feature_name', // Corresponds to mod_feature_name.js
+            'action' => route('feature.store'),
+            // Additional data for the view
+        ];
+
+        return view($this->defaultLayout('feature.index'), $data);
+    }
+
+    public function getData()
+    {
+        return DataTables::of(Model::with(['relations'])->orderBy('created_at', 'DESC')->get())
+            ->addColumn('relation_field', function ($data) {
+                return $data->relation->field;
+            })
+            ->addColumn('hashid', function ($data) {
+                return Hashids::encode($data->id);
+            })->make();
+    }
+
+    public function store(Request $request)
+    {
+        try {
+            $model = Model::create([
+                'field1' => $request->field1,
+                'field2' => Hashids::decode($request->field2)[0],
+            ]);
+            return response()->json(['message' => 'Data telah ditambahkan']);
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data sudah ada!',
+                    'errors' => ['field' => ['The field already exists']]
+                ], 422);
+            }
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function show(Model $model)
+    {
+        return response()->json([
+            'data' => $model,
+            'relation' => Hashids::encode($model->relation_id)
+        ]);
+    }
+
+    public function update(Request $request, Model $model)
+    {
+        try {
+            $model->update($request->only('field1', 'field2'));
+            return response()->json(['message' => 'Data telah diupdate']);
+        } catch (QueryException $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function destroy(Model $model)
+    {
+        try {
+            $model->delete();
+            return response()->json(['message' => 'Data telah dihapus']);
+        } catch (QueryException $e) {
+            return response()->json(['message' => 'Data tidak dapat dihapus karena sudah digunakan'], 500);
+        }
+    }
+
+    public function updateStatus(Model $model)
+    {
+        $model->update(['status' => !$model->status]);
+        return response()->json(['message' => 'Data telah diupdate']);
+    }
+
+    public function multipleDelete(Request $request)
+    {
+        try {
+            $id = [];
+            foreach ($request->hashid as $hashid) {
+                array_push($id, Hashids::decode($hashid));
+            }
+            Model::destroy($id);
+            return response()->json(['message' => 'Data telah dihapus']);
+        } catch (QueryException $e) {
+            return response()->json(['message' => 'Data tidak dapat dihapus karena sudah digunakan'], 500);
+        }
+    }
+}
+```
+
+## DataTable Implementation
+
+### Server-Side DataTable Pattern
+Always use server-side DataTables for better performance and scalability.
+
+#### Controller Implementation
+```php
+public function getData()
+{
+    return DataTables::of(Model::with(['relations'])->orderBy('created_at', 'DESC')->get())
+        ->addColumn('relation_field', function ($data) {
+            return $data->relation->field;
+        })
+        ->addColumn('hashid', function ($data) {
+            return Hashids::encode($data->id);
+        })->make();
+}
+```
+
+#### View Implementation
+```html
+<table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"
+    style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"
+    data-url="{{ route('feature.getData') }}"
+    width="100%">
+    <thead class="table-light">
+        <th>No</th>
+        <th>Field Name</th>
+        <th>Actions</th>
+    </thead>
+</table>
+```
+
+#### JavaScript Module Implementation
+```javascript
+initDataTable('#dataTable', [
+    {
+        name: 'hashid',
+        data: 'hashid',
+        sortable: false,
+        searchable: false,
+        mRender: function (data, type, row) {
+            return `
+                <td>
+                    <div class="form-check font-size-16">
+                        <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
+                        <label class="form-check-label"></label>
+                    </div>
+                </td>`
+        }
+    },
+    {
+        name: 'field_name',
+        data: 'field_name',
+    },
+    {
+        name: 'hashid',
+        data: 'hashid',
+        sortable: false,
+        searchable: false,
+        mRender: function (data) {
+            var render = ``
+
+            if (userPermissions.includes('update-permission')) {
+                render += `
+                    <button class="btn btn-sm btn-primary waves-effect edit waves-light" data-id="${data}">
+                        <i class="bx bx-edit-alt"></i>
+                    </button>
+                `
+            }
+
+            if (userPermissions.includes('delete-permission')) {
+                render += `
+                    <button class="btn btn-sm btn-danger waves-effect waves-light" data-toggle="delete" data-id="${data}">
+                        <i class="bx bx-trash"></i>
+                    </button>
+                `
+            }
+
+            return render
+        }
+    }
+], function () {
+    // Event handlers
+    $('.edit').on('click', function () {
+        // Edit functionality
+    })
+});
+```
+
+## Key Implementation Guidelines
+
+### Controller Standards
+- Always extend base [Controller.php](mdc:app/Http/Controllers/Controller.php)
+- Use `$this->defaultLayout()` for view rendering
+- Include `'mods' => 'feature_name'` in data array
+- Implement proper error handling with try-catch
+- Use Hashids for secure ID encoding/decoding
+- Return JSON responses for AJAX requests
+
+### JavaScript Module Standards
+- Use `initDataTable()` function for DataTable initialization
+- Implement permission-based button rendering
+- Use `userPermissions` array for permission checks
+- Follow consistent naming: `mod_feature_name.js`
+- Include proper event handlers in callback function
+
+### DataTable Standards
+- Always use server-side processing
+- Include hashid column for actions
+- Implement bulk operations with checkboxes
+- Use permission-based action buttons
+- Follow consistent column structure
+
+### Error Handling
+- Use try-catch blocks in controllers
+- Handle database constraint violations (23000 error code)
+- Return appropriate HTTP status codes
+- Provide user-friendly error messages
+- Implement proper validation responses
