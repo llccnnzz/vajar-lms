@@ -66,6 +66,11 @@ Student -> Attendance
 - Use accessors/mutators for data transformation
 - Implement proper relationships
 - Use Hashids for secure URLs
+- For HasHashid and HashidRouting traits, use this library:
+```php
+use Mtvs\EloquentHashids\HasHashid;
+use Mtvs\EloquentHashids\HashidRouting;
+```
 - Implement soft deletes for data integrity
 - **ALWAYS use English naming for all properties, methods, and relationships**
 - Use camelCase for method names (e.g., `getFullName()`, `hasPermission()`)

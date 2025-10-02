@@ -47,6 +47,9 @@ use App\Models\HolidaySetting;
 use App\Http\Controllers\Classroom\VideoConference\VideoConferenceController;
 use App\Http\Controllers\Classroom\SkillAssessment\SkillAssessmentController;
 use App\Http\Controllers\Classroom\SemesterAssessment\SemesterAssessmentController;
+use App\Http\Controllers\Classroom\Quiz\QuizController;
+use App\Http\Controllers\Classroom\Quiz\QuizQuestionController;
+use App\Http\Controllers\Dashboard\Student\StudentQuizController;
 use App\Http\Controllers\Course\CourseController;
 use App\Http\Controllers\Course\CourseDetailController;
 use App\Http\Controllers\EPresence\EPresenceController;
@@ -484,6 +487,26 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('export', [SemesterAssessmentController::class, 'export'])->name('classroom.semester-assessments.export');
                 });
 
+                // Quiz Management
+                Route::prefix('quizzes')->middleware('can:read-quiz')->group(function () {
+                    Route::get('', [QuizController::class, 'index'])->name('classroom.quiz.index');
+                    Route::get('getData', [QuizController::class, 'getData'])->name('classroom.quiz.getData');
+                    Route::get('create', [QuizController::class, 'create'])->name('classroom.quiz.create')->middleware('can:create-quiz');
+                    Route::post('', [QuizController::class, 'store'])->name('classroom.quiz.store')->middleware('can:create-quiz');
+
+                    // Quiz Questions (must be before {quiz} route)
+                    Route::get('{quiz}/questions/{question}/data', [QuizQuestionController::class, 'getData'])->name('classroom.quiz.questions.data')->middleware('can:update-quiz-question');
+                    Route::post('{quiz}/questions', [QuizQuestionController::class, 'store'])->name('classroom.quiz.questions.store')->middleware('can:create-quiz-question');
+                    Route::put('{quiz}/questions/{question}', [QuizQuestionController::class, 'update'])->name('classroom.quiz.questions.update')->middleware('can:update-quiz-question');
+                    Route::delete('{quiz}/questions/{question}', [QuizQuestionController::class, 'destroy'])->name('classroom.quiz.questions.destroy')->middleware('can:delete-quiz-question');
+
+                    // Quiz CRUD (must be last)
+                    Route::get('{quiz}', [QuizController::class, 'show'])->name('classroom.quiz.show');
+                    Route::get('{quiz}/edit', [QuizController::class, 'edit'])->name('classroom.quiz.edit')->middleware('can:update-quiz');
+                    Route::put('{quiz}', [QuizController::class, 'update'])->name('classroom.quiz.update')->middleware('can:update-quiz');
+                    Route::delete('{quiz}/delete', [QuizController::class, 'destroy'])->name('classroom.quiz.destroy')->middleware('can:delete-quiz');
+                });
+
                 // Class Attendance
                 Route::prefix('class-attendance')->middleware('can:read-class-attendance')->group(function () {
                     Route::get('', [ClassAttendanceController::class, 'index'])->name('classroom.class-attendance.index');
@@ -532,6 +555,16 @@ Route::middleware('maintenance')->group(function () {
         Route::post('skill-assignment/upload', [SkillAssignmentController::class, 'upload'])->name('students.skill-assignment.upload');
         Route::get('skill-assignment/download/{filename}', [SkillAssignmentController::class, 'download'])->name('students.skill-assignment.download');
         Route::get('skill-assignment/download/tugas/{filename}', [SkillAssignmentController::class, 'downloadTugas'])->name('students.skill-assignment.download-tugas');
+
+        // Student Quiz
+        Route::prefix('quiz')->middleware('can:read-student-quiz')->group(function () {
+            Route::get('', [StudentQuizController::class, 'index'])->name('student.quiz.index');
+            Route::get('{quiz}', [StudentQuizController::class, 'show'])->name('student.quiz.show');
+            Route::post('{quiz}/start', [StudentQuizController::class, 'start'])->name('student.quiz.start')->middleware('can:take-student-quiz');
+            Route::get('{quiz}/take/{attempt}', [StudentQuizController::class, 'take'])->name('student.quiz.take')->middleware('can:take-student-quiz');
+            Route::post('{quiz}/submit/{attempt}', [StudentQuizController::class, 'submit'])->name('student.quiz.submit')->middleware('can:take-student-quiz');
+            Route::get('result/{attempt}', [StudentQuizController::class, 'result'])->name('student.quiz.result')->middleware('can:view-student-quiz-result');
+        });
 
         Route::get('knowledge-task', [KnowledgeTaskController::class, 'index'])->name('students.knowledge-task');
 

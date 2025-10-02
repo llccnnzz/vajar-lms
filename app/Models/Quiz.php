@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Mtvs\EloquentHashids\HasHashid;
+use Mtvs\EloquentHashids\HashidRouting;
+
+class Quiz extends Model
+{
+    use HasFactory, HasHashid, HashidRouting;
+
+    protected $guarded = [];
+    protected $appends = ['hashid'];
+    protected $hashidsConnection = 'quiz';
+
+    protected $casts = [
+        'start_date' => 'datetime',
+        'end_date' => 'datetime',
+        'is_active' => 'boolean',
+    ];
+
+    public function course()
+    {
+        return $this->belongsTo(Course::class);
+    }
+
+    public function questions()
+    {
+        return $this->hasMany(QuizQuestion::class)->orderBy('order_index');
+    }
+
+    public function attempts()
+    {
+        return $this->hasMany(QuizAttempt::class);
+    }
+
+    public function getRouteKeyName()
+    {
+        return 'hashid';
+    }
+}

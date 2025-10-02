@@ -93,6 +93,10 @@ class PermissionSeeder extends Seeder
             'read-teacher-knowledge-assessment', 'create-teacher-knowledge-assessment', 'update-teacher-knowledge-assessment', 'delete-teacher-knowledge-assessment',
             # Position
             'read-position', 'create-position', 'update-position', 'delete-position',
+            # Quiz Permissions
+            'read-quiz', 'create-quiz', 'update-quiz', 'delete-quiz',
+            'read-quiz-question', 'create-quiz-question', 'update-quiz-question', 'delete-quiz-question',
+            'read-student-quiz', 'take-student-quiz', 'view-student-quiz-result',
         ]);
 
         $this->insertPermission($webPermission);

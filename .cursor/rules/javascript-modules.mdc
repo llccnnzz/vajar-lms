@@ -20,24 +20,16 @@ This application uses modular JavaScript architecture with custom modules in [pu
 
 ### Module Structure Pattern
 ```javascript
-// Standard module structure
-initDataTable('#dataTable', [
-    // Column definitions
-    {
-        name: 'hashid',
-        data: 'hashid',
-        sortable: false,
-        searchable: false,
-        mRender: function (data, type, row) {
-            return `
-                <td>
-                    <div class="form-check font-size-16">
-                        <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
-                        <label class="form-check-label"></label>
-                    </div>
-                </td>`
-        }
-    },
+// Get course ID from window variable or URL (avoid redeclaration)
+var courseId = window.courseId || window.location.pathname.match(/\/classroom\/([^\/]+)/)[1];
+
+// Simple table check to avoid reinitialization
+if (typeof table == "undefined") {
+    let table = null;
+}
+
+// Initialize DataTable
+table = initDataTable('#dataTable', [
     // Data columns
     {
         name: 'field_name',
@@ -52,11 +44,19 @@ initDataTable('#dataTable', [
         mRender: function (data) {
             var render = ``
 
+            if (userPermissions.includes('read-permission')) {
+                render += `
+                    <a href="/teacher/classroom/${courseId}/feature/${data}" class="btn btn-sm btn-info waves-effect waves-light" data-toggle="ajax">
+                        <i class="bx bx-show"></i>
+                    </a>
+                `
+            }
+
             if (userPermissions.includes('update-permission')) {
                 render += `
-                    <button class="btn btn-sm btn-primary waves-effect edit waves-light" data-id="${data}">
-                        <i class="bx bx-edit-alt"></i>
-                    </button>
+                    <a href="/teacher/classroom/${courseId}/feature/${data}/edit" class="btn btn-sm btn-warning waves-effect waves-light" data-toggle="ajax">
+                        <i class="bx bx-edit"></i>
+                    </a>
                 `
             }
 
@@ -72,10 +72,10 @@ initDataTable('#dataTable', [
         }
     }
 ], function () {
-    // Event handlers and initialization
-    $('.edit').on('click', function () {
-        // Edit functionality
-    })
+    // NO CUSTOM EVENT HANDLERS NEEDED
+    // Delete functionality is handled by mod_main.js
+    // AJAX navigation is handled by mod_main.js
+    // Form submissions are handled by mod_main.js
 });
 ```
 
@@ -93,11 +93,12 @@ class FeatureController extends Controller
 {
     public function index()
     {
+        $this->authorize('read-feature');
+
         $data = [
             'title' => 'Feature Title',
             'mods' => 'feature_name', // Corresponds to mod_feature_name.js
-            'action' => route('feature.store'),
-            // Additional data for the view
+            'course' => $course, // If applicable
         ];
 
         return view($this->defaultLayout('feature.index'), $data);
@@ -105,6 +106,8 @@ class FeatureController extends Controller
 
     public function getData()
     {
+        $this->authorize('read-feature');
+
         return DataTables::of(Model::with(['relations'])->orderBy('created_at', 'DESC')->get())
             ->addColumn('relation_field', function ($data) {
                 return $data->relation->field;
@@ -114,71 +117,69 @@ class FeatureController extends Controller
             })->make();
     }
 
+    public function create()
+    {
+        $this->authorize('create-feature');
+
+        $data = [
+            'title' => 'Tambah Feature',
+            'course' => $course, // If applicable
+        ];
+
+        return view($this->defaultLayout('feature.create'), $data);
+    }
+
     public function store(Request $request)
     {
-        try {
-            $model = Model::create([
-                'field1' => $request->field1,
-                'field2' => Hashids::decode($request->field2)[0],
-            ]);
-            return response()->json(['message' => 'Data telah ditambahkan']);
-        } catch (QueryException $e) {
-            if ($e->getCode() == '23000') {
-                return response()->json([
-                    'message' => 'Data sudah ada!',
-                    'errors' => ['field' => ['The field already exists']]
-                ], 422);
-            }
-            return response()->json(['message' => $e->getMessage()], 500);
-        }
+        $this->authorize('create-feature');
+
+        $model = Model::create($request->validated());
+
+        return response()->json(['message' => 'Data telah ditambahkan']);
     }
 
     public function show(Model $model)
     {
-        return response()->json([
-            'data' => $model,
-            'relation' => Hashids::encode($model->relation_id)
-        ]);
+        $this->authorize('read-feature');
+
+        $data = [
+            'title' => 'Detail Feature',
+            'model' => $model,
+            'course' => $course, // If applicable
+        ];
+
+        return view($this->defaultLayout('feature.show'), $data);
+    }
+
+    public function edit(Model $model)
+    {
+        $this->authorize('update-feature');
+
+        $data = [
+            'title' => 'Edit Feature',
+            'model' => $model,
+            'course' => $course, // If applicable
+        ];
+
+        return view($this->defaultLayout('feature.edit'), $data);
     }
 
     public function update(Request $request, Model $model)
     {
-        try {
-            $model->update($request->only('field1', 'field2'));
-            return response()->json(['message' => 'Data telah diupdate']);
-        } catch (QueryException $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
-        }
+        $this->authorize('update-feature');
+
+        $model->update($request->validated());
+
+        return response()->json(['message' => 'Data telah diperbarui']);
     }
 
     public function destroy(Model $model)
     {
-        try {
-            $model->delete();
-            return response()->json(['message' => 'Data telah dihapus']);
-        } catch (QueryException $e) {
-            return response()->json(['message' => 'Data tidak dapat dihapus karena sudah digunakan'], 500);
-        }
-    }
+        $this->authorize('delete-feature');
 
-    public function updateStatus(Model $model)
-    {
-        $model->update(['status' => !$model->status]);
-        return response()->json(['message' => 'Data telah diupdate']);
-    }
+        $model->delete();
 
-    public function multipleDelete(Request $request)
-    {
-        try {
-            $id = [];
-            foreach ($request->hashid as $hashid) {
-                array_push($id, Hashids::decode($hashid));
-            }
-            Model::destroy($id);
-            return response()->json(['message' => 'Data telah dihapus']);
-        } catch (QueryException $e) {
-            return response()->json(['message' => 'Data tidak dapat dihapus karena sudah digunakan'], 500);
-        }
+        return response()->json(['message' => 'Data telah dihapus']);
     }
 }
 ```
@@ -218,22 +219,16 @@ public function getData()
 
 #### JavaScript Module Implementation
 ```javascript
-initDataTable('#dataTable', [
-    {
-        name: 'hashid',
-        data: 'hashid',
-        sortable: false,
-        searchable: false,
-        mRender: function (data, type, row) {
-            return `
-                <td>
-                    <div class="form-check font-size-16">
-                        <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
-                        <label class="form-check-label"></label>
-                    </div>
-                </td>`
-        }
-    },
+// Get course ID from window variable or URL (avoid redeclaration)
+var courseId = window.courseId || window.location.pathname.match(/\/classroom\/([^\/]+)/)[1];
+
+// Simple table check to avoid reinitialization
+if (typeof table == "undefined") {
+    let table = null;
+}
+
+// Initialize DataTable
+table = initDataTable('#dataTable', [
     {
         name: 'field_name',
         data: 'field_name',
@@ -246,11 +241,19 @@ initDataTable('#dataTable', [
         mRender: function (data) {
             var render = ``
 
+            if (userPermissions.includes('read-permission')) {
+                render += `
+                    <a href="/teacher/classroom/${courseId}/feature/${data}" class="btn btn-sm btn-info waves-effect waves-light" data-toggle="ajax">
+                        <i class="bx bx-show"></i>
+                    </a>
+                `
+            }
+
             if (userPermissions.includes('update-permission')) {
                 render += `
-                    <button class="btn btn-sm btn-primary waves-effect edit waves-light" data-id="${data}">
-                        <i class="bx bx-edit-alt"></i>
-                    </button>
+                    <a href="/teacher/classroom/${courseId}/feature/${data}/edit" class="btn btn-sm btn-warning waves-effect waves-light" data-toggle="ajax">
+                        <i class="bx bx-edit"></i>
+                    </a>
                 `
             }
 
@@ -266,10 +269,11 @@ initDataTable('#dataTable', [
         }
     }
 ], function () {
-    // Event handlers
-    $('.edit').on('click', function () {
-        // Edit functionality
-    })
+    // NO CUSTOM EVENT HANDLERS NEEDED
+    // All functionality is handled by mod_main.js:
+    // - Delete: data-toggle="delete"
+    // - AJAX Navigation: data-toggle="ajax"
+    // - Form Submissions: data-request="ajax"
 });
 ```
 
@@ -279,27 +283,251 @@ initDataTable('#dataTable', [
 - Always extend base [Controller.php](mdc:app/Http/Controllers/Controller.php)
 - Use `$this->defaultLayout()` for view rendering
 - Include `'mods' => 'feature_name'` in data array
-- Implement proper error handling with try-catch
+- **Always use authorization checks** - `$this->authorize('permission-name')`
+- **Standard data structure for views** - Always use consistent data array structure
+- **JSON responses for actions** - Return JSON with success/failure messages
+- **No try-catch for simple operations** - Keep controllers clean and simple
 - Use Hashids for secure ID encoding/decoding
 - Return JSON responses for AJAX requests
+
+### Controller Method Patterns
+
+#### **View Methods (index, create, show, edit)**
+```php
+public function index()
+{
+    $this->authorize('read-feature');
+
+    $data = [
+        'title' => 'Feature Title',
+        'mods' => 'feature_name',
+        'course' => $course, // If applicable
+    ];
+
+    return view($this->defaultLayout('feature.index'), $data);
+}
+```
+
+#### **Action Methods (store, update, destroy)**
+```php
+public function store(Request $request)
+{
+    $this->authorize('create-feature');
+
+    $model = Model::create($request->validated());
+
+    return response()->json(['message' => 'Data telah ditambahkan']);
+}
+```
+
+#### **DataTable Method (getData)**
+```php
+public function getData()
+{
+    $this->authorize('read-feature');
+
+    return DataTables::of(Model::with(['relations'])->get())
+        ->addColumn('hashid', function ($data) {
+            return Hashids::encode($data->id);
+        })->make();
+}
+```
 
 ### JavaScript Module Standards
 - Use `initDataTable()` function for DataTable initialization
 - Implement permission-based button rendering
 - Use `userPermissions` array for permission checks
 - Follow consistent naming: `mod_feature_name.js`
-- Include proper event handlers in callback function
+- **NO CUSTOM EVENT HANDLERS NEEDED** - All functionality handled by `mod_main.js`
+- **Use simple initialization pattern** - Avoid complex initialization checks
+- **Get course ID from window variable or URL** - `var courseId = window.courseId || window.location.pathname.match(/\/classroom\/([^\/]+)/)[1];`
+- **Simple table check** - `if (typeof table == "undefined") { let table = null; }`
+- **Assign DataTable to variable** - `table = initDataTable('#dataTable', [...], function() {...});`
+- **Use data attributes for functionality** - `data-toggle="delete"`, `data-toggle="ajax"`, `data-request="ajax"`
+- **ALWAYS CHECK VARIABLE EXISTENCE** - Use `if (typeof variableName === 'undefined')` before declaring any variable
+- **PREVENT REDECLARATION ERRORS** - Always check if variable exists before declaration
+- **USE CONSISTENT VARIABLE PATTERNS** - Follow the same pattern for all variable declarations
 
 ### DataTable Standards
 - Always use server-side processing
 - Include hashid column for actions
-- Implement bulk operations with checkboxes
 - Use permission-based action buttons
 - Follow consistent column structure
+- **NO BULK OPERATIONS** - Keep it simple with single item actions
+- **Use data attributes** - `data-toggle="delete"` for delete, `data-toggle="ajax"` for navigation
 
 ### Error Handling
-- Use try-catch blocks in controllers
-- Handle database constraint violations (23000 error code)
+- **No try-catch for simple operations** - Keep controllers clean and simple
+- **Laravel handles validation automatically** - Use Request classes for validation
+- **Laravel handles authorization automatically** - Use `$this->authorize()`
+- **Laravel handles database errors automatically** - Let Laravel handle exceptions
 - Return appropriate HTTP status codes
 - Provide user-friendly error messages
 - Implement proper validation responses
+
+### Controller Best Practices
+1. **Always use authorization** - `$this->authorize('permission-name')`
+2. **Standard data structure** - Consistent data array for all view methods
+3. **Simple action methods** - No try-catch, let Laravel handle errors
+4. **JSON responses for actions** - Return success/failure messages
+5. **Use Request classes** - For validation instead of manual validation
+6. **Keep controllers thin** - Business logic in services if needed
+7. **Consistent naming** - Follow Laravel conventions
+8. **NO NATIVE HTML VALIDATION** - Don't use `required` attribute in forms
+
+## Request Validation Standards
+
+### Request Class Pattern
+```php
+class FeatureRequest extends FormRequest
+{
+    private $routeName;
+
+    public function __construct()
+    {
+        $this->routeName = request()->route()->getName();
+    }
+
+    public function authorize()
+    {
+        return true;
+    }
+
+    public function rules()
+    {
+        return [
+            'field1' => $this->routeName == 'specific.route.name' ? 'nullable' : 'required',
+            'field2' => 'required|string|max:255',
+            'field3' => 'nullable|integer|min:1',
+            'field4' => 'required|numeric|min:0|max:100',
+            'field5' => 'boolean',
+            'field6' => 'nullable|date|after_or_equal:now',
+            'field7' => 'nullable|date|after:field6',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'field1.required' => 'Field 1 harus diisi',
+            'field1.max' => 'Field 1 maksimal 255 karakter',
+            'field2.required' => 'Field 2 harus diisi',
+            'field2.string' => 'Field 2 harus berupa string',
+            'field3.integer' => 'Field 3 harus berupa angka',
+            'field3.min' => 'Field 3 minimal 1',
+            'field4.required' => 'Field 4 harus diisi',
+            'field4.numeric' => 'Field 4 harus berupa angka',
+            'field4.min' => 'Field 4 minimal 0',
+            'field4.max' => 'Field 4 maksimal 100',
+            'field6.date' => 'Field 6 harus berupa tanggal yang valid',
+            'field6.after_or_equal' => 'Field 6 harus setelah atau sama dengan hari ini',
+            'field7.date' => 'Field 7 harus berupa tanggal yang valid',
+            'field7.after' => 'Field 7 harus setelah field 6',
+        ];
+    }
+}
+```
+
+### Request Validation Standards
+- **Always use route-based validation** - Use `$this->routeName` for conditional validation
+- **Constructor pattern** - Get route name in constructor for use in rules
+- **Custom messages** - Always provide Indonesian error messages
+- **Conditional validation** - Use route name for different validation rules
+- **Comprehensive rules** - Cover all possible validation scenarios
+- **User-friendly messages** - Clear and descriptive error messages
+
+### Form Validation Standards
+- **NO NATIVE HTML VALIDATION** - Don't use `required` attribute in HTML forms
+- **Use Laravel validation only** - Let Laravel handle all validation
+- **Remove required attributes** - Remove `required` from all form inputs
+- **Let Request classes handle validation** - All validation rules in Request classes
+- **Client-side validation disabled** - Let server-side validation handle everything
+
+## Best Practices for JavaScript Modules
+
+### Variable Declaration Standards
+```javascript
+// ✅ CORRECT - Always check if variable exists before declaration
+if (typeof variableName === 'undefined') {
+    let variableName = defaultValue;
+}
+
+variableName = defaultValue
+
+// ✅ CORRECT - For global variables that might be reused
+if (typeof optionCount === 'undefined') {
+    let optionCount = 0;
+}
+
+optionCount = 0
+
+if (typeof table === 'undefined') {
+    let table = null;
+}
+
+// ❌ AVOID - Direct declaration without checking
+let optionCount = 0; // Can cause redeclaration errors
+var table = null;    // Can cause conflicts
+```
+
+### Simple Initialization Pattern
+```javascript
+// ✅ CORRECT - Simple and clean
+var courseId = window.courseId || window.location.pathname.match(/\/classroom\/([^\/]+)/)[1];
+
+if (typeof table == "undefined") {
+    let table = null;
+}
+
+table = initDataTable('#dataTable', [...], function() {...});
+
+// ❌ AVOID - Complex initialization checks
+if (typeof window.moduleInitialized !== 'undefined') {
+    return;
+}
+// ... complex cleanup functions
+```
+
+### URL Path Standards
+```javascript
+// ✅ CORRECT - Use proper URL paths
+href="/teacher/classroom/${courseId}/quizzes/${data}"
+
+// ❌ AVOID - Missing teacher prefix
+href="/classroom/${courseId}/quizzes/${data}"
+```
+
+### Helper Functions
+```javascript
+// ✅ CORRECT - Include utility functions
+function showNotification(message, type) {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const notification = `
+        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    $('body').prepend(notification);
+    setTimeout(function () {
+        $('.alert').fadeOut();
+    }, 3000);
+}
+```
+
+### Module Structure Guidelines
+1. **Keep it Simple** - Avoid over-engineering with complex initialization checks
+2. **Use Standard Patterns** - Follow established patterns in the codebase
+3. **NO CUSTOM EVENT HANDLERS** - All functionality handled by `mod_main.js`
+4. **Proper URL Paths** - Use correct URL structure for SPA navigation
+5. **Clean Code** - Write readable and maintainable JavaScript
+6. **Use Data Attributes** - Leverage `data-toggle="delete"`, `data-toggle="ajax"`, `data-request="ajax"`
+7. **Empty Callback Function** - No custom event handlers needed in callback
+
+### Key Principles
+- **mod_main.js handles everything** - Delete, AJAX navigation, form submissions
+- **JavaScript modules are just for DataTable setup** - No custom event handlers
+- **Use data attributes for functionality** - Standard HTML attributes for behavior
+- **Keep modules minimal** - Only DataTable initialization and column definitions
+- **NO NATIVE HTML VALIDATION** - Don't use `required` attribute in forms
+- **Laravel validation only** - Let Laravel handle all validation through Request classes

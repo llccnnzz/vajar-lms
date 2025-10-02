@@ -42,7 +42,19 @@ return [
             'length' => 50,
             'alphabet' => '0123456789abcdefgh-'
         ],
-        
+
+        'course' => [
+            'salt' => 'course-salt-string',
+            'length' => 50,
+            'alphabet' => '0123456789abcdefgh-'
+        ],
+
+        'quiz' => [
+            'salt' => 'quiz-salt-string',
+            'length' => 50,
+            'alphabet' => '0123456789abcdefgh-'
+        ],
+
         'alternative' => [
             'salt' => 'your-salt-string',
             'length' => 50,

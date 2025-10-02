@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Http\Controllers\Classroom\Quiz;
+
+use App\Http\Controllers\Controller;
+use App\Models\Course;
+use App\Models\Quiz;
+use App\Models\QuizQuestion;
+use App\Http\Requests\QuizQuestionRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+
+class QuizQuestionController extends Controller
+{
+    public function store(QuizQuestionRequest $request, Course $course, Quiz $quiz)
+    {
+        $this->authorize('create-quiz-question');
+
+        // Debug: Check what data is being sent
+        Log::info('Quiz Question Data:', [
+            'validated' => $request->validated(),
+            'all' => $request->all()
+        ]);
+
+        // Filter only the fields that should be saved to quiz_questions table
+        $questionData = $request->only([
+            'question_text',
+            'question_image',
+            'question_type',
+            'points',
+            'order_index',
+            'is_active'
+        ]);
+
+        // Remove any null or empty values that might cause issues
+        $questionData = array_filter($questionData, function($value) {
+            return $value !== null && $value !== '';
+        });
+
+        // Handle question image upload
+        if ($request->hasFile('question_image')) {
+            $filePicture = $request->file('question_image');
+            $fileNameQuestion = 'quiz_questions_' . rand(0, 999999999);
+            $fileNameQuestion .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+
+            Storage::disk('public')->put('storages/quiz-questions/' . $fileNameQuestion, file_get_contents($filePicture));
+            $questionData['question_image'] = $fileNameQuestion;
+        }
+
+        Log::info('Filtered Question Data:', $questionData);
+
+        $question = $quiz->questions()->create($questionData);
+
+        // Create options for multiple choice questions
+        if ($request->question_type === 'multiple_choice') {
+            foreach ($request->options as $index => $option) {
+                $optionData = [
+                    'option_text' => $option['text'],
+                    'is_correct' => (bool) ($option['is_correct'] ?? false),
+                    'order_index' => $index,
+                ];
+
+                // Handle option image upload
+                if (isset($option['image']) && $option['image'] && $option['image']->isValid()) {
+                    $filePicture = $option['image'];
+                    $fileNameOption = 'quiz_options_' . rand(0, 999999999);
+                    $fileNameOption .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+
+                    Storage::disk('public')->put('storages/quiz-options/' . $fileNameOption, file_get_contents($filePicture));
+                    $optionData['option_image'] = $fileNameOption;
+                }
+
+                $question->options()->create($optionData);
+            }
+        }
+
+        return response()->json(['message' => 'Pertanyaan berhasil ditambahkan']);
+    }
+
+    public function getData(Course $course, Quiz $quiz, QuizQuestion $question)
+    {
+        $this->authorize('update-quiz-question');
+
+        return response()->json([
+            'question_type' => $question->question_type,
+            'question_text' => $question->question_text,
+            'question_image' => $question->question_image,
+            'points' => $question->points,
+            'is_active' => $question->is_active,
+            'options' => $question->options->map(function($option) {
+                return [
+                    'text' => $option->option_text,
+                    'is_correct' => $option->is_correct,
+                    'image' => $option->option_image,
+                ];
+            })
+        ]);
+    }
+
+    public function update(QuizQuestionRequest $request, Course $course, Quiz $quiz, QuizQuestion $question)
+    {
+        $this->authorize('update-quiz-question');
+
+
+        // Filter only the fields that should be saved to quiz_questions table
+        $questionData = $request->only([
+            'question_text',
+            'question_image',
+            'question_type',
+            'points',
+            'order_index',
+            'is_active'
+        ]);
+
+        // Remove any null or empty values that might cause issues
+        $questionData = array_filter($questionData, function($value) {
+            return $value !== null && $value !== '';
+        });
+
+        // Handle question image upload
+        if ($request->hasFile('question_image')) {
+            // Delete old image if exists
+            if ($question->question_image && Storage::disk('public')->exists('storages/quiz-questions/' . $question->question_image)) {
+                Storage::disk('public')->delete('storages/quiz-questions/' . $question->question_image);
+            }
+
+            $filePicture = $request->file('question_image');
+            $fileNameQuestion = 'quiz_questions_' . rand(0, 999999999);
+            $fileNameQuestion .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+
+            Storage::disk('public')->put('storages/quiz-questions/' . $fileNameQuestion, file_get_contents($filePicture));
+            $questionData['question_image'] = $fileNameQuestion;
+        }
+        // If no new image uploaded, keep existing image (don't modify question_image field)
+
+        $question->update($questionData);
+
+        // Update options for multiple choice questions
+        if ($request->question_type === 'multiple_choice') {
+            // Get existing options before deleting
+            $existingOptions = $question->options->keyBy('order_index');
+
+            $question->options()->delete(); // Remove old options
+
+            // Get the correct option from the form
+            $correctOption = $request->input('correct_option');
+
+            // Debug logging
+            Log::info('Edit Question Options Debug:', [
+                'correct_option' => $correctOption,
+                'options' => $request->options,
+                'options_count' => count($request->options),
+                'existing_options' => $existingOptions
+            ]);
+
+            foreach ($request->options as $index => $option) {
+                $optionData = [
+                    'option_text' => $option['text'],
+                    'is_correct' => ($index == $correctOption), // Use correct_option field
+                    'order_index' => $index,
+                ];
+
+                // Handle option image upload
+                if (isset($option['image']) && $option['image'] && $option['image']->isValid()) {
+                    // Delete old image if exists (use order_index as key)
+                    if (isset($existingOptions[$index]) && $existingOptions[$index]->option_image) {
+                        if (Storage::disk('public')->exists('storages/quiz-options/' . $existingOptions[$index]->option_image)) {
+                            Storage::disk('public')->delete('storages/quiz-options/' . $existingOptions[$index]->option_image);
+                        }
+                    }
+
+                    $filePicture = $option['image'];
+                    $fileNameOption = 'quiz_options_' . rand(0, 999999999);
+                    $fileNameOption .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+
+                    Storage::disk('public')->put('storages/quiz-options/' . $fileNameOption, file_get_contents($filePicture));
+                    $optionData['option_image'] = $fileNameOption;
+                } else {
+                    // Keep existing image if no new image uploaded (use order_index as key)
+                    if (isset($existingOptions[$index]) && $existingOptions[$index]->option_image) {
+                        $optionData['option_image'] = $existingOptions[$index]->option_image;
+                    }
+                }
+
+                $question->options()->create($optionData);
+            }
+        }
+
+        return response()->json(['message' => 'Pertanyaan berhasil diperbarui']);
+    }
+
+    public function destroy(Course $course, Quiz $quiz, QuizQuestion $question)
+    {
+        $this->authorize('delete-quiz-question');
+
+        $question->delete();
+
+        return response()->json(['message' => 'Pertanyaan berhasil dihapus']);
+    }
+}

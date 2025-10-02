@@ -281,6 +281,15 @@
                     </ul>
                 </li>
             @endcanany
+            @can('read-quiz')
+                <li>
+                    <a href="{{ route('classroom.quiz.index', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
+                        <i data-feather="help-circle"></i>
+                        <span data-key="t-teacher-quiz">Quiz</span>
+                    </a>
+                </li>
+            @endcan
             @can('read-monitoring-activity')
                 <li>
                     <a href="{{ route('classroom.activity-monitoring', ['course' => hashId(getClassroomInfo()->id)]) }}"

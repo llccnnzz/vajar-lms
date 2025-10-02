@@ -13,6 +13,8 @@ class Course extends Model
      protected $guarded = [];
      protected $appends = ['hashid'];
 
+     protected $hashidsConnection = 'course';
+
      public function classGroup()
      {
           return $this->belongsTo(ClassGroup::class);
@@ -72,5 +74,10 @@ class Course extends Model
      public function broadcastLog()
      {
          return $this->hasMany(BroadcastLog::class);
+     }
+
+     public function quizzes()
+     {
+         return $this->hasMany(Quiz::class);
      }
 }
