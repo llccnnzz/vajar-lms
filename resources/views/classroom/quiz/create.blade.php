@@ -78,6 +78,20 @@
                                     </label>
                                 </div>
                             </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input type="hidden" name="show_result" value="0">
+                                    <input class="form-check-input" type="checkbox" id="show_result" name="show_result"
+                                        value="1" {{ old('show_result', true) ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="show_result">
+                                        Tampilkan Hasil Quiz
+                                    </label>
+                                </div>
+                                <small class="form-text text-muted">
+                                    Jika dicentang, siswa dapat melihat hasil quiz setelah submit
+                                </small>
+                            </div>
                         </div>
                     </div>
 

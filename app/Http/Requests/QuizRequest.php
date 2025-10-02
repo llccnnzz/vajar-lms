@@ -37,6 +37,7 @@ class QuizRequest extends FormRequest
             'max_attempts' => 'required|integer|min:1',
             'passing_score' => 'required|numeric|min:0|max:100',
             'is_active' => 'boolean',
+            'show_result' => 'boolean',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after:start_date',
         ];

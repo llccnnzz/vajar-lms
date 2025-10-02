@@ -16,11 +16,11 @@ class StudentQuizController extends Controller
         $this->authorize('read-student-quiz');
 
         $student = Auth::user()->userable;
-        $courses = $student->studentClass()->with('classGroup.courses.quizzes')->get();
+        $courses = $student->studentClass()->with('classGroup.course.quizzes')->get();
 
         $quizzes = collect();
         foreach ($courses as $studentClass) {
-            $quizzes = $quizzes->merge($studentClass->classGroup->courses->pluck('quizzes')->flatten());
+            $quizzes = $quizzes->merge($studentClass->classGroup->course->pluck('quizzes')->flatten());
         }
 
         $quizzes = $quizzes->filter(function ($quiz) {
@@ -129,9 +129,7 @@ class StudentQuizController extends Controller
             'status' => 'completed',
         ]);
 
-        return redirect()
-            ->route('student.quiz.result', $attempt)
-            ->with('success', 'Quiz berhasil disubmit');
+        return response()->json(['message' => 'Quiz berhasil disubmit']);
     }
 
     public function result(QuizAttempt $attempt)

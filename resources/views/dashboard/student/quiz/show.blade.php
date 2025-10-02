@@ -106,7 +106,7 @@
                         </div>
 
                         <div class="text-center">
-                            <form action="{{ route('student.quiz.start', $quiz) }}" method="POST" data-request="ajax" class="d-inline">
+                            <form action="{{ route('student.quiz.start', $quiz) }}" method="POST" class="d-inline">
                                 @csrf
                                 <button type="submit" class="btn btn-primary btn-lg">
                                     <i class="bx bx-play"></i> Mulai Quiz
