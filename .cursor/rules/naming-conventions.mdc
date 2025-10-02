@@ -1,0 +1,89 @@
+---
+alwaysApply: true
+description: File and code naming conventions for the e-learning app
+---
+
+# Naming Conventions
+
+## File Naming Rules
+- **ALWAYS use English names for all files, directories, and components**
+- Use dash (-) as separator for multi-word file names
+- Use lowercase for all file names
+- Examples:
+  - `user-profile.php` ✅
+  - `student-dashboard.php` ✅
+  - `assignment-submission.php` ✅
+  - `user_profile.php` ❌ (use dash, not underscore)
+  - `profil-user.php` ❌ (use English, not Indonesian)
+
+## Directory Naming
+- Use dash (-) for multi-word directory names
+- Use lowercase for all directory names
+- Examples:
+  - `user-management/` ✅
+  - `assignment-templates/` ✅
+  - `student-reports/` ✅
+
+## PHP Code Naming
+- **ALWAYS use English for all variables, functions, classes, and methods**
+- Use camelCase for variables and functions
+- Use PascalCase for classes
+- Use snake_case for database columns and Laravel conventions
+- Examples:
+  - Variables: `$userName`, `$studentId`, `$assignmentData` ✅
+  - Functions: `getUserProfile()`, `calculateGrade()`, `validateSubmission()` ✅
+  - Classes: `UserController`, `AssignmentService`, `GradeCalculator` ✅
+  - Database: `user_id`, `created_at`, `assignment_type` ✅
+
+## Laravel Specific Conventions
+- Controllers: `UserController`, `AssignmentController`
+- Models: `User`, `Student`, `Assignment`
+- Migrations: `create_users_table`, `add_assignment_type_to_courses`
+- Routes: Use kebab-case for route names: `user-profile`, `assignment-submission`
+- Views: Use dot notation: `users.profile`, `assignments.submission`
+
+## Helper Functions
+- Use descriptive English names
+- Use camelCase for function names
+- Examples: `formatDate()`, `calculateGrade()`, `validateEmail()`
+
+## Constants and Configuration
+- Use UPPER_SNAKE_CASE for constants
+- Use English names: `MAX_FILE_SIZE`, `DEFAULT_PAGE_SIZE`
+- Configuration keys: `app.name`, `database.connections.mysql`
+
+## Database Naming
+- Tables: plural, snake_case (e.g., `users`, `student_classes`)
+- Columns: snake_case (e.g., `user_id`, `created_at`)
+- Foreign keys: `{table}_id` (e.g., `user_id`, `course_id`)
+- Indexes: descriptive names (e.g., `idx_users_email`, `idx_assignments_due_date`)
+
+## API Endpoints
+- Use kebab-case for URLs
+- Use English names
+- Examples: `/api/user-profile`, `/api/assignment-submission`, `/api/grade-calculation`
+
+## Frontend Assets
+- CSS files: `user-profile.css`, `assignment-dashboard.css`
+- JavaScript files: `user-management.js`, `grade-calculator.js`
+- Images: `user-avatar.png`, `assignment-icon.svg`
+
+## Documentation
+- Use English for all documentation
+- Use kebab-case for documentation files
+- Examples: `user-guide.md`, `api-documentation.md`, `deployment-guide.md`
+
+## Prohibited Practices
+- ❌ Using Indonesian language in any code
+- ❌ Using underscores in file names (use dashes instead)
+- ❌ Using mixed case in file names
+- ❌ Using abbreviations without clear meaning
+- ❌ Using non-descriptive names
+
+## Best Practices
+- ✅ Use descriptive, self-documenting names
+- ✅ Be consistent with naming patterns
+- ✅ Use English for all identifiers
+- ✅ Use dashes for file names
+- ✅ Follow Laravel conventions
+- ✅ Use meaningful prefixes/suffixes when needed

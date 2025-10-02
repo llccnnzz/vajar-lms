@@ -56,6 +56,10 @@ Student -> Attendance
 - Use timestamps for audit trails
 - Implement soft deletes where needed
 - Use enum for status fields
+- **ALWAYS use English naming for all tables, columns, and fields**
+- Use snake_case for column names (e.g., `user_id`, `created_at`)
+- Use plural names for tables (e.g., `users`, `students`, `courses`)
+- Use singular names for models (e.g., `User`, `Student`, `Course`)
 
 ## Model Best Practices
 - Define fillable/guarded properties
@@ -63,6 +67,10 @@ Student -> Attendance
 - Implement proper relationships
 - Use Hashids for secure URLs
 - Implement soft deletes for data integrity
+- **ALWAYS use English naming for all properties, methods, and relationships**
+- Use camelCase for method names (e.g., `getFullName()`, `hasPermission()`)
+- Use snake_case for database attributes (e.g., `user_id`, `created_at`)
+- Use descriptive English names for all variables and functions
 
 ## Key Relationships to Remember
 - User polymorphic to Student/Teacher
