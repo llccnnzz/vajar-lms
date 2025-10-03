@@ -12,6 +12,8 @@ use DateTimeZone;
 use Illuminate\Http\Request;
 use DataTables;
 use App\Models\VideoConference;
+use App\Models\TeachingMaterial;
+use App\Models\VideoCourseDetail;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -172,5 +174,20 @@ class StudentClassDetailController extends Controller
                 return checkDateDiff($data->end_time) ? true : false;
             })
             ->make();
+    }
+
+    public function videoCourseDetail(Course $course, TeachingMaterial $teachingMaterial)
+    {
+        $videoCourseDetails = $teachingMaterial->videoCourseDetails()->orderBy('order_index')->get();
+
+        $data = [
+            'title' => $teachingMaterial->name,
+            'mods' => 'student_video_course_detail',
+            'course' => $course,
+            'teachingMaterial' => $teachingMaterial,
+            'videoCourseDetails' => $videoCourseDetails,
+        ];
+
+        return view($this->defaultLayout('dashboard.student.class_detail.video_course_detail'), $data);
     }
 }

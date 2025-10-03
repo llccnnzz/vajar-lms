@@ -20,6 +20,7 @@
                                 <option value="audio">Audio</option>
                                 <option value="youtube">Link YouTube</option>
                                 <option value="article">Link Artikel</option>
+                                <option value="video_course">Video Course</option>
                             </select>
                         </div>
                         <div class="form-group mb-3 attachment"> </div>

@@ -407,6 +407,12 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('{teachingMaterial}/show', [TeachingMaterialController::class, 'show'])->name('classroom.teaching-materials.show');
                     Route::post('{teachingMaterial}/update', [TeachingMaterialController::class, 'update'])->middleware('can:update-teaching-materials')->name('classroom.teaching-materials.update');
                     Route::delete('{teachingMaterial}/delete', [TeachingMaterialController::class, 'destroy'])->middleware('can:delete-teaching-materials')->name('classroom.teaching-materials.delete');
+
+                    // Video Course Detail Routes
+                    Route::get('{teachingMaterial}/video-course-detail', [TeachingMaterialController::class, 'videoCourseDetail'])->name('classroom.teaching-materials.video-course-detail');
+                    Route::post('{teachingMaterial}/video-course-detail', [TeachingMaterialController::class, 'storeVideoCourseDetail'])->middleware('can:create-teaching-materials')->name('classroom.teaching-materials.store-video-course-detail');
+                    Route::post('{teachingMaterial}/video-course-detail/{videoCourseDetail}/update', [TeachingMaterialController::class, 'updateVideoCourseDetail'])->middleware('can:update-teaching-materials')->name('classroom.teaching-materials.update-video-course-detail');
+                    Route::delete('{teachingMaterial}/video-course-detail/{videoCourseDetail}/delete', [TeachingMaterialController::class, 'destroyVideoCourseDetail'])->middleware('can:delete-teaching-materials')->name('classroom.teaching-materials.delete-video-course-detail');
                 });
 
                 // Broadcast WA
@@ -581,6 +587,7 @@ Route::middleware('maintenance')->group(function () {
         Route::get('{course}/class-detail/getDataAssignmentKnowledge', [StudentClassDetailController::class, 'getDataAssignmentKnowledge'])->name('students.class-detail.getDataAssignmentKnowledge');
         Route::get('{course}/class-detail/getDataAssignmentSkill', [StudentClassDetailController::class, 'getDataAssignmentSkill'])->name('students.class-detail.getDataAssignmentSkill');
         Route::post('{course}/class-detail/presence', [StudentClassDetailController::class, 'presence'])->middleware('attendance.protector')->name('students.class-detail.presence');
+        Route::get('{course}/teaching-materials/{teachingMaterial}/video-course-detail', [StudentClassDetailController::class, 'videoCourseDetail'])->name('students.class-detail.video-course-detail');
         Route::prefix('classroom/{course}')->group(function () {
             Route::get('video-conference/{videoConference}/conference-room', [VideoConferenceController::class, 'studentMeetingRoom'])->name('student.classroom.conference-room');
         });

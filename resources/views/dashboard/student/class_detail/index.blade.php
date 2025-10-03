@@ -168,16 +168,24 @@
                                 @forelse ($course->teachingMaterial->where('is_share', true) as $item)
                                     @php
                                         $extension = explode('.', $item->attachment);
-
                                     @endphp
                                     <div class="col-md-3 mb-3">
                                         <div class="d-flex">
-                                            <i
-                                                class="mdi {{ end($extension) == 'pdf'? 'mdi-file-pdf-box text-danger': (end($extension) == 'doc' || end($extension) == 'docx' || end($extension) == 'docs'? 'mdi-file-word text-info': (end($extension) == 'csv'? 'mdi-file-excel text-success': (end($extension) == 'xls' || end($extension) == 'xlsx'? 'mdi-file-excel text-success': (end($extension) == 'ppt' || end($extension) == 'pptx'? 'mdi-file-powerpoint text-warning': ($item->type == 'image'? 'mdi-file-image text-primary': ($item->type == 'video'? 'mdi-file-video text-primary': ($item->type == 'audio'? 'mdi-motion-play text-primary': ($item->type == 'youtube'? 'mdi-youtube text-danger': ($item->type == 'article'? 'mdi-web text-primary': 'mdi-file text-secondary'))))))))) }} fa-3x"></i>
-                                            <a href="{{ $item->type == 'article' || $item->type == 'youtube'? $item->attachment: asset('storages/teaching-materials/' . $item->attachment) }}"
-                                                target="_blank" class="mt-auto mb-auto">
-                                                <h5 class="mr-2 mt-2">{{ $item->name }}</h5>
-                                            </a>
+                                            @if($item->type == 'video_course')
+                                                <i class="mdi mdi-video text-primary fa-3x"></i>
+                                                <a href="{{ route('students.class-detail.video-course-detail', ['course' => $course->hashid, 'teachingMaterial' => $item->hashid]) }}"
+                                                    data-toggle="ajax" class="mt-auto mb-auto">
+                                                    <h5 class="mr-2 mt-2">{{ $item->name }}</h5>
+                                                    <small class="text-muted">Video Course</small>
+                                                </a>
+                                            @else
+                                                <i
+                                                    class="mdi {{ end($extension) == 'pdf'? 'mdi-file-pdf-box text-danger': (end($extension) == 'doc' || end($extension) == 'docx' || end($extension) == 'docs'? 'mdi-file-word text-info': (end($extension) == 'csv'? 'mdi-file-excel text-success': (end($extension) == 'xls' || end($extension) == 'xlsx'? 'mdi-file-excel text-success': (end($extension) == 'ppt' || end($extension) == 'pptx'? 'mdi-file-powerpoint text-warning': ($item->type == 'image'? 'mdi-file-image text-primary': ($item->type == 'video'? 'mdi-file-video text-primary': ($item->type == 'audio'? 'mdi-motion-play text-primary': ($item->type == 'youtube'? 'mdi-youtube text-danger': ($item->type == 'article'? 'mdi-web text-primary': 'mdi-file text-secondary'))))))))) }} fa-3x"></i>
+                                                <a href="{{ $item->type == 'article' || $item->type == 'youtube'? $item->attachment: asset('storages/teaching-materials/' . $item->attachment) }}"
+                                                    target="_blank" class="mt-auto mb-auto">
+                                                    <h5 class="mr-2 mt-2">{{ $item->name }}</h5>
+                                                </a>
+                                            @endif
                                         </div>
                                     </div>
                                 @empty

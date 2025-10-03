@@ -9,6 +9,7 @@ if (typeof table == "undefined") {
 typeDictionary = {
     file: ["file", "image", "video", "audio"],
     link: ["youtube", "article"],
+    video_course: ["video_course"]
 };
 
 table = initDataTable(
@@ -58,13 +59,16 @@ table = initDataTable(
                             icon = `<i class="bx bx-headphone mr-2"></i>`;
                             break;
                     }
-                } else {
+                } else if (typeDictionary.link.includes(row.type)) {
                     if (row.type == "youtube") {
                         icon = `<i class="bx bxl-youtube mr-2"></i>`;
                     } else {
                         icon = `<i class="bx bxs-book-content mr-2"></i>`;
                     }
                     link = data;
+                } else if (row.type == "video_course") {
+                    icon = `<i class="bx bx-play-circle mr-2"></i>`;
+                    link = `${window.location.href}/${data}/video-course-detail`;
                 }
                 return data ?
                     `<a href="${link}" target="_blank">${icon} Buka File Lampiran</a>` :
@@ -90,8 +94,17 @@ table = initDataTable(
             data: "hashid",
             sortable: false,
             searchable: false,
-            mRender: function (data) {
+            mRender: function (data, type, row) {
                 var render = ``;
+
+                // Add video course detail button for video_course type
+                if (row.type === "video_course" && userPermissions.includes("read-teaching-materials")) {
+                    render += `
+                    <a href="${window.location.href}/${data}/video-course-detail" class="btn btn-sm btn-info waves-effect waves-light" data-toggle="ajax" title="Kelola Video Course">
+                        <i class="bx bx-video"></i>
+                    </a>
+                `;
+                }
 
                 if (userPermissions.includes("update-teaching-materials")) {
                     render += `
@@ -135,6 +148,10 @@ async function editBtnAction() {
     $("#basic-competence").val(data.teaching_material.basic_competence_id);
     if (typeDictionary.link.includes(data.teaching_material.type)) {
         $("#attachment-link").val(data.teaching_material.attachment);
+    } else if (data.teaching_material.type === "video_course") {
+        // Clear attachment fields for video course
+        $("#attachment-link").val("");
+        $("#attachment-media").val("");
     }
     $("#description").html(data.teaching_material.description);
     $("#teaching-material-modal-title").html("Edit Bahan Ajar Baru");
@@ -164,6 +181,16 @@ $("#type").on("change", function () {
     if (typeDictionary.file.includes($(this).val())) {
         $(".attachment-media").removeClass("d-none");
         $(".attachment-link").addClass("d-none");
+        $("#attachment-link").val("");
+    } else if (typeDictionary.link.includes($(this).val())) {
+        $(".attachment-media").addClass("d-none");
+        $("#attachment-media").val("");
+        $(".attachment-link").removeClass("d-none");
+    } else if ($(this).val() === "video_course") {
+        // Hide both attachment fields for video course
+        $(".attachment-media").addClass("d-none");
+        $(".attachment-link").addClass("d-none");
+        $("#attachment-media").val("");
         $("#attachment-link").val("");
     } else {
         $(".attachment-media").addClass("d-none");

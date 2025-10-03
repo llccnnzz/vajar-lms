@@ -24,13 +24,19 @@ class TeachingMaterialRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'type' => 'required',
             'name' => 'required',
             'core_competence_id' => 'required',
             'basic_competence_id' => 'required',
-            'attachment_item' => $this->hasFile('attachment_item') ? array_merge(['required'], $this->determineMediaValidationRule()) : 'required',
         ];
+
+        // Only require attachment_item if type is not video_course
+        if ($this->type !== 'video_course') {
+            $rules['attachment_item'] = $this->hasFile('attachment_item') ? array_merge(['required'], $this->determineMediaValidationRule()) : 'required';
+        }
+
+        return $rules;
     }
 
     protected function determineMediaValidationRule()

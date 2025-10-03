@@ -19,7 +19,7 @@ class CreateTeachingMaterialsTable extends Migration
             $table->unsignedBigInteger('core_competence_id');
             $table->unsignedBigInteger('basic_competence_id');
             $table->enum('type', ['file', 'image', 'video', 'audio', 'youtube', 'article']);
-            $table->string('attachment');
+            $table->string('attachment')->nullable();
             $table->string('name');
             $table->tinyText('description')->nullable();
             $table->boolean('is_share')->default(false);

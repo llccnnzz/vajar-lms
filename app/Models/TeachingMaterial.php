@@ -28,4 +28,9 @@ class TeachingMaterial extends Model
     {
         return $this->belongsTo(Course::class);
     }
+
+    public function videoCourseDetails()
+    {
+        return $this->hasMany(VideoCourseDetail::class);
+    }
 }
