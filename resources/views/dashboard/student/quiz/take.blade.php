@@ -16,11 +16,11 @@
             <div class="card">
                 <div class="card-header bg-primary text-white">
                     <div class="d-flex justify-content-between align-items-center">
-                        <h4 class="card-title mb-0">{{ $quiz->title }}</h4>
+                        <h4 class="card-title mb-0 text-white">{{ $quiz->title }}</h4>
                         @if($quiz->time_limit)
                             <div class="d-flex align-items-center">
                                 <i class="bx bx-time me-2"></i>
-                                <span id="timer" class="h5 mb-0">00:00:00</span>
+                                <span id="timer" class="h5 mb-0 text-white">00:00:00</span>
                             </div>
                         @endif
                     </div>

@@ -17,7 +17,6 @@
                 <div class="col-md-4 col-sm-6 col-xs-12 col-12">
                     <div class="card shadow-sm mb-3">
                         <div class="card-body">
-
                             <strong>{{ $item->course->description }}</strong> :
                             {{ $item->name }} <br>
                             @if ($item->skill_assessment->count() > 0)

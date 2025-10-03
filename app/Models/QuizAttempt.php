@@ -34,22 +34,7 @@ class QuizAttempt extends Model
 
     public function answers()
     {
-        return $this->hasMany(QuizAnswer::class);
-    }
-
-    public function getHashidAttribute()
-    {
-        return Hashids::encode($this->id);
-    }
-
-    public function getRouteKeyName()
-    {
-        return 'hashid';
-    }
-
-    public function resolveRouteBinding($value, $field = null)
-    {
-        return $this->where('id', Hashids::decode($value)[0] ?? 0)->firstOrFail();
+        return $this->hasMany(QuizAnswer::class, 'attempt_id');
     }
 
     public function calculateScore()

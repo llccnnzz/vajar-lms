@@ -19,6 +19,7 @@ class Quiz extends Model
         'start_date' => 'datetime',
         'end_date' => 'datetime',
         'is_active' => 'boolean',
+        'show_result' => 'boolean',
     ];
 
     public function course()

@@ -23,11 +23,11 @@
                                 <div class="col-md-6 col-lg-4 mb-4">
                                     <div class="card h-100">
                                         <div class="card-header bg-{{ $quiz->is_active ? 'primary' : 'secondary' }} text-white">
-                                            <h5 class="card-title mb-0">{{ $quiz->title }}</h5>
+                                            <h5 class="card-title mb-0 text-white">{{ $quiz->title }}</h5>
                                         </div>
                                         <div class="card-body">
                                             @if($quiz->description)
-                                                <p class="card-text">{{ Str::limit($quiz->description, 100) }}</p>
+                                                <p class="card-text"><pre>{{ Str::limit($quiz->description, 100) }}</pre></p>
                                             @endif
 
                                             <div class="mb-2">

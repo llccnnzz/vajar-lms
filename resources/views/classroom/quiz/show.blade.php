@@ -423,8 +423,8 @@
                             <label for="question_type">Tipe Pertanyaan <span class="text-danger">*</span></label>
                             <select class="form-control" id="question_type" name="question_type" required>
                                 <option value="">Pilih Tipe Pertanyaan</option>
-                                <option value="multiple_choice" {{ old('question_type') == 'multiple_choice' ? 'selected' : '' }}>Multiple Choice</option>
-                                <option value="essay" {{ old('question_type') == 'essay' ? 'selected' : '' }}>Essay</option>
+                                <option value="multiple_choice" {{ old('question_type') == 'multiple_choice' ? 'selected' : '' }}>Pilihan Ganda</option>
+                                <option value="essay" {{ old('question_type') == 'essay' ? 'selected' : '' }}>Esai</option>
                             </select>
                         </div>
 
