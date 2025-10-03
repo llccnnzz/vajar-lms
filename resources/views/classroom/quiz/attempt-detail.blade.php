@@ -222,17 +222,6 @@
                                                                         data-course-id="{{ $course->hashid }}">
                                                                     <i class="bx bx-check"></i> Simpan Nilai
                                                                 </button>
-                                                                @if($pointsEarned > 0)
-                                                                    <button type="button"
-                                                                            class="btn btn-warning grade-btn w-100 mt-2"
-                                                                            data-answer-id="{{ $answer->hashid }}"
-                                                                            data-attempt-id="{{ $attempt->hashid }}"
-                                                                            data-quiz-id="{{ $quiz->hashid }}"
-                                                                            data-course-id="{{ $course->hashid }}"
-                                                                            data-action="update">
-                                                                        <i class="bx bx-edit"></i> Update Nilai
-                                                                    </button>
-                                                                @endif
                                                             </div>
                                                         </div>
                                                     </div>
