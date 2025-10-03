@@ -505,6 +505,10 @@ Route::middleware('maintenance')->group(function () {
                     Route::post('{quiz}/questions/import', [QuizQuestionController::class, 'import'])->name('classroom.quiz.questions.import')->middleware('can:create-quiz-question');
                     Route::get('{quiz}/questions/debug-template', [QuizQuestionController::class, 'debugTemplate'])->name('classroom.quiz.questions.debug-template')->middleware('can:create-quiz-question');
 
+                    // Quiz Attempt Detail
+                    Route::get('{quiz}/attempt/{attempt}', [QuizController::class, 'attemptDetail'])->name('classroom.quiz.attempt.detail');
+                    Route::post('{quiz}/attempt/{attempt}/grade', [QuizController::class, 'gradeAnswer'])->name('classroom.quiz.attempt.grade')->middleware('can:update-quiz');
+
                     // Quiz CRUD (must be last)
                     Route::get('{quiz}', [QuizController::class, 'show'])->name('classroom.quiz.show');
                     Route::get('{quiz}/edit', [QuizController::class, 'edit'])->name('classroom.quiz.edit')->middleware('can:update-quiz');

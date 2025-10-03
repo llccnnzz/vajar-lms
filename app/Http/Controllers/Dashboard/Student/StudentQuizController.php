@@ -110,17 +110,20 @@ class StudentQuizController extends Controller
             abort(403);
         }
 
-        // Save answers
+        // Save answers and calculate points for each answer
         foreach ($request->answers as $questionId => $answer) {
-            $attempt->answers()->create([
+            $quizAnswer = $attempt->answers()->create([
                 'question_id' => $questionId,
                 'answer_text' => $answer['text'] ?? null,
                 'answer_image' => $answer['image'] ?? null,
                 'selected_option_id' => $answer['option_id'] ?? null,
             ]);
+
+            // Calculate points for this answer
+            $quizAnswer->calculatePoints();
         }
 
-        // Calculate score
+        // Calculate total score
         $attempt->calculateScore();
 
         // Update attempt status

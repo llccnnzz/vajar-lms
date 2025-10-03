@@ -7,6 +7,7 @@ use App\Http\Requests\StudentRequest;
 use App\Models\Announcement;
 use App\Models\Course;
 use App\Models\VideoConference;
+use App\Models\Quiz;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -36,7 +37,9 @@ class StudentDashboardController extends Controller
             'announcements' => $this->getAnnouncements(),
             'knowledgeAssignment' => $knowledgeAssignment,
             'skillAssignment' => $skillAssignment,
-            'totalAssignment' => $totalAssignment
+            'totalAssignment' => $totalAssignment,
+            'recentQuizzes' => $this->getRecentQuizzes($courses),
+            'totalQuiz' => $this->getTotalQuiz($courses)
         ];
 
         return view($this->defaultLayout('dashboard.index'), $data);
@@ -67,6 +70,43 @@ class StudentDashboardController extends Controller
         $coursesIds = $courses->pluck('id');
         $videoConferenses = VideoConference::whereIn('course_id', $coursesIds->toArray())->with(['course'])->whereDate('start_time', Carbon::today())->orderBy('start_time', 'ASC')->where('end_time', null)->get();
         return $videoConferenses;
+    }
+
+    protected function getRecentQuizzes($courses)
+    {
+        $coursesIds = $courses->pluck('id');
+        $quizzes = Quiz::whereIn('course_id', $coursesIds->toArray())
+            ->where('is_active', true)
+            ->where(function($query) {
+                $query->whereNull('start_date')
+                      ->orWhere('start_date', '<=', Carbon::now());
+            })
+            ->where(function($query) {
+                $query->whereNull('end_date')
+                      ->orWhere('end_date', '>=', Carbon::now());
+            })
+            ->with(['course.subject'])
+            ->orderBy('created_at', 'desc')
+            ->limit(3)
+            ->get();
+        return $quizzes;
+    }
+
+    protected function getTotalQuiz($courses)
+    {
+        $coursesIds = $courses->pluck('id');
+        $totalQuiz = Quiz::whereIn('course_id', $coursesIds->toArray())
+            ->where('is_active', true)
+            ->where(function($query) {
+                $query->whereNull('start_date')
+                      ->orWhere('start_date', '<=', Carbon::now());
+            })
+            ->where(function($query) {
+                $query->whereNull('end_date')
+                      ->orWhere('end_date', '>=', Carbon::now());
+            })
+            ->count();
+        return $totalQuiz;
     }
 
     public function profile()

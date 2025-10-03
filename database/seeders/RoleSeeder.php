@@ -55,6 +55,8 @@ class RoleSeeder extends Seeder
             'read-admin-class-attendance',
             'broadcast-wa',
             'read-position', 'create-position', 'update-position', 'delete-position',
+            'read-quiz', 'create-quiz', 'update-quiz', 'delete-quiz',
+            'read-quiz-question', 'create-quiz-question', 'update-quiz-question', 'delete-quiz-question',
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
@@ -77,6 +79,8 @@ class RoleSeeder extends Seeder
             'read-wa-gateway', 'update-wa-gateway',
             'read-admin-class-attendance',
             'read-position', 'create-position', 'update-position', 'delete-position',
+            'read-quiz', 'create-quiz', 'update-quiz', 'delete-quiz',
+            'read-quiz-question', 'create-quiz-question', 'update-quiz-question', 'delete-quiz-question',
         ]);
         $student->givePermissionTo([
             'read-dashboard',
@@ -85,6 +89,7 @@ class RoleSeeder extends Seeder
             'read-student-dashboard-update-profile', 'update-student-dashboard-update-profile',
             'read-student-dashboard-assignment', 'create-student-dashboard-assignment',
             'join-student-dashboard-video-conference',
+            'read-student-quiz', 'take-student-quiz', 'view-student-quiz-result',
         ]);
         $teacher->givePermissionTo([
             'read-dashboard',
@@ -101,6 +106,8 @@ class RoleSeeder extends Seeder
             'read-teacher-semester-assessment',
             'read-teacher-knowledge-assessment', 'create-teacher-knowledge-assessment', 'update-teacher-knowledge-assessment', 'delete-teacher-knowledge-assessment',
             'broadcast-wa',
+            'read-quiz', 'create-quiz', 'update-quiz', 'delete-quiz',
+            'read-quiz-question', 'create-quiz-question', 'update-quiz-question', 'delete-quiz-question',
         ]);
     }
 }

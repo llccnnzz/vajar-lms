@@ -49,6 +49,11 @@
                                                     type="button" class="btn btn-soft-light">
                                                     <i class="mdi me-1 mdi-account-edit-outline"></i>
                                                     Edit Profile</button>
+                                                <a data-toggle="ajax" href="{{ route('student.presence') }}"
+                                                    class="btn btn-primary w-100 d-block mb-3 mt-2">
+                                                    <i class="mdi me-1 mdi-qrcode"></i>
+                                                    Absensi QR
+                                                </a>
                                             @endcan
                                         </div>
                                     </div>
@@ -57,47 +62,6 @@
                         </div>
                         <!-- end card body -->
                     </div>
-                </div>
-                <div class="col-xl-4 col-lg-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-sm order-2 order-sm-1">
-                                    <div class="d-flex align-items-start mt-3 mt-sm-0">
-                                        <div class="flex-grow-1">
-                                            <div>
-                                                <h5 class="font-size-16 mb-1"> Kelas
-                                                    {{ getStudentInfo()->studentClass[0]->classGroup->degree->degree .' ' .getStudentInfo()->studentClass[0]->classGroup->name }}
-                                                </h5>
-                                                </h5>
-                                                <p class="text-muted font-size-13">
-                                                    Semester {{ getStudyYear()->semester == 1 ? 'Ganjil' : 'Genap' }}
-                                                    |
-                                                    {{ getStudyYear()->year . '/' . (getStudyYear()->year + 1) }}
-                                                </p>
-
-                                                <div
-                                                    class="d-flex flex-wrap align-items-start gap-2 gap-lg-3 text-muted font-size-13">
-                                                    <div><i
-                                                            class="mdi mdi-book-education me-1 align-middle"></i>{{ getStudentInfo()->studentClass[0]->classGroup->course->where('status', 'open')->count() }}
-                                                        Mata Pelajaran
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- end card body -->
-                    </div>
-                    <!-- end card -->
-                </div>
-                <div class="col-xl-2 col-lg-12 mb-3 d-block bh-100">
-                    <a data-toggle="ajax" href="{{ route('student.presence') }}" class="btn btn-primary w-100 d-block h-100">
-                        <i class="mdi me-1 mdi-qrcode d-block mb-2" style="font-size: 30px;"></i>
-                        Absensi QR
-                    </a>
                 </div>
                 <div class="col-md-12">
                     <div class="card">
@@ -122,7 +86,7 @@
                                                             <div class="flex-grow-1 overflow-hidden">
                                                                 <h5 class="font-size-15 text-truncate"><a href="#"
                                                                         class="text-dark">
-                                                                        {{ $item->classGroup->major->short_name .' ' .$item->classGroup->degree->degree .' ' .$item->classGroup->name .'_' .$item->subject->name }}</a>
+                                                                        {{ $item->classGroup->major->short_name . ' ' . $item->classGroup->degree->degree . ' ' . $item->classGroup->name . '_' . $item->subject->name }}</a>
                                                                 </h5>
                                                                 <p class="font-size-13 text-muted mb-0">Mata Pelajaran
                                                                     {{ $item->subject->name }}
@@ -184,6 +148,38 @@
         <!-- end col -->
         <div class="col-xl-3 col-lg-12">
             <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm order-2 order-sm-1">
+                            <div class="d-flex align-items-start mt-3 mt-sm-0">
+                                <div class="flex-grow-1">
+                                    <div>
+                                        <h5 class="font-size-16 mb-1"> Kelas
+                                            {{ getStudentInfo()->studentClass[0]->classGroup->degree->degree . ' ' . getStudentInfo()->studentClass[0]->classGroup->name }}
+                                        </h5>
+                                        </h5>
+                                        <p class="text-muted font-size-13">
+                                            Semester {{ getStudyYear()->semester == 1 ? 'Ganjil' : 'Genap' }}
+                                            |
+                                            {{ getStudyYear()->year . '/' . (getStudyYear()->year + 1) }}
+                                        </p>
+
+                                        <div
+                                            class="d-flex flex-wrap align-items-start gap-2 gap-lg-3 text-muted font-size-13">
+                                            <div><i
+                                                    class="mdi mdi-book-education me-1 align-middle"></i>{{ getStudentInfo()->studentClass[0]->classGroup->course->where('status', 'open')->count() }}
+                                                Mata Pelajaran
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- end card body -->
+            </div>
+            <div class="card">
                 <div class="card-header">
                     <div class="d-flex flex-wrap gap-2">
                         <h5 class="card-title">
@@ -237,6 +233,61 @@
                 <div class="card-header">
                     <div class="d-flex flex-wrap gap-2">
                         <h5 class="card-title">
+                            Daftar Quiz <span class="badge bg-info ms-1">{{ $totalQuiz ?? 0 }}</span>
+                        </h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        @forelse ($recentQuizzes as $quiz)
+                            <div class="list-group-item">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <strong class="mb-2">{{ $quiz->title }}</strong>
+                                        <p class="text-muted mb-0 mt-2">
+                                            <i class='bx bx-book'></i> {{ $quiz->course->subject->name ?? 'Mata Pelajaran' }}
+                                        </p>
+                                        <p class="text-muted mb-0">
+                                            <i class='bx bx-time-five'></i>
+                                            {{ $quiz->start_date ? date('d M Y H:i', strtotime($quiz->start_date)) : 'Belum ditentukan' }}
+                                        </p>
+                                        @if($quiz->end_date)
+                                            <p class="text-muted mb-0">
+                                                <i class='bx bx-calendar-check'></i>
+                                                Selesai: {{ date('d M Y H:i', strtotime($quiz->end_date)) }}
+                                            </p>
+                                        @endif
+                                    </div>
+                                    <div class="col-auto">
+                                        <a href="{{ route('student.quiz.show', $quiz->hashid) }}"
+                                           class="setting-next-link" data-toggle="ajax">
+                                            <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="text-center py-3">
+                                <i class='bx bx-question-mark text-muted' style="font-size: 48px;"></i>
+                                <h6 class="text-muted mt-2">Tidak Ada Quiz</h6>
+                            </div>
+                        @endforelse
+
+                        @if(isset($recentQuizzes) && count($recentQuizzes) > 0)
+                            <div class="list-group-item text-center">
+                                <a href="{{ route('student.quiz.index') }}" class="btn btn-outline-primary waves-effect" data-toggle="ajax">
+                                    <i class='bx bx-list-ul me-1'></i>
+                                    Lihat Semua Quiz
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex flex-wrap gap-2">
+                        <h5 class="card-title">
                             Daftar Meet Hari Ini <span
                                 class="badge bg-success ms-1">{{ $videoConferences->count() }}</span>
                         </h5>
@@ -250,13 +301,13 @@
                                     <div class="col">
                                         <strong class="mb-2">{{ $videoConference->name }}</strong>
                                         <p class="text-muted mb-0 mt-2"><i class='bx bx-folder'></i>
-                                            {{ $item->classGroup->major->short_name .' ' .$item->classGroup->degree->degree .' ' .$item->classGroup->name .'_' .$item->subject->name }}
+                                            {{ $item->classGroup->major->short_name . ' ' . $item->classGroup->degree->degree . ' ' . $item->classGroup->name . '_' . $item->subject->name }}
                                         </p>
                                         <p class="text-muted mb-0"><i class='bx bx-time-five'></i>
                                             {{ date('H:i', strtotime($videoConference->start_time)) }}</p>
                                     </div>
                                     <div class="col-auto">
-                                        <a href="{{ route('student.classroom.conference-room', ['videoConference' => $videoConference->hashid,'course' => $videoConference->course->hashid]) }}"
+                                        <a href="{{ route('student.classroom.conference-room', ['videoConference' => $videoConference->hashid, 'course' => $videoConference->course->hashid]) }}"
                                             class="setting-next-link" data-toggle="ajax">
                                             <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
                                         </a>

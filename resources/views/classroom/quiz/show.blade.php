@@ -127,13 +127,13 @@
                         <h4 class="card-title mb-0">Detail Quiz</h4>
                         <div class="d-flex gap-2">
                             @can('update-quiz')
-                                <a href="{{ route('classroom.quiz.edit', [$course, $quiz]) }}" class="btn btn-warning"
+                                <a href="{{ route('classroom.quiz.edit', [$course, $quiz]) }}" class="btn btn-warning waves-effect"
                                     data-toggle="ajax">
                                     <i class="bx bx-edit"></i> Edit Quiz
                                 </a>
                             @endcan
                             @can('delete-quiz')
-                                <button class="btn btn-danger" data-toggle="delete" data-id="{{ $quiz->hashid }}">
+                                <button class="btn btn-danger waves-effect" data-toggle="delete" data-id="{{ $quiz->hashid }}">
                                     <i class="bx bx-trash"></i> Hapus Quiz
                                 </button>
                             @endcan
@@ -214,14 +214,10 @@
                         <h4 class="card-title mb-0">Pertanyaan Quiz</h4>
                         <div class="d-flex gap-2">
                             @can('create-quiz-question')
-                                <a href="{{ route('classroom.quiz.questions.import-template', [$course, $quiz]) }}"
-                                   class="btn btn-success" title="Download Template">
-                                    <i class="bx bx-download"></i> Template
-                                </a>
-                                <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#importQuestionModal">
+                                <button class="btn btn-info waves-effect" data-bs-toggle="modal" data-bs-target="#importQuestionModal">
                                     <i class="bx bx-import"></i> Import Excel
                                 </button>
-                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
+                                <button class="btn btn-primary waves-effect" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
                                     <i class="bx bx-plus"></i> Tambah Pertanyaan
                                 </button>
                             @endcan
@@ -256,13 +252,13 @@
                                         </button>
                                         <div class="accordion-actions">
                                             @can('update-quiz-question')
-                                                <button class="btn btn-sm btn-warning edit-question me-2"
+                                                <button class="btn btn-sm btn-warning waves-effect edit-question me-2"
                                                     data-id="{{ $question->hashid }}" title="Edit Pertanyaan">
                                                     <i class="bx bx-edit"></i>
                                                 </button>
                                             @endcan
                                             @can('delete-quiz-question')
-                                                <button class="btn btn-sm btn-danger"
+                                                <button class="btn btn-sm btn-danger waves-effect"
                                                     data-toggle="delete"
                                                     data-id="{{ $question->hashid }}"
                                                     data-url="{{ route('classroom.quiz.questions.destroy', [$course, $quiz, $question]) }}"
@@ -373,6 +369,7 @@
                                         <th>Persentase</th>
                                         <th>Tanggal Mulai</th>
                                         <th>Tanggal Submit</th>
+                                        <th>Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -391,6 +388,16 @@
                                             <td>{{ $attempt->started_at ? $attempt->started_at->format('d/m/Y H:i') : '-' }}
                                             </td>
                                             <td>{{ $attempt->submitted_at ? $attempt->submitted_at->format('d/m/Y H:i') : '-' }}
+                                            </td>
+                                            <td>
+                                                @if($attempt->status === 'completed')
+                                                    <a href="{{ route('classroom.quiz.attempt.detail', [$course, $quiz, $attempt]) }}"
+                                                       class="btn btn-sm btn-info waves-effect" data-toggle="ajax">
+                                                        <i class="bx bx-show"></i> Lihat Detail
+                                                    </a>
+                                                @else
+                                                    <span class="text-muted">Belum selesai</span>
+                                                @endif
                                             </td>
                                         </tr>
                                     @endforeach
@@ -472,8 +479,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary">Simpan Pertanyaan</button>
+                        <button type="button" class="btn btn-secondary waves-effect" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary waves-effect">Simpan Pertanyaan</button>
                     </div>
                 </form>
             </div>
@@ -562,8 +569,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary">Update Pertanyaan</button>
+                        <button type="button" class="btn btn-secondary waves-effect" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary waves-effect">Update Pertanyaan</button>
                     </div>
                 </form>
             </div>
@@ -595,7 +602,15 @@
                         </div>
 
                         <div class="form-group mb-3">
-                            <label for="import_file" class="form-label">File Excel <span class="text-danger">*</span></label>
+                            <label for="" class="d-block">1. Download Template Excel</label>
+                            <a href="{{ route('classroom.quiz.questions.import-template', [$course, $quiz]) }}"
+                                 class="btn btn-success btn-sm waves-effect">
+                                  <i class="bx bx-download me-2"></i>Download Template Excel
+                              </a>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="import_file" class="form-label">2. Masukkan File Excel (yang sudah diisi) <span class="text-danger">*</span></label>
                             <input type="file" class="form-control" id="import_file" name="import_file"
                                    accept=".xlsx,.xls" required>
                             <div class="form-text">Format yang didukung: .xlsx, .xls (Maksimal 10MB)</div>
@@ -623,8 +638,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary">
+                        <button type="button" class="btn btn-secondary waves-effect" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary waves-effect">
                             <i class="bx bx-import me-2"></i>Import Pertanyaan
                         </button>
                     </div>

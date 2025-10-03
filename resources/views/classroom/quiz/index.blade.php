@@ -17,7 +17,7 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="card-title mb-0">Daftar Quiz</h4>
                         @can('create-quiz')
-                        <a href="{{ route('classroom.quiz.create', $course) }}" class="btn btn-primary" data-toggle="ajax">
+                        <a href="{{ route('classroom.quiz.create', $course) }}" class="btn btn-primary waves-effect" data-toggle="ajax">
                             <i class="bx bx-plus"></i> Buat Quiz Baru
                         </a>
                         @endcan
@@ -64,8 +64,8 @@
                 Apakah Anda yakin ingin menghapus quiz ini? Tindakan ini tidak dapat dibatalkan.
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-danger" id="confirmDelete">Hapus</button>
+                <button type="button" class="btn btn-secondary waves-effect" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-danger waves-effect" id="confirmDelete">Hapus</button>
             </div>
         </div>
     </div>

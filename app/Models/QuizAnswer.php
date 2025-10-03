@@ -4,12 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Mtvs\EloquentHashids\HasHashid;
+use Mtvs\EloquentHashids\HashidRouting;
 
 class QuizAnswer extends Model
 {
-    use HasFactory;
+    use HasFactory, HasHashid, HashidRouting;
 
     protected $guarded = [];
+    protected $appends = ['hashid'];
 
     protected $casts = [
         'points_earned' => 'decimal:2',
@@ -34,20 +37,25 @@ class QuizAnswer extends Model
     public function calculatePoints()
     {
         $points = 0;
+        $isCorrect = false;
+
+        // Load the question with its options
+        $this->load(['question.options', 'selectedOption']);
 
         if ($this->question->question_type === 'multiple_choice' || $this->question->question_type === 'true_false') {
             if ($this->selectedOption && $this->selectedOption->is_correct) {
                 $points = $this->question->points;
-                $this->is_correct = true;
+                $isCorrect = true;
             }
         } elseif ($this->question->question_type === 'essay') {
             // For essay questions, points need to be manually assigned by teacher
             $points = $this->points_earned ?? 0;
+            $isCorrect = $points > 0;
         }
 
         $this->update([
             'points_earned' => $points,
-            'is_correct' => $points > 0,
+            'is_correct' => $isCorrect,
         ]);
 
         return $this;

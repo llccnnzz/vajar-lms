@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Classroom\Quiz;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Quiz;
+use App\Models\QuizAttempt;
 use App\Http\Requests\QuizRequest;
 use Illuminate\Http\Request;
+use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\Facades\DataTables;
 
 class QuizController extends Controller
@@ -114,6 +116,52 @@ class QuizController extends Controller
 
         return response()->json([
             'message' => 'Data telah dihapus'
+        ]);
+    }
+
+    public function attemptDetail(Course $course, Quiz $quiz, QuizAttempt $attempt)
+    {
+        $this->authorize('read-quiz');
+
+        $attempt->load(['student', 'answers.question.options', 'answers.selectedOption']);
+
+        $data = [
+            'title' => 'Detail Percobaan Quiz',
+            'mods' => 'quiz_attempt_detail',
+            'course' => $course,
+            'quiz' => $quiz,
+            'attempt' => $attempt,
+        ];
+
+        return view($this->defaultLayout('classroom.quiz.attempt-detail'), $data);
+    }
+
+    public function gradeAnswer(Request $request, Course $course, Quiz $quiz, QuizAttempt $attempt)
+    {
+        $this->authorize('update-quiz');
+
+        $request->validate([
+            'answer_id' => 'required',
+            'points_earned' => 'required|numeric|min:0',
+        ]);
+
+        $answer = $attempt->answers()->findOrFail(Hashids::decode($request->answer_id)[0]);
+
+        // Update points earned
+        $answer->update([
+            'points_earned' => $request->points_earned,
+            'is_correct' => $request->points_earned > 0,
+        ]);
+
+        // Recalculate total score
+        $attempt->calculateScore();
+
+        $freshAttempt = $attempt->fresh();
+
+        return response()->json([
+            'message' => 'Nilai berhasil diperbarui',
+            'new_score' => $freshAttempt->score,
+            'new_percentage' => $freshAttempt->percentage,
         ]);
     }
 }

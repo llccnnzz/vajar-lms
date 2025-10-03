@@ -81,7 +81,7 @@
                                             <strong>Jawaban Benar:</strong> {{ $attempt->answers->where('is_correct', true)->count() }}
                                         </div>
                                         <div class="mb-2">
-                                            <strong>Jawaban Salah:</strong> {{ $attempt->answers->where('is_correct', false)->count() }}
+                                            <strong>Jawaban Salah:</strong> {{ $attempt->answers->where('is_correct', false)->where('points_earned', 0)->count() }}
                                         </div>
                                         <div class="mb-0">
                                             <strong>Belum Dijawab:</strong> {{ $attempt->quiz->questions->count() - $attempt->answers->count() }}
