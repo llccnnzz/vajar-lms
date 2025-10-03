@@ -3,7 +3,6 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Laravel-8.x-red.svg" alt="Laravel Version">
   <img src="https://img.shields.io/badge/PHP-7.3%2B-blue.svg" alt="PHP Version">
-  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License">
   <img src="https://img.shields.io/badge/Status-Active-brightgreen.svg" alt="Status">
 </p>
 
