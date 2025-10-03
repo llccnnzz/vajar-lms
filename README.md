@@ -196,25 +196,15 @@ e-learning-app/
 - [ ] Improved Mobile Responsiveness
 - [ ] Performance Optimizations
 
-## 🤝 Contributing
-
-Contributions are very welcome! Please:
-
-1. Fork this repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
 ## 📝 License
 
-This project is licensed under the [MIT License](https://opensource.org/licenses/MIT) - see the [LICENSE](LICENSE) file for details.
+This project is a private project and owned by **David Mahbubi**.
 
 ## 📞 Support
 
 If you have any questions or need help:
 
-- 📧 Email: support@e-learning-app.com
+- 📧 Email: ulrichdavid0370@gmail.com
 - 🐛 Issues: [GitHub Issues](https://github.com/your-username/e-learning-app/issues)
 - 📖 Documentation: [Wiki](https://github.com/your-username/e-learning-app/wiki)
 
@@ -228,5 +218,5 @@ If you have any questions or need help:
 ---
 
 <p align="center">
-  Made with ❤️ for Indonesian education
+  <strong>Private Project</strong> - Owned by David Mahbubi
 </p>
