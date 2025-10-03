@@ -1,66 +1,232 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# 🎓 E-Learning App - Learning Management System
 
 <p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="https://img.shields.io/badge/Laravel-8.x-red.svg" alt="Laravel Version">
+  <img src="https://img.shields.io/badge/PHP-7.3%2B-blue.svg" alt="PHP Version">
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License">
+  <img src="https://img.shields.io/badge/Status-Active-brightgreen.svg" alt="Status">
 </p>
 
-## About Laravel
+<p align="center">
+  <strong>Comprehensive digital learning platform for school education systems</strong>
+</p>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 📋 About Project
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**E-Learning App** is a **Learning Management System (LMS)** built on Laravel 8, specifically designed for school education systems. This application provides a complete digital learning solution with modern features for classroom management, assessment, and communication.
 
-## Learning Laravel
+## ✨ Key Features
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 🏫 Academic Management
+- **Virtual Classroom** - Digital classroom with video conference
+- **Subject Management** - Curriculum and competency management
+- **Lesson Planning (RPP)** - Structured learning planning
+- **Class System** - Student grouping and class management
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 📚 Learning System
+- **Learning Materials** - Upload and distribute digital teaching materials
+- **Digital Assignments** - Knowledge and skill assessment
+- **Interactive Quiz** - Quiz system with various question types
+- **Semester Assessment** - Comprehensive evaluation with detailed reports
 
-## Laravel Sponsors
+### 📱 Digital Attendance
+- **QR Code Attendance** - Attendance system with QR code
+- **Real-time Tracking** - Real-time attendance monitoring
+- **Attendance Reports** - Export attendance data in various formats
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+### 💬 Communication & Notifications
+- **WhatsApp Broadcast** - WhatsApp notification integration
+- **Announcement System** - School information broadcast
+- **Real-time Notifications** - Instant notifications for important updates
 
-### Premium Partners
+### 📊 Reports & Analytics
+- **Dashboard Analytics** - Performance statistics and charts
+- **Excel/PDF Export** - Reports in various formats
+- **Activity Monitoring** - User activity tracking
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[CMS Max](https://www.cmsmax.com/)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
-- **[Romega Software](https://romegasoftware.com)**
+## 🏗️ Architecture & Technology
 
-## Contributing
+### Backend Stack
+- **Framework**: Laravel 8.x
+- **Database**: MySQL with structured migrations
+- **Authentication**: Laravel Sanctum + Spatie Permission
+- **API**: RESTful API with Laravel Sanctum
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Frontend Stack
+- **Templates**: Blade with Bootstrap 5
+- **JavaScript**: Modular JavaScript with DataTables
+- **Icons**: Boxicons for UI consistency
+- **Responsive**: Mobile-first design approach
 
-## Code of Conduct
+### Package Dependencies
+```json
+{
+  "barryvdh/laravel-dompdf": "PDF generation",
+  "maatwebsite/excel": "Excel import/export",
+  "simplesoftwareio/simple-qrcode": "QR Code generation",
+  "spatie/laravel-permission": "Role & Permission management",
+  "yajra/laravel-datatables-oracle": "Interactive DataTables",
+  "mtvs/eloquent-hashids": "Secure URL encoding"
+}
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 👥 Role & Permission System
 
-## Security Vulnerabilities
+### 🔐 Role Hierarchy
+```
+Developer (Super Admin)
+├── Administrator (System Admin)
+├── Teacher
+└── Student
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 🎯 Permission System
+- **Role-based Access Control** - Different access based on user roles
+- **Granular Permissions** - Detailed access control
+- **Security First** - Guaranteed data security
 
-## License
+## 🚀 Quick Start
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Prerequisites
+- PHP 7.3 or higher
+- MySQL 5.7 or higher
+- Composer
+- Node.js & NPM
+
+### Installation
+```bash
+# Clone repository
+git clone https://github.com/your-username/e-learning-app.git
+cd e-learning-app
+
+# Install dependencies
+composer install
+npm install
+
+# Environment setup
+cp .env.example .env
+php artisan key:generate
+
+# Database setup
+php artisan migrate
+php artisan db:seed
+
+# Serve application
+php artisan serve
+```
+
+### Default Login Credentials
+```
+Administrator:
+- Email: admin@school.com
+- Password: password
+
+Teacher:
+- Email: teacher@school.com  
+- Password: password
+
+Student:
+- Email: student@school.com
+- Password: password
+```
+
+## 📁 Project Structure
+
+```
+e-learning-app/
+├── app/
+│   ├── Http/Controllers/     # Controllers for all features
+│   ├── Models/              # Eloquent models with relationships
+│   ├── Exports/             # Excel/PDF export functionality
+│   ├── Imports/             # Data import management
+│   └── Mail/                # Email notification system
+├── database/
+│   ├── migrations/          # Database schema migrations
+│   └── seeders/            # Data seeding for development
+├── resources/views/         # Blade templates with layout
+├── routes/
+│   ├── web.php             # Web routes with middleware
+│   └── api.php             # API endpoints
+├── public/
+│   ├── assets/             # CSS, JS, images
+│   └── mods/               # Custom JavaScript modules
+└── docs/                   # Documentation
+```
+
+## 🎨 Screenshots
+
+### Dashboard Overview
+- **Admin Dashboard** - System overview and user management
+- **Teacher Dashboard** - Class management and student tracking  
+- **Student Dashboard** - Course enrollment and assignment tracking
+
+### Key Features
+- **Virtual Classroom** - Video conference interface
+- **Assignment Management** - Knowledge & skill assessment
+- **Attendance System** - QR code based attendance
+- **Reporting System** - Comprehensive analytics
+
+## 🔧 Development
+
+### Code Standards
+- **PSR-12** coding standards
+- **Laravel Best Practices** - Controller, Model, Route conventions
+- **English Naming** - All variables, functions, classes in English
+- **Modular JavaScript** - Custom modules in `public/mods/`
+
+### Database Conventions
+- **Table Names**: plural, snake_case (e.g., `users`, `student_classes`)
+- **Column Names**: snake_case (e.g., `user_id`, `created_at`)
+- **Foreign Keys**: `{table}_id` (e.g., `user_id`, `course_id`)
+
+## 📈 Roadmap
+
+### Version 2.0 (Planned)
+- [ ] Mobile App (React Native)
+- [ ] Advanced Analytics Dashboard
+- [ ] AI-powered Learning Recommendations
+- [ ] Integration with External LMS
+- [ ] Multi-language Support
+
+### Version 1.1 (In Progress)
+- [ ] Enhanced Video Conference Features
+- [ ] Advanced Quiz Types
+- [ ] Improved Mobile Responsiveness
+- [ ] Performance Optimizations
+
+## 🤝 Contributing
+
+Contributions are very welcome! Please:
+
+1. Fork this repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📝 License
+
+This project is licensed under the [MIT License](https://opensource.org/licenses/MIT) - see the [LICENSE](LICENSE) file for details.
+
+## 📞 Support
+
+If you have any questions or need help:
+
+- 📧 Email: support@e-learning-app.com
+- 🐛 Issues: [GitHub Issues](https://github.com/your-username/e-learning-app/issues)
+- 📖 Documentation: [Wiki](https://github.com/your-username/e-learning-app/wiki)
+
+## 🙏 Acknowledgments
+
+- [Laravel Framework](https://laravel.com) - Amazing PHP framework
+- [Bootstrap](https://getbootstrap.com) - Frontend framework
+- [Spatie](https://spatie.be) - Laravel packages
+- [DataTables](https://datatables.net) - Interactive tables
+
+---
+
+<p align="center">
+  Made with ❤️ for Indonesian education
+</p>
