@@ -10,15 +10,17 @@
 
         <!-- ========== Left Sidebar Start ========== -->
         @unlessrole('Siswa')
-            <div class="vertical-menu">
-                <div data-simplebar class="h-100">
-                    <!--- Sidemenu -->
-                    <div id="sidebar-menu">
-                        @include('layouts.partials.sidebar')
+            @if ((getInfoLogin()->roles[0]->name === 'Guru' && session()->get('course')) || getInfoLogin()->roles[0]->name !== 'Guru')
+                <div class="vertical-menu">
+                    <div data-simplebar class="h-100">
+                        <!--- Sidemenu -->
+                        <div id="sidebar-menu">
+                            @include('layouts.partials.sidebar')
+                        </div>
+                        <!-- Sidemenu End -->
                     </div>
-                    <!-- Sidemenu End -->
                 </div>
-            </div>
+            @endif
         @endunlessrole
         <!-- ========= Left Sidebar End ========== -->
 
@@ -237,10 +239,10 @@
 
     <script src="{{ asset('assets/libs/dropzone/min/dropzone.min.js') }}"></script>
     <script src='{{ asset('assets/libs/jitsi/external_api.js') }}'></script>
-    
+
     <script src="{{ asset('assets/js/app.js') }}"></script>
     <script src="{{ asset('mods/mod_main.js') }}"></script>
-    
+
     @stack('js')
 
 @endsection

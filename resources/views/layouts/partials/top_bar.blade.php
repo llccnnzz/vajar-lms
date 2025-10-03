@@ -24,9 +24,11 @@
         </div>
 
         @unlessrole('Siswa')
-            <button type="button" class="btn btn-sm px-3 font-size-16 header-item" id="vertical-menu-btn">
-                <i class="fa fa-fw fa-bars"></i>
-            </button>
+            @if ((getInfoLogin()->roles[0]->name === 'Guru' && session()->get('course')) || getInfoLogin()->roles[0]->name !== 'Guru')
+                <button type="button" class="btn btn-sm px-3 font-size-16 header-item" id="vertical-menu-btn">
+                    <i class="fa fa-fw fa-bars"></i>
+                </button>
+            @endif
         @endunlessrole
     </div>
 

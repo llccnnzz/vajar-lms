@@ -315,7 +315,7 @@
                 </a>
             </li>
         @else
-            <li>
+            {{-- <li>
                 <a href="#" data-toggle="ajax">
                     <i data-feather="bookmark"></i>
                     <span data-key="t-teacher-lessons">Mata Pelajaran</span>
@@ -327,18 +327,18 @@
                     <span data-key="t-teacher-work-book">Buku Kerja</span>
                 </a>
             </li>
-            {{-- <li>
+            <li>
                 <a href="#" data-toggle="ajax">
                     <i data-feather="user-check"></i>
                     <span data-key="t-teacher-attendance">Absensi</span>
                 </a>
-            </li> --}}
+            </li>
             <li>
                 <a href="#" data-toggle="ajax">
                     <i data-feather="bar-chart-2"></i>
                     <span data-key="t-teacher-progress">Progress Anda</span>
                 </a>
-            </li>
+            </li> --}}
         @endif
     @endrole
 </ul>

@@ -57,7 +57,8 @@
     <link href="{{ asset('assets/css/style.css') }}" id="app-style" rel="stylesheet" type="text/css" />
 </head>
 
-<body @role('Siswa') data-layout="horizontal" @endrole>
+{{-- <body @role('Siswa') data-layout="horizontal" @endrole> --}}
+<body @if ((getInfoLogin() && (getInfoLogin()->roles[0]->name === 'Siswa' || (getInfoLogin()->roles[0]->name === 'Guru' && !session()->get('course'))))) data-layout="horizontal" @endif>
     @yield('content')
 </body>
 
