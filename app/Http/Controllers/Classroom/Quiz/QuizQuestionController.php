@@ -7,9 +7,12 @@ use App\Models\Course;
 use App\Models\Quiz;
 use App\Models\QuizQuestion;
 use App\Http\Requests\QuizQuestionRequest;
+use App\Exports\QuizQuestionImportTemplate;
+use App\Imports\QuizQuestionImport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 
 class QuizQuestionController extends Controller
 {
@@ -197,5 +200,94 @@ class QuizQuestionController extends Controller
         $question->delete();
 
         return response()->json(['message' => 'Pertanyaan berhasil dihapus']);
+    }
+
+    public function downloadTemplate(Course $course, Quiz $quiz)
+    {
+        $this->authorize('create-quiz-question');
+
+        return Excel::download(new QuizQuestionImportTemplate, 'quiz_questions_import_template.xlsx');
+    }
+
+    public function import(Request $request, Course $course, Quiz $quiz)
+    {
+        $this->authorize('create-quiz-question');
+
+        $request->validate([
+            'import_file' => 'required|file|mimes:xlsx,xls|max:10240' // 10MB max
+        ]);
+
+        try {
+            $import = new QuizQuestionImport($quiz);
+
+            // Debug: Log the import process
+            Log::info('Starting quiz question import', [
+                'quiz_id' => $quiz->id,
+                'file_name' => $request->file('import_file')->getClientOriginalName()
+            ]);
+
+            Excel::import($import, $request->file('import_file'));
+
+            $successCount = $import->getSuccessCount();
+            $errors = $import->getErrors();
+
+            $message = "Berhasil mengimpor {$successCount} pertanyaan.";
+            if (!empty($errors)) {
+                $message .= " Terdapat " . count($errors) . " error: " . implode(', ', $errors);
+            }
+
+            return response()->json([
+                'message' => $message,
+                'success_count' => $successCount,
+                'errors' => $errors
+            ]);
+
+        } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
+            Log::error('Quiz Question Import Validation Error', [
+                'errors' => $e->errors(),
+                'failures' => $e->failures()
+            ]);
+
+            $errorMessages = [];
+            foreach ($e->failures() as $failure) {
+                $errorMessages[] = "Row {$failure->row()}: " . implode(', ', $failure->errors());
+            }
+
+            return response()->json([
+                'message' => 'Validasi data gagal: ' . implode('; ', $errorMessages)
+            ], 422);
+
+        } catch (\Exception $e) {
+            Log::error('Quiz Question Import Error: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json([
+                'message' => 'Terjadi kesalahan saat mengimpor file: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function debugTemplate(Course $course, Quiz $quiz)
+    {
+        $this->authorize('create-quiz-question');
+
+        try {
+            // Test reading the template
+            $template = new QuizQuestionImportTemplate();
+            $data = $template->array();
+
+            Log::info('Template data', $data);
+
+            return response()->json([
+                'message' => 'Template data retrieved successfully',
+                'data' => $data
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Template debug error: ' . $e->getMessage());
+            return response()->json([
+                'message' => 'Template debug error: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }

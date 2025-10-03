@@ -500,6 +500,11 @@ Route::middleware('maintenance')->group(function () {
                     Route::put('{quiz}/questions/{question}', [QuizQuestionController::class, 'update'])->name('classroom.quiz.questions.update')->middleware('can:update-quiz-question');
                     Route::delete('{quiz}/questions/{question}', [QuizQuestionController::class, 'destroy'])->name('classroom.quiz.questions.destroy')->middleware('can:delete-quiz-question');
 
+                    // Quiz Questions Import/Export
+                    Route::get('{quiz}/questions/import-template', [QuizQuestionController::class, 'downloadTemplate'])->name('classroom.quiz.questions.import-template')->middleware('can:create-quiz-question');
+                    Route::post('{quiz}/questions/import', [QuizQuestionController::class, 'import'])->name('classroom.quiz.questions.import')->middleware('can:create-quiz-question');
+                    Route::get('{quiz}/questions/debug-template', [QuizQuestionController::class, 'debugTemplate'])->name('classroom.quiz.questions.debug-template')->middleware('can:create-quiz-question');
+
                     // Quiz CRUD (must be last)
                     Route::get('{quiz}', [QuizController::class, 'show'])->name('classroom.quiz.show');
                     Route::get('{quiz}/edit', [QuizController::class, 'edit'])->name('classroom.quiz.edit')->middleware('can:update-quiz');

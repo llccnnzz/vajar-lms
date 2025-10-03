@@ -212,11 +212,20 @@
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="card-title mb-0">Pertanyaan Quiz</h4>
-                        @can('create-quiz-question')
-                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
-                                <i class="bx bx-plus"></i> Tambah Pertanyaan
-                            </button>
-                        @endcan
+                        <div class="d-flex gap-2">
+                            @can('create-quiz-question')
+                                <a href="{{ route('classroom.quiz.questions.import-template', [$course, $quiz]) }}"
+                                   class="btn btn-success" title="Download Template">
+                                    <i class="bx bx-download"></i> Template
+                                </a>
+                                <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#importQuestionModal">
+                                    <i class="bx bx-import"></i> Import Excel
+                                </button>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
+                                    <i class="bx bx-plus"></i> Tambah Pertanyaan
+                                </button>
+                            @endcan
+                        </div>
                     </div>
                 </div>
                 <div class="card-body">
@@ -555,6 +564,69 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                         <button type="submit" class="btn btn-primary">Update Pertanyaan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Question Modal -->
+    <div class="modal fade" id="importQuestionModal" tabindex="-1" aria-labelledby="importQuestionModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="importQuestionModalLabel">Import Pertanyaan dari Excel</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="importQuestionForm" action="{{ route('classroom.quiz.questions.import', [$course, $quiz]) }}" method="POST"
+                    data-request="ajax" data-success-callback="{{ route('classroom.quiz.show', [$course, $quiz]) }}"
+                    enctype="multipart/form-data">
+                    @csrf
+                    <div class="modal-body">
+                        <div class="alert alert-info">
+                            <h6><i class="bx bx-info-circle me-2"></i>Petunjuk Import:</h6>
+                            <ul class="mb-0">
+                                <li>Download template Excel terlebih dahulu</li>
+                                <li>Isi data sesuai format template</li>
+                                <li>Upload file Excel yang sudah diisi</li>
+                                <li>Maksimal ukuran file: 10MB</li>
+                            </ul>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="import_file" class="form-label">File Excel <span class="text-danger">*</span></label>
+                            <input type="file" class="form-control" id="import_file" name="import_file"
+                                   accept=".xlsx,.xls" required>
+                            <div class="form-text">Format yang didukung: .xlsx, .xls (Maksimal 10MB)</div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <h6><i class="bx bx-error me-2"></i>Format Template:</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Kolom Wajib:</strong>
+                                    <ul class="mb-0">
+                                        <li>Tipe Pertanyaan (Pilihan Ganda/Esai)</li>
+                                        <li>Teks Pertanyaan</li>
+                                        <li>Poin</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Untuk Pilihan Ganda:</strong>
+                                    <ul class="mb-0">
+                                        <li>Opsi A, B, C, D</li>
+                                        <li>Jawaban Benar (A/B/C/D)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bx bx-import me-2"></i>Import Pertanyaan
+                        </button>
                     </div>
                 </form>
             </div>
