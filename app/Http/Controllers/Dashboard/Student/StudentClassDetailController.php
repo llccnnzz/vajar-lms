@@ -14,6 +14,8 @@ use DataTables;
 use App\Models\VideoConference;
 use App\Models\TeachingMaterial;
 use App\Models\VideoCourseDetail;
+use App\Models\VideoCourseProgress;
+use App\Models\VideoCourseDiscussion;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -179,6 +181,20 @@ class StudentClassDetailController extends Controller
     public function videoCourseDetail(Course $course, TeachingMaterial $teachingMaterial)
     {
         $videoCourseDetails = $teachingMaterial->videoCourseDetails()->orderBy('order_index')->get();
+        $studentId = Auth::user()->userable->id;
+
+        // Get progress for each video
+        $videoProgress = [];
+        foreach ($videoCourseDetails as $video) {
+            $progress = VideoCourseProgress::where('student_id', $studentId)
+                ->where('video_course_detail_id', $video->id)
+                ->first();
+
+            $videoProgress[$video->id] = $progress;
+        }
+
+        // Get overall progress
+        $overallProgress = VideoCourseProgress::getOverallProgress($studentId, $teachingMaterial->id);
 
         $data = [
             'title' => $teachingMaterial->name,
@@ -186,8 +202,167 @@ class StudentClassDetailController extends Controller
             'course' => $course,
             'teachingMaterial' => $teachingMaterial,
             'videoCourseDetails' => $videoCourseDetails,
+            'videoProgress' => $videoProgress,
+            'overallProgress' => $overallProgress,
         ];
 
         return view($this->defaultLayout('dashboard.student.class_detail.video_course_detail'), $data);
+    }
+
+    /**
+     * Track video progress
+     */
+    public function trackVideoProgress(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
+    {
+        $request->validate([
+            'time_watched' => 'required|integer|min:0',
+            'total_duration' => 'nullable|integer|min:0'
+        ]);
+
+        $studentId = Auth::user()->userable->id;
+
+        $progress = VideoCourseProgress::updateProgress(
+            $studentId,
+            $videoCourseDetail->id,
+            $teachingMaterial->id,
+            $request->time_watched,
+            $request->total_duration
+        );
+
+        // Get overall progress
+        $overallProgress = VideoCourseProgress::getOverallProgress($studentId, $teachingMaterial->id);
+
+        return response()->json([
+            'success' => true,
+            'progress' => $progress,
+            'overall_progress' => $overallProgress,
+            'is_completed' => $progress->is_completed,
+            'progress_percentage' => $progress->progress_percentage
+        ]);
+    }
+
+    /**
+     * Get video progress
+     */
+    public function getVideoProgress(Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
+    {
+        $studentId = Auth::user()->userable->id;
+
+        $progress = VideoCourseProgress::where('student_id', $studentId)
+            ->where('video_course_detail_id', $videoCourseDetail->id)
+            ->first();
+
+        $overallProgress = VideoCourseProgress::getOverallProgress($studentId, $teachingMaterial->id);
+
+        return response()->json([
+            'success' => true,
+            'progress' => $progress,
+            'overall_progress' => $overallProgress
+        ]);
+    }
+
+    /**
+     * Get discussions for a video
+     */
+    public function getVideoDiscussions(Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
+    {
+        $discussions = VideoCourseDiscussion::getDiscussionsForVideo($videoCourseDetail->id);
+
+        return response()->json([
+            'success' => true,
+            'discussions' => $discussions
+        ]);
+    }
+
+    /**
+     * Store a new discussion
+     */
+    public function storeDiscussion(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
+    {
+        $request->validate([
+            'content' => 'required|string|max:1000',
+            'parent_id' => 'nullable|string'
+        ]);
+
+        // Convert hashid to regular ID if parent_id is provided
+        $parentId = null;
+        if ($request->parent_id) {
+            $parentDiscussion = VideoCourseDiscussion::where('id', hashId($request->parent_id, 'decode')[0])->first();
+            if ($parentDiscussion) {
+                $parentId = $parentDiscussion->id;
+            }
+        }
+
+        $discussion = VideoCourseDiscussion::create([
+            'video_course_detail_id' => $videoCourseDetail->id,
+            'user_id' => Auth::id(),
+            'parent_id' => $parentId,
+            'content' => $request->content
+        ]);
+
+        $discussion->load(['user.userable', 'replies.user.userable']);
+
+        return response()->json([
+            'success' => true,
+            'discussion' => $discussion,
+            'message' => 'Diskusi berhasil ditambahkan'
+        ]);
+    }
+
+    /**
+     * Update a discussion
+     */
+    public function updateDiscussion(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail, VideoCourseDiscussion $discussion)
+    {
+        // Check if user can edit this discussion
+        if (!$discussion->canEdit(Auth::id())) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki izin untuk mengedit diskusi ini'
+            ], 403);
+        }
+
+        $request->validate([
+            'content' => 'required|string|max:1000'
+        ]);
+
+        $discussion->update([
+            'content' => $request->content,
+            'is_edited' => true,
+            'edited_at' => now()
+        ]);
+
+        $discussion->load(['user.userable', 'replies.user.userable']);
+
+        return response()->json([
+            'success' => true,
+            'discussion' => $discussion,
+            'message' => 'Diskusi berhasil diperbarui'
+        ]);
+    }
+
+    /**
+     * Delete a discussion
+     */
+    public function deleteDiscussion(Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail, VideoCourseDiscussion $discussion)
+    {
+        // Check if user can delete this discussion
+        $userRole = Auth::user()->userable ?
+            (Auth::user()->userable instanceof \App\Models\Teacher ? 'Guru' : 'Siswa') :
+            'User';
+
+        if (!$discussion->canDelete(Auth::id(), $userRole)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki izin untuk menghapus diskusi ini'
+            ], 403);
+        }
+
+        $discussion->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Diskusi berhasil dihapus'
+        ]);
     }
 }

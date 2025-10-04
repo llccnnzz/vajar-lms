@@ -531,3 +531,40 @@ function showNotification(message, type) {
 - **Keep modules minimal** - Only DataTable initialization and column definitions
 - **NO NATIVE HTML VALIDATION** - Don't use `required` attribute in forms
 - **Laravel validation only** - Let Laravel handle all validation through Request classes
+
+## Template Integration Guidelines
+
+### Script Loading
+- **NEVER create @section('scripts')** - JS modules are already loaded in main template
+- **NO manual script inclusion** - Don't use `<script src="{{ asset('mods/mod_*.js') }}"></script>`
+- **Automatic loading** - Main template handles all JavaScript module loading
+- **Controller integration** - Use `'mods' => 'module_name'` in controller data array
+
+### Meta Tags and Data Attributes
+- **Place meta tags in @section('content')** - Not in scripts section
+- **Use data attributes for dynamic data** - Pass data from Blade to JavaScript
+- **Example**: `<div data-course-id="{{ $course->hashid }}" data-user-id="{{ Auth::id() }}">`
+- **Avoid global variables** - Use HTML data attributes instead of `window.variableName`
+
+### Template Structure
+```html
+@section('content')
+    <meta name="user-id" content="{{ Auth::id() }}">
+    <div data-course-id="{{ $course->hashid }}" data-teaching-material-id="{{ $teachingMaterial->hashid }}">
+        <!-- content -->
+    </div>
+@endsection
+```
+
+### Prohibited Practices
+- ❌ Creating `@section('scripts')` in Blade templates
+- ❌ Manual script inclusion with `<script src="...">`
+- ❌ Using `window.variableName` for data passing
+- ❌ Duplicating script loading that's already handled by main template
+
+### Best Practices
+- ✅ Use `'mods' => 'module_name'` in controller
+- ✅ Place meta tags in content section
+- ✅ Use data attributes for dynamic data
+- ✅ Let main template handle script loading
+- ✅ Follow established module patterns

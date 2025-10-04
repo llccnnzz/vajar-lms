@@ -14,6 +14,7 @@ use App\Models\StudentClass;
 use App\Models\TeachingMaterial;
 use App\Models\User;
 use App\Models\VideoCourseDetail;
+use App\Models\VideoCourseDiscussion;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -277,6 +278,121 @@ class TeachingMaterialController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Video course detail berhasil dihapus'
+        ]);
+    }
+
+    /**
+     * Get discussions for a video course detail
+     */
+    public function getVideoDiscussions(Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
+    {
+        $discussions = VideoCourseDiscussion::getDiscussionsForVideo($videoCourseDetail->id);
+
+        // Add user_role to each discussion and reply
+        $discussions->each(function ($discussion) {
+            $discussion->user_role = $discussion->getUserRole();
+            if ($discussion->replies) {
+                $discussion->replies->each(function ($reply) {
+                    $reply->user_role = $reply->getUserRole();
+                });
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'discussions' => $discussions
+        ]);
+    }
+
+    /**
+     * Store a new discussion
+     */
+    public function storeDiscussion(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
+    {
+        $request->validate([
+            'content' => 'required|string|max:1000',
+            'parent_id' => 'nullable|string'
+        ]);
+
+        // Convert hashid to regular ID if parent_id is provided
+        $parentId = null;
+        if ($request->parent_id) {
+            $parentDiscussion = VideoCourseDiscussion::where('id', hashId($request->parent_id, 'decode')[0])->first();
+            if ($parentDiscussion) {
+                $parentId = $parentDiscussion->id;
+            }
+        }
+
+        $discussion = VideoCourseDiscussion::create([
+            'video_course_detail_id' => $videoCourseDetail->id,
+            'user_id' => Auth::id(),
+            'parent_id' => $parentId,
+            'content' => $request->content
+        ]);
+
+        $discussion->load(['user.userable', 'replies.user.userable']);
+
+        return response()->json([
+            'success' => true,
+            'discussion' => $discussion,
+            'message' => 'Diskusi berhasil ditambahkan'
+        ]);
+    }
+
+    /**
+     * Update a discussion
+     */
+    public function updateDiscussion(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail, VideoCourseDiscussion $discussion)
+    {
+        // Check if user can edit this discussion
+        if (!$discussion->canEdit(Auth::id())) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki izin untuk mengedit diskusi ini'
+            ], 403);
+        }
+
+        $request->validate([
+            'content' => 'required|string|max:1000'
+        ]);
+
+        $discussion->update([
+            'content' => $request->content,
+            'is_edited' => true,
+            'edited_at' => now()
+        ]);
+
+        $discussion->load(['user.userable', 'replies.user.userable']);
+
+        return response()->json([
+            'success' => true,
+            'discussion' => $discussion,
+            'message' => 'Diskusi berhasil diperbarui'
+        ]);
+    }
+
+    /**
+     * Delete a discussion
+     */
+    public function deleteDiscussion(Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail, VideoCourseDiscussion $discussion)
+    {
+        // Check if user can delete this discussion
+        $userRole = Auth::user()->userable ?
+            (Auth::user()->userable instanceof \App\Models\Teacher ? 'Guru' : 'Siswa') :
+            'User';
+
+        if (!$discussion->canDelete(Auth::id(), $userRole)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki izin untuk menghapus diskusi ini'
+            ], 403);
+        }
+
+        $discussion->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Diskusi berhasil dihapus'
         ]);
     }
 }

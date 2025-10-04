@@ -413,6 +413,12 @@ Route::middleware('maintenance')->group(function () {
                     Route::post('{teachingMaterial}/video-course-detail', [TeachingMaterialController::class, 'storeVideoCourseDetail'])->middleware('can:create-teaching-materials')->name('classroom.teaching-materials.store-video-course-detail');
                     Route::post('{teachingMaterial}/video-course-detail/{videoCourseDetail}/update', [TeachingMaterialController::class, 'updateVideoCourseDetail'])->middleware('can:update-teaching-materials')->name('classroom.teaching-materials.update-video-course-detail');
                     Route::delete('{teachingMaterial}/video-course-detail/{videoCourseDetail}/delete', [TeachingMaterialController::class, 'destroyVideoCourseDetail'])->middleware('can:delete-teaching-materials')->name('classroom.teaching-materials.delete-video-course-detail');
+
+                    // Teacher discussion routes
+                    Route::get('{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions', [TeachingMaterialController::class, 'getVideoDiscussions'])->name('classroom.teaching-materials.get-video-discussions');
+                    Route::post('{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions', [TeachingMaterialController::class, 'storeDiscussion'])->name('classroom.teaching-materials.store-discussion');
+                    Route::put('{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions/{discussion}', [TeachingMaterialController::class, 'updateDiscussion'])->name('classroom.teaching-materials.update-discussion');
+                    Route::delete('{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions/{discussion}', [TeachingMaterialController::class, 'deleteDiscussion'])->name('classroom.teaching-materials.delete-discussion');
                 });
 
                 // Broadcast WA
@@ -588,6 +594,12 @@ Route::middleware('maintenance')->group(function () {
         Route::get('{course}/class-detail/getDataAssignmentSkill', [StudentClassDetailController::class, 'getDataAssignmentSkill'])->name('students.class-detail.getDataAssignmentSkill');
         Route::post('{course}/class-detail/presence', [StudentClassDetailController::class, 'presence'])->middleware('attendance.protector')->name('students.class-detail.presence');
         Route::get('{course}/teaching-materials/{teachingMaterial}/video-course-detail', [StudentClassDetailController::class, 'videoCourseDetail'])->name('students.class-detail.video-course-detail');
+        Route::post('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/track-progress', [StudentClassDetailController::class, 'trackVideoProgress'])->name('students.class-detail.track-video-progress');
+        Route::get('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/progress', [StudentClassDetailController::class, 'getVideoProgress'])->name('students.class-detail.get-video-progress');
+        Route::get('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions', [StudentClassDetailController::class, 'getVideoDiscussions'])->name('students.class-detail.get-video-discussions');
+        Route::post('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions', [StudentClassDetailController::class, 'storeDiscussion'])->name('students.class-detail.store-discussion');
+        Route::put('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions/{discussion}', [StudentClassDetailController::class, 'updateDiscussion'])->name('students.class-detail.update-discussion');
+        Route::delete('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions/{discussion}', [StudentClassDetailController::class, 'deleteDiscussion'])->name('students.class-detail.delete-discussion');
         Route::prefix('classroom/{course}')->group(function () {
             Route::get('video-conference/{videoConference}/conference-room', [VideoConferenceController::class, 'studentMeetingRoom'])->name('student.classroom.conference-room');
         });

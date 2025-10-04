@@ -18,4 +18,9 @@ class VideoCourseDetail extends Model
     {
         return $this->belongsTo(TeachingMaterial::class);
     }
+
+    public function discussions()
+    {
+        return $this->hasMany(VideoCourseDiscussion::class);
+    }
 }
