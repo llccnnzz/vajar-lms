@@ -4,7 +4,8 @@
     <ol class="breadcrumb">
         <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
         <li class="breadcrumb-item"><a href="{{ route('students.dashboard') }}" data-toggle="ajax">Dashboard</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('students.class-detail', ['course' => $course->hashid]) }}" data-toggle="ajax">Detail Kelas</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('students.class-detail', ['course' => $course->hashid]) }}"
+                data-toggle="ajax">Detail Kelas</a></li>
         <li class="breadcrumb-item active">{{ $title }}</li>
     </ol>
 @endsection
@@ -48,7 +49,8 @@
             position: relative;
             width: 100%;
             height: 0;
-            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            padding-bottom: 56.25%;
+            /* 16:9 aspect ratio */
             background: #000;
             border-radius: 8px;
             overflow: hidden;
@@ -68,9 +70,7 @@
         }
 
         .video-sidebar {
-            background: #f8f9fa;
             border-radius: 8px;
-            padding: 1.5rem;
             height: fit-content;
             position: sticky;
             top: 2rem;
@@ -147,13 +147,13 @@
         }
 
         .course-stats {
+            flex-direction: row;
             display: flex;
             justify-content: space-between;
             margin-bottom: 1rem;
             padding: 1rem;
             background: white;
             border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .stat-item {
@@ -171,12 +171,12 @@
             color: #666;
         }
 
-        .video-content {
+        /* .video-content {
             background: white;
             border-radius: 8px;
             padding: 1.5rem;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
+        } */
 
         .video-info h3 {
             margin-bottom: 1rem;
@@ -230,38 +230,32 @@
     </style>
 
     <div class="course-header">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <h1 class="course-title">{{ $teachingMaterial->name }}</h1>
-                    @if($teachingMaterial->description)
-                        <p class="course-description">{{ $teachingMaterial->description }}</p>
-                    @endif
-                    <div class="course-meta">
-                        <div class="meta-item">
-                            <i class="fa fa-video"></i>
-                            <span>{{ $videoCourseDetails->count() }} Video</span>
-                        </div>
-                        <div class="meta-item">
-                            <i class="fa fa-clock-o"></i>
-                            <span>Self-Paced</span>
-                        </div>
-                        <div class="meta-item">
-                            <i class="fa fa-graduation-cap"></i>
-                            <span>{{ $course->subject->name }}</span>
-                        </div>
+        <div class="row">
+            <div class="col-12">
+                <h1 class="course-title">{{ $teachingMaterial->name }}</h1>
+                @if ($teachingMaterial->description)
+                    <p class="course-description">{{ $teachingMaterial->description }}</p>
+                @endif
+                <div class="course-meta">
+                    <div class="meta-item">
+                        <i class="fa fa-video"></i>
+                        <span>{{ $videoCourseDetails->count() }} Video</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fa fa-graduation-cap"></i>
+                        <span>{{ $course->subject->name }}</span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="container-fluid mb-5">
-        <div class="row">
-            <!-- Video Player Section -->
-            <div class="col-lg-8">
-                <div class="video-content">
-                    @if($videoCourseDetails->count() > 0)
+    <div class="row mb-5">
+        <!-- Video Player Section -->
+        <div class="col-lg-8">
+            <div class="video-content card">
+                <div class="card-body">
+                    @if ($videoCourseDetails->count() > 0)
                         @php $firstVideo = $videoCourseDetails->first(); @endphp
                         <div class="video-player-container" id="videoPlayer">
                             <div class="video-content-wrapper">
@@ -271,7 +265,7 @@
 
                         <div class="video-info">
                             <h3 id="currentVideoTitle">{{ $firstVideo->title }}</h3>
-                            @if($firstVideo->description)
+                            @if ($firstVideo->description)
                                 <p id="currentVideoDescription">{{ $firstVideo->description }}</p>
                             @endif
                         </div>
@@ -283,43 +277,42 @@
                     @endif
                 </div>
             </div>
+        </div>
 
-            <!-- Video Sidebar -->
-            <div class="col-lg-4">
-                <div class="video-sidebar">
-                    <div class="course-stats">
-                        <div class="stat-item">
-                            <div class="stat-number">{{ $videoCourseDetails->count() }}</div>
-                            <div class="stat-label">Videos</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-number">0%</div>
-                            <div class="stat-label">Progress</div>
-                        </div>
+        <!-- Video Sidebar -->
+        <div class="col-lg-4">
+            <div class="video-sidebar">
+                <div class="course-stats card">
+                    <div class="stat-item">
+                        <div class="stat-number">{{ $videoCourseDetails->count() }}</div>
+                        <div class="stat-label">Videos</div>
                     </div>
-
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: 0%"></div>
+                    <div class="stat-item">
+                        <div class="stat-number">0%</div>
+                        <div class="stat-label">Progress</div>
                     </div>
+                </div>
 
-                    <h5 class="mb-3">Daftar Video</h5>
-                    <div class="video-list">
-                        @foreach($videoCourseDetails as $index => $videoDetail)
-                            <div class="video-item {{ $loop->first ? 'active' : '' }}"
-                                 data-video-id="{{ $videoDetail->hashid }}"
-                                 data-embedded-video="{{ $videoDetail->embedded_video }}"
-                                 data-title="{{ $videoDetail->title }}"
-                                 data-description="{{ $videoDetail->description }}">
-                                <div class="video-title">{{ $index + 1 }}. {{ $videoDetail->title }}</div>
-                                <div class="video-duration">
-                                    <i class="fa fa-play-circle"></i> Video {{ $index + 1 }}
-                                </div>
-                                @if($videoDetail->description)
-                                    <div class="video-description">{{ Str::limit($videoDetail->description, 100) }}</div>
-                                @endif
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 0%"></div>
+                </div>
+
+                <h5 class="mb-3">Daftar Video</h5>
+                <div class="video-list">
+                    @foreach ($videoCourseDetails as $index => $videoDetail)
+                        <div class="video-item {{ $loop->first ? 'active' : '' }}"
+                            data-video-id="{{ $videoDetail->hashid }}"
+                            data-embedded-video="{{ $videoDetail->embedded_video }}"
+                            data-title="{{ $videoDetail->title }}" data-description="{{ $videoDetail->description }}">
+                            <div class="video-title">{{ $index + 1 }}. {{ $videoDetail->title }}</div>
+                            <div class="video-duration">
+                                <i class="fa fa-play-circle"></i> Video {{ $index + 1 }}
                             </div>
-                        @endforeach
-                    </div>
+                            @if ($videoDetail->description)
+                                <div class="video-description">{{ Str::limit($videoDetail->description, 100) }}</div>
+                            @endif
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </div>
