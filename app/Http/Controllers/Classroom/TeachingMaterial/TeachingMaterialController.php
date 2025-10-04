@@ -18,7 +18,7 @@ use App\Models\VideoCourseDiscussion;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use DataTables;
+use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\File;
 use Illuminate\Support\Facades\Auth;
@@ -232,7 +232,8 @@ class TeachingMaterialController extends Controller
             'title' => 'required|string|max:255',
             'embedded_video' => 'required|string',
             'description' => 'nullable|string',
-            'order_index' => 'required|integer|min:0'
+            'order_index' => 'required|integer|min:0',
+            'minimal_minutes' => 'nullable|integer|min:1|max:999'
         ]);
 
         VideoCourseDetail::create([
@@ -240,7 +241,8 @@ class TeachingMaterialController extends Controller
             'title' => $request->title,
             'embedded_video' => $request->embedded_video,
             'description' => $request->description,
-            'order_index' => $request->order_index
+            'order_index' => $request->order_index,
+            'minimal_minutes' => $request->minimal_minutes
         ]);
 
         return response()->json([
@@ -255,14 +257,16 @@ class TeachingMaterialController extends Controller
             'title' => 'required|string|max:255',
             'embedded_video' => 'required|string',
             'description' => 'nullable|string',
-            'order_index' => 'required|integer|min:0'
+            'order_index' => 'required|integer|min:0',
+            'minimal_minutes' => 'nullable|integer|min:1|max:999'
         ]);
 
         $videoCourseDetail->update([
             'title' => $request->title,
             'embedded_video' => $request->embedded_video,
             'description' => $request->description,
-            'order_index' => $request->order_index
+            'order_index' => $request->order_index,
+            'minimal_minutes' => $request->minimal_minutes
         ]);
 
         return response()->json([

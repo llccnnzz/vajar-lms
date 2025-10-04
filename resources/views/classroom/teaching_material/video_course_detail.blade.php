@@ -344,6 +344,17 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+                        <div class="mb-3">
+                            <label for="minimalMinutes" class="form-label">Minimal Menit Menonton (Opsional)</label>
+                            <input type="number" class="form-control @error('minimal_minutes') is-invalid @enderror" id="minimalMinutes" name="minimal_minutes" min="1" max="999"
+                                value="{{ old('minimal_minutes') }}" placeholder="Contoh: 5 (untuk 5 menit)">
+                            <div class="form-text">
+                                Kosongkan jika tidak ingin mengatur minimal menit. Progress akan dihitung berdasarkan waktu menonton.
+                            </div>
+                            @error('minimal_minutes')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>

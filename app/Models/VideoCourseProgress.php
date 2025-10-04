@@ -79,15 +79,30 @@ class VideoCourseProgress extends Model
             $progress->started_at = now();
         }
 
-        // Calculate progress percentage if total duration is provided
-        if ($totalDuration && $totalDuration > 0) {
-            $progress->total_duration_seconds = $totalDuration;
-            $progress->progress_percentage = min(100, ($timeWatched / $totalDuration) * 100);
+        // Get video course detail to check minimal_minutes
+        $videoCourseDetail = VideoCourseDetail::find($videoCourseDetailId);
 
-            // Mark as completed if watched more than 90% of the video
-            if ($progress->progress_percentage >= 90) {
-                $progress->is_completed = true;
+        if ($videoCourseDetail) {
+            // Calculate progress percentage using VideoCourseDetail method
+            $progress->progress_percentage = $videoCourseDetail->calculateProgressPercentage($timeWatched);
+
+            // Check if video is completed using VideoCourseDetail method
+            $progress->is_completed = $videoCourseDetail->isCompleted($timeWatched);
+
+            if ($progress->is_completed && !$progress->completed_at) {
                 $progress->completed_at = now();
+            }
+        } else {
+            // Fallback to old calculation if video course detail not found
+            if ($totalDuration && $totalDuration > 0) {
+                $progress->total_duration_seconds = $totalDuration;
+                $progress->progress_percentage = min(100, ($timeWatched / $totalDuration) * 100);
+
+                // Mark as completed if watched more than 90% of the video
+                if ($progress->progress_percentage >= 90) {
+                    $progress->is_completed = true;
+                    $progress->completed_at = now();
+                }
             }
         }
 

@@ -119,10 +119,10 @@ function startVideoTracking(videoItem) {
         clearInterval(progressInterval);
     }
 
-    // Track progress every 10 seconds
+    // Track progress every 5 seconds for more accurate tracking
     progressInterval = setInterval(() => {
         trackVideoProgress(videoItem);
-    }, 10000);
+    }, 5000);
 
     // Also track when user leaves the page
     window.addEventListener('beforeunload', stopVideoTracking);
@@ -197,10 +197,16 @@ function trackVideoProgress(videoItem, timeSpent = null) {
         if (data.success) {
             console.log('Progress updated:', data);
             updateProgressUI(videoItem, data);
+
+            // Show completion notification
+            if (data.is_completed && !videoItem.classList.contains('completed')) {
+                showNotification('Video berhasil diselesaikan!', 'success');
+            }
         }
     })
     .catch(error => {
         console.error('Error tracking progress:', error);
+        showNotification('Error tracking progress: ' + error.message, 'error');
     });
 }
 
@@ -252,6 +258,25 @@ function getTeachingMaterialId() {
     // Get teaching material ID from HTML data attribute
     const container = document.querySelector('[data-teaching-material-id]');
     return container ? container.dataset.teachingMaterialId : null;
+}
+
+function showNotification(message, type) {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const notification = `
+        <div class="alert ${alertClass} alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', notification);
+
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        const alert = document.querySelector('.alert');
+        if (alert) {
+            alert.remove();
+        }
+    }, 5000);
 }
 
 // Discussion Forum Functions
