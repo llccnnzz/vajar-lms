@@ -18,21 +18,13 @@ class VideoCourseProgress extends Model
         'student_id',
         'video_course_detail_id',
         'teaching_material_id',
-        'is_completed',
-        'time_watched_seconds',
-        'total_duration_seconds',
-        'progress_percentage',
-        'started_at',
-        'completed_at',
-        'last_watched_at'
+        'is_watched',
+        'watched_at'
     ];
 
     protected $casts = [
-        'is_completed' => 'boolean',
-        'started_at' => 'datetime',
-        'completed_at' => 'datetime',
-        'last_watched_at' => 'datetime',
-        'progress_percentage' => 'decimal:2'
+        'is_watched' => 'boolean',
+        'watched_at' => 'datetime'
     ];
 
     /**
@@ -60,56 +52,41 @@ class VideoCourseProgress extends Model
     }
 
     /**
-     * Update progress for a video
+     * Mark a video as watched
      */
-    public static function updateProgress($studentId, $videoCourseDetailId, $teachingMaterialId, $timeWatched, $totalDuration = null)
+    public static function markAsWatched($studentId, $videoCourseDetailId, $teachingMaterialId)
     {
-        $progress = self::firstOrCreate([
-            'student_id' => $studentId,
-            'video_course_detail_id' => $videoCourseDetailId,
-            'teaching_material_id' => $teachingMaterialId
-        ]);
+        $progress = self::updateOrCreate(
+            [
+                'student_id' => $studentId,
+                'video_course_detail_id' => $videoCourseDetailId,
+                'teaching_material_id' => $teachingMaterialId
+            ],
+            [
+                'is_watched' => true,
+                'watched_at' => now()
+            ]
+        );
 
-        // Update time watched
-        $progress->time_watched_seconds = $timeWatched;
-        $progress->last_watched_at = now();
-
-        // Set started_at if not set
-        if (!$progress->started_at) {
-            $progress->started_at = now();
-        }
-
-        // Calculate progress percentage if total duration is provided
-        if ($totalDuration && $totalDuration > 0) {
-            $progress->total_duration_seconds = $totalDuration;
-            $progress->progress_percentage = min(100, ($timeWatched / $totalDuration) * 100);
-
-            // Mark as completed if watched more than 90% of the video
-            if ($progress->progress_percentage >= 90) {
-                $progress->is_completed = true;
-                $progress->completed_at = now();
-            }
-        }
-
-        $progress->save();
         return $progress;
     }
 
     /**
      * Get overall progress for a teaching material
+     * Progress = (watched videos / total videos) * 100
      */
     public static function getOverallProgress($studentId, $teachingMaterialId)
     {
         $totalVideos = VideoCourseDetail::where('teaching_material_id', $teachingMaterialId)->count();
-        $completedVideos = self::where('student_id', $studentId)
+        $watchedVideos = self::where('student_id', $studentId)
             ->where('teaching_material_id', $teachingMaterialId)
-            ->where('is_completed', true)
+            ->where('is_watched', true)
             ->count();
 
         if ($totalVideos == 0) {
             return 0;
         }
 
-        return round(($completedVideos / $totalVideos) * 100, 2);
+        return round(($watchedVideos / $totalVideos) * 100, 2);
     }
 }

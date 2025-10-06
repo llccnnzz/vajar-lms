@@ -183,7 +183,7 @@ class StudentClassDetailController extends Controller
         $videoCourseDetails = $teachingMaterial->videoCourseDetails()->orderBy('order_index')->get();
         $studentId = Auth::user()->userable->id;
 
-        // Get progress for each video
+        // Get progress for each video (is_watched)
         $videoProgress = [];
         foreach ($videoCourseDetails as $video) {
             $progress = VideoCourseProgress::where('student_id', $studentId)
@@ -193,7 +193,7 @@ class StudentClassDetailController extends Controller
             $videoProgress[$video->id] = $progress;
         }
 
-        // Get overall progress
+        // Get overall progress (percentage based on watched videos count)
         $overallProgress = VideoCourseProgress::getOverallProgress($studentId, $teachingMaterial->id);
 
         $data = [
@@ -210,23 +210,17 @@ class StudentClassDetailController extends Controller
     }
 
     /**
-     * Track video progress
+     * Track video progress (mark as watched on click)
      */
     public function trackVideoProgress(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
     {
-        $request->validate([
-            'time_watched' => 'required|integer|min:0',
-            'total_duration' => 'nullable|integer|min:0'
-        ]);
-
         $studentId = Auth::user()->userable->id;
 
-        $progress = VideoCourseProgress::updateProgress(
+        // Mark video as watched
+        $progress = VideoCourseProgress::markAsWatched(
             $studentId,
             $videoCourseDetail->id,
-            $teachingMaterial->id,
-            $request->time_watched,
-            $request->total_duration
+            $teachingMaterial->id
         );
 
         // Get overall progress
@@ -234,10 +228,8 @@ class StudentClassDetailController extends Controller
 
         return response()->json([
             'success' => true,
-            'progress' => $progress,
-            'overall_progress' => $overallProgress,
-            'is_completed' => $progress->is_completed,
-            'progress_percentage' => $progress->progress_percentage
+            'is_watched' => $progress->is_watched,
+            'overall_progress' => $overallProgress
         ]);
     }
 

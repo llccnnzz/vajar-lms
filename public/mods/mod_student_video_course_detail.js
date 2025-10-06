@@ -10,31 +10,37 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
 if (typeof currentVideoId === 'undefined') {
     var currentVideoId = null;
 }
-if (typeof videoStartTime === 'undefined') {
-    var videoStartTime = null;
-}
-if (typeof progressInterval === 'undefined') {
-    var progressInterval = null;
-}
 
 // Simple initialization without class
 function initStudentVideoCourse() {
     console.log('Student video course module loaded');
 
-    // Bind click events to video items
-    document.addEventListener('click', function(e) {
-        if (e.target.closest('.video-item')) {
-            e.preventDefault();
+    // Bind click events to video items - use more specific delegation
+    const videoList = document.querySelector('.video-list');
+    if (videoList) {
+        videoList.addEventListener('click', function(e) {
             const videoItem = e.target.closest('.video-item');
-            console.log('Video item clicked:', videoItem.dataset.title);
-            playVideo(videoItem);
-        }
-    });
+            if (videoItem) {
+                // ALWAYS prevent default and stop propagation first
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
 
-    // Start tracking for the first video if it exists
-    const firstVideoItem = document.querySelector('.video-item.active');
-    if (firstVideoItem) {
-        startVideoTracking(firstVideoItem);
+                console.log('Video clicked:', videoItem.dataset.title);
+                console.log('Has locked class:', videoItem.classList.contains('locked'));
+                console.log('Data locked value:', videoItem.dataset.locked);
+
+                // Check if video is locked - check both class and data attribute
+                if (videoItem.classList.contains('locked') || videoItem.dataset.locked === 'true') {
+                    console.log('🔒 Video is LOCKED - preventing playback');
+                    alert('Video ini masih terkunci. Tonton video sebelumnya terlebih dahulu!');
+                    return false;
+                }
+
+                console.log('✅ Video is UNLOCKED - playing video');
+                playVideo(videoItem);
+            }
+        }, true); // Use capture phase to catch event earlier
     }
 
     // Initialize discussion functionality
@@ -43,9 +49,6 @@ function initStudentVideoCourse() {
 
 function playVideo(videoItem) {
     console.log('Playing video:', videoItem.dataset.title);
-
-    // Stop tracking current video
-    stopVideoTracking();
 
     // Remove active class from all video items
     document.querySelectorAll('.video-item').forEach(item => {
@@ -101,130 +104,77 @@ function playVideo(videoItem) {
         }
     }
 
-    // Start tracking for the new video
-    startVideoTracking(videoItem);
+    // Set current video ID
+    currentVideoId = videoItem.dataset.videoId;
+
+    // Track video watch (mark as watched)
+    trackVideoWatch(videoItem);
 
     // Load discussions for the new video
     loadDiscussions();
 }
 
-function startVideoTracking(videoItem) {
-    currentVideoId = videoItem.dataset.videoId;
-    videoStartTime = Date.now();
-
-    console.log('Starting video tracking for:', currentVideoId);
-
-    // Clear any existing interval
-    if (progressInterval) {
-        clearInterval(progressInterval);
-    }
-
-    // Track progress every 10 seconds
-    progressInterval = setInterval(() => {
-        trackVideoProgress(videoItem);
-    }, 10000);
-
-    // Also track when user leaves the page
-    window.addEventListener('beforeunload', stopVideoTracking);
-}
-
-function stopVideoTracking() {
-    if (currentVideoId && videoStartTime) {
-        const timeSpent = Math.floor((Date.now() - videoStartTime) / 1000);
-        console.log('Stopping video tracking. Time spent:', timeSpent, 'seconds');
-
-        // Send final progress update
-        trackVideoProgress(null, timeSpent);
-    }
-
-    if (progressInterval) {
-        clearInterval(progressInterval);
-        progressInterval = null;
-    }
-
-    currentVideoId = null;
-    videoStartTime = null;
-}
-
-function trackVideoProgress(videoItem, timeSpent = null) {
+function trackVideoWatch(videoItem) {
     if (!currentVideoId) return;
 
-    const actualTimeSpent = timeSpent || Math.floor((Date.now() - videoStartTime) / 1000);
+    console.log('Tracking video watch for:', currentVideoId);
 
-    console.log('Tracking progress for video:', currentVideoId, 'Time spent:', actualTimeSpent);
-
-    // Get the current video item if not provided
-    if (!videoItem) {
-        videoItem = document.querySelector(`[data-video-id="${currentVideoId}"]`);
-    }
-
-    if (!videoItem) return;
-
-    // Get current time watched from data attribute
-    const currentTimeWatched = parseInt(videoItem.dataset.timeWatched) || 0;
-    const totalTimeWatched = currentTimeWatched + actualTimeSpent;
-
-    // Update the data attribute
-    videoItem.dataset.timeWatched = totalTimeWatched;
-
-    // Get IDs for debugging
     const courseId = getCourseId();
     const teachingMaterialId = getTeachingMaterialId();
-
-    console.log('Course ID:', courseId);
-    console.log('Teaching Material ID:', teachingMaterialId);
-    console.log('Video ID:', currentVideoId);
 
     if (!courseId || !teachingMaterialId) {
         console.error('Missing course or teaching material ID');
         return;
     }
 
-    // Send progress to server
+    // Send watch event to server
     fetch(`/student/${courseId}/teaching-materials/${teachingMaterialId}/video-course-detail/${currentVideoId}/track-progress`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
         },
-        body: JSON.stringify({
-            time_watched: totalTimeWatched,
-            total_duration: null // We don't have total duration for embedded videos
-        })
+        body: JSON.stringify({})
     })
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            console.log('Progress updated:', data);
+            console.log('Video marked as watched:', data);
             updateProgressUI(videoItem, data);
         }
     })
     .catch(error => {
-        console.error('Error tracking progress:', error);
+        console.error('Error tracking video watch:', error);
     });
 }
 
 function updateProgressUI(videoItem, data) {
-    // Update progress percentage
-    if (data.progress_percentage) {
-        videoItem.dataset.progress = data.progress_percentage;
-
-        // Update progress bar if it exists
-        const progressBar = videoItem.querySelector('.video-progress .progress-bar');
-        if (progressBar) {
-            progressBar.style.width = data.progress_percentage + '%';
-        }
-    }
-
-    // Mark as completed if needed
-    if (data.is_completed) {
+    // Mark video as watched (completed)
+    if (data.is_watched) {
         videoItem.classList.add('completed');
 
-        // Add checkmark icon
-        const titleElement = videoItem.querySelector('.video-title');
-        if (titleElement && !titleElement.querySelector('.fa-check-circle')) {
-            titleElement.innerHTML += ' <i class="fa fa-check-circle text-success ml-2"></i>';
+        // Add checkmark icon if not already present (on the right side)
+        if (!videoItem.querySelector('.fa-check-circle')) {
+            // Remove lock icon if exists
+            const lockIcon = videoItem.querySelector('.fa-lock.video-status-icon');
+            if (lockIcon) {
+                lockIcon.remove();
+            }
+
+            // Create checkmark icon at the right side
+            const checkIcon = document.createElement('i');
+            checkIcon.className = 'fa fa-check-circle text-success video-status-icon';
+            videoItem.insertBefore(checkIcon, videoItem.firstChild);
         }
+
+        // Remove progress bar if exists (video is watched, not in progress)
+        const progressContainer = videoItem.querySelector('.video-progress');
+        if (progressContainer) {
+            progressContainer.remove();
+        }
+
+        // Unlock next video
+        unlockNextVideo(videoItem);
     }
 
     // Update overall progress
@@ -239,6 +189,42 @@ function updateProgressUI(videoItem, data) {
         if (progressBarElement) {
             progressBarElement.style.width = data.overall_progress + '%';
         }
+    }
+}
+
+function unlockNextVideo(currentVideoItem) {
+    // Find next video item
+    let nextVideo = currentVideoItem.nextElementSibling;
+
+    // Skip non-video elements
+    while (nextVideo && !nextVideo.classList.contains('video-item')) {
+        nextVideo = nextVideo.nextElementSibling;
+    }
+
+    if (nextVideo && (nextVideo.dataset.locked === 'true' || nextVideo.classList.contains('locked'))) {
+        console.log('Unlocking next video:', nextVideo.dataset.title);
+
+        // Remove locked state - IMPORTANT: remove both class and data attribute
+        nextVideo.classList.remove('locked');
+        nextVideo.dataset.locked = 'false';
+        nextVideo.removeAttribute('data-locked'); // Also remove attribute
+
+        // Force re-enable cursor
+        nextVideo.style.cursor = 'pointer';
+
+        // Update UI elements - remove lock icon from status position
+        const lockIcon = nextVideo.querySelector('.fa-lock.video-status-icon');
+        if (lockIcon) {
+            lockIcon.remove();
+        }
+
+        const durationElement = nextVideo.querySelector('.video-duration');
+        const lockedText = durationElement ? durationElement.querySelector('.text-muted') : null;
+        if (lockedText) {
+            lockedText.remove();
+        }
+
+        console.log('Next video unlocked successfully');
     }
 }
 

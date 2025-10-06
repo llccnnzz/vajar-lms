@@ -90,6 +90,14 @@
             cursor: pointer;
             transition: all 0.3s ease;
             background: white;
+            position: relative;
+        }
+
+        .video-item .video-status-icon {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.2rem;
         }
 
         .video-item:hover {
@@ -98,8 +106,8 @@
         }
 
         .video-item.active {
-            border-color: #667eea;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 1px solid #5156be;
+            background: #5156be;
             color: white;
         }
 
@@ -133,21 +141,64 @@
         }
 
         .video-item.completed {
-            border-color: #28a745;
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
+            border: 1px solid #e9ecef;
+            background: white;
         }
 
         .video-item.completed .video-title {
-            color: white;
+            color: #333;
         }
 
         .video-item.completed .video-duration {
-            color: rgba(255, 255, 255, 0.8);
+            color: #666;
         }
 
         .video-item.completed .video-description {
+            color: #666;
+        }
+
+        /* Active video takes priority over completed style */
+        .video-item.active.completed {
+            border: 1px solid #5156be;
+            background: #5156be;
+        }
+
+        .video-item.active.completed .video-title {
+            color: white;
+        }
+
+        .video-item.active.completed .video-duration {
             color: rgba(255, 255, 255, 0.8);
+        }
+
+        .video-item.active.completed .video-description {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .video-item.locked {
+            opacity: 0.6;
+            cursor: not-allowed !important;
+            background: #f8f9fa;
+            border-color: #e9ecef;
+            user-select: none;
+        }
+
+        .video-item.locked:hover {
+            border-color: #e9ecef;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .video-item.locked .video-title {
+            color: #999;
+        }
+
+        .video-item.locked .video-duration {
+            color: #999;
+        }
+
+        .video-item.locked .video-description {
+            color: #999;
         }
 
         .video-progress {
@@ -522,36 +573,38 @@
                     @foreach ($videoCourseDetails as $index => $videoDetail)
                         @php
                             $progress = $videoProgress[$videoDetail->id] ?? null;
-                            $isCompleted = $progress ? $progress->is_completed : false;
-                            $progressPercentage = $progress ? $progress->progress_percentage : 0;
-                            $timeWatched = $progress ? $progress->time_watched_seconds : 0;
+                            $isWatched = $progress ? $progress->is_watched : false;
+
+                            // Check if video is unlocked
+                            // First video is always unlocked
+                            // Other videos are unlocked only if previous video is watched
+                            $isUnlocked = true;
+                            if ($index > 0) {
+                                $previousVideo = $videoCourseDetails[$index - 1];
+                                $previousProgress = $videoProgress[$previousVideo->id] ?? null;
+                                $isUnlocked = $previousProgress && $previousProgress->is_watched;
+                            }
                         @endphp
-                        <div class="video-item {{ $loop->first ? 'active' : '' }} {{ $isCompleted ? 'completed' : '' }}"
+                        <div class="video-item {{ $loop->first ? 'active' : '' }} {{ $isWatched ? 'completed' : '' }} {{ !$isUnlocked ? 'locked' : '' }}"
                             data-video-id="{{ $videoDetail->hashid }}"
                             data-embedded-video="{{ $videoDetail->embedded_video }}"
                             data-title="{{ $videoDetail->title }}"
                             data-description="{{ $videoDetail->description }}"
-                            data-progress="{{ $progressPercentage }}"
-                            data-time-watched="{{ $timeWatched }}">
+                            data-locked="{{ !$isUnlocked ? 'true' : 'false' }}">
+                            @if($isWatched)
+                                <i class="fa fa-check-circle text-success video-status-icon"></i>
+                            @elseif(!$isUnlocked)
+                                <i class="fa fa-lock text-muted video-status-icon"></i>
+                            @endif
                             <div class="video-title">
                                 {{ $index + 1 }}. {{ $videoDetail->title }}
-                                @if($isCompleted)
-                                    <i class="fa fa-check-circle text-success ml-2"></i>
-                                @endif
                             </div>
                             <div class="video-duration">
                                 <i class="fa fa-play-circle"></i> Video {{ $index + 1 }}
-                                @if($timeWatched > 0)
-                                    - {{ gmdate('i:s', $timeWatched) }} watched
+                                @if(!$isUnlocked)
+                                    <span class="text-muted"> - Terkunci</span>
                                 @endif
                             </div>
-                            @if($progressPercentage > 0 && !$isCompleted)
-                                <div class="video-progress">
-                                    <div class="progress">
-                                        <div class="progress-bar bg-info" style="width: {{ $progressPercentage }}%"></div>
-                                    </div>
-                                </div>
-                            @endif
                             @if ($videoDetail->description)
                                 <div class="video-description">{{ Str::limit($videoDetail->description, 100) }}</div>
                             @endif
