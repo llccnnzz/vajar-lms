@@ -13,7 +13,8 @@ if (typeof currentVideoId === 'undefined') {
 
 // Simple initialization without class
 function initStudentVideoCourse() {
-    console.log('Student video course module loaded');
+    // Check and unlock videos that should be unlocked on page load
+    checkAndUnlockVideosOnLoad();
 
     // Bind click events to video items - use more specific delegation
     const videoList = document.querySelector('.video-list');
@@ -26,30 +27,61 @@ function initStudentVideoCourse() {
                 e.stopPropagation();
                 e.stopImmediatePropagation();
 
-                console.log('Video clicked:', videoItem.dataset.title);
-                console.log('Has locked class:', videoItem.classList.contains('locked'));
-                console.log('Data locked value:', videoItem.dataset.locked);
-
                 // Check if video is locked - check both class and data attribute
                 if (videoItem.classList.contains('locked') || videoItem.dataset.locked === 'true') {
-                    console.log('🔒 Video is LOCKED - preventing playback');
                     alert('Video ini masih terkunci. Tonton video sebelumnya terlebih dahulu!');
                     return false;
                 }
 
-                console.log('✅ Video is UNLOCKED - playing video');
                 playVideo(videoItem);
             }
         }, true); // Use capture phase to catch event earlier
+        const videoItem = videoList.querySelector('.video-item.active');
+        currentVideoId = videoItem.dataset.videoId;
+        trackVideoWatch(videoItem);
     }
 
     // Initialize discussion functionality
     initDiscussionForum();
 }
 
-function playVideo(videoItem) {
-    console.log('Playing video:', videoItem.dataset.title);
+function checkAndUnlockVideosOnLoad() {
+    // Get all video items
+    const videoItems = document.querySelectorAll('.video-item');
 
+    videoItems.forEach((videoItem, index) => {
+        // Skip first video (always unlocked)
+        if (index === 0) return;
+
+        // Check if current video is locked
+        if (videoItem.classList.contains('locked') || videoItem.dataset.locked === 'true') {
+            // Check if previous video is completed
+            const previousVideo = videoItems[index - 1];
+            if (previousVideo && previousVideo.classList.contains('completed')) {
+                // Remove locked state
+                videoItem.classList.remove('locked');
+                videoItem.dataset.locked = 'false';
+                videoItem.removeAttribute('data-locked');
+                videoItem.style.cursor = 'pointer';
+
+                // Remove lock icon
+                const lockIcon = videoItem.querySelector('.fa-lock.video-status-icon');
+                if (lockIcon) {
+                    lockIcon.remove();
+                }
+
+                // Remove locked text
+                const durationElement = videoItem.querySelector('.video-duration');
+                const lockedText = durationElement ? durationElement.querySelector('.text-muted') : null;
+                if (lockedText) {
+                    lockedText.remove();
+                }
+            }
+        }
+    });
+}
+
+function playVideo(videoItem) {
     // Remove active class from all video items
     document.querySelectorAll('.video-item').forEach(item => {
         item.classList.remove('active');
@@ -63,14 +95,11 @@ function playVideo(videoItem) {
     const title = videoItem.dataset.title;
     const description = videoItem.dataset.description;
 
-    console.log('Embedded video content:', embeddedVideo);
-
     // Update video player content
     const videoPlayer = document.getElementById('videoPlayer');
     const videoWrapper = videoPlayer ? videoPlayer.querySelector('.video-content-wrapper') : null;
 
     if (videoPlayer && videoWrapper) {
-        console.log('Video player found, updating content...');
         // Clear existing content first
         videoWrapper.innerHTML = '';
 
@@ -81,10 +110,7 @@ function playVideo(videoItem) {
         videoPlayer.style.display = 'none';
         setTimeout(() => {
             videoPlayer.style.display = 'block';
-            console.log('Video player updated');
         }, 10);
-    } else {
-        console.error('Video player or wrapper element not found!');
     }
 
     // Update video info
@@ -117,13 +143,10 @@ function playVideo(videoItem) {
 function trackVideoWatch(videoItem) {
     if (!currentVideoId) return;
 
-    console.log('Tracking video watch for:', currentVideoId);
-
     const courseId = getCourseId();
     const teachingMaterialId = getTeachingMaterialId();
 
     if (!courseId || !teachingMaterialId) {
-        console.error('Missing course or teaching material ID');
         return;
     }
 
@@ -139,7 +162,6 @@ function trackVideoWatch(videoItem) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            console.log('Video marked as watched:', data);
             updateProgressUI(videoItem, data);
 
             // Show completion notification
@@ -149,7 +171,7 @@ function trackVideoWatch(videoItem) {
         }
     })
     .catch(error => {
-        console.error('Error tracking video watch:', error);
+        // Silent error handling
     });
 }
 
@@ -207,8 +229,6 @@ function unlockNextVideo(currentVideoItem) {
     }
 
     if (nextVideo && (nextVideo.dataset.locked === 'true' || nextVideo.classList.contains('locked'))) {
-        console.log('Unlocking next video:', nextVideo.dataset.title);
-
         // Remove locked state - IMPORTANT: remove both class and data attribute
         nextVideo.classList.remove('locked');
         nextVideo.dataset.locked = 'false';
@@ -228,8 +248,6 @@ function unlockNextVideo(currentVideoItem) {
         if (lockedText) {
             lockedText.remove();
         }
-
-        console.log('Next video unlocked successfully');
     }
 }
 
