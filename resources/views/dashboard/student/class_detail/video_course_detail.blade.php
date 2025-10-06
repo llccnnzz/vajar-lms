@@ -101,8 +101,8 @@
         }
 
         .video-item:hover {
-            border-color: #667eea;
-            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+            border-color: #5156be;
+            box-shadow: 0 2px 8px rgba(81, 86, 190, 0.15);
         }
 
         .video-item.active {
@@ -225,7 +225,7 @@
 
         .progress-fill {
             height: 100%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #5156be;
             border-radius: 2px;
             transition: width 0.3s ease;
         }
@@ -247,7 +247,7 @@
         .stat-number {
             font-size: 1.5rem;
             font-weight: 700;
-            color: #667eea;
+            color: #5156be;
         }
 
         .stat-label {
@@ -347,7 +347,7 @@
             width: 32px;
             height: 32px;
             border-radius: 50%;
-            background: #667eea;
+            background: #5156be;
             color: white;
             display: flex;
             align-items: center;
@@ -480,7 +480,8 @@
     <div class="row mb-5" data-course-id="{{ $course->hashid }}" data-teaching-material-id="{{ $teachingMaterial->hashid }}">
         <!-- Video Player Section -->
         <div class="col-lg-8">
-            <div class="video-content card">
+            <!-- Video Player Card -->
+            <div class="video-content card mb-4">
                 <div class="card-body">
                     @if ($videoCourseDetails->count() > 0)
                         @php $firstVideo = $videoCourseDetails->first(); @endphp
@@ -496,50 +497,6 @@
                                 <p id="currentVideoDescription">{{ $firstVideo->description }}</p>
                             @endif
                         </div>
-
-                        <!-- Discussion Forum -->
-                        <div class="discussion-forum mt-4" id="discussionForum">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="mb-0">
-                                        <i class="fa fa-comments"></i> Diskusi Video
-                                        <span class="badge bg-primary ms-2" id="discussionCount">0</span>
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    <!-- Add Discussion Form -->
-                                    <div class="mb-4">
-                                        <form id="discussionForm" class="discussion-form">
-                                            <div class="mb-3">
-                                                <textarea class="form-control" id="discussionContent" name="content" rows="3"
-                                                    placeholder="Tulis komentar atau pertanyaan Anda..." maxlength="1000"></textarea>
-                                                <div class="form-text">
-                                                    <span id="charCount">0</span>/1000 karakter
-                                                </div>
-                                            </div>
-                                            <div class="text-end">
-                                                <button type="submit" class="btn btn-primary" id="submitDiscussion">
-                                                    <i class="fa fa-paper-plane"></i> Kirim Komentar
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-
-                                    <!-- Discussions List -->
-                                    <div id="discussionsList" class="discussions-list">
-                                        <!-- Discussions will be loaded here -->
-                                    </div>
-
-                                    <!-- Loading indicator -->
-                                    <div id="discussionsLoading" class="text-center py-3" style="display: none;">
-                                        <div class="spinner-border spinner-border-sm" role="status">
-                                            <span class="visually-hidden">Loading...</span>
-                                        </div>
-                                        <span class="ms-2">Memuat diskusi...</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                     @else
                         <div class="text-center py-5">
                             <i class="fa fa-video fa-3x text-muted mb-3"></i>
@@ -548,6 +505,52 @@
                     @endif
                 </div>
             </div>
+
+            <!-- Discussion Forum Card -->
+            @if ($videoCourseDetails->count() > 0)
+                <div class="discussion-forum" id="discussionForum">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fa fa-comments"></i> Diskusi Video
+                                <span class="badge bg-primary ms-2" id="discussionCount">0</span>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Add Discussion Form -->
+                            <div class="mb-4">
+                                <form id="discussionForm" class="discussion-form">
+                                    <div class="mb-3">
+                                        <textarea class="form-control" id="discussionContent" name="content" rows="3"
+                                            placeholder="Tulis komentar atau pertanyaan Anda..." maxlength="1000"></textarea>
+                                        <div class="form-text">
+                                            <span id="charCount">0</span>/1000 karakter
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <button type="submit" class="btn btn-primary" id="submitDiscussion">
+                                            <i class="fa fa-paper-plane"></i> Kirim Komentar
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Discussions List -->
+                            <div id="discussionsList" class="discussions-list">
+                                <!-- Discussions will be loaded here -->
+                            </div>
+
+                            <!-- Loading indicator -->
+                            <div id="discussionsLoading" class="text-center py-3" style="display: none;">
+                                <div class="spinner-border spinner-border-sm" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <span class="ms-2">Memuat diskusi...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <!-- Video Sidebar -->
