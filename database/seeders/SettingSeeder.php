@@ -169,6 +169,15 @@ class SettingSeeder extends Seeder
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
             ],
+            [
+                'groups' => 'General',
+                'options' => 'teacher_inactive_days',
+                'label' => 'Reminder Guru Tidak Aktif (Satuan Hari)',
+                'value' => '5',
+                'is_default' => true,
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ],
         ]);
     }
 }

@@ -15,7 +15,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Send inactive teacher notification daily at 9:00 AM
+        $schedule->command('teachers:send-inactive-notification')
+                 ->dailyAt('09:00')
+                 ->timezone('Asia/Jakarta');
     }
 
     /**
