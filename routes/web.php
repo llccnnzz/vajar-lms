@@ -75,9 +75,15 @@ use App\Models\VideoConference;
 
 Route::get('/', [AuthController::class, 'index'])->name('auth')->middleware('guest');
 Route::prefix('/e-presence')->group(function () {
-    Route::get('', [EPresenceController::class, 'index'])->middleware('guest');
-    Route::post('/get-presence-qr', [EPresenceController::class, 'getPresenceQr'])->middleware('guest');
-    Route::post('/refresh-presence-token', [EPresenceController::class, 'refreshToken'])->middleware('guest');
+    Route::prefix('/qr')->group(function () {
+        Route::get('', [EPresenceController::class, 'index'])->middleware('guest');
+        Route::post('/get-presence-qr', [EPresenceController::class, 'getPresenceQr'])->middleware('guest');
+        Route::post('/refresh-presence-token', [EPresenceController::class, 'refreshToken'])->middleware('guest');
+    });
+    Route::prefix('/rfid')->group(function () {
+        Route::get('', [EPresenceController::class, 'indexRfid'])->middleware('guest');
+        Route::post('/presence', [EPresenceController::class, 'presenceRfid'])->middleware('guest');
+    });
 });
 
 Route::prefix('auth')->group(function () {

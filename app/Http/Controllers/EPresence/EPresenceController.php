@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\EPresence;
 
 use App\Http\Controllers\Controller;
+use App\Models\Attendance;
 use App\Models\PresenceToken;
+use App\Models\Student;
+use App\Models\StudyYear;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
@@ -31,6 +35,48 @@ class EPresenceController extends Controller
                 'message' => 'Gagal melakukan verifikasi terhadap kode masuk ! Kode masuk salah'
             ], 500);
         }
+    }
+
+    public function indexRfid()
+    {
+        $data = [
+            'title' => 'E-Presensi RFID'
+        ];
+        return view('e-presence.index-rfid', $data);
+    }
+
+    public function presenceRfid(Request $request)
+    {
+        $student = Student::where('identity_number', $request->studentId)->first();
+
+        if (!$student) {
+            return response()->json([
+                'message' => 'Siswa tidak ditemukan'
+            ], 404);
+        }
+
+        $attendance = Attendance::where('student_id', $student->id)->where('date', Carbon::today())->first();
+
+        if (!$attendance) {
+            $activeStudyYear = StudyYear::where('status', true)->first();
+
+            Attendance::create([
+                'type' => 'school',
+                'student_id' => $student->id,
+                'study_year_id' => $activeStudyYear->id,
+                'semester' => $activeStudyYear->semester,
+                'checkin' => Carbon::now(),
+                'date' => Carbon::now(),
+                'status' => 'present',
+                'description' => 'Absensi masuk RFID'
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Berhasil melakukan absensi',
+            'student' => $student
+        ]);
     }
 
     public function refreshToken(Request $request)

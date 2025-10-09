@@ -13,7 +13,7 @@ async function refreshToken() {
     const data = await $.ajax({
         url: `${$("meta[name=base-url]").attr(
             "content"
-        )}/e-presence/refresh-presence-token`,
+        )}/e-presence/qr/refresh-presence-token`,
         method: "post",
         data: {
             _token: $("meta[name=csrf-token]").attr("content"),
@@ -29,7 +29,7 @@ async function requestForPresenceQr() {
             const data = await $.ajax({
                 url: `${$("meta[name=base-url]").attr(
                     "content"
-                )}/e-presence/get-presence-qr`,
+                )}/e-presence/qr/get-presence-qr`,
                 method: "post",
                 data: {
                     _token: $("meta[name=csrf-token]").attr("content"),
