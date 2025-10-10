@@ -29,6 +29,7 @@ $(document).on('click', '.edit-video-btn', function() {
     const videoCard = $(`[data-video-id="${currentVideoId}"]`);
     const videoTitle = videoCard.find('h6').text().replace(/^\d+\.\s*/, ''); // Remove numbering
     const videoDescription = videoCard.find('p.text-muted').text() || '';
+    const videoOrderIndex = videoCard.find('.edit-video-btn').data('order-index');
 
     // Get the embedded video code from the iframe
     const embeddedVideo = videoCard.find('iframe').prop('outerHTML') || '';
@@ -37,7 +38,7 @@ $(document).on('click', '.edit-video-btn', function() {
     $('#videoTitle').val(videoTitle);
     $('#videoDescription').val(videoDescription);
     $('#embeddedVideo').val(embeddedVideo);
-    $('#orderIndex').val(0); // Reset order index
+    $('#orderIndex').val(videoOrderIndex); // Reset order index
 
     $('#videoModal').modal('show');
 });

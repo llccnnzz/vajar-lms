@@ -232,11 +232,15 @@ class TeachingMaterialController extends Controller
             'title' => 'required|string|max:255',
             'embedded_video' => 'required|string',
             'description' => 'nullable|string',
-            'order_index' => 'required|integer|min:0',
+            'order_index' => 'nullable|integer|min:1',
             'minimal_minutes' => 'nullable|integer|min:1|max:999'
         ]);
 
-        VideoCourseDetail::create([
+        if (!$request->order_index) {
+            $request->merge(['order_index' => $teachingMaterial->videoCourseDetails()->max('order_index') + 1]);
+        }
+
+        $videoCourseDetail = VideoCourseDetail::create([
             'teaching_material_id' => $teachingMaterial->id,
             'title' => $request->title,
             'embedded_video' => $request->embedded_video,
@@ -244,6 +248,12 @@ class TeachingMaterialController extends Controller
             'order_index' => $request->order_index,
             'minimal_minutes' => $request->minimal_minutes
         ]);
+
+        $videoCourseDetails = $teachingMaterial->videoCourseDetails()->where('order_index', '>=', $request->order_index)->where('id', '!=', $videoCourseDetail->id)->get();
+
+        foreach ($videoCourseDetails as $key => $value) {
+            $value->update(['order_index' => $value->order_index + 1]);
+        }
 
         return response()->json([
             'status' => 'success',
@@ -257,9 +267,13 @@ class TeachingMaterialController extends Controller
             'title' => 'required|string|max:255',
             'embedded_video' => 'required|string',
             'description' => 'nullable|string',
-            'order_index' => 'required|integer|min:0',
+            'order_index' => 'nullable|integer|min:1',
             'minimal_minutes' => 'nullable|integer|min:1|max:999'
         ]);
+
+        if (!$request->order_index) {
+            $request->merge(['order_index' => $teachingMaterial->videoCourseDetails()->max('order_index') + 1]);
+        }
 
         $videoCourseDetail->update([
             'title' => $request->title,
@@ -268,6 +282,12 @@ class TeachingMaterialController extends Controller
             'order_index' => $request->order_index,
             'minimal_minutes' => $request->minimal_minutes
         ]);
+
+        $videoCourseDetails = $teachingMaterial->videoCourseDetails()->orderBy('order_index')->get();
+
+        foreach ($videoCourseDetails as $key => $value) {
+            $value->update(['order_index' => $key + 1]);
+        }
 
         return response()->json([
             'status' => 'success',

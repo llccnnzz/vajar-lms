@@ -358,7 +358,8 @@
                                     <div class="btn-group btn-group-sm">
                                         @can('update-teaching-materials')
                                             <button class="btn btn-outline-primary edit-video-btn"
-                                                data-id="{{ $videoDetail->hashid }}">
+                                                data-id="{{ $videoDetail->hashid }}"
+                                                data-order-index="{{ $videoDetail->order_index }}">
                                                 <i class="fa fa-edit"></i>
                                             </button>
                                         @endcan
@@ -517,9 +518,9 @@
                             @enderror
                         </div>
                         <div class="mb-3">
-                            <label for="orderIndex" class="form-label">Urutan <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control @error('order_index') is-invalid @enderror" id="orderIndex" name="order_index" min="0"
-                                value="{{ old('order_index', 0) }}">
+                            <label for="orderIndex" class="form-label">Urutan (Kosongi untuk urutan terakhir)</label>
+                            <input type="number" class="form-control @error('order_index') is-invalid @enderror" id="orderIndex" name="order_index" min="1"
+                                value="{{ old('order_index') }}">
                             @error('order_index')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
