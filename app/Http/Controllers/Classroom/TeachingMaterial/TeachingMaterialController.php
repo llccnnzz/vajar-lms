@@ -399,4 +399,95 @@ class TeachingMaterialController extends Controller
             'message' => 'Diskusi berhasil dihapus'
         ]);
     }
+
+    /**
+     * Get student progress summary for teaching material
+     */
+    public function getStudentProgressSummary(Course $course, TeachingMaterial $teachingMaterial)
+    {
+        // Get all students in this course
+        $students = $course->classGroup->studentClass()
+            ->with(['student.user'])
+            ->where('study_year_id', getStudyYear()->id)
+            ->get();
+
+        $videoCourseDetails = $teachingMaterial->videoCourseDetails()->orderBy('order_index')->get();
+        $totalVideos = $videoCourseDetails->count();
+
+        $progressData = [];
+        $totalStudents = $students->count();
+        $completedStudents = 0;
+        $inProgressStudents = 0;
+        $notStartedStudents = 0;
+
+        foreach ($students as $studentClass) {
+            $student = $studentClass->student;
+            $studentId = $student->id;
+
+            // Get progress for this student
+            $watchedVideos = \App\Models\VideoCourseProgress::where('student_id', $studentId)
+                ->where('teaching_material_id', $teachingMaterial->id)
+                ->where('is_watched', true)
+                ->count();
+
+            $progressPercentage = $totalVideos > 0 ? round(($watchedVideos / $totalVideos) * 100, 2) : 0;
+
+            // Get last activity
+            $lastActivity = \App\Models\VideoCourseProgress::where('student_id', $studentId)
+                ->where('teaching_material_id', $teachingMaterial->id)
+                ->orderBy('updated_at', 'desc')
+                ->first();
+
+            // Determine status
+            $status = 'not-started';
+            if ($progressPercentage == 100) {
+                $status = 'completed';
+                $completedStudents++;
+            } elseif ($progressPercentage > 0) {
+                $status = 'in-progress';
+                $inProgressStudents++;
+            } else {
+                $notStartedStudents++;
+            }
+
+            $progressData[] = [
+                'student_id' => $student->id,
+                'student_name' => $student->name,
+                'watched_videos' => $watchedVideos,
+                'total_videos' => $totalVideos,
+                'progress_percentage' => $progressPercentage,
+                'status' => $status,
+                'last_activity' => $lastActivity ? $lastActivity->updated_at : null,
+                'last_activity_formatted' => $lastActivity ? $lastActivity->updated_at->format('d/m/Y H:i') : 'Belum ada aktivitas'
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'total_students' => $totalStudents,
+            'completed_students' => $completedStudents,
+            'in_progress_students' => $inProgressStudents,
+            'not_started_students' => $notStartedStudents,
+            'progress_data' => $progressData
+        ]);
+    }
+
+    /**
+     * Export student progress to Excel
+     */
+    public function exportStudentProgressExcel(Course $course, TeachingMaterial $teachingMaterial)
+    {
+        try {
+            $export = new \App\Exports\StudentVideoProgressExport($course, $teachingMaterial);
+
+            $fileName = 'Progress_Video_Course_' . $teachingMaterial->name . '_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+
+            return \Maatwebsite\Excel\Facades\Excel::download($export, $fileName);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengexport data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }

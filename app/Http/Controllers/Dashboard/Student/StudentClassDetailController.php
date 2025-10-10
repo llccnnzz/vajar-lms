@@ -254,6 +254,51 @@ class StudentClassDetailController extends Controller
     }
 
     /**
+     * Get detailed progress for all videos in teaching material
+     */
+    public function getDetailedProgress(Course $course, TeachingMaterial $teachingMaterial)
+    {
+        $studentId = Auth::user()->userable->id;
+        $videoCourseDetails = $teachingMaterial->videoCourseDetails()->orderBy('order_index')->get();
+
+        $progressData = [];
+        $totalVideos = $videoCourseDetails->count();
+        $watchedVideos = 0;
+
+        foreach ($videoCourseDetails as $video) {
+            $progress = VideoCourseProgress::where('student_id', $studentId)
+                ->where('video_course_detail_id', $video->id)
+                ->first();
+
+            $isWatched = $progress ? $progress->is_watched : false;
+            if ($isWatched) {
+                $watchedVideos++;
+            }
+
+            $progressData[] = [
+                'video_id' => $video->id,
+                'video_hashid' => $video->hashid,
+                'title' => $video->title,
+                'is_watched' => $isWatched,
+                'watched_at' => $progress ? $progress->watched_at : null,
+                'created_at' => $progress ? $progress->created_at : null,
+                'updated_at' => $progress ? $progress->updated_at : null
+            ];
+        }
+
+        $overallProgress = $totalVideos > 0 ? round(($watchedVideos / $totalVideos) * 100, 2) : 0;
+
+        return response()->json([
+            'success' => true,
+            'total_videos' => $totalVideos,
+            'watched_videos' => $watchedVideos,
+            'unwatched_videos' => $totalVideos - $watchedVideos,
+            'overall_progress' => $overallProgress,
+            'progress_data' => $progressData
+        ]);
+    }
+
+    /**
      * Get discussions for a video
      */
     public function getVideoDiscussions(Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)

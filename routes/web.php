@@ -425,6 +425,12 @@ Route::middleware('maintenance')->group(function () {
                     Route::post('{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions', [TeachingMaterialController::class, 'storeDiscussion'])->name('classroom.teaching-materials.store-discussion');
                     Route::put('{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions/{discussion}', [TeachingMaterialController::class, 'updateDiscussion'])->name('classroom.teaching-materials.update-discussion');
                     Route::delete('{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions/{discussion}', [TeachingMaterialController::class, 'deleteDiscussion'])->name('classroom.teaching-materials.delete-discussion');
+
+                    // Student progress summary route
+                    Route::get('{teachingMaterial}/student-progress-summary', [TeachingMaterialController::class, 'getStudentProgressSummary'])->name('classroom.teaching-materials.student-progress-summary');
+
+                    // Export student progress to Excel
+                    Route::get('{teachingMaterial}/export-student-progress-excel', [TeachingMaterialController::class, 'exportStudentProgressExcel'])->name('classroom.teaching-materials.export-student-progress-excel');
                 });
 
                 // Broadcast WA
@@ -602,6 +608,7 @@ Route::middleware('maintenance')->group(function () {
         Route::get('{course}/teaching-materials/{teachingMaterial}/video-course-detail', [StudentClassDetailController::class, 'videoCourseDetail'])->name('students.class-detail.video-course-detail');
         Route::post('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/track-progress', [StudentClassDetailController::class, 'trackVideoProgress'])->name('students.class-detail.track-video-progress');
         Route::get('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/progress', [StudentClassDetailController::class, 'getVideoProgress'])->name('students.class-detail.get-video-progress');
+        Route::get('{course}/teaching-materials/{teachingMaterial}/detailed-progress', [StudentClassDetailController::class, 'getDetailedProgress'])->name('students.class-detail.detailed-progress');
         Route::get('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions', [StudentClassDetailController::class, 'getVideoDiscussions'])->name('students.class-detail.get-video-discussions');
         Route::post('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions', [StudentClassDetailController::class, 'storeDiscussion'])->name('students.class-detail.store-discussion');
         Route::put('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions/{discussion}', [StudentClassDetailController::class, 'updateDiscussion'])->name('students.class-detail.update-discussion');

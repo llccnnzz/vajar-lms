@@ -216,6 +216,59 @@ function updateProgressUI(videoItem, data) {
         if (progressBarElement) {
             progressBarElement.style.width = data.overall_progress + '%';
         }
+
+        // Update progress detail section
+        updateProgressDetailSection(data);
+    }
+}
+
+function updateProgressDetailSection(data) {
+    // Update progress stats
+    const courseStats = document.querySelector('.course-stats');
+    if (courseStats) {
+        const progressStat = courseStats.querySelector('.stat-number');
+        if (progressStat) {
+            progressStat.textContent = Math.round(data.overall_progress) + '%';
+        }
+    }
+
+    // Update progress detail card
+    const progressDetailCard = document.querySelector('.progress-detail');
+    if (progressDetailCard) {
+        // Get current video ID
+        const currentVideoId = currentVideoId;
+        if (currentVideoId) {
+            // Find the corresponding progress item
+            const progressItems = progressDetailCard.querySelectorAll('.video-progress-item');
+            progressItems.forEach(item => {
+                const videoTitle = item.querySelector('.video-title-small');
+                if (videoTitle && videoTitle.textContent.includes(currentVideoId)) {
+                    // Update status to completed
+                    item.classList.add('completed');
+
+                    // Update icon
+                    const icon = item.querySelector('.progress-icon i');
+                    if (icon) {
+                        icon.className = 'fa fa-check-circle text-success';
+                    }
+
+                    // Update status badge
+                    const statusBadge = item.querySelector('.progress-status .badge');
+                    if (statusBadge) {
+                        statusBadge.className = 'badge bg-success';
+                        statusBadge.textContent = 'Selesai';
+                    }
+
+                    // Add completion timestamp
+                    const timestamp = item.querySelector('.text-muted');
+                    if (timestamp) {
+                        const now = new Date();
+                        const formattedDate = now.toLocaleDateString('id-ID') + ' ' + now.toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'});
+                        timestamp.innerHTML = `<i class="fa fa-clock"></i> Selesai: ${formattedDate}`;
+                    }
+                }
+            });
+        }
     }
 }
 
@@ -707,6 +760,7 @@ function deleteDiscussion(discussionId) {
 // Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', function() {
     initStudentVideoCourse();
+    initProgressRefresh();
 });
 
 // Also try immediate initialization in case DOM is already loaded
@@ -714,6 +768,129 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initStudentVideoCourse);
 } else {
     initStudentVideoCourse();
+}
+
+// Initialize progress refresh functionality
+function initProgressRefresh() {
+    const refreshBtn = document.getElementById('refreshProgressBtn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+            refreshProgressData();
+        });
+    }
+}
+
+function refreshProgressData() {
+    const courseId = getCourseId();
+    const teachingMaterialId = getTeachingMaterialId();
+
+    if (!courseId || !teachingMaterialId) {
+        console.error('Missing course or teaching material ID for progress refresh');
+        return;
+    }
+
+    const refreshBtn = document.getElementById('refreshProgressBtn');
+    if (refreshBtn) {
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i>';
+    }
+
+    fetch(`/student/${courseId}/teaching-materials/${teachingMaterialId}/detailed-progress`, {
+        method: 'GET',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateProgressDetailFromAPI(data);
+            showNotification('Progress berhasil diperbarui!', 'success');
+        } else {
+            showNotification('Gagal memperbarui progress', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error refreshing progress:', error);
+        showNotification('Error: Gagal memperbarui progress', 'error');
+    })
+    .finally(() => {
+        if (refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.innerHTML = '<i class="fa fa-refresh"></i>';
+        }
+    });
+}
+
+function updateProgressDetailFromAPI(data) {
+    // Update course stats
+    const courseStats = document.querySelector('.course-stats');
+    if (courseStats) {
+        const progressStat = courseStats.querySelector('.stat-number');
+        if (progressStat) {
+            progressStat.textContent = Math.round(data.overall_progress) + '%';
+        }
+    }
+
+    // Update progress bar
+    const progressBar = document.getElementById('progressBar');
+    if (progressBar) {
+        progressBar.style.width = data.overall_progress + '%';
+    }
+
+    // Update progress stats in detail section
+    const progressStats = document.querySelectorAll('.progress-stat .stat-number');
+    if (progressStats.length >= 3) {
+        progressStats[0].textContent = data.watched_videos; // Selesai
+        progressStats[1].textContent = data.unwatched_videos; // Belum
+        progressStats[2].textContent = data.total_videos; // Total
+    }
+
+    // Update individual video progress
+    const progressItems = document.querySelectorAll('.video-progress-item');
+    progressItems.forEach((item, index) => {
+        if (data.progress_data && data.progress_data[index]) {
+            const videoData = data.progress_data[index];
+            const isWatched = videoData.is_watched;
+
+            // Update item class
+            if (isWatched) {
+                item.classList.add('completed');
+            } else {
+                item.classList.remove('completed');
+            }
+
+            // Update icon
+            const icon = item.querySelector('.progress-icon i');
+            if (icon) {
+                icon.className = isWatched ? 'fa fa-check-circle text-success' : 'fa fa-circle text-muted';
+            }
+
+            // Update status badge
+            const statusBadge = item.querySelector('.progress-status .badge');
+            if (statusBadge) {
+                if (isWatched) {
+                    statusBadge.className = 'badge bg-success';
+                    statusBadge.textContent = 'Selesai';
+                } else {
+                    statusBadge.className = 'badge bg-secondary';
+                    statusBadge.textContent = 'Belum';
+                }
+            }
+
+            // Update timestamp
+            const timestamp = item.querySelector('.text-muted');
+            if (timestamp) {
+                if (isWatched && videoData.watched_at) {
+                    const watchedDate = new Date(videoData.watched_at);
+                    const formattedDate = watchedDate.toLocaleDateString('id-ID') + ' ' + watchedDate.toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'});
+                    timestamp.innerHTML = `<i class="fa fa-clock"></i> Selesai: ${formattedDate}`;
+                } else {
+                    timestamp.innerHTML = '';
+                }
+            }
+        }
+    });
 }
 
 } // End of module wrapper

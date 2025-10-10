@@ -225,6 +225,112 @@
             margin-bottom: 1rem;
             opacity: 0.5;
         }
+
+        /* Student Progress Summary Styles */
+        .stat-card {
+            padding: 1rem;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .stat-card .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        #studentProgressTable {
+            font-size: 0.9rem;
+        }
+
+        #studentProgressTable th {
+            font-weight: 600;
+            border-top: none;
+        }
+
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e9ecef;
+        }
+
+        .progress-bar .progress-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .student-status {
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-in-progress {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-not-started {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .refresh-btn {
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            transform: rotate(180deg);
+        }
+
+        .refresh-btn:disabled {
+            opacity: 0.6;
+            transform: none;
+        }
+
+        .btn-group .btn {
+            margin-left: 0.25rem;
+        }
+
+        .btn-group .btn:first-child {
+            margin-left: 0;
+        }
+
+        #exportProgressExcelBtn {
+            transition: all 0.3s ease;
+        }
+
+        #exportProgressExcelBtn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        #exportProgressExcelBtn:disabled {
+            opacity: 0.6;
+            transform: none;
+            box-shadow: none;
+        }
     </style>
     <div class="card shadow-sm mb-3">
         <div class="card-header">
@@ -296,6 +402,80 @@
             @endif
         </div>
     </div>
+
+    <!-- Student Progress Summary Section -->
+    @if ($videoCourseDetails->count() > 0)
+        <div class="card shadow-sm mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fa fa-users"></i> Ringkasan Progress Siswa
+                </h5>
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-primary" id="refreshStudentProgressBtn" title="Refresh Progress Siswa">
+                        <i class="fa fa-refresh"></i> Refresh
+                    </button>
+                    <button class="btn btn-sm btn-outline-success" id="exportProgressExcelBtn" title="Export ke Excel">
+                        <i class="fa fa-file-excel"></i> Export Excel
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Progress Statistics -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card text-center">
+                            <div class="stat-number text-primary" id="totalStudents">-</div>
+                            <div class="stat-label">Total Siswa</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card text-center">
+                            <div class="stat-number text-success" id="completedStudents">-</div>
+                            <div class="stat-label">Selesai</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card text-center">
+                            <div class="stat-number text-warning" id="inProgressStudents">-</div>
+                            <div class="stat-label">Sedang Belajar</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card text-center">
+                            <div class="stat-number text-danger" id="notStartedStudents">-</div>
+                            <div class="stat-label">Belum Mulai</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Progress Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover" id="studentProgressTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Siswa</th>
+                                <th>Progress</th>
+                                <th>Video Selesai</th>
+                                <th>Terakhir Update</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentProgressTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <div class="spinner-border spinner-border-sm" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                    Memuat data progress siswa...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    @endif
 
 
     <!-- Video Modal -->

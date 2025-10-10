@@ -734,3 +734,259 @@ function getTeacherTeachingMaterialId() {
 
 // Initialize teacher discussions
 initTeacherDiscussions();
+
+// Initialize student progress summary
+initStudentProgressSummary();
+
+// Initialize student progress summary functionality
+function initStudentProgressSummary() {
+    // Load initial data
+    loadStudentProgressSummary();
+
+    // Add refresh button event listener
+    const refreshBtn = document.getElementById('refreshStudentProgressBtn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+            loadStudentProgressSummary();
+        });
+    }
+
+    // Add export Excel button event listener
+    const exportBtn = document.getElementById('exportProgressExcelBtn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', function() {
+            exportStudentProgressToExcel();
+        });
+    }
+}
+
+function loadStudentProgressSummary() {
+    const courseId = getTeacherCourseId();
+    const teachingMaterialId = getTeacherTeachingMaterialId();
+
+    if (!courseId || !teachingMaterialId) {
+        console.error('Missing course or teaching material ID for student progress summary');
+        return;
+    }
+
+    const refreshBtn = document.getElementById('refreshStudentProgressBtn');
+    const tableBody = document.getElementById('studentProgressTableBody');
+
+    // Show loading state
+    if (refreshBtn) {
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Loading...';
+    }
+
+    if (tableBody) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-center">
+                    <div class="spinner-border spinner-border-sm" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    Memuat data progress siswa...
+                </td>
+            </tr>
+        `;
+    }
+
+    fetch(`/teacher/classroom/${courseId}/teaching-materials/${teachingMaterialId}/student-progress-summary`, {
+        method: 'GET',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateStudentProgressSummary(data);
+        } else {
+            console.error('Error loading student progress summary:', data.message);
+            if (tableBody) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center text-danger">
+                            <i class="fa fa-exclamation-triangle"></i>
+                            Gagal memuat data progress siswa
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error loading student progress summary:', error);
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center text-danger">
+                        <i class="fa fa-exclamation-triangle"></i>
+                        Error: Gagal memuat data progress siswa
+                    </td>
+                </tr>
+            `;
+        }
+    })
+    .finally(() => {
+        if (refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.innerHTML = '<i class="fa fa-refresh"></i> Refresh';
+        }
+    });
+}
+
+function updateStudentProgressSummary(data) {
+    // Update statistics
+    document.getElementById('totalStudents').textContent = data.total_students;
+    document.getElementById('completedStudents').textContent = data.completed_students;
+    document.getElementById('inProgressStudents').textContent = data.in_progress_students;
+    document.getElementById('notStartedStudents').textContent = data.not_started_students;
+
+    // Update table
+    const tableBody = document.getElementById('studentProgressTableBody');
+    if (tableBody && data.progress_data) {
+        let html = '';
+        data.progress_data.forEach((student, index) => {
+            const statusClass = getStatusClass(student.status);
+            const statusText = getStatusText(student.status);
+            const progressColor = getProgressColor(student.progress_percentage);
+
+            html += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>
+                        <div class="fw-semibold">${student.student_name}</div>
+                    </td>
+                    <td>
+                        <div class="progress-bar mb-1">
+                            <div class="progress-bar-fill" style="width: ${student.progress_percentage}%; background-color: ${progressColor};"></div>
+                        </div>
+                        <small class="text-muted">${student.progress_percentage}%</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-info">${student.watched_videos}/${student.total_videos}</span>
+                    </td>
+                    <td>
+                        <small class="text-muted">${student.last_activity_formatted}</small>
+                    </td>
+                    <td>
+                        <span class="student-status ${statusClass}">${statusText}</span>
+                    </td>
+                </tr>
+            `;
+        });
+
+        if (data.progress_data.length === 0) {
+            html = `
+                <tr>
+                    <td colspan="6" class="text-center text-muted">
+                        <i class="fa fa-users"></i>
+                        Belum ada siswa dalam kelas ini
+                    </td>
+                </tr>
+            `;
+        }
+
+        tableBody.innerHTML = html;
+    }
+}
+
+function getStatusClass(status) {
+    switch (status) {
+        case 'completed':
+            return 'status-completed';
+        case 'in-progress':
+            return 'status-in-progress';
+        case 'not-started':
+            return 'status-not-started';
+        default:
+            return 'status-not-started';
+    }
+}
+
+function getStatusText(status) {
+    switch (status) {
+        case 'completed':
+            return 'Selesai';
+        case 'in-progress':
+            return 'Sedang Belajar';
+        case 'not-started':
+            return 'Belum Mulai';
+        default:
+            return 'Belum Mulai';
+    }
+}
+
+function getProgressColor(percentage) {
+    if (percentage >= 100) {
+        return '#28a745'; // Green
+    } else if (percentage >= 50) {
+        return '#ffc107'; // Yellow
+    } else if (percentage > 0) {
+        return '#fd7e14'; // Orange
+    } else {
+        return '#dc3545'; // Red
+    }
+}
+
+function exportStudentProgressToExcel() {
+    const courseId = getTeacherCourseId();
+    const teachingMaterialId = getTeacherTeachingMaterialId();
+
+    if (!courseId || !teachingMaterialId) {
+        console.error('Missing course or teaching material ID for export');
+        showNotification('Error: Missing course or teaching material ID', 'error');
+        return;
+    }
+
+    const exportBtn = document.getElementById('exportProgressExcelBtn');
+
+    // Show loading state
+    if (exportBtn) {
+        exportBtn.disabled = true;
+        exportBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Exporting...';
+    }
+
+    // Create a temporary link to trigger download
+    const exportUrl = `/teacher/classroom/${courseId}/teaching-materials/${teachingMaterialId}/export-student-progress-excel`;
+
+    // Create hidden link and trigger download
+    const link = document.createElement('a');
+    link.href = exportUrl;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // Reset button state after a delay
+    setTimeout(() => {
+        if (exportBtn) {
+            exportBtn.disabled = false;
+            exportBtn.innerHTML = '<i class="fa fa-file-excel"></i> Export Excel';
+        }
+        showNotification('Export Excel berhasil dimulai!', 'success');
+    }, 2000);
+}
+
+// Notification function
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info'} alert-dismissible fade show position-fixed`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+
+    // Add to page
+    document.body.appendChild(notification);
+
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 5000);
+}

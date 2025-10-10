@@ -454,6 +454,105 @@
             margin-bottom: 1rem;
             opacity: 0.5;
         }
+
+        /* Progress Detail Styles */
+        .progress-detail {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+        }
+
+        .progress-detail .card-header {
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .progress-detail .card-header .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .progress-detail .card-header .btn:disabled {
+            opacity: 0.6;
+        }
+
+        .progress-stat {
+            padding: 0.5rem;
+        }
+
+        .progress-stat .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .progress-stat .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .video-progress-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .video-progress-item {
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s ease;
+        }
+
+        .video-progress-item:last-child {
+            border-bottom: none;
+        }
+
+        .video-progress-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .video-progress-item.completed {
+            background-color: #f8fff8;
+        }
+
+        .video-progress-item.completed:hover {
+            background-color: #f0fff0;
+        }
+
+        .video-title-small {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .progress-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        .progress-status .badge {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+        }
+
+        /* Custom scrollbar for progress list */
+        .video-progress-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .video-progress-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 2px;
+        }
+
+        .video-progress-list::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 2px;
+        }
+
+        .video-progress-list::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
     </style>
 
     <div class="course-header">
@@ -570,6 +669,87 @@
                     <div class="progress-bar">
                         <div class="progress-fill" id="progressBar" style="width: {{ $overallProgress }}%"></div>
                     </div>
+
+                <!-- Progress Detail Section -->
+                <div class="progress-detail card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">
+                            <i class="fa fa-chart-line"></i> Progress Detail
+                        </h6>
+                        <button class="btn btn-sm btn-outline-primary" id="refreshProgressBtn" title="Refresh Progress">
+                            <i class="fa fa-refresh"></i>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        @php
+                            $totalVideos = $videoCourseDetails->count();
+                            $watchedVideos = collect($videoProgress)->where('is_watched', true)->count();
+                            $unwatchedVideos = $totalVideos - $watchedVideos;
+                        @endphp
+
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="progress-stat">
+                                    <div class="stat-number text-success">{{ $watchedVideos }}</div>
+                                    <div class="stat-label">Selesai</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="progress-stat">
+                                    <div class="stat-number text-warning">{{ $unwatchedVideos }}</div>
+                                    <div class="stat-label">Belum</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="progress-stat">
+                                    <div class="stat-number text-primary">{{ $totalVideos }}</div>
+                                    <div class="stat-label">Total</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <!-- Video Progress List -->
+                        <div class="video-progress-list">
+                            <h6 class="mb-2">Status Video:</h6>
+                            @foreach ($videoCourseDetails as $index => $videoDetail)
+                                @php
+                                    $progress = $videoProgress[$videoDetail->id] ?? null;
+                                    $isWatched = $progress ? $progress->is_watched : false;
+                                    $watchedAt = $progress ? $progress->watched_at : null;
+                                @endphp
+                                <div class="video-progress-item d-flex justify-content-between align-items-center py-2 {{ $isWatched ? 'completed' : '' }}">
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress-icon me-2">
+                                            @if($isWatched)
+                                                <i class="fa fa-check-circle text-success"></i>
+                                            @else
+                                                <i class="fa fa-circle text-muted"></i>
+                                            @endif
+                                        </div>
+                                        <div>
+                                            <div class="video-title-small">{{ $index + 1 }}. {{ Str::limit($videoDetail->title, 30) }}</div>
+                                            @if($isWatched && $watchedAt)
+                                                <small class="text-muted">
+                                                    <i class="fa fa-clock"></i>
+                                                    Selesai: {{ $watchedAt->format('d/m/Y H:i') }}
+                                                </small>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <div class="progress-status">
+                                        @if($isWatched)
+                                            <span class="badge bg-success">Selesai</span>
+                                        @else
+                                            <span class="badge bg-secondary">Belum</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
 
                 <h5 class="mb-3">Daftar Video</h5>
                 <div class="video-list">

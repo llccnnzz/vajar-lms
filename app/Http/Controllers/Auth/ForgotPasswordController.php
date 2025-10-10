@@ -25,6 +25,10 @@ class ForgotPasswordController extends Controller
         $token = uniqid();
         $user = User::where('email', $request->email)->first();
 
+        if (!$user) {
+            return redirect()->back()->with('error', 'User dengan email tersebut tidak ditemukan');
+        }
+
         PasswordReset::create([
             'email' => $user->email,
             'token' => $token,
