@@ -97,6 +97,13 @@ class PermissionSeeder extends Seeder
             'read-quiz', 'create-quiz', 'update-quiz', 'delete-quiz',
             'read-quiz-question', 'create-quiz-question', 'update-quiz-question', 'delete-quiz-question',
             'read-student-quiz', 'take-student-quiz', 'view-student-quiz-result',
+            # Library Permissions
+            'read-library-dashboard',
+            'read-book-categories', 'create-book-categories', 'update-book-categories', 'delete-book-categories',
+            'read-books', 'create-books', 'update-books', 'delete-books',
+            'read-book-loans', 'create-book-loans', 'update-book-loans', 'return-book-loans', 'extend-book-loans',
+            'read-library-settings', 'update-library-settings',
+            'read-student-library', 'borrow-student-library', 'extend-student-library',
         ]);
 
         $this->insertPermission($webPermission);

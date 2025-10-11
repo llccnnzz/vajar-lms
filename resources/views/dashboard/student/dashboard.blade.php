@@ -320,5 +320,54 @@
                     </div>
                 </div>
             </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex flex-wrap gap-2">
+                        <h5 class="card-title">
+                            E-Library <span class="badge bg-info ms-1">{{ $totalBooks ?? 0 }}</span>
+                        </h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <div class="list-group-item">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <a href="{{ route('student.library.index') }}" data-toggle="ajax">
+                                        <strong class="mb-2">Katalog Buku <span
+                                                class="badge bg-primary ms-1">{{ $availableBooks ?? 0 }}</span></strong>
+                                        <p class="text-muted mb-0">
+                                            Lihat semua buku yang tersedia</p>
+                                    </a>
+                                </div>
+                                <div class="col-auto">
+                                    <a href="{{ route('student.library.index') }}" class="setting-next-link"
+                                        data-toggle="ajax">
+                                        <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <a href="{{ route('student.library.my-loans') }}" data-toggle="ajax">
+                                        <strong class="mb-2">Peminjaman Saya <span
+                                                class="badge bg-warning ms-1">{{ $myLoans ?? 0 }}</span></strong>
+                                        <p class="text-muted mb-0">
+                                            Lihat daftar peminjaman buku</p>
+                                    </a>
+                                </div>
+                                <div class="col-auto">
+                                    <a href="{{ route('student.library.my-loans') }}" class="setting-next-link"
+                                        data-toggle="ajax">
+                                        <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>

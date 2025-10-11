@@ -99,12 +99,31 @@
                 </a>
             </li>
         @endcan
-        {{-- <li>
-            <a href="#" data-toggle="ajax">
-                <i data-feather="briefcase"></i>
-                <span data-key="t-library">Library</span>
-            </a>
-        </li> --}}
+        @canany(['read-library-dashboard', 'read-book-categories', 'read-books', 'read-book-loans'])
+            <li>
+                <a href="javascript: void(0)" class="has-arrow">
+                    <i data-feather="book"></i>
+                    <span data-key="t-library">E-Library</span>
+                </a>
+                <ul class="submenu" aria-expanded="false">
+                    @can('read-library-dashboard')
+                        <li><a href="{{ route('librarian.dashboard') }}" data-toggle="ajax">Dashboard</a></li>
+                    @endcan
+                    @can('read-book-categories')
+                        <li><a href="{{ route('book-categories.index') }}" data-toggle="ajax">Kategori Buku</a></li>
+                    @endcan
+                    @can('read-books')
+                        <li><a href="{{ route('books.index') }}" data-toggle="ajax">Buku</a></li>
+                    @endcan
+                    @can('read-book-loans')
+                        <li><a href="{{ route('book-loans.index') }}" data-toggle="ajax">Peminjaman</a></li>
+                    @endcan
+                    @can('read-library-settings')
+                        <li><a href="{{ route('library.settings') }}" data-toggle="ajax">Pengaturan</a></li>
+                    @endcan
+                </ul>
+            </li>
+        @endcanany
         @canany(['read-school-present', 'read-admin-class-attendance'])
             <li>
                 <a href="javascript: void(0)" class="has-arrow">
@@ -287,6 +306,15 @@
                         data-toggle="ajax">
                         <i data-feather="help-circle"></i>
                         <span data-key="t-teacher-quiz">Quiz</span>
+                    </a>
+                </li>
+            @endcan
+            @can('read-quiz')
+                <li>
+                    <a href="{{ route('classroom.library.index', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                        data-toggle="ajax">
+                        <i data-feather="help-circle"></i>
+                        <span data-key="t-teacher-quiz">E-Library</span>
                     </a>
                 </li>
             @endcan

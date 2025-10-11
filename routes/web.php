@@ -50,6 +50,12 @@ use App\Http\Controllers\Classroom\SemesterAssessment\SemesterAssessmentControll
 use App\Http\Controllers\Classroom\Quiz\QuizController;
 use App\Http\Controllers\Classroom\Quiz\QuizQuestionController;
 use App\Http\Controllers\Dashboard\Student\StudentQuizController;
+use App\Http\Controllers\Dashboard\Student\StudentLibraryController;
+use App\Http\Controllers\Dashboard\Librarian\LibrarianDashboardController;
+use App\Http\Controllers\Library\BookCategoryController;
+use App\Http\Controllers\Library\BookController;
+use App\Http\Controllers\Library\BookLoanController;
+use App\Http\Controllers\Library\LibrarySettingController;
 use App\Http\Controllers\Course\CourseController;
 use App\Http\Controllers\Course\CourseDetailController;
 use App\Http\Controllers\EPresence\EPresenceController;
@@ -288,6 +294,50 @@ Route::middleware('maintenance')->group(function () {
             Route::get('getCourse', [StudentSemesterAssessmentController::class, 'getCourse'])->name('semester-assessment.getCourse');
             Route::get('getData', [StudentSemesterAssessmentController::class, 'getData'])->name('semester-assessment.getData');
             Route::get('export', [StudentSemesterAssessmentController::class, 'export'])->name('semester-assessment.export');
+        });
+
+        // E-Library
+        Route::prefix('library')->middleware('can:read-library-dashboard')->group(function () {
+            Route::get('dashboard', [LibrarianDashboardController::class, 'index'])->name('librarian.dashboard');
+
+            // Book Categories
+            Route::prefix('book-categories')->middleware('can:read-book-categories')->group(function () {
+                Route::get('', [BookCategoryController::class, 'index'])->name('book-categories.index');
+                Route::get('get-data', [BookCategoryController::class, 'getData'])->name('book-categories.get-data');
+                Route::get('create', [BookCategoryController::class, 'create'])->middleware('can:create-book-categories')->name('book-categories.create');
+                Route::post('store', [BookCategoryController::class, 'store'])->middleware('can:create-book-categories')->name('book-categories.store');
+                Route::get('{bookCategory}', [BookCategoryController::class, 'show'])->name('book-categories.show');
+                Route::get('{bookCategory}/edit', [BookCategoryController::class, 'edit'])->middleware('can:update-book-categories')->name('book-categories.edit');
+                Route::post('{bookCategory}/update', [BookCategoryController::class, 'update'])->middleware('can:update-book-categories')->name('book-categories.update');
+                Route::delete('{bookCategory}/delete', [BookCategoryController::class, 'destroy'])->middleware('can:delete-book-categories')->name('book-categories.delete');
+            });
+
+            // Books
+            Route::prefix('books')->middleware('can:read-books')->group(function () {
+                Route::get('', [BookController::class, 'index'])->name('books.index');
+                Route::get('get-data', [BookController::class, 'getData'])->name('books.get-data');
+                Route::get('create', [BookController::class, 'create'])->middleware('can:create-books')->name('books.create');
+                Route::post('store', [BookController::class, 'store'])->middleware('can:create-books')->name('books.store');
+                Route::get('{book}', [BookController::class, 'show'])->name('books.show');
+                Route::get('{book}/edit', [BookController::class, 'edit'])->middleware('can:update-books')->name('books.edit');
+                Route::post('{book}/update', [BookController::class, 'update'])->middleware('can:update-books')->name('books.update');
+                Route::delete('{book}/delete', [BookController::class, 'destroy'])->middleware('can:delete-books')->name('books.delete');
+            });
+
+            // Book Loans
+            Route::prefix('book-loans')->middleware('can:read-book-loans')->group(function () {
+                Route::get('', [BookLoanController::class, 'index'])->name('book-loans.index');
+                Route::get('get-data', [BookLoanController::class, 'getData'])->name('book-loans.get-data');
+                Route::get('{bookLoan}', [BookLoanController::class, 'show'])->name('book-loans.show');
+                Route::post('{bookLoan}/return', [BookLoanController::class, 'returnBook'])->middleware('can:return-book-loans')->name('book-loans.return');
+                Route::post('{bookLoan}/extend', [BookLoanController::class, 'extendLoan'])->middleware('can:extend-book-loans')->name('book-loans.extend');
+            });
+
+            // Library Settings
+            Route::prefix('settings')->middleware('can:read-library-settings')->group(function () {
+                Route::get('', [LibrarySettingController::class, 'index'])->name('library.settings');
+                Route::post('update', [LibrarySettingController::class, 'update'])->middleware('can:update-library-settings')->name('library.settings.update');
+            });
         });
 
         // Course
@@ -627,6 +677,15 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('presence')->group(function () {
             Route::get('', [StudentPresenceController::class, 'index'])->name('student.presence');
             Route::post('', [StudentPresenceController::class, 'presence']);
+        });
+
+        // E-Library
+        Route::prefix('library')->group(function () {
+            Route::get('', [StudentLibraryController::class, 'index'])->name('student.library.index');
+            Route::get('my-loans', [StudentLibraryController::class, 'myLoans'])->name('student.library.my-loans');
+            Route::post('borrow/{book}', [StudentLibraryController::class, 'borrowBook'])->name('student.library.borrow');
+            Route::post('extend/{bookLoan}', [StudentLibraryController::class, 'requestExtension'])->name('student.library.extend');
+            Route::post('return/{bookLoan}', [StudentLibraryController::class, 'returnBook'])->name('student.library.return');
         });
     });
 });

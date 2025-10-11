@@ -57,6 +57,12 @@ class RoleSeeder extends Seeder
             'read-position', 'create-position', 'update-position', 'delete-position',
             'read-quiz', 'create-quiz', 'update-quiz', 'delete-quiz',
             'read-quiz-question', 'create-quiz-question', 'update-quiz-question', 'delete-quiz-question',
+            'read-library-dashboard',
+            'read-book-categories', 'create-book-categories', 'update-book-categories', 'delete-book-categories',
+            'read-books', 'create-books', 'update-books', 'delete-books',
+            'read-book-loans', 'create-book-loans', 'update-book-loans', 'return-book-loans', 'extend-book-loans',
+            'read-library-settings', 'update-library-settings',
+            'read-student-library', 'borrow-student-library', 'extend-student-library',
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
@@ -81,6 +87,12 @@ class RoleSeeder extends Seeder
             'read-position', 'create-position', 'update-position', 'delete-position',
             'read-quiz', 'create-quiz', 'update-quiz', 'delete-quiz',
             'read-quiz-question', 'create-quiz-question', 'update-quiz-question', 'delete-quiz-question',
+            'read-library-dashboard',
+            'read-book-categories', 'create-book-categories', 'update-book-categories', 'delete-book-categories',
+            'read-books', 'create-books', 'update-books', 'delete-books',
+            'read-book-loans', 'create-book-loans', 'update-book-loans', 'return-book-loans', 'extend-book-loans',
+            'read-library-settings', 'update-library-settings',
+            'read-student-library', 'borrow-student-library', 'extend-student-library',
         ]);
         $student->givePermissionTo([
             'read-dashboard',
@@ -90,6 +102,7 @@ class RoleSeeder extends Seeder
             'read-student-dashboard-assignment', 'create-student-dashboard-assignment',
             'join-student-dashboard-video-conference',
             'read-student-quiz', 'take-student-quiz', 'view-student-quiz-result',
+            'read-student-library', 'borrow-student-library', 'extend-student-library',
         ]);
         $teacher->givePermissionTo([
             'read-dashboard',

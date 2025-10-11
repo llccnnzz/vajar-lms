@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Dashboard\Student;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StudentRequest;
 use App\Models\Announcement;
+use App\Models\Book;
+use App\Models\BookLoan;
 use App\Models\Course;
 use App\Models\VideoConference;
 use App\Models\Quiz;
@@ -39,7 +41,10 @@ class StudentDashboardController extends Controller
             'skillAssignment' => $skillAssignment,
             'totalAssignment' => $totalAssignment,
             'recentQuizzes' => $this->getRecentQuizzes($courses),
-            'totalQuiz' => $this->getTotalQuiz($courses)
+            'totalQuiz' => $this->getTotalQuiz($courses),
+            'totalBooks' => $this->getTotalBooks(),
+            'availableBooks' => $this->getAvailableBooks(),
+            'myLoans' => $this->getMyLoans()
         ];
 
         return view($this->defaultLayout('dashboard.index'), $data);
@@ -186,5 +191,23 @@ class StudentDashboardController extends Controller
                 'message' => $e->getMessage(),
             ], 500);
         }
+    }
+
+    protected function getTotalBooks()
+    {
+        return Book::count();
+    }
+
+    protected function getAvailableBooks()
+    {
+        return Book::where('available_quantity', '>', 0)->count();
+    }
+
+    protected function getMyLoans()
+    {
+        $student = \getStudentInfo();
+        return BookLoan::where('student_id', $student->id)
+            ->where('status', 'borrowed')
+            ->count();
     }
 }
