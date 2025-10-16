@@ -11,7 +11,7 @@ use DataTables;
 
 class ShiftController extends Controller
 {
-    
+
     public function index()
     {
         $data = [
@@ -41,6 +41,64 @@ class ShiftController extends Controller
     public function store(ShiftRequest $request)
     {
         try {
+
+            // Validasi: Mulai masuk < waktu mulai masuk < terakhir masuk < mulai keluar < waktu mulai keluar < terakhir keluar
+
+            if ($request->start_entry >= $request->start_time_entry) {
+                return response()->json([
+                    'message' => 'The given data was invalid.',
+                    'errors' => [
+                        'start_entry' => [
+                            'Mulai masuk harus lebih kecil dari waktu mulai masuk'
+                        ]
+                    ]
+                ], 422);
+            }
+
+            if ($request->start_time_entry >= $request->last_time_entry) {
+                return response()->json([
+                    'message' => 'The given data was invalid.',
+                    'errors' => [
+                        'start_time_entry' => [
+                            'Waktu mulai masuk harus lebih kecil dari terakhir masuk'
+                        ]
+                    ]
+                ], 422);
+            }
+
+            if ($request->last_time_entry >= $request->start_exit) {
+                return response()->json([
+                    'message' => 'The given data was invalid.',
+                    'errors' => [
+                        'last_time_entry' => [
+                            'Terakhir masuk harus lebih kecil dari mulai keluar'
+                        ]
+                    ]
+                ], 422);
+            }
+
+            if ($request->start_exit >= $request->start_time_exit) {
+                return response()->json([
+                    'message' => 'The given data was invalid.',
+                    'errors' => [
+                        'start_exit' => [
+                            'Mulai keluar harus lebih kecil dari waktu mulai keluar'
+                        ]
+                    ]
+                ], 422);
+            }
+
+            if ($request->start_time_exit >= $request->last_time_exit) {
+                return response()->json([
+                    'message' => 'The given data was invalid.',
+                    'errors' => [
+                        'start_time_exit' => [
+                            'Waktu mulai keluar harus lebih kecil dari terakhir keluar'
+                        ]
+                    ]
+                ], 422);
+            }
+
             Shift::create($request->only(['name', 'start_entry', 'start_time_entry', 'last_time_entry', 'start_exit', 'start_time_exit', 'last_time_exit']));
 
             return response()->json([

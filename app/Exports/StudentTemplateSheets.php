@@ -37,7 +37,7 @@ class StudentTemplateSheets implements FromCollection, ShouldAutoSize, WithEvent
             'ID Jurusan',
             'Jenis Kelamin (L/P)',
             'Tempat Lahir',
-            'Tanggal Lahir (yyyy-mm-dd)',
+            'Tanggal Lahir',
             'Email',
             'Nomor Telepon',
             'Nomor Telepon Ortu',

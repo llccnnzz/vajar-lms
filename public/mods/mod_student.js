@@ -10,8 +10,8 @@ if($('#dataTable').length){
                     <td>
                         <div class="form-check font-size-16">
                             <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
-                            <label class="form-check-label"></label> 
-                        </div> 
+                            <label class="form-check-label"></label>
+                        </div>
                     </td>`
             }
         },
@@ -23,7 +23,7 @@ if($('#dataTable').length){
                     <strong>${data}</strong><br>
                     <i class="text-muted small">${row.identity_number}</i>
                 `
-    
+
                 return render
             }
         },
@@ -36,7 +36,7 @@ if($('#dataTable').length){
             data: 'status',
             mRender: function(data, type, row){
                 var render = ``
-    
+
                 if(data == 1){
                     render += `<span class="badge badge-soft-success">Aktif</span>`
                 } else {
@@ -48,7 +48,7 @@ if($('#dataTable').length){
                         <i class="fa fa-pencil-alt p-2" onclick="updateStatus('${row.hashid}')"></i>
                     `
                 }
-    
+
                 return render
             }
         },
@@ -56,20 +56,22 @@ if($('#dataTable').length){
             name: 'hashid',
             data: 'hashid',
             width: '150',
+            sortable: false,
+            searchable: false,
             sClass: 'text-center',
             sortable: false,
             mRender: function(data){
                 var render = ``
-                
-                render += `<button class="btn btn-outline-info btn-sm mx-1" data-toggle="ajax" data-target="${$('meta[name="base-url"]').attr('content')}/administrator/student/${data}/detail"><i class="fa fa-eye"></i></button>` 
+
+                render += `<button class="btn btn-outline-info btn-sm mx-1" data-toggle="ajax" data-target="${$('meta[name="base-url"]').attr('content')}/administrator/student/${data}/detail"><i class="fa fa-eye"></i></button>`
                 if(userPermissions.includes('update-student')){
-                    render += `<button class="btn btn-outline-primary btn-sm mx-1" data-toggle="edit" data-id="${data}"><i class="fa fa-edit"></i></button>` 
+                    render += `<button class="btn btn-outline-primary btn-sm mx-1" data-toggle="edit" data-id="${data}"><i class="fa fa-edit"></i></button>`
                 }
-    
+
                 if(userPermissions.includes('delete-student')){
-                    render += `<button class="btn btn-outline-danger btn-sm mx-1" data-toggle="delete" data-id="${data}"><i class="fa fa-trash"></i></button>` 
+                    render += `<button class="btn btn-outline-danger btn-sm mx-1" data-toggle="delete" data-id="${data}"><i class="fa fa-trash"></i></button>`
                 }
-    
+
                 return render
             }
         }
@@ -102,5 +104,5 @@ async function updateStatus(id){
 if(typeof drEvent === 'undefined'){
     let drEvent = null
 }
-    
+
 drEvent = $('#input-file-now').dropify();

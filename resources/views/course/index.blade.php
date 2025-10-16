@@ -27,7 +27,7 @@
                     <div class="form-group">
                         <label for="">Semester</label>
                         <select name="semester" id="semester" class="form-control js-choices filter-form">
-                            <option value="">Pilih Tahun Ajaran</option>
+                            <option value="">Pilih Semester</option>
                             <option value="1">Ganjil</option>
                             <option value="2">Genap</option>
                         </select>

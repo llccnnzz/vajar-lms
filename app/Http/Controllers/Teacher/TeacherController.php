@@ -156,9 +156,13 @@ class TeacherController extends Controller
                 Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
                 Storage::disk('public')->put('assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
             } else {
-                $fileNameUser = 'default.png';
-                $fileNameTeacher = 'default.png';
+                // $fileNameUser = 'default.png';
+                // $fileNameTeacher = 'default.png';
+                $fileNameUser = $user->picture;
+                $fileNameTeacher = $teacher->picture;
             }
+
+            return dd($fileNameUser, $fileNameTeacher);
 
             $teacher->update([
                 'position_id' => Hashids::decode($request->position)[0],

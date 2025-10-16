@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Models\Teacher;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -23,6 +24,7 @@ class TeacherImportSheets implements ToCollection
                 } else if ($value[2] == 'female' || $value[2] == 'P' || $value[2] == 'Perempuan' || $value[2] == 'Wanita') {
                     $gender = 'female';
                 }
+
                 $data = [
                     'position_id' => $value[10],
                     'identity_number' => $value[0],
@@ -31,7 +33,7 @@ class TeacherImportSheets implements ToCollection
                     'phone_number' => $value[4],
                     'email' => $value[3],
                     'birthplace' => $value[5],
-                    'birthdate' => date('Y-m-d', $value[6]),
+                    'birthdate' => Carbon::createFromFormat('Y-m-d', $value[6])->format('Y-m-d'),
                     'address' => $value[9],
                     'year_of_entry' => $value[7],
                     'last_education' => $value[8],

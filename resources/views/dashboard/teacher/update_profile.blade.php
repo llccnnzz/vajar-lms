@@ -140,7 +140,7 @@
                                 <div class="row">
                                     <div class="form-group">
                                         <label for="">Foto</label>
-                                        <input type="file" name="picture" id="input-file-now" class="dropify" />
+                                        <input type="file" name="picture" id="input-file-now" class="dropify form-control" />
                                     </div>
                                 </div>
                             </div>

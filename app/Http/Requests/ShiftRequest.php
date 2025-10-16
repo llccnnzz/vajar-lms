@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ShiftRequest extends FormRequest
 {
@@ -24,7 +25,10 @@ class ShiftRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required',
+            'name' => [
+                'required',
+                $this->routeName == 'shift.store' ? 'unique:shifts,name' : Rule::unique('shifts', 'name')->ignoreModel($this->shift)
+            ],
             'start_entry' => 'required',
             'start_time_entry' => 'required',
             'last_time_entry' => 'required',

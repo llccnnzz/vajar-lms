@@ -11,6 +11,7 @@ use App\Models\Subject;
 use App\Models\ClassGroup;
 use App\Models\StudentClass;
 use App\Models\Teacher;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use File;
@@ -149,9 +150,10 @@ class TeacherDashboardController extends Controller
                 Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
                 Storage::disk('public')->put('assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
             } else {
-                $fileNameUser = 'default.png';
-                $fileNameTeacher = 'default.png';
+                $fileNameUser = User::where(['userable_type' => Teacher::class, 'userable_id' => $teacher->id])->first()->picture;
+                $fileNameTeacher = $teacher->picture;
             }
+
             // update teacher
             $teacher->update([
                 'position_id' => $teacher->position_id,
