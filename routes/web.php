@@ -331,6 +331,8 @@ Route::middleware('maintenance')->group(function () {
                 Route::get('{bookLoan}', [BookLoanController::class, 'show'])->name('book-loans.show');
                 Route::post('{bookLoan}/return', [BookLoanController::class, 'returnBook'])->middleware('can:return-book-loans')->name('book-loans.return');
                 Route::post('{bookLoan}/extend', [BookLoanController::class, 'extendLoan'])->middleware('can:extend-book-loans')->name('book-loans.extend');
+                Route::post('{bookLoan}/approve', [BookLoanController::class, 'approveLoan'])->middleware('can:approve-book-loans')->name('book-loans.approve');
+                Route::post('{bookLoan}/reject', [BookLoanController::class, 'rejectLoan'])->middleware('can:reject-book-loans')->name('book-loans.reject');
             });
 
             // Library Settings

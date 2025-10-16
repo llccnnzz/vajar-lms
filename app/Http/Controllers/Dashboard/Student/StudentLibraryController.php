@@ -66,12 +66,16 @@ class StudentLibraryController extends Controller
             return response()->json(['message' => 'Buku tidak tersedia'], 400);
         }
 
+        // Get library settings with fallback values
+        $maxBooksPerStudent = $librarySetting ? $librarySetting->max_books_per_student : 3;
+        $loanDurationDays = $librarySetting ? $librarySetting->loan_duration_days : 7;
+
         // Check max books per student
         $currentLoans = BookLoan::where('student_id', $student->id)
             ->where('status', 'borrowed')
             ->count();
 
-        if ($currentLoans >= $librarySetting->max_books_per_student) {
+        if ($currentLoans >= $maxBooksPerStudent) {
             return response()->json(['message' => 'Anda telah mencapai batas maksimal peminjaman'], 400);
         }
 
@@ -87,18 +91,17 @@ class StudentLibraryController extends Controller
 
         // Create loan
         $loanDate = Carbon::now();
-        $dueDate = $loanDate->copy()->addDays($librarySetting->loan_duration_days);
+        $dueDate = $loanDate->copy()->addDays($loanDurationDays);
 
         BookLoan::create([
             'book_id' => $book->id,
             'student_id' => $student->id,
             'loan_date' => $loanDate,
             'due_date' => $dueDate,
-            'status' => 'borrowed'
+            'status' => 'pending'
         ]);
 
-        // Update book available quantity
-        $book->decrement('available_quantity');
+        // Don't update book available quantity yet - wait for approval
 
         return response()->json(['message' => 'Buku berhasil dipinjam']);
     }

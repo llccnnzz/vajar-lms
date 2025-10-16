@@ -19,11 +19,16 @@ class BookLoanController extends Controller
         return view($this->defaultLayout('library.book-loan.index'), $data);
     }
 
-    public function getData()
+    public function getData(Request $request)
     {
-        $bookLoans = BookLoan::with(['book.bookCategory', 'student.user'])
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $query = BookLoan::with(['book.bookCategory', 'student.user']);
+
+        // Apply filter if provided
+        if ($request->has('filter') && $request->filter !== 'all') {
+            $query->where('status', $request->filter);
+        }
+
+        $bookLoans = $query->orderBy('created_at', 'desc')->get();
 
         return DataTables::of($bookLoans)
             ->addIndexColumn()
@@ -39,36 +44,28 @@ class BookLoanController extends Controller
             ->addColumn('due_date', function ($bookLoan) {
                 return $bookLoan->due_date->format('d/m/Y');
             })
+            ->addColumn('status', function ($bookLoan) {
+                return $bookLoan->status;
+            })
             ->addColumn('fine_amount', function ($bookLoan) {
                 return $bookLoan->fine_amount;
             })
-            ->addColumn('action', function ($bookLoan) {
-                $actions = '';
-
-                if ($bookLoan->status === 'borrowed') {
-                    if (auth()->user()->can('return-book-loans')) {
-                        $actions .= '<a href="' . route('book-loans.return', $bookLoan->hashid) . '" class="btn btn-sm btn-success btn-return" data-book-title="' . $bookLoan->book->title . '">
-                            <i class="mdi mdi-check"></i> Kembalikan
-                        </a> ';
-                    }
-
-                    if ($bookLoan->canExtend() && auth()->user()->can('extend-book-loans')) {
-                        $actions .= '<a href="' . route('book-loans.extend', $bookLoan->hashid) . '" class="btn btn-sm btn-warning btn-extend" data-book-title="' . $bookLoan->book->title . '">
-                            <i class="mdi mdi-clock-plus"></i> Perpanjang
-                        </a>';
-                    }
-                }
-
-                return $actions;
+            ->addColumn('hashid', function ($bookLoan) {
+                return $bookLoan->hashid;
             })
-            ->rawColumns(['action'])
+            ->addColumn('book_title', function ($bookLoan) {
+                return $bookLoan->book->title;
+            })
+            ->addColumn('can_extend', function ($bookLoan) {
+                return $bookLoan->canExtend();
+            })
             ->make(true);
     }
 
     public function show(BookLoan $bookLoan)
     {
         $bookLoan->load(['book.bookCategory', 'student.user']);
-        
+
         $data = [
             'title' => 'Detail Peminjaman',
             'bookLoan' => $bookLoan
@@ -117,6 +114,56 @@ class BookLoanController extends Controller
                 'success' => true,
                 'message' => 'Peminjaman berhasil diperpanjang'
             ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function approveLoan(Request $request, BookLoan $bookLoan)
+    {
+        $this->authorize('approve-book-loans');
+
+        try {
+            if ($bookLoan->approve(auth()->id())) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Peminjaman berhasil disetujui'
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Peminjaman tidak dapat disetujui'
+            ], 400);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function rejectLoan(Request $request, BookLoan $bookLoan)
+    {
+        $this->authorize('reject-book-loans');
+
+        try {
+            $reason = $request->input('reason', 'Tidak ada alasan yang diberikan');
+
+            if ($bookLoan->reject(auth()->id(), $reason)) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Peminjaman berhasil ditolak'
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Peminjaman tidak dapat ditolak'
+            ], 400);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

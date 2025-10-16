@@ -67,12 +67,19 @@
                                             @if($loan->isOverdue())
                                                 <span class="badge bg-danger">Terlambat</span>
                                             @else
-                                                <span class="badge bg-warning">Dipinjam</span>
+                                                <span class="badge bg-success">Dipinjam</span>
                                             @endif
                                         @elseif($loan->status === 'returned')
                                             <span class="badge bg-success">Dikembalikan</span>
+                                        @elseif($loan->status === 'pending')
+                                            <span class="badge bg-info">Menunggu Persetujuan</span>
+                                        @elseif($loan->status === 'approved')
+                                            <span class="badge bg-success">Disetujui</span>
+                                        @elseif($loan->status === 'rejected')
+                                            <span class="badge bg-danger">Ditolak</span>
+                                            <span class="text-muted d-block mt-1">Keterangan: {{ $loan->rejection_reason }}</span>
                                         @else
-                                            <span class="badge bg-danger">Terlambat</span>
+                                            <span class="badge bg-secondary">{{ ucfirst($loan->status) }}</span>
                                         @endif
                                     </div>
                                     <div class="col-md-2">

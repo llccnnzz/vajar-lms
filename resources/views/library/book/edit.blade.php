@@ -27,13 +27,12 @@
                               data-success-callback="{{ route('books.index') }}"
                               action="{{ route('books.update', $book->hashid) }}" enctype="multipart/form-data">
                             @csrf
-                            @method('PUT')
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="mb-3">
                                         <label for="book_category_id" class="form-label">Kategori Buku <span class="text-danger">*</span></label>
                                         <select class="form-select @error('book_category_id') is-invalid @enderror"
-                                                id="book_category_id" name="book_category_id" required>
+                                                id="book_category_id" name="book_category_id">
                                             <option value="">Pilih Kategori</option>
                                             @foreach($bookCategories as $category)
                                                 <option value="{{ $category->id }}"
@@ -63,7 +62,7 @@
                                     <div class="mb-3">
                                         <label for="title" class="form-label">Judul Buku <span class="text-danger">*</span></label>
                                         <input type="text" class="form-control @error('title') is-invalid @enderror"
-                                               id="title" name="title" value="{{ old('title', $book->title) }}" required>
+                                               id="title" name="title" value="{{ old('title', $book->title) }}">
                                         @error('title')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -73,7 +72,7 @@
                                     <div class="mb-3">
                                         <label for="author" class="form-label">Penulis <span class="text-danger">*</span></label>
                                         <input type="text" class="form-control @error('author') is-invalid @enderror"
-                                               id="author" name="author" value="{{ old('author', $book->author) }}" required>
+                                               id="author" name="author" value="{{ old('author', $book->author) }}">
                                         @error('author')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -125,7 +124,7 @@
                                     <div class="mb-3">
                                         <label for="stock_quantity" class="form-label">Jumlah Stok <span class="text-danger">*</span></label>
                                         <input type="number" class="form-control @error('stock_quantity') is-invalid @enderror"
-                                               id="stock_quantity" name="stock_quantity" value="{{ old('stock_quantity', $book->stock_quantity) }}" min="1" required>
+                                               id="stock_quantity" name="stock_quantity" value="{{ old('stock_quantity', $book->stock_quantity) }}">
                                         @error('stock_quantity')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror

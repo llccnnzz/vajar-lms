@@ -63,6 +63,7 @@ class RoleSeeder extends Seeder
             'read-book-loans', 'create-book-loans', 'update-book-loans', 'return-book-loans', 'extend-book-loans',
             'read-library-settings', 'update-library-settings',
             'read-student-library', 'borrow-student-library', 'extend-student-library',
+            'approve-book-loans', 'reject-book-loans',
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
@@ -93,6 +94,7 @@ class RoleSeeder extends Seeder
             'read-book-loans', 'create-book-loans', 'update-book-loans', 'return-book-loans', 'extend-book-loans',
             'read-library-settings', 'update-library-settings',
             'read-student-library', 'borrow-student-library', 'extend-student-library',
+            'approve-book-loans', 'reject-book-loans',
         ]);
         $student->givePermissionTo([
             'read-dashboard',

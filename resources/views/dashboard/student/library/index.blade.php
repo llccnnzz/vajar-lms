@@ -45,7 +45,7 @@
                 <div class="row" id="booksGrid">
                     @if($books->count() > 0)
                         @foreach($books as $book)
-                            <div class="col-xl-3 col-lg-4 col-md-6 book-item" data-category="{{ $book->book_category_id }}">
+                            <div class="col-xl-3 col-lg-4 col-md-6 book-item mb-3" data-category="{{ $book->book_category_id }}">
                                 <div class="card p-1 mb-xl-0">
                                     <img src="{{ $book->cover_image ? asset('storage/' . $book->cover_image) : asset('assets/images/placeholder-book.jpg') }}"
                                         alt="{{ $book->title }}" class="card-img-top img-fluid" style="height: 200px; object-fit: cover;">

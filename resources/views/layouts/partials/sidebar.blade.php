@@ -311,7 +311,7 @@
             @endcan
             @can('read-quiz')
                 <li>
-                    <a href="{{ route('classroom.library.index', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                    <a href=""
                         data-toggle="ajax">
                         <i data-feather="help-circle"></i>
                         <span data-key="t-teacher-quiz">E-Library</span>

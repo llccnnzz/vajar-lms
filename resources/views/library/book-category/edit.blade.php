@@ -27,7 +27,6 @@
                               data-success-callback="{{ route('book-categories.index') }}"
                               action="{{ route('book-categories.update', $bookCategory->hashid) }}">
                             @csrf
-                            @method('PUT')
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="mb-3">

@@ -21,7 +21,12 @@ class BookLoan extends Model
         'extension_count',
         'fine_amount',
         'status',
-        'notes'
+        'notes',
+        'approved_by',
+        'approved_at',
+        'rejected_by',
+        'rejected_at',
+        'rejection_reason'
     ];
 
     protected $appends = ['hashid'];
@@ -31,7 +36,9 @@ class BookLoan extends Model
         'due_date' => 'date',
         'return_date' => 'date',
         'extension_count' => 'integer',
-        'fine_amount' => 'decimal:2'
+        'fine_amount' => 'decimal:2',
+        'approved_at' => 'datetime',
+        'rejected_at' => 'datetime'
     ];
 
     public function book()
@@ -90,5 +97,52 @@ class BookLoan extends Model
         $this->save();
 
         return true;
+    }
+
+    public function approve($approvedBy)
+    {
+        if ($this->status !== 'pending') {
+            return false;
+        }
+
+        $this->status = 'borrowed';
+        $this->approved_by = $approvedBy;
+        $this->approved_at = now();
+        $this->save();
+
+        // Update book available quantity
+        $this->book->decrement('available_quantity');
+
+        return true;
+    }
+
+    public function reject($rejectedBy, $reason = null)
+    {
+        if ($this->status !== 'pending') {
+            return false;
+        }
+
+        $this->status = 'rejected';
+        $this->rejected_by = $rejectedBy;
+        $this->rejected_at = now();
+        $this->rejection_reason = $reason;
+        $this->save();
+
+        return true;
+    }
+
+    public function isPending()
+    {
+        return $this->status === 'pending';
+    }
+
+    public function isApproved()
+    {
+        return $this->status === 'approved';
+    }
+
+    public function isRejected()
+    {
+        return $this->status === 'rejected';
     }
 }

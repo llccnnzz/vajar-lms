@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use App\Models\LibrarySetting;
 
 class LibrarySettingSeeder extends Seeder
 {
@@ -13,7 +14,7 @@ class LibrarySettingSeeder extends Seeder
      */
     public function run()
     {
-        \App\Models\LibrarySetting::create([
+        LibrarySetting::create([
             'loan_duration_days' => 7,
             'max_books_per_student' => 3,
             'max_extensions' => 1,

@@ -13,27 +13,34 @@
 @endsection
 
 @section('content')
-    <div class="container-fluid">
-
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <div class="row align-items-center">
-                            <div class="col">
-                                <h4 class="card-title">Data Peminjaman Buku</h4>
-                            </div>
-                            <div class="col-auto">
-                                <div class="btn-group" role="group">
-                                    <button type="button" class="btn btn-outline-primary active" data-filter="all">Semua</button>
-                                    <button type="button" class="btn btn-outline-primary" data-filter="borrowed">Dipinjam</button>
-                                    <button type="button" class="btn btn-outline-primary" data-filter="overdue">Terlambat</button>
-                                    <button type="button" class="btn btn-outline-primary" data-filter="returned">Dikembalikan</button>
-                                </div>
-                            </div>
-                        </div>
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="status_filter">Filter Status</label>
+                        <select name="status_filter" id="status_filter" class="form-control js-choices filter-form">
+                            <option value="all">Semua Status</option>
+                            <option value="pending">Menunggu Persetujuan</option>
+                            <option value="borrowed">Dipinjam</option>
+                            <option value="overdue">Terlambat</option>
+                            <option value="returned">Dikembalikan</option>
+                            <option value="rejected">Ditolak</option>
+                        </select>
                     </div>
-                    <div class="card-body">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="row">
+                <div class="col">
+                    <h4 class="card-title">Data Peminjaman Buku</h4>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
                         <div class="table-responsive">
                             <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"
                                 style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"
