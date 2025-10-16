@@ -24,10 +24,12 @@ class ShiftRequest extends FormRequest
      */
     public function rules()
     {
+        $routeName = $this->route()->getName();
+
         return [
             'name' => [
                 'required',
-                $this->routeName == 'shift.store' ? 'unique:shifts,name' : Rule::unique('shifts', 'name')->ignoreModel($this->shift)
+                $routeName == 'shift.store' ? 'unique:shifts,name' : Rule::unique('shifts', 'name')->ignoreModel($this->shift)
             ],
             'start_entry' => 'required',
             'start_time_entry' => 'required',
