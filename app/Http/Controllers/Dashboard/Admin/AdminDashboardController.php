@@ -100,17 +100,18 @@ class AdminDashboardController extends Controller
     public function updateAdminProfile(Request $request)
     {
         try {
-            $validate = Validator::make($request->all(), [
-                // image 
+            $request->validate([
+                // image
                 'picture' => 'image|mimes:jpeg,png,jpg|max:2048',
                 'name' => 'required',
                 'email' => 'required|email',
             ]);
-            if ($validate->fails()) {
-                return response()->json([
-                    'message' => 'Harap isi data dengan benar',
-                ], 500);
-            }
+
+            // if ($validate->fails()) {
+            //     return response()->json([
+            //         'message' => 'Harap isi data dengan benar',
+            //     ], 500);
+            // }
             if ($request->hasFile('picture')) {
                 $pathUser = public_path('assets/images/users');
                 if (file_exists($pathUser . '/' . getInfoLogin()->picture) && getInfoLogin()->picture != 'default.png') {

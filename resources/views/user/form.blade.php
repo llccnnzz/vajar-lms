@@ -59,7 +59,7 @@
                     </div>
                     <div class="form-group mb-3">
                         <label for="">Role <span class="text-danger">*</span></label>
-                        <select name="role" id="role" class="form-control js-choices">
+                        <select name="role" id="role" class="form-control">
                             <option value="">Pilih Role</option>
                             @foreach ($roles as $role)
                                 <option value="{{ $role->name }}"
@@ -68,27 +68,27 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="form-group mb-3 form-student d-none">
+                    <div class="form-group mb-3 form-student {{ isset($value) && $value->userable_type == "App\Models\Student" ? 'd-block' : 'd-none' }}">
                         <label for="">Siswa <span class="text-danger">*</span></label>
-                        <select name="student" id="student" class="form-control js-choices">
+                        <select name="student" id="student" class="form-control">
                             <option value="">Pilih Siswa</option>
                             @foreach ($students as $student)
-                                <option value="{{ $student->hashid }}">{{ $student->name }}</option>
+                                <option value="{{ $student->hashid }}" {{ isset($value) && $value->userable_id == $student->id ? 'selected' : '' }}>{{ $student->name }} {{ $student->identity_number }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <div class="form-group mb-3 form-teacher d-none">
+                    <div class="form-group mb-3 form-teacher {{ isset($value) && $value->userable_type == "App\Models\Teacher" ? 'd-block' : 'd-none' }}">
                         <label for="">Guru <span class="text-danger">*</span></label>
-                        <select name="teacher" id="teacher" class="form-control js-choices">
+                        <select name="teacher" id="teacher" class="form-control">
                             <option value="">Pilih Guru</option>
                             @foreach ($teachers as $teacher)
-                                <option value="{{ $teacher->hashid }}">{{ $teacher->name }}</option>
+                                <option value="{{ $teacher->hashid }}" {{ isset($value) && $value->userable_id == $teacher->id ? 'selected' : '' }}>{{ $teacher->name }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <label for="">Images</label>
-                        <input type="file" name="file" id="input-file-now" class="dropify" />
+                        <input type="file" name="file" class="form-control" />
                     </div>
                 </div>
                 <div class="card-footer text-end">

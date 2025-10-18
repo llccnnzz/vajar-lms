@@ -79,7 +79,7 @@
                 </div>
                 <div class="mb-3">
                     <label for="">Images</label>
-                    <input type="file" name="file" id="input-file-now" class="dropify" />
+                    <input type="file" name="file" class="form-control" />
                 </div>
                 <div class="mb-3 text-end">
                     <button class="btn btn-danger" type="button" data-toggle="ajax" data-target="{{ route('student') }}">Kembali</button>

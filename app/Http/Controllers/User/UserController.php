@@ -176,7 +176,7 @@ class UserController extends Controller
                 $filename .= '_' . rand(0, 9999999999) . '.' . $file->getClientOriginalExtension();
                 $file->move($path, $filename);
             } else {
-                $filename = 'default.png';
+                $filename = $user->picture;
             }
 
             $request->merge(['userable_type' => $userable_type, 'userable_id' => $userable_id, 'picture' => $filename]);

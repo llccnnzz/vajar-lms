@@ -17,6 +17,7 @@ use App\Exports\ImportStudentTemplates;
 use App\Imports\StudentImports;
 use Excel;
 use File;
+use Illuminate\Support\Facades\Storage;
 
 class StudentController extends Controller
 {
@@ -140,12 +141,14 @@ class StudentController extends Controller
                 Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
                 Storage::disk('public')->put('assets/images/students/' . $fileNameStudent, file_get_contents($filePicture));
             } else {
-                $fileNameUser = 'default.png';
-                $fileNameStudent = 'default.png';
+                $fileNameUser = $user->picture;
+                $fileNameStudent = $student->picture;
             }
 
             $request->merge(['major_id' => Hashids::decode($request->major_id)[0], 'picture' => $fileNameStudent]);
-            $student->update($request->only(['identity_number', 'name', 'major_id', 'gender', 'birthlplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'address']));
+
+            $student->update($request->only(['identity_number', 'name', 'major_id', 'gender', 'birthlplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'address', 'picture']));
+
             $user->update([
                 'picture' => $fileNameUser,
                 'name' => $request->name,

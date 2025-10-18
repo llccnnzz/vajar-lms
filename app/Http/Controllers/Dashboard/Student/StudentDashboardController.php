@@ -10,6 +10,8 @@ use App\Models\BookLoan;
 use App\Models\Course;
 use App\Models\VideoConference;
 use App\Models\Quiz;
+use App\Models\Student;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -158,8 +160,8 @@ class StudentDashboardController extends Controller
                 Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($fileUser));
                 Storage::disk('public')->put('assets/images/students/' . $fileNameStudent, file_get_contents($fileStudent));
             } else {
-                $fileNameUser = 'default.png';
-                $fileNameStudent = 'default.png';
+                $fileNameUser = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first()->picture;
+                $fileNameStudent = $student->picture;
             }
             // update student
             $student->update([

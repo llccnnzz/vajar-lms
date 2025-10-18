@@ -51,7 +51,7 @@ class UserRequest extends FormRequest
             'role' => 'required',
             'teacher' => $this->role == 'Guru' ? 'required' : 'nullable',
             'student' => $this->role == 'Siswa' ? 'required' : 'nullable',
-            'picture' => 'mimes:jpg,jpeg,png'
+            'file' => 'mimes:jpg,jpeg,png'
         ];
     }
 }
