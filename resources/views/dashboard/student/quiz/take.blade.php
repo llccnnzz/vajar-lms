@@ -4,8 +4,8 @@
 <ol class="breadcrumb">
     <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
     <li class="breadcrumb-item"><a href="{{ route('students.dashboard') }}" data-toggle="ajax">Dashboard</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('student.quiz.index') }}" data-toggle="ajax">Quiz</a></li>
-    <li class="breadcrumb-item active">Mengikuti Quiz</li>
+    <li class="breadcrumb-item"><a href="{{ route('student.quiz.index') }}" data-toggle="ajax">Ujian</a></li>
+    <li class="breadcrumb-item active">Mengikuti Ujian</li>
 </ol>
 @endsection
 
@@ -180,7 +180,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>Apakah Anda yakin ingin mengirim jawaban quiz ini?</p>
+                <p>Apakah Anda yakin ingin mengirim jawaban ujian ini?</p>
                 <div class="alert alert-warning">
                     <i class="bx bx-info-circle"></i>
                     <strong>Perhatian:</strong> Setelah submit, Anda tidak dapat mengubah jawaban lagi.
@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 String(seconds).padStart(2, '0');
 
             if (timeLeft <= 0) {
-                alert('Waktu quiz telah habis! Quiz akan otomatis disubmit.');
+                alert('Waktu ujian telah habis! Ujian akan otomatis disubmit.');
                 document.getElementById('quizForm').submit();
                 return;
             }

@@ -76,6 +76,7 @@
                             <label class="form-check-label" for="checkAll"></label>
                         </div>
                     </th>
+                    <th>ID</th>
                     <th>Nama Course</th>
                     <th>Nama Guru</th>
                     <th>Kelas</th>

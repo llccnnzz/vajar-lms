@@ -30,7 +30,7 @@ class StudentQuizController extends Controller
         });
 
         $data = [
-            'title' => 'Quiz Tersedia',
+            'title' => 'Ujian Tersedia',
             'quizzes' => $quizzes,
         ];
 
@@ -45,7 +45,7 @@ class StudentQuizController extends Controller
         $attempts = $quiz->attempts()->where('student_id', $student->id)->get();
 
         $data = [
-            'title' => 'Detail Quiz',
+            'title' => 'Detail Ujian',
             'quiz' => $quiz,
             'attempts' => $attempts,
         ];
@@ -64,7 +64,7 @@ class StudentQuizController extends Controller
         if ($attemptsCount >= $quiz->max_attempts) {
             return redirect()
                 ->route('student.quiz.show', $quiz)
-                ->with('error', 'Anda telah mencapai batas maksimal percobaan quiz');
+                ->with('error', 'Anda telah mencapai batas maksimal percobaan ujian');
         }
 
         // Create new attempt
@@ -91,7 +91,7 @@ class StudentQuizController extends Controller
         $quiz->load(['questions.options']);
 
         $data = [
-            'title' => 'Mengikuti Quiz',
+            'title' => 'Mengikuti Ujian',
             'quiz' => $quiz,
             'attempt' => $attempt,
         ];
@@ -132,7 +132,7 @@ class StudentQuizController extends Controller
             'status' => 'completed',
         ]);
 
-        return response()->json(['message' => 'Quiz berhasil disubmit']);
+        return response()->json(['message' => 'Ujian berhasil disubmit']);
     }
 
     public function result(QuizAttempt $attempt)
@@ -149,7 +149,7 @@ class StudentQuizController extends Controller
         $attempt->load(['quiz.questions.options', 'answers.selectedOption']);
 
         $data = [
-            'title' => 'Hasil Quiz',
+            'title' => 'Hasil Ujian',
             'attempt' => $attempt,
         ];
 

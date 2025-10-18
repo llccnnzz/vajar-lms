@@ -305,7 +305,7 @@
                     <a href="{{ route('classroom.quiz.index', ['course' => hashId(getClassroomInfo()->id)]) }}"
                         data-toggle="ajax">
                         <i data-feather="help-circle"></i>
-                        <span data-key="t-teacher-quiz">Quiz</span>
+                        <span data-key="t-teacher-quiz">Ujian</span>
                     </a>
                 </li>
             @endcan

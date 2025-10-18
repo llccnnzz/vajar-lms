@@ -22,6 +22,12 @@ table = initDataTable(
             },
         },
         {
+            name: "id",
+            data: "id",
+            sortable: false,
+            searchable: false,
+        },
+        {
             name: "course_name",
             data: "course_name",
             mRender: function (data, type, row) {

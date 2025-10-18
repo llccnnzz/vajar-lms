@@ -94,7 +94,7 @@
                                     <td style="vertical-align: top !important">
                                         @if ($assignment->is_uploaded)
                                             @if($item->knowledgeAssessment->count() > 0 && !is_null($item->knowledgeAssessment[0]->attachment))
-                                                <a href="{{ $item->knowledgeAssessment[0]->attachment_type ? route('classroom.knowledge-assessments.download-assessment', ['course' => $course->hashid, 'knowledgeAssessment' => $item->knowledgeAssessment[0]->hashid]) : $item->knowledgeAssessment[0]->attachment }}" target="_blank" class="btn btn-soft-success btn-sm btn-rounded px-3"><i class="fa fa-download"></i> Download Tugas</a>
+                                                <a href="{{ asset('storages/knowledge-assessments/' . $item->knowledgeAssessment[0]->attachment) }}" target="_blank" class="btn btn-soft-success btn-sm btn-rounded px-3"><i class="fa fa-download"></i> Download Tugas</a>
                                             @else
                                                 <span class="badge badge-soft-danger p-2">Belum dikerjakan</span>
                                             @endif
@@ -109,6 +109,6 @@
                     </table>
                 </div>
             </form>
-        </div> 
+        </div>
     </div>
 </div>

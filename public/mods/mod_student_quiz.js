@@ -1,6 +1,6 @@
-// Student Quiz Module
+// Student Ujian Module
 document.addEventListener('DOMContentLoaded', function() {
-    // Quiz timer functionality
+    // Ujian timer functionality
     let timeLeft = 0;
     let timerInterval;
 
@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (timeLeft <= 0) {
                 clearInterval(timerInterval);
-                alert('Waktu quiz telah habis! Quiz akan otomatis disubmit.');
+                alert('Waktu ujian telah habis! Ujian akan otomatis disubmit.');
                 document.getElementById('quizForm').submit();
             }
         }, 1000);

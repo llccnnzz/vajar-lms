@@ -4,7 +4,7 @@
 <ol class="breadcrumb">
     <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
     <li class="breadcrumb-item"><a href="{{ route('students.dashboard') }}" data-toggle="ajax">Dashboard</a></li>
-    <li class="breadcrumb-item active">Quiz</li>
+    <li class="breadcrumb-item active">Ujian</li>
 </ol>
 @endsection
 
@@ -14,7 +14,7 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title mb-0">Daftar Quiz</h4>
+                    <h4 class="card-title mb-0">Daftar Ujian</h4>
                 </div>
                 <div class="card-body">
                     @if($quizzes->count() > 0)
@@ -90,8 +90,8 @@
                     @else
                         <div class="text-center py-5">
                             <i class="bx bx-question-mark display-1 text-muted"></i>
-                            <h4 class="mt-3 text-muted">Tidak Ada Quiz Tersedia</h4>
-                            <p class="text-muted">Belum ada quiz yang dapat diakses saat ini.</p>
+                            <h4 class="mt-3 text-muted">Tidak Ada Ujian Tersedia</h4>
+                            <p class="text-muted">Belum ada ujian yang dapat diakses saat ini.</p>
                         </div>
                     @endif
                 </div>

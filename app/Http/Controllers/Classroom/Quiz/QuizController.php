@@ -18,7 +18,7 @@ class QuizController extends Controller
         $this->authorize('read-quiz');
 
         $data = [
-            'title' => 'Quiz Management',
+            'title' => 'Ujian Management',
             'mods' => 'quiz',
             'course' => $course,
         ];
@@ -50,7 +50,7 @@ class QuizController extends Controller
         $this->authorize('create-quiz');
 
         $data = [
-            'title' => 'Tambah Quiz',
+            'title' => 'Tambah Ujian',
             'course' => $course,
         ];
 
@@ -75,7 +75,7 @@ class QuizController extends Controller
         $quiz->load(['questions.options', 'attempts.student']);
 
         $data = [
-            'title' => 'Detail Quiz',
+            'title' => 'Detail Ujian',
             'course' => $course,
             'mods' => 'quiz_question',
             'quiz' => $quiz,
@@ -89,7 +89,7 @@ class QuizController extends Controller
         $this->authorize('update-quiz');
 
         $data = [
-            'title' => 'Edit Quiz',
+            'title' => 'Edit Ujian',
             'course' => $course,
             'quiz' => $quiz,
         ];
@@ -126,7 +126,7 @@ class QuizController extends Controller
         $attempt->load(['student', 'answers.question.options', 'answers.selectedOption']);
 
         $data = [
-            'title' => 'Detail Percobaan Quiz',
+            'title' => 'Detail Percobaan Ujian',
             'mods' => 'quiz_attempt_detail',
             'course' => $course,
             'quiz' => $quiz,

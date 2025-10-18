@@ -4,7 +4,7 @@
     <ol class="breadcrumb">
         <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
         <li class="breadcrumb-item"><a href="{{ route('classroom.home', $course) }}" data-toggle="ajax">Classroom</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('classroom.quiz.index', $course) }}" data-toggle="ajax">Quiz</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('classroom.quiz.index', $course) }}" data-toggle="ajax">Ujian</a></li>
         <li class="breadcrumb-item active">Detail</li>
     </ol>
 @endsection
@@ -124,17 +124,17 @@
             <div class="card">
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
-                        <h4 class="card-title mb-0">Detail Quiz</h4>
+                        <h4 class="card-title mb-0">Detail Ujian</h4>
                         <div class="d-flex gap-2">
                             @can('update-quiz')
                                 <a href="{{ route('classroom.quiz.edit', [$course, $quiz]) }}" class="btn btn-warning waves-effect"
                                     data-toggle="ajax">
-                                    <i class="bx bx-edit"></i> Edit Quiz
+                                    <i class="bx bx-edit"></i> Edit Ujian
                                 </a>
                             @endcan
                             @can('delete-quiz')
                                 <button class="btn btn-danger waves-effect" data-toggle="delete" data-id="{{ $quiz->hashid }}">
-                                    <i class="bx bx-trash"></i> Hapus Quiz
+                                    <i class="bx bx-trash"></i> Hapus Ujian
                                 </button>
                             @endcan
                         </div>
@@ -185,7 +185,7 @@
                         <div class="col-md-4">
                             <div class="card bg-light">
                                 <div class="card-body text-center">
-                                    <h6 class="card-title">Statistik Quiz</h6>
+                                    <h6 class="card-title">Statistik Ujian</h6>
                                     <div class="row">
                                         <div class="col-6">
                                             <h4 class="text-primary">{{ $quiz->questions->count() }}</h4>
@@ -211,7 +211,7 @@
             <div class="card">
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
-                        <h4 class="card-title mb-0">Pertanyaan Quiz</h4>
+                        <h4 class="card-title mb-0">Pertanyaan Ujian</h4>
                         <div class="d-flex gap-2">
                             @can('create-quiz-question')
                                 <button class="btn btn-info waves-effect" data-bs-toggle="modal" data-bs-target="#importQuestionModal">
@@ -341,7 +341,7 @@
                         <div class="text-center py-4">
                             <i class="bx bx-question-mark display-4 text-muted"></i>
                             <h5 class="mt-3 text-muted">Belum ada pertanyaan</h5>
-                            <p class="text-muted">Tambahkan pertanyaan pertama untuk quiz ini.</p>
+                            <p class="text-muted">Tambahkan pertanyaan pertama untuk ujian ini.</p>
                         </div>
                     @endif
                 </div>
