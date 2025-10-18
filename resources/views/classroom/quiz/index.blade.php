@@ -4,7 +4,7 @@
 <ol class="breadcrumb">
     <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
     <li class="breadcrumb-item"><a href="{{ route('classroom.home', $course) }}" data-toggle="ajax">Classroom</a></li>
-    <li class="breadcrumb-item active">Ujian</li>
+    <li class="breadcrumb-item active">Quiz</li>
 </ol>
 @endsection
 
@@ -15,10 +15,10 @@
             <div class="card">
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
-                        <h4 class="card-title mb-0">Daftar Ujian</h4>
+                        <h4 class="card-title mb-0">Daftar Quiz</h4>
                         @can('create-quiz')
                         <a href="{{ route('classroom.quiz.create', $course) }}" class="btn btn-primary waves-effect" data-toggle="ajax">
-                            <i class="bx bx-plus"></i> Buat Ujian Baru
+                            <i class="bx bx-plus"></i> Buat Quiz Baru
                         </a>
                         @endcan
                     </div>
@@ -31,7 +31,7 @@
                             width="100%">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Judul Ujian</th>
+                                    <th>Judul Quiz</th>
                                     <th>Deskripsi</th>
                                     <th>Batas Waktu</th>
                                     <th>Maksimal Percobaan</th>
@@ -61,7 +61,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                Apakah Anda yakin ingin menghapus ujian ini? Tindakan ini tidak dapat dibatalkan.
+                Apakah Anda yakin ingin menghapus quiz ini? Tindakan ini tidak dapat dibatalkan.
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary waves-effect" data-bs-dismiss="modal">Batal</button>

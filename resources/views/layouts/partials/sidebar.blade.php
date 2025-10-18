@@ -282,7 +282,7 @@
                 <li>
                     <a href="javascript: void(0)" class="has-arrow">
                         <i data-feather="clipboard"></i>
-                        <span data-key="t-teacher-score">Penilaian</span>
+                        <span data-key="t-teacher-score">Ujian dan Tugas</span>
                     </a>
                     <ul class="submenu" aria-expanded="false">
                         @can('read-teacher-knowledge-assessment')
@@ -305,11 +305,11 @@
                     <a href="{{ route('classroom.quiz.index', ['course' => hashId(getClassroomInfo()->id)]) }}"
                         data-toggle="ajax">
                         <i data-feather="help-circle"></i>
-                        <span data-key="t-teacher-quiz">Ujian</span>
+                        <span data-key="t-teacher-quiz">Quiz</span>
                     </a>
                 </li>
             @endcan
-            @can('read-quiz')
+            @can('read-library-dashboard')
                 <li>
                     <a href=""
                         data-toggle="ajax">

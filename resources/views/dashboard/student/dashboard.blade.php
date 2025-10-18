@@ -233,7 +233,7 @@
                 <div class="card-header">
                     <div class="d-flex flex-wrap gap-2">
                         <h5 class="card-title">
-                            Daftar Ujian <span class="badge bg-info ms-1">{{ $totalQuiz ?? 0 }}</span>
+                            Daftar Quiz <span class="badge bg-info ms-1">{{ $totalQuiz ?? 0 }}</span>
                         </h5>
                     </div>
                 </div>
@@ -269,7 +269,7 @@
                         @empty
                             <div class="text-center py-3">
                                 <i class='bx bx-question-mark text-muted' style="font-size: 48px;"></i>
-                                <h6 class="text-muted mt-2">Tidak Ada Ujian</h6>
+                                <h6 class="text-muted mt-2">Tidak Ada Quiz</h6>
                             </div>
                         @endforelse
 
@@ -277,7 +277,7 @@
                             <div class="list-group-item text-center">
                                 <a href="{{ route('student.quiz.index') }}" class="btn btn-outline-primary waves-effect" data-toggle="ajax">
                                     <i class='bx bx-list-ul me-1'></i>
-                                    Lihat Semua Ujian
+                                    Lihat Semua Quiz
                                 </a>
                             </div>
                         @endif

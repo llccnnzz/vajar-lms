@@ -4,7 +4,7 @@
 <ol class="breadcrumb">
     <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
     <li class="breadcrumb-item"><a href="{{ route('students.dashboard') }}" data-toggle="ajax">Dashboard</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('student.quiz.index') }}" data-toggle="ajax">Ujian</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('student.quiz.index') }}" data-toggle="ajax">Quiz</a></li>
     <li class="breadcrumb-item active">Detail</li>
 </ol>
 @endsection
@@ -15,7 +15,7 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title mb-0">Detail Ujian</h4>
+                    <h4 class="card-title mb-0">Detail Quiz</h4>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -62,7 +62,7 @@
                         <div class="col-md-4">
                             <div class="card bg-light">
                                 <div class="card-body text-center">
-                                    <h6 class="card-title">Informasi Ujian</h6>
+                                    <h6 class="card-title">Informasi Quiz</h6>
                                     <div class="row">
                                         <div class="col-6">
                                             <h4 class="text-primary">{{ $quiz->questions->count() }}</h4>
@@ -87,7 +87,7 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title mb-0">Status Ujian</h4>
+                    <h4 class="card-title mb-0">Status Quiz</h4>
                 </div>
                 <div class="card-body">
                     @php
@@ -100,16 +100,16 @@
                     @if($canTakeQuiz)
                         <div class="alert alert-success">
                             <h5 class="alert-heading">
-                                <i class="bx bx-check-circle"></i> Ujian Tersedia
+                                <i class="bx bx-check-circle"></i> Quiz Tersedia
                             </h5>
-                            <p class="mb-0">Anda dapat mengikuti ujian ini. Sisa percobaan: {{ $quiz->max_attempts - $attempts->count() }}</p>
+                            <p class="mb-0">Anda dapat mengikuti quiz ini. Sisa percobaan: {{ $quiz->max_attempts - $attempts->count() }}</p>
                         </div>
 
                         <div class="text-center">
                             <form action="{{ route('student.quiz.start', $quiz) }}" method="POST" class="d-inline">
                                 @csrf
                                 <button type="submit" class="btn btn-primary btn-lg">
-                                    <i class="bx bx-play"></i> Mulai Ujian
+                                    <i class="bx bx-play"></i> Mulai Quiz
                                 </button>
                             </form>
                         </div>
@@ -117,30 +117,30 @@
                         @if(!$quiz->is_active)
                             <div class="alert alert-warning">
                                 <h5 class="alert-heading">
-                                    <i class="bx bx-info-circle"></i> Ujian Tidak Aktif
+                                    <i class="bx bx-info-circle"></i> Quiz Tidak Aktif
                                 </h5>
-                                <p class="mb-0">Ujian ini sedang tidak aktif.</p>
+                                <p class="mb-0">Quiz ini sedang tidak aktif.</p>
                             </div>
                         @elseif($quiz->start_date && $quiz->start_date > now())
                             <div class="alert alert-info">
                                 <h5 class="alert-heading">
-                                    <i class="bx bx-time"></i> Ujian Belum Dimulai
+                                    <i class="bx bx-time"></i> Quiz Belum Dimulai
                                 </h5>
-                                <p class="mb-0">Ujian akan dimulai pada {{ $quiz->start_date->format('d/m/Y H:i') }}.</p>
+                                <p class="mb-0">Quiz akan dimulai pada {{ $quiz->start_date->format('d/m/Y H:i') }}.</p>
                             </div>
                         @elseif($quiz->end_date && $quiz->end_date < now())
                             <div class="alert alert-danger">
                                 <h5 class="alert-heading">
-                                    <i class="bx bx-x-circle"></i> Ujian Sudah Berakhir
+                                    <i class="bx bx-x-circle"></i> Quiz Sudah Berakhir
                                 </h5>
-                                <p class="mb-0">Ujian berakhir pada {{ $quiz->end_date->format('d/m/Y H:i') }}.</p>
+                                <p class="mb-0">Quiz berakhir pada {{ $quiz->end_date->format('d/m/Y H:i') }}.</p>
                             </div>
                         @elseif($attempts->count() >= $quiz->max_attempts)
                             <div class="alert alert-warning">
                                 <h5 class="alert-heading">
                                     <i class="bx bx-refresh"></i> Batas Percobaan Tercapai
                                 </h5>
-                                <p class="mb-0">Anda telah mencapai batas maksimal percobaan untuk ujian ini.</p>
+                                <p class="mb-0">Anda telah mencapai batas maksimal percobaan untuk quiz ini.</p>
                             </div>
                         @endif
                     @endif

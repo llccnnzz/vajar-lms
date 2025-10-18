@@ -4,7 +4,7 @@
 <ol class="breadcrumb">
     <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
     <li class="breadcrumb-item"><a href="{{ route('students.dashboard') }}" data-toggle="ajax">Dashboard</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('student.quiz.index') }}" data-toggle="ajax">Ujian</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('student.quiz.index') }}" data-toggle="ajax">Quiz</a></li>
     <li class="breadcrumb-item"><a href="{{ route('student.quiz.show', $attempt->quiz) }}" data-toggle="ajax">Detail</a></li>
     <li class="breadcrumb-item active">Hasil</li>
 </ol>
@@ -23,8 +23,8 @@
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-8">
-                                <h5>Hasil Ujian Anda</h5>
-                                <p class="text-muted">Ujian selesai pada {{ $attempt->submitted_at->format('d/m/Y H:i') }}</p>
+                                <h5>Hasil Quiz Anda</h5>
+                                <p class="text-muted">Quiz selesai pada {{ $attempt->submitted_at->format('d/m/Y H:i') }}</p>
                             </div>
                             <div class="col-md-4 text-end">
                                 <div class="d-flex justify-content-end gap-3">
@@ -50,7 +50,7 @@
                             <div class="col-md-6">
                                 <div class="card bg-light">
                                     <div class="card-body">
-                                        <h6 class="card-title">Informasi Ujian</h6>
+                                        <h6 class="card-title">Informasi Quiz</h6>
                                         <div class="mb-2">
                                             <strong>Nilai Kelulusan:</strong> {{ $attempt->quiz->passing_score }}%
                                         </div>
@@ -220,12 +220,12 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <button type="button" class="btn btn-outline-primary" data-toggle="ajax" data-target="{{ route('student.quiz.show', $attempt->quiz) }}">
-                                    <i class="bx bx-arrow-back"></i> Kembali ke Ujian
+                                    <i class="bx bx-arrow-back"></i> Kembali ke Quiz
                                 </button>
                             </div>
                             <div class="d-flex gap-2">
                                 <button type="button" class="btn btn-primary" data-toggle="ajax" data-target="{{ route('student.quiz.index') }}">
-                                    <i class="bx bx-list-ul"></i> Daftar Ujian
+                                    <i class="bx bx-list-ul"></i> Daftar Quiz
                                 </button>
                                 @if($attempt->quiz->attempts->where('student_id', $attempt->student_id)->count() < $attempt->quiz->max_attempts)
                                     <form action="{{ route('student.quiz.start', $attempt->quiz) }}" method="POST" data-request="ajax" class="d-inline">
@@ -252,12 +252,12 @@
                     <div class="card-body text-center">
                         <div class="alert alert-info">
                             <i class="bx bx-info-circle me-2"></i>
-                            <strong>Ujian telah disubmit!</strong><br>
-                            Terimakasih telah mengikuti ujian ini.
+                            <strong>Quiz telah disubmit!</strong><br>
+                            Terimakasih telah mengikuti quiz ini.
                         </div>
-                        <p class="text-muted">Ujian selesai pada {{ $attempt->submitted_at->format('d/m/Y H:i') }}</p>
+                        <p class="text-muted">Quiz selesai pada {{ $attempt->submitted_at->format('d/m/Y H:i') }}</p>
                         <button type="button" class="btn btn-primary" data-toggle="ajax" data-target="{{ route('student.quiz.index') }}">
-                            <i class="bx bx-list-ul"></i> Kembali ke Daftar Ujian
+                            <i class="bx bx-list-ul"></i> Kembali ke Daftar Quiz
                         </button>
                     </div>
                 </div>

@@ -4,7 +4,7 @@
 <ol class="breadcrumb">
     <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
     <li class="breadcrumb-item"><a href="{{ route('classroom.home', $course) }}" data-toggle="ajax">Classroom</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('classroom.quiz.index', $course) }}" data-toggle="ajax">Ujian</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('classroom.quiz.index', $course) }}" data-toggle="ajax">Quiz</a></li>
     <li class="breadcrumb-item"><a href="{{ route('classroom.quiz.show', [$course, $quiz]) }}" data-toggle="ajax">Detail</a></li>
     <li class="breadcrumb-item active">Edit</li>
 </ol>
@@ -21,7 +21,7 @@
                         <div class="row">
                             <div class="col-md-8">
                                 <div class="mb-3">
-                                    <label for="title" class="form-label">Judul Ujian <span class="text-danger">*</span></label>
+                                    <label for="title" class="form-label">Judul Quiz <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control @error('title') is-invalid @enderror"
                                            id="title" name="title" value="{{ old('title', $quiz->title) }}" required>
                                     @error('title')
@@ -84,11 +84,11 @@
                                         <input class="form-check-input" type="checkbox" id="show_result" name="show_result" value="1"
                                                {{ old('show_result', $quiz->show_result) ? 'checked' : '' }}>
                                         <label class="form-check-label" for="show_result">
-                                            Tampilkan Hasil Ujian
+                                            Tampilkan Hasil Quiz
                                         </label>
                                     </div>
                                     <small class="form-text text-muted">
-                                        Jika dicentang, siswa dapat melihat hasil ujian setelah submit
+                                        Jika dicentang, siswa dapat melihat hasil quiz setelah submit
                                     </small>
                                 </div>
                             </div>

@@ -1,4 +1,4 @@
-// Ujian Question Management Module
+// Quiz Question Management Module
 if (typeof optionCount === 'undefined') {
     let optionCount = 0;
 }
@@ -72,7 +72,7 @@ function addOption(text = '', isCorrect = false) {
     }
 }
 
-// Function to initialize ujian form
+// Function to initialize quiz form
 function initializeQuizForm() {
     const questionTypeSelect = document.getElementById('question_type');
     const optionsContainer = document.getElementById('optionsContainer');

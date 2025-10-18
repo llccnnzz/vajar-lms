@@ -1,4 +1,4 @@
-// Ujian Attempt Detail Module
+// Quiz Attempt Detail Module
 $(document).ready(function() {
     $('.grade-btn').click(function() {
         const answerId = $(this).data('answer-id');

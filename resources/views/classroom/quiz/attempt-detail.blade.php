@@ -4,7 +4,7 @@
 <ol class="breadcrumb">
     <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
     <li class="breadcrumb-item"><a href="{{ route('classroom.home', $course) }}" data-toggle="ajax">Classroom</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('classroom.quiz.index', $course) }}" data-toggle="ajax">Ujian</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('classroom.quiz.index', $course) }}" data-toggle="ajax">Quiz</a></li>
     <li class="breadcrumb-item"><a href="{{ route('classroom.quiz.show', [$course, $quiz]) }}" data-toggle="ajax">Detail</a></li>
     <li class="breadcrumb-item active">Percobaan Siswa</li>
 </ol>
@@ -51,7 +51,7 @@
         <div class="card">
             <div class="card-header">
                 <div class="d-flex justify-content-between align-items-center">
-                    <h4 class="card-title mb-0">Detail Percobaan Ujian</h4>
+                    <h4 class="card-title mb-0">Detail Percobaan Quiz</h4>
                     <div class="d-flex gap-2">
                         <a href="{{ route('classroom.quiz.show', [$course, $quiz]) }}"
                            class="btn btn-secondary waves-effect" data-toggle="ajax">
@@ -85,7 +85,7 @@
                     <div class="col-md-6">
                         <div class="card bg-light">
                             <div class="card-body">
-                                <h6 class="card-title">Statistik Ujian</h6>
+                                    <h6 class="card-title">Statistik Quiz</h6>
                                 <div class="row">
                                     <div class="col-4 text-center">
                                         <h4 class="text-primary mb-0">{{ $attempt->score ?? 0 }}</h4>
@@ -110,7 +110,7 @@
                 <!-- Quiz Questions and Answers -->
                 <div class="row">
                     <div class="col-12">
-                        <h5 class="mb-3">Jawaban Ujian</h5>
+                        <h5 class="mb-3">Jawaban Quiz</h5>
                         <div class="accordion" id="answersAccordion">
                             @foreach($attempt->answers as $index => $answer)
                                 @php
