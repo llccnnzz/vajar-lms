@@ -180,7 +180,6 @@ class StudentDashboardController extends Controller
             getInfoLogin()->update([
                 'name' => $request->name,
                 'email' => $request->email,
-                'username' => $request->identity_number,
                 'picture' => $fileNameUser,
             ]);
             return \response()->json([
