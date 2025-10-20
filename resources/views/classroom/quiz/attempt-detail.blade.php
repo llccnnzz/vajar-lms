@@ -156,8 +156,16 @@
                                                             <h6 class="text-success mb-2">Opsi Jawaban:</h6>
                                                             <div class="list-group">
                                                                 @foreach($question->options as $option)
+                                                                    @php
+                                                                        $isSelectedByStudent = false;
+                                                                        if ($question->question_type === 'multiple_select') {
+                                                                            $isSelectedByStudent = in_array($option->id, $answer->selected_option_ids ?? []);
+                                                                        } else {
+                                                                            $isSelectedByStudent = $answer->selected_option_id == $option->id;
+                                                                        }
+                                                                    @endphp
                                                                     <div class="list-group-item d-flex justify-content-between align-items-center
-                                                                        {{ $answer->selected_option_id == $option->id ? 'bg-light' : '' }}
+                                                                        {{ $isSelectedByStudent ? 'bg-light' : '' }}
                                                                         {{ $option->is_correct ? 'border-success' : '' }}">
                                                                         <div class="d-flex align-items-center">
                                                                             @if($option->option_image)
@@ -167,7 +175,7 @@
                                                                             <span>{{ $option->option_text }}</span>
                                                                         </div>
                                                                         <div class="d-flex gap-2">
-                                                                            @if($answer->selected_option_id == $option->id)
+                                                                            @if($isSelectedByStudent)
                                                                                 <span class="badge bg-primary">Jawaban Siswa</span>
                                                                             @endif
                                                                             @if($option->is_correct)

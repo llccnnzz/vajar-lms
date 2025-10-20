@@ -154,8 +154,18 @@
                                                     <strong>Opsi Jawaban:</strong>
                                                     <div class="list-group">
                                                         @foreach($question->options as $option)
+                                                            @php
+                                                                $isSelectedByUser = false;
+                                                                if ($userAnswer) {
+                                                                    if ($question->question_type === 'multiple_select') {
+                                                                        $isSelectedByUser = in_array($option->id, $userAnswer->selected_option_ids ?? []);
+                                                                    } else {
+                                                                        $isSelectedByUser = $userAnswer->selected_option_id == $option->id;
+                                                                    }
+                                                                }
+                                                            @endphp
                                                             <div class="list-group-item d-flex justify-content-between align-items-center
-                                                                {{ $userAnswer && $userAnswer->selected_option_id == $option->id ? 'bg-light' : '' }}
+                                                                {{ $isSelectedByUser ? 'bg-light' : '' }}
                                                                 {{ $option->is_correct ? 'border-success' : '' }}">
                                                                 <div class="d-flex align-items-center">
                                                                     @if($option->option_image)
@@ -165,7 +175,7 @@
                                                                     <span>{{ $option->option_text }}</span>
                                                                 </div>
                                                                 <div class="d-flex gap-2">
-                                                                    @if($userAnswer && $userAnswer->selected_option_id == $option->id)
+                                                                    @if($isSelectedByUser)
                                                                         <span class="badge bg-primary">Jawaban Anda</span>
                                                                     @endif
                                                                     @if($option->is_correct)

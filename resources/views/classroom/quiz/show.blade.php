@@ -243,8 +243,16 @@
                                                 </div>
                                                 <div class="d-flex align-items-center gap-2">
                                                     <span
-                                                        class="badge bg-{{ $question->question_type === 'multiple_choice' ? 'primary' : ($question->question_type === 'essay' ? 'warning' : 'info') }}">
-                                                        {{ ucfirst(str_replace('_', ' ', $question->question_type)) }}
+                                                        class="badge bg-{{ in_array($question->question_type, ['multiple_choice','multiple_select']) ? 'primary' : ($question->question_type === 'essay' ? 'warning' : 'info') }}">
+                                                        @if($question->question_type === 'multiple_choice')
+                                                            Pilihan Ganda
+                                                        @elseif($question->question_type === 'multiple_select')
+                                                            Pilihan Ganda Asosisasi
+                                                        @elseif($question->question_type === 'essay')
+                                                            Esai
+                                                        @else
+                                                            {{ ucfirst(str_replace('_', ' ', $question->question_type)) }}
+                                                        @endif
                                                     </span>
                                                     <span class="badge bg-secondary me-2">{{ $question->points }} poin</span>
                                                 </div>
@@ -440,6 +448,7 @@
                             <select class="form-control" id="question_type" name="question_type" required>
                                 <option value="">Pilih Tipe Pertanyaan</option>
                                 <option value="multiple_choice" {{ old('question_type') == 'multiple_choice' ? 'selected' : '' }}>Pilihan Ganda</option>
+                                <option value="multiple_select" {{ old('question_type') == 'multiple_select' ? 'selected' : '' }}>Pilihan Ganda Asosisasi</option>
                                 <option value="essay" {{ old('question_type') == 'essay' ? 'selected' : '' }}>Esai</option>
                             </select>
                         </div>
@@ -516,8 +525,9 @@
                             <label for="edit_question_type">Tipe Pertanyaan <span class="text-danger">*</span></label>
                             <select class="form-control" id="edit_question_type" name="question_type" required>
                                 <option value="">Pilih Tipe Pertanyaan</option>
-                                <option value="multiple_choice">Multiple Choice</option>
-                                <option value="essay">Essay</option>
+                                <option value="multiple_choice">Pilihan Ganda</option>
+                                <option value="multiple_select">Pilihan Ganda Asosisasi</option>
+                                <option value="essay">Esai</option>
                             </select>
                         </div>
 

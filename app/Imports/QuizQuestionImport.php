@@ -93,10 +93,12 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
 
         if (in_array($inputLower, ['multiple choice', 'multiple_choice', 'pilihan ganda'])) {
             $questionType = 'multiple_choice';
+        } elseif (in_array($inputLower, ['multiple select', 'multiple_select', 'pilihan ganda asosisasi', 'pilihan ganda asosiasi'])) {
+            $questionType = 'multiple_select';
         } elseif (in_array($inputLower, ['essay', 'esai'])) {
             $questionType = 'essay';
         } else {
-            throw new \Exception("Tipe pertanyaan tidak valid. Harus 'Pilihan Ganda' atau 'Esai'");
+            throw new \Exception("Tipe pertanyaan tidak valid. Harus 'Pilihan Ganda', 'Pilihan Ganda Asosisasi', atau 'Esai'");
         }
 
         $points = $row['poin'] ?? $row['points'] ?? 1;
@@ -112,13 +114,13 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
             throw new \Exception("Status Aktif harus 0 atau 1");
         }
 
-        // Validate options for multiple choice questions
-        if ($questionType === 'multiple_choice') {
-            $this->validateOptions($row, $rowNumber);
+        // Validate options for multiple choice and multiple select questions
+        if (in_array($questionType, ['multiple_choice', 'multiple_select'])) {
+            $this->validateOptions($row, $rowNumber, $questionType);
         }
     }
 
-    protected function validateOptions($row, $rowNumber)
+    protected function validateOptions($row, $rowNumber, $questionType)
     {
         $options = [
             ['text' => $row['opsi_a'] ?? $row['option_a'] ?? '', 'is_correct' => false],
@@ -136,19 +138,49 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
             throw new \Exception("Pertanyaan pilihan ganda harus memiliki minimal 2 opsi");
         }
 
-        // Set correct answer
-        $correctAnswer = strtoupper($row['jawaban_benar'] ?? $row['correct_answer'] ?? '');
+        // Get and clean correct answer(s)
+        $correctAnswerRaw = $row['jawaban_benar'] ?? $row['correct_answer'] ?? '';
+
+        // Strip whitespaces, quotes, and other common characters
+        $correctAnswerCleaned = preg_replace('/[\s"\'\x{00A0}\x{200B}-\x{200D}\x{FEFF}]/u', '', $correctAnswerRaw);
+        $correctAnswerCleaned = strtoupper($correctAnswerCleaned);
+
         $validAnswers = ['A', 'B', 'C', 'D'];
 
-        if (!in_array($correctAnswer, $validAnswers)) {
-            throw new \Exception("Jawaban benar harus A, B, C, atau D");
-        }
+        if ($questionType === 'multiple_select') {
+            // For multiple select, support format: A,B,C or A, B, C
+            $correctAnswers = array_map('trim', explode(',', $correctAnswerCleaned));
+            $correctAnswers = array_filter($correctAnswers); // Remove empty values
 
-        $correctIndex = array_search($correctAnswer, $validAnswers);
-        if (isset($options[$correctIndex]) && !empty($options[$correctIndex]['text'])) {
-            $options[$correctIndex]['is_correct'] = true;
+            if (empty($correctAnswers)) {
+                throw new \Exception("Jawaban benar harus diisi untuk pilihan ganda asosisasi (format: A,B,C)");
+            }
+
+            // Validate each answer
+            foreach ($correctAnswers as $answer) {
+                if (!in_array($answer, $validAnswers)) {
+                    throw new \Exception("Jawaban benar harus kombinasi dari A, B, C, atau D (format: A,B,C)");
+                }
+
+                $correctIndex = array_search($answer, $validAnswers);
+                if (!isset($options[$correctIndex]) || empty($options[$correctIndex]['text'])) {
+                    throw new \Exception("Opsi jawaban benar '{$answer}' kosong atau tidak valid");
+                }
+            }
+
+            if (count($correctAnswers) < 1) {
+                throw new \Exception("Pilihan ganda asosisasi harus memiliki minimal 1 jawaban benar");
+            }
         } else {
-            throw new \Exception("Opsi jawaban benar kosong atau tidak valid");
+            // For single choice (multiple_choice)
+            if (!in_array($correctAnswerCleaned, $validAnswers)) {
+                throw new \Exception("Jawaban benar harus A, B, C, atau D");
+            }
+
+            $correctIndex = array_search($correctAnswerCleaned, $validAnswers);
+            if (!isset($options[$correctIndex]) || empty($options[$correctIndex]['text'])) {
+                throw new \Exception("Opsi jawaban benar kosong atau tidak valid");
+            }
         }
     }
 
@@ -172,10 +204,12 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
 
         if (in_array($inputLower, ['multiple choice', 'multiple_choice', 'pilihan ganda'])) {
             $questionType = 'multiple_choice';
+        } elseif (in_array($inputLower, ['multiple select', 'multiple_select', 'pilihan ganda asosisasi', 'pilihan ganda asosiasi'])) {
+            $questionType = 'multiple_select';
         } elseif (in_array($inputLower, ['essay', 'esai'])) {
             $questionType = 'essay';
         } else {
-            throw new \Exception("Tipe pertanyaan tidak valid. Harus 'Pilihan Ganda' atau 'Esai'");
+            throw new \Exception("Tipe pertanyaan tidak valid. Harus 'Pilihan Ganda', 'Pilihan Ganda Asosisasi', atau 'Esai'");
         }
 
         $points = $row['poin'] ?? $row['points'] ?? 1;
@@ -190,13 +224,13 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
             'order_index' => $this->quiz->questions()->count() + 1
         ]);
 
-        // Create options for multiple choice questions
-        if ($questionType === 'multiple_choice') {
-            $this->createOptions($question, $row, $rowNumber);
+        // Create options for multiple choice and multiple select questions
+        if (in_array($questionType, ['multiple_choice', 'multiple_select'])) {
+            $this->createOptions($question, $row, $rowNumber, $questionType);
         }
     }
 
-    protected function createOptions($question, $row, $rowNumber)
+    protected function createOptions($question, $row, $rowNumber, $questionType)
     {
         $options = [
             ['text' => $row['opsi_a'] ?? $row['option_a'] ?? '', 'is_correct' => false],
@@ -214,19 +248,35 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
             throw new \Exception("Pertanyaan pilihan ganda harus memiliki minimal 2 opsi");
         }
 
-        // Set correct answer
-        $correctAnswer = strtoupper($row['jawaban_benar'] ?? $row['correct_answer'] ?? '');
+        // Get and clean correct answer(s)
+        $correctAnswerRaw = $row['jawaban_benar'] ?? $row['correct_answer'] ?? '';
+
+        // Strip whitespaces, quotes, and other common characters
+        $correctAnswerCleaned = preg_replace('/[\s"\'\x{00A0}\x{200B}-\x{200D}\x{FEFF}]/u', '', $correctAnswerRaw);
+        $correctAnswerCleaned = strtoupper($correctAnswerCleaned);
+
         $validAnswers = ['A', 'B', 'C', 'D'];
 
-        if (!in_array($correctAnswer, $validAnswers)) {
-            throw new \Exception("Jawaban benar harus A, B, C, atau D");
-        }
+        if ($questionType === 'multiple_select') {
+            // For multiple select, parse comma-separated answers: A,B,C
+            $correctAnswers = array_map('trim', explode(',', $correctAnswerCleaned));
+            $correctAnswers = array_filter($correctAnswers); // Remove empty values
 
-        $correctIndex = array_search($correctAnswer, $validAnswers);
-        if (isset($options[$correctIndex]) && !empty($options[$correctIndex]['text'])) {
-            $options[$correctIndex]['is_correct'] = true;
+            // Mark multiple options as correct
+            foreach ($correctAnswers as $answer) {
+                $correctIndex = array_search($answer, $validAnswers);
+                if (isset($options[$correctIndex]) && !empty($options[$correctIndex]['text'])) {
+                    $options[$correctIndex]['is_correct'] = true;
+                }
+            }
         } else {
-            throw new \Exception("Opsi jawaban benar kosong atau tidak valid");
+            // For single choice (multiple_choice)
+            $correctIndex = array_search($correctAnswerCleaned, $validAnswers);
+            if (isset($options[$correctIndex]) && !empty($options[$correctIndex]['text'])) {
+                $options[$correctIndex]['is_correct'] = true;
+            } else {
+                throw new \Exception("Opsi jawaban benar kosong atau tidak valid");
+            }
         }
 
         // Create options
@@ -246,14 +296,16 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
         return [
             // Support both English and Indonesian field names
             '*.tipe_pertanyaan' => ['nullable', Rule::in([
-                'Multiple Choice', 'Essay', 'multiple_choice', 'essay',
-                'Multiple choice', 'Pilihan Ganda', 'Esai',
-                'pilihan ganda', 'esai'
+                'Multiple Choice', 'Multiple Select', 'Essay',
+                'multiple_choice', 'multiple_select', 'essay',
+                'Multiple choice', 'Pilihan Ganda', 'Pilihan Ganda Asosisasi', 'Esai',
+                'pilihan ganda', 'pilihan ganda asosisasi', 'pilihan ganda asosiasi', 'esai'
             ])],
             '*.question_type' => ['nullable', Rule::in([
-                'Multiple Choice', 'Essay', 'multiple_choice', 'essay',
-                'Multiple choice', 'Pilihan Ganda', 'Esai',
-                'pilihan ganda', 'esai'
+                'Multiple Choice', 'Multiple Select', 'Essay',
+                'multiple_choice', 'multiple_select', 'essay',
+                'Multiple choice', 'Pilihan Ganda', 'Pilihan Ganda Asosisasi', 'Esai',
+                'pilihan ganda', 'pilihan ganda asosisasi', 'pilihan ganda asosiasi', 'esai'
             ])],
             '*.teks_pertanyaan' => 'nullable|string|max:1000',
             '*.question_text' => 'nullable|string|max:1000',
@@ -269,8 +321,8 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
             '*.option_c' => 'nullable|string|max:500',
             '*.opsi_d' => 'nullable|string|max:500',
             '*.option_d' => 'nullable|string|max:500',
-            '*.jawaban_benar' => 'nullable|in:A,B,C,D,a,b,c,d',
-            '*.correct_answer' => 'nullable|in:A,B,C,D,a,b,c,d',
+            '*.jawaban_benar' => 'nullable|string|max:50',
+            '*.correct_answer' => 'nullable|string|max:50',
         ];
     }
 
@@ -278,7 +330,7 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
     {
         return [
             '*.question_type.required' => 'Tipe Pertanyaan harus diisi',
-            '*.question_type.in' => 'Tipe Pertanyaan harus "Pilihan Ganda" atau "Esai"',
+            '*.question_type.in' => 'Tipe Pertanyaan harus "Pilihan Ganda", "Pilihan Ganda Asosisasi", atau "Esai"',
             '*.question_text.required' => 'Teks Pertanyaan harus diisi',
             '*.question_text.max' => 'Teks Pertanyaan tidak boleh lebih dari 1000 karakter',
             '*.points.numeric' => 'Poin harus berupa angka',
@@ -288,7 +340,7 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
             '*.option_b.max' => 'Opsi B tidak boleh lebih dari 500 karakter',
             '*.option_c.max' => 'Opsi C tidak boleh lebih dari 500 karakter',
             '*.option_d.max' => 'Opsi D tidak boleh lebih dari 500 karakter',
-            '*.correct_answer.in' => 'Jawaban Benar harus A, B, C, atau D',
+            '*.correct_answer.in' => 'Jawaban Benar harus A, B, C, atau D (atau kombinasi: A,B,C untuk Pilihan Ganda Asosisasi)',
         ];
     }
 

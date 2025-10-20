@@ -112,12 +112,19 @@ class StudentQuizController extends Controller
 
         // Save answers and calculate points for each answer
         foreach ($request->answers as $questionId => $answer) {
-            $quizAnswer = $attempt->answers()->create([
+            $answerData = [
                 'question_id' => $questionId,
                 'answer_text' => $answer['text'] ?? null,
                 'answer_image' => $answer['image'] ?? null,
                 'selected_option_id' => $answer['option_id'] ?? null,
-            ]);
+            ];
+
+            // For multiple_select, save array of selected option IDs
+            if (isset($answer['option_ids']) && is_array($answer['option_ids'])) {
+                $answerData['selected_option_ids'] = $answer['option_ids'];
+            }
+
+            $quizAnswer = $attempt->answers()->create($answerData);
 
             // Calculate points for this answer
             $quizAnswer->calculatePoints();

@@ -17,6 +17,7 @@ class QuizAnswer extends Model
     protected $casts = [
         'points_earned' => 'decimal:2',
         'is_correct' => 'boolean',
+        'selected_option_ids' => 'array',
     ];
 
     public function attempt()
@@ -46,6 +47,37 @@ class QuizAnswer extends Model
             if ($this->selectedOption && $this->selectedOption->is_correct) {
                 $points = $this->question->points;
                 $isCorrect = true;
+            }
+        } elseif ($this->question->question_type === 'multiple_select') {
+            // Get all correct option IDs
+            $correctOptionIds = $this->question->options()
+                ->where('is_correct', true)
+                ->pluck('id')
+                ->toArray();
+
+            // Get selected option IDs
+            $selectedIds = $this->selected_option_ids ?? [];
+
+            // Check if all selected options are correct and all correct options are selected
+            sort($correctOptionIds);
+            sort($selectedIds);
+
+            if ($correctOptionIds === $selectedIds) {
+                // Perfect answer - all correct options selected, no incorrect options
+                $points = $this->question->points;
+                $isCorrect = true;
+            } else {
+                // Partial scoring: (correct selections / total correct options) * points
+                // Count how many correct options were selected by student
+                $correctSelections = count(array_intersect($selectedIds, $correctOptionIds));
+                $totalCorrectOptions = count($correctOptionIds);
+
+                // Calculate points based on ratio of correct selections
+                if ($totalCorrectOptions > 0) {
+                    $ratio = $correctSelections / $totalCorrectOptions;
+                    $points = round($ratio * $this->question->points, 2);
+                    $isCorrect = $ratio == 1; // Only consider fully correct if all correct options selected
+                }
             }
         } elseif ($this->question->question_type === 'essay') {
             // For essay questions, points need to be manually assigned by teacher

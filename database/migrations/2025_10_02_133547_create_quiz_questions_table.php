@@ -18,7 +18,7 @@ class CreateQuizQuestionsTable extends Migration
             $table->foreignId('quiz_id')->constrained('quizzes')->onDelete('cascade');
             $table->text('question_text')->nullable();
             $table->string('question_image')->nullable();
-            $table->enum('question_type', ['multiple_choice', 'essay', 'true_false'])->default('multiple_choice');
+            $table->enum('question_type', ['multiple_choice', 'multiple_select', 'essay', 'true_false'])->default('multiple_choice');
             $table->decimal('points', 5, 2)->default(1.00);
             $table->integer('order_index')->default(0);
             $table->boolean('is_active')->default(true);

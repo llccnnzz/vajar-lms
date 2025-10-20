@@ -26,14 +26,14 @@ class QuizQuestionRequest extends FormRequest
         $rules = [
             'question_text' => 'nullable|string',
             'question_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'question_type' => 'required|in:multiple_choice,essay',
+            'question_type' => 'required|in:multiple_choice,multiple_select,essay',
             'points' => 'required|numeric|min:0.01',
             'order_index' => 'integer|min:0',
             'is_active' => 'boolean',
         ];
 
         // Add validation for options based on question type
-        if ($this->question_type === 'multiple_choice') {
+        if (in_array($this->question_type, ['multiple_choice', 'multiple_select'])) {
             $rules['options'] = 'required|array|min:2';
             $rules['options.*.text'] = 'required|string';
             $rules['options.*.image'] = 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048';
@@ -56,7 +56,7 @@ class QuizQuestionRequest extends FormRequest
             'question_image.mimes' => 'Gambar harus berformat jpeg, png, jpg, atau gif',
             'question_image.max' => 'Ukuran gambar maksimal 2MB',
             'question_type.required' => 'Tipe pertanyaan harus diisi',
-            'question_type.in' => 'Tipe pertanyaan harus berupa multiple_choice atau essay',
+            'question_type.in' => 'Tipe pertanyaan harus berupa Pilihan Ganda, Pilihan Ganda Asosisasi, atau Esai',
             'points.required' => 'Nilai poin harus diisi',
             'points.numeric' => 'Nilai poin harus berupa angka',
             'points.min' => 'Nilai poin minimal 0.01',

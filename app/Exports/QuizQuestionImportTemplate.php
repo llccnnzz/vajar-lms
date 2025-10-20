@@ -36,6 +36,17 @@ class QuizQuestionImportTemplate implements FromArray, WithHeadings, WithStyles,
                 '1'
             ],
             [
+                'Pilihan Ganda Asosisasi',
+                'Apa nama provinsi Indonesia?',
+                'Jawa Timur',
+                'Jawa Tengah',
+                'Indonesia',
+                'Surabaya',
+                'A,B',
+                '10',
+                '1'
+            ],
+            [
                 'Esai',
                 'Jelaskan konsep pemrograman berorientasi objek.',
                 '',

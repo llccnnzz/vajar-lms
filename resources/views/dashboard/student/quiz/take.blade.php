@@ -64,8 +64,16 @@
                                         Pertanyaan {{ $index + 1 }}
                                         <span class="badge bg-secondary">{{ $question->points }} poin</span>
                                     </h5>
-                                    <span class="badge bg-{{ $question->question_type === 'multiple_choice' ? 'primary' : ($question->question_type === 'essay' ? 'warning' : 'info') }}">
-                                        {{ ucfirst(str_replace('_', ' ', $question->question_type)) }}
+                                    <span class="badge bg-{{ in_array($question->question_type, ['multiple_choice','multiple_select']) ? 'primary' : ($question->question_type === 'essay' ? 'warning' : 'info') }}">
+                                        @if($question->question_type === 'multiple_choice')
+                                            Pilihan Ganda
+                                        @elseif($question->question_type === 'multiple_select')
+                                            Pilihan Ganda Asosisasi
+                                        @elseif($question->question_type === 'essay')
+                                            Esai
+                                        @else
+                                            {{ ucfirst(str_replace('_', ' ', $question->question_type)) }}
+                                        @endif
                                     </span>
                                 </div>
 
@@ -86,6 +94,30 @@
                                             <div class="form-check mb-2">
                                                 <input class="form-check-input" type="radio"
                                                        name="answers[{{ $question->id }}][option_id]"
+                                                       id="option_{{ $question->id }}_{{ $option->id }}"
+                                                       value="{{ $option->id }}">
+                                                <label class="form-check-label d-flex align-items-center"
+                                                       for="option_{{ $question->id }}_{{ $option->id }}">
+                                                    @if($option->option_image)
+                                                        <img src="{{ asset('storages/quiz-options/' . $option->option_image) }}"
+                                                             alt="Option Image" class="me-2" style="max-height: 50px;">
+                                                    @endif
+                                                    <span>{{ $option->option_text }}</span>
+                                                </label>
+                                            </div>
+                                        @endforeach
+                                    </div>
+
+                                @elseif($question->question_type === 'multiple_select')
+                                    <div class="options-container">
+                                        <div class="alert alert-info mb-3">
+                                            <i class="bx bx-info-circle"></i>
+                                            <small>Pilih semua jawaban yang benar (bisa lebih dari satu)</small>
+                                        </div>
+                                        @foreach($question->options as $optionIndex => $option)
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox"
+                                                       name="answers[{{ $question->id }}][option_ids][]"
                                                        id="option_{{ $question->id }}_{{ $option->id }}"
                                                        value="{{ $option->id }}">
                                                 <label class="form-check-label d-flex align-items-center"
@@ -281,6 +313,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (input) {
                     if (input.type === 'radio') {
                         input.checked = input.value === value;
+                    } else if (input.type === 'checkbox') {
+                        input.checked = input.value === value;
                     } else {
                         input.value = value;
                     }
@@ -318,18 +352,27 @@ document.addEventListener('DOMContentLoaded', function() {
             previewHtml += `<li class="list-group-item">
                 <strong>Pertanyaan ${questionIndex}:</strong> ${questionText}<br>`;
 
-            // Check for selected options
+            // Check for selected options (radio)
             const selectedOption = questionItem.querySelector('input[type="radio"]:checked');
             if (selectedOption) {
                 const optionText = selectedOption.nextElementSibling.textContent.trim();
                 previewHtml += `<strong>Jawaban:</strong> ${optionText}`;
             } else {
-                // Check for text answer
-                const textAnswer = questionItem.querySelector('textarea');
-                if (textAnswer && textAnswer.value.trim()) {
-                    previewHtml += `<strong>Jawaban:</strong> ${textAnswer.value}`;
+                // Check for multiple selected options (checkbox)
+                const selectedCheckboxes = questionItem.querySelectorAll('input[type="checkbox"]:checked');
+                if (selectedCheckboxes.length > 0) {
+                    const selectedTexts = Array.from(selectedCheckboxes).map(cb =>
+                        cb.nextElementSibling.textContent.trim()
+                    ).join(', ');
+                    previewHtml += `<strong>Jawaban:</strong> ${selectedTexts}`;
                 } else {
-                    previewHtml += `<strong>Jawaban:</strong> <em class="text-muted">Belum dijawab</em>`;
+                    // Check for text answer
+                    const textAnswer = questionItem.querySelector('textarea');
+                    if (textAnswer && textAnswer.value.trim()) {
+                        previewHtml += `<strong>Jawaban:</strong> ${textAnswer.value}`;
+                    } else {
+                        previewHtml += `<strong>Jawaban:</strong> <em class="text-muted">Belum dijawab</em>`;
+                    }
                 }
             }
 

@@ -20,6 +20,7 @@ class CreateQuizAnswersTable extends Migration
             $table->text('answer_text')->nullable();
             $table->string('answer_image')->nullable();
             $table->foreignId('selected_option_id')->nullable()->constrained('quiz_question_options')->onDelete('set null');
+            $table->json('selected_option_ids')->nullable(); // For multiple_select questions
             $table->decimal('points_earned', 5, 2)->default(0.00);
             $table->boolean('is_correct')->default(false);
             $table->timestamps();

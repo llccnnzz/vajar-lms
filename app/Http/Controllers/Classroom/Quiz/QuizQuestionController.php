@@ -55,8 +55,8 @@ class QuizQuestionController extends Controller
 
         $question = $quiz->questions()->create($questionData);
 
-        // Create options for multiple choice questions
-        if ($request->question_type === 'multiple_choice') {
+        // Create options for multiple choice and multiple select questions
+        if (in_array($request->question_type, ['multiple_choice', 'multiple_select'])) {
             foreach ($request->options as $index => $option) {
                 $optionData = [
                     'option_text' => $option['text'],
@@ -139,8 +139,8 @@ class QuizQuestionController extends Controller
 
         $question->update($questionData);
 
-        // Update options for multiple choice questions
-        if ($request->question_type === 'multiple_choice') {
+        // Update options for multiple choice and multiple select questions
+        if (in_array($request->question_type, ['multiple_choice', 'multiple_select'])) {
             // Get existing options before deleting
             $existingOptions = $question->options->keyBy('order_index');
 

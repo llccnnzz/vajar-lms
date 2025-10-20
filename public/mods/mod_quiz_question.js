@@ -29,14 +29,26 @@ function addOption(text = '', isCorrect = false) {
     const isFirstOption = optionsList.children.length === 0;
     const shouldBeCorrect = isFirstOption || isCorrect;
 
+    // Check question type to determine radio or checkbox
+    const questionType = document.getElementById('question_type').value;
+    const isMultipleSelect = questionType === 'multiple_select';
+    const inputType = isMultipleSelect ? 'checkbox' : 'radio';
+    const inputName = isMultipleSelect ? `options[${optionCount}][is_correct]` : 'correct_option';
+    const inputValue = isMultipleSelect ? '1' : optionCount;
+
     const optionDiv = document.createElement('div');
     optionDiv.className = 'option-item';
+
+    // For multiple_select, add hidden input before checkbox to ensure unchecked sends "0"
+    const hiddenInputHtml = isMultipleSelect ? `<input type="hidden" name="${inputName}" value="0">` : '';
+
     optionDiv.innerHTML = `
         <div class="row">
             <div class="col-md-8">
                 <input type="text" class="form-control mb-2" name="options[${optionCount}][text]" placeholder="Masukkan teks opsi" value="${text}">
                 <div class="form-check">
-                    <input class="form-check-input" type="radio" name="correct_option" value="${optionCount}" ${shouldBeCorrect ? 'checked' : ''}>
+                    ${hiddenInputHtml}
+                    <input class="form-check-input" type="${inputType}" name="${inputName}" value="${inputValue}" ${shouldBeCorrect ? 'checked' : ''}>
                     <label class="form-check-label">Benar</label>
                 </div>
             </div>
@@ -53,14 +65,16 @@ function addOption(text = '', isCorrect = false) {
 
     optionsList.appendChild(optionDiv);
 
-    // Add hidden input for is_correct
-    const textInput = optionDiv.querySelector(`input[name="options[${optionCount}][text]"]`);
-    if (textInput) {
-        const hiddenInput = document.createElement('input');
-        hiddenInput.type = 'hidden';
-        hiddenInput.name = `options[${optionCount}][is_correct]`;
-        hiddenInput.value = shouldBeCorrect ? '1' : '0';
-        textInput.parentNode.appendChild(hiddenInput);
+    // Add hidden input for is_correct (only for radio/multiple_choice)
+    if (!isMultipleSelect) {
+        const textInput = optionDiv.querySelector(`input[name="options[${optionCount}][text]"]`);
+        if (textInput) {
+            const hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = `options[${optionCount}][is_correct]`;
+            hiddenInput.value = shouldBeCorrect ? '1' : '0';
+            textInput.parentNode.appendChild(hiddenInput);
+        }
     }
 
     // Add remove functionality
@@ -86,9 +100,31 @@ function initializeQuizForm() {
 
     // Question type change handler
     questionTypeSelect.addEventListener('change', function() {
-        if (this.value === 'multiple_choice') {
+        if (this.value === 'multiple_choice' || this.value === 'multiple_select') {
             optionsContainer.style.display = 'block';
-            if (optionsList.children.length === 0) {
+
+            // If options already exist, rebuild them with correct input type
+            if (optionsList.children.length > 0) {
+                const existingOptions = [];
+                const optionInputs = optionsList.querySelectorAll('input[name^="options["][name$="[text]"]');
+
+                // Save existing option values
+                optionInputs.forEach((input, index) => {
+                    const optionNumber = input.name.match(/\[(\d+)\]/)[1];
+                    const correctInput = optionsList.querySelector(`input[value="${optionNumber}"][type="radio"], input[name="options[${optionNumber}][is_correct]"]`);
+                    existingOptions.push({
+                        text: input.value,
+                        isCorrect: correctInput ? correctInput.checked : false
+                    });
+                });
+
+                // Clear and rebuild options
+                optionsList.innerHTML = '';
+                optionCount = 0;
+                existingOptions.forEach(option => {
+                    addOption(option.text, option.isCorrect);
+                });
+            } else {
                 addDefaultOptions();
             }
         } else {
@@ -108,9 +144,8 @@ function initializeQuizForm() {
         addQuestionForm.addEventListener('submit', function(e) {
             const questionType = questionTypeSelect.value;
 
-            if (questionType === 'multiple_choice') {
+            if (questionType === 'multiple_choice' || questionType === 'multiple_select') {
                 const options = document.querySelectorAll('input[name^="options["][name$="[text]"]');
-                const correctOptions = document.querySelectorAll('input[name="correct_option"]:checked');
 
                 if (options.length < 2) {
                     e.preventDefault();
@@ -118,30 +153,43 @@ function initializeQuizForm() {
                     return;
                 }
 
-                if (correctOptions.length === 0) {
-                    e.preventDefault();
-                    alert('Pilih jawaban yang benar');
-                    return;
-                }
+                // Different validation for multiple_choice vs multiple_select
+                if (questionType === 'multiple_choice') {
+                    const correctOptions = document.querySelectorAll('input[name="correct_option"]:checked');
 
-                // Set correct option values
-                options.forEach((input, index) => {
-                    const optionNumber = input.name.match(/\[(\d+)\]/)[1];
-                    const correctRadio = document.querySelector(`input[name="correct_option"][value="${optionNumber}"]`);
-                    const isCorrect = correctRadio ? correctRadio.checked : false;
-
-                    // Remove existing hidden input if any
-                    const existingHidden = document.querySelector(`input[name="options[${optionNumber}][is_correct]"]`);
-                    if (existingHidden) {
-                        existingHidden.remove();
+                    if (correctOptions.length === 0) {
+                        e.preventDefault();
+                        alert('Pilih jawaban yang benar');
+                        return;
                     }
 
-                    const hiddenInput = document.createElement('input');
-                    hiddenInput.type = 'hidden';
-                    hiddenInput.name = `options[${optionNumber}][is_correct]`;
-                    hiddenInput.value = isCorrect ? '1' : '0';
-                    input.parentNode.appendChild(hiddenInput);
-                });
+                    // Set correct option values
+                    options.forEach((input, index) => {
+                        const optionNumber = input.name.match(/\[(\d+)\]/)[1];
+                        const correctRadio = document.querySelector(`input[name="correct_option"][value="${optionNumber}"]`);
+                        const isCorrect = correctRadio ? correctRadio.checked : false;
+
+                        // Remove existing hidden input if any
+                        const existingHidden = document.querySelector(`input[name="options[${optionNumber}][is_correct]"]`);
+                        if (existingHidden) {
+                            existingHidden.remove();
+                        }
+
+                        const hiddenInput = document.createElement('input');
+                        hiddenInput.type = 'hidden';
+                        hiddenInput.name = `options[${optionNumber}][is_correct]`;
+                        hiddenInput.value = isCorrect ? '1' : '0';
+                        input.parentNode.appendChild(hiddenInput);
+                    });
+                } else if (questionType === 'multiple_select') {
+                    const correctOptions = document.querySelectorAll('input[name^="options["][name$="[is_correct]"]:checked');
+
+                    if (correctOptions.length === 0) {
+                        e.preventDefault();
+                        alert('Pilih minimal satu jawaban yang benar');
+                        return;
+                    }
+                }
             }
         });
     }
@@ -187,7 +235,7 @@ function loadQuestionData(questionId) {
             }
 
             // Handle options
-            if (response.question_type === 'multiple_choice') {
+            if (response.question_type === 'multiple_choice' || response.question_type === 'multiple_select') {
                 $('#edit_optionsContainer').show();
                 $('#edit_optionsList').empty();
 
@@ -226,14 +274,26 @@ function addEditOption(text = '', isCorrect = false) {
     const isFirstOption = optionsList.children.length === 0;
     const shouldBeCorrect = isFirstOption || isCorrect;
 
+    // Check question type to determine radio or checkbox
+    const questionType = document.getElementById('edit_question_type').value;
+    const isMultipleSelect = questionType === 'multiple_select';
+    const inputType = isMultipleSelect ? 'checkbox' : 'radio';
+    const inputName = isMultipleSelect ? `options[${optionCount}][is_correct]` : 'correct_option';
+    const inputValue = isMultipleSelect ? '1' : optionCount;
+
     const optionDiv = document.createElement('div');
     optionDiv.className = 'option-item';
+
+    // For multiple_select, add hidden input before checkbox to ensure unchecked sends "0"
+    const hiddenInputHtml = isMultipleSelect ? `<input type="hidden" name="${inputName}" value="0">` : '';
+
     optionDiv.innerHTML = `
         <div class="row">
             <div class="col-md-8">
                 <input type="text" class="form-control mb-2" name="options[${optionCount}][text]" placeholder="Masukkan teks opsi" value="${text}">
                 <div class="form-check">
-                    <input class="form-check-input" type="radio" name="correct_option" value="${optionCount}" ${shouldBeCorrect ? 'checked' : ''}>
+                    ${hiddenInputHtml}
+                    <input class="form-check-input" type="${inputType}" name="${inputName}" value="${inputValue}" ${shouldBeCorrect ? 'checked' : ''}>
                     <label class="form-check-label">Benar</label>
                 </div>
             </div>
@@ -250,14 +310,16 @@ function addEditOption(text = '', isCorrect = false) {
 
     optionsList.appendChild(optionDiv);
 
-    // Add hidden input for is_correct
-    const textInput = optionDiv.querySelector(`input[name="options[${optionCount}][text]"]`);
-    if (textInput) {
-        const hiddenInput = document.createElement('input');
-        hiddenInput.type = 'hidden';
-        hiddenInput.name = `options[${optionCount}][is_correct]`;
-        hiddenInput.value = shouldBeCorrect ? '1' : '0';
-        textInput.parentNode.appendChild(hiddenInput);
+    // Add hidden input for is_correct (only for radio/multiple_choice)
+    if (!isMultipleSelect) {
+        const textInput = optionDiv.querySelector(`input[name="options[${optionCount}][text]"]`);
+        if (textInput) {
+            const hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = `options[${optionCount}][is_correct]`;
+            hiddenInput.value = shouldBeCorrect ? '1' : '0';
+            textInput.parentNode.appendChild(hiddenInput);
+        }
     }
 
     // Add remove functionality
@@ -281,9 +343,32 @@ function initializeEditForm() {
 
     // Question type change handler
     questionTypeSelect.addEventListener('change', function() {
-        if (this.value === 'multiple_choice') {
+        if (this.value === 'multiple_choice' || this.value === 'multiple_select') {
             optionsContainer.style.display = 'block';
-            if (document.getElementById('edit_optionsList').children.length === 0) {
+
+            // If options already exist, rebuild them with correct input type
+            const editOptionsList = document.getElementById('edit_optionsList');
+            if (editOptionsList.children.length > 0) {
+                const existingOptions = [];
+                const optionInputs = editOptionsList.querySelectorAll('input[name^="options["][name$="[text]"]');
+
+                // Save existing option values
+                optionInputs.forEach((input, index) => {
+                    const optionNumber = input.name.match(/\[(\d+)\]/)[1];
+                    const correctInput = editOptionsList.querySelector(`input[value="${optionNumber}"][type="radio"], input[name="options[${optionNumber}][is_correct]"]`);
+                    existingOptions.push({
+                        text: input.value,
+                        isCorrect: correctInput ? correctInput.checked : false
+                    });
+                });
+
+                // Clear and rebuild options
+                editOptionsList.innerHTML = '';
+                optionCount = 0;
+                existingOptions.forEach(option => {
+                    addEditOption(option.text, option.isCorrect);
+                });
+            } else {
                 addEditOption('', false);
                 addEditOption('', false);
             }
@@ -304,10 +389,8 @@ function initializeEditForm() {
 $(document).on('submit', '#editQuestionForm', function(e) {
     const questionType = $('#edit_question_type').val();
 
-    if (questionType === 'multiple_choice') {
+    if (questionType === 'multiple_choice' || questionType === 'multiple_select') {
         const options = document.querySelectorAll('#edit_optionsList input[name^="options["][name$="[text]"]');
-        const correctOptions = document.querySelectorAll('#edit_optionsList input[name="correct_option"]:checked');
-
 
         if (options.length < 2) {
             e.preventDefault();
@@ -315,33 +398,43 @@ $(document).on('submit', '#editQuestionForm', function(e) {
             return;
         }
 
-        if (correctOptions.length === 0) {
-            e.preventDefault();
-            alert('Pilih jawaban yang benar');
-            return;
-        }
+        // Different validation for multiple_choice vs multiple_select
+        if (questionType === 'multiple_choice') {
+            const correctOptions = document.querySelectorAll('#edit_optionsList input[name="correct_option"]:checked');
 
-        // Set correct option values
-        options.forEach((input, index) => {
-            const optionNumber = input.name.match(/\[(\d+)\]/)[1];
-            const correctRadio = document.querySelector(`#edit_optionsList input[name="correct_option"][value="${optionNumber}"]`);
-            const isCorrect = correctRadio ? correctRadio.checked : false;
-
-
-            // Remove existing hidden input if any
-            const existingHidden = document.querySelector(`#edit_optionsList input[name="options[${optionNumber}][is_correct]"]`);
-            if (existingHidden) {
-                existingHidden.remove();
+            if (correctOptions.length === 0) {
+                e.preventDefault();
+                alert('Pilih jawaban yang benar');
+                return;
             }
 
-            const hiddenInput = document.createElement('input');
-            hiddenInput.type = 'hidden';
-            hiddenInput.name = `options[${optionNumber}][is_correct]`;
-            hiddenInput.value = isCorrect ? '1' : '0';
-            input.parentNode.appendChild(hiddenInput);
+            // Set correct option values
+            options.forEach((input, index) => {
+                const optionNumber = input.name.match(/\[(\d+)\]/)[1];
+                const correctRadio = document.querySelector(`#edit_optionsList input[name="correct_option"][value="${optionNumber}"]`);
+                const isCorrect = correctRadio ? correctRadio.checked : false;
 
-        });
+                // Remove existing hidden input if any
+                const existingHidden = document.querySelector(`#edit_optionsList input[name="options[${optionNumber}][is_correct]"]`);
+                if (existingHidden) {
+                    existingHidden.remove();
+                }
 
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = `options[${optionNumber}][is_correct]`;
+                hiddenInput.value = isCorrect ? '1' : '0';
+                input.parentNode.appendChild(hiddenInput);
+            });
+        } else if (questionType === 'multiple_select') {
+            const correctOptions = document.querySelectorAll('#edit_optionsList input[name^="options["][name$="[is_correct]"]:checked');
+
+            if (correctOptions.length === 0) {
+                e.preventDefault();
+                alert('Pilih minimal satu jawaban yang benar');
+                return;
+            }
+        }
     }
 });
 
