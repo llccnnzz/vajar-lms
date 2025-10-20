@@ -25,6 +25,9 @@ class CourseSeeder extends Seeder
                 'number_of_meetings' => 16,
                 'description' => 'Kelas Pemrograman Dasar Kelas 10 RPL-A',
                 'status' => 'open',
+                'core_competence_knowledge_weight' => 20,
+                'core_competence_skill_weight' => 40,
+                'presence_weight' => 40,
                 'created_at' => Carbon::now(),
             ],
             [
@@ -36,6 +39,9 @@ class CourseSeeder extends Seeder
                 'number_of_meetings' => 16,
                 'description' => 'Kelas Bahasa Indonesia Kelas 10 RPL-A',
                 'status' => 'open',
+                'core_competence_knowledge_weight' => 20,
+                'core_competence_skill_weight' => 40,
+                'presence_weight' => 40,
                 'created_at' => Carbon::now(),
             ],
             [
@@ -47,6 +53,9 @@ class CourseSeeder extends Seeder
                 'number_of_meetings' => 16,
                 'description' => 'Kelas Matematika Kelas 10 RPL-A',
                 'status' => 'close',
+                'core_competence_knowledge_weight' => 20,
+                'core_competence_skill_weight' => 40,
+                'presence_weight' => 40,
                 'created_at' => Carbon::now(),
             ],
             [
@@ -58,6 +67,9 @@ class CourseSeeder extends Seeder
                 'number_of_meetings' => 16,
                 'description' => 'Kelas Komputer dan Jaringan Dasar Kelas 10 TKJ-A',
                 'status' => 'open',
+                'core_competence_knowledge_weight' => 20,
+                'core_competence_skill_weight' => 40,
+                'presence_weight' => 40,
                 'created_at' => Carbon::now(),
             ],
             [
@@ -69,6 +81,9 @@ class CourseSeeder extends Seeder
                 'number_of_meetings' => 16,
                 'description' => 'Kelas Administrasi Infrastruktur Jaringan Kelas 10 TKJ-A',
                 'status' => 'open',
+                'core_competence_knowledge_weight' => 20,
+                'core_competence_skill_weight' => 40,
+                'presence_weight' => 40,
                 'created_at' => Carbon::now(),
             ],
             [
@@ -80,6 +95,9 @@ class CourseSeeder extends Seeder
                 'number_of_meetings' => 16,
                 'description' => 'Kelas Pendidikan Agama Kelas 10 TKJ-A',
                 'status' => 'close',
+                'core_competence_knowledge_weight' => 20,
+                'core_competence_skill_weight' => 40,
+                'presence_weight' => 40,
                 'created_at' => Carbon::now(),
             ],
         ]);

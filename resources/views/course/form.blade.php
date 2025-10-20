@@ -77,6 +77,26 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="row">
+                            <div class="col-lg-4">
+                                <div class="form-group mb-3">
+                                    <label for="">Bobot Pengetahuan (%)<span class="text-danger">*</span></label>
+                                    <input type="number" name="core_competence_knowledge_weight" class="form-control" value="20">
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="form-group mb-3">
+                                    <label for="">Bobot Keterampilan (%)<span class="text-danger">*</span></label>
+                                    <input type="number" name="core_competence_skill_weight" class="form-control" value="40">
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="form-group mb-3">
+                                    <label for="">Bobot Kehadiran (%)<span class="text-danger">*</span></label>
+                                    <input type="number" name="presence_weight" class="form-control" value="40">
+                                </div>
+                            </div>
+                        </div>
                         <div class="form-group mb-3 attachment-media">
                             <label for="attachment-media">Thumbnail</label>
                             <input type="file" name="thumbnail_img" class="form-control custom-dropify-error-message dropify" id="attachment-media" />

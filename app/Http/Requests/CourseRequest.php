@@ -32,6 +32,9 @@ class CourseRequest extends FormRequest
             'thumbnail' => 'mimes:png,jpg,jpeg',
             'subject_id' => 'required',
             'status' => 'required|in:open,close',
+            'core_competence_knowledge_weight' => 'required|numeric|min:0|max:100',
+            'core_competence_skill_weight' => 'required|numeric|min:0|max:100',
+            'presence_weight' => 'required|numeric|min:0|max:100',
         ];
     }
 }

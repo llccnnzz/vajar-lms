@@ -14,14 +14,24 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class EPresenceController extends Controller
 {
-    public function index()
+    public function indexQrClockIn()
     {
 
         $data = [
-            'title' => 'E-Presensi'
+            'title' => 'E-Presensi Masuk'
         ];
 
-        return view('e-presence.index', $data);
+        return view('e-presence.index-qr-clock-in', $data);
+    }
+
+    public function indexQrClockOut()
+    {
+
+        $data = [
+            'title' => 'E-Presensi Pulang'
+        ];
+
+        return view('e-presence.index-qr-clock-out', $data);
     }
 
     public function getPresenceQr(Request $request)

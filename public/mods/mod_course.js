@@ -186,12 +186,15 @@ function scanEditBtn() {
         $("#stts").val(data.status);
         $("#meeting-number").val(data.number_of_meetings);
         $("#description").html(data.description);
-        $("#course-form").data(
+        $("#course-form").attr(
             "action",
             `${$("meta[name=base-url]").attr(
                 "content"
             )}/administrator/course/${$(this).data("id")}/update`
         );
+        // console.log(`${$("meta[name=base-url]").attr(
+        //         "content"
+        //     )}/administrator/course/${$(this).data("id")}/update`)
         $("#add-course-modal").html("Edit Course");
         $("#course").modal("show");
     });

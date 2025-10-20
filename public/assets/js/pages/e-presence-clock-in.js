@@ -46,14 +46,6 @@ async function requestForPresenceQr() {
                             </div>
                         </div>
                     </div>
-                    <div class="col text-center">
-                        <div class="card d-inline-block p-4 shadow">
-                            <div class="card-body text-center">
-                                <img src="data:image/png;base64,${data.qrs.b}"></img>
-                                <h2 class="mt-5">Absensi Pulang</h2>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             `);
         } catch (err) {

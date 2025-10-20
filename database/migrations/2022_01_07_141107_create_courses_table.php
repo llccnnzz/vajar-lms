@@ -21,6 +21,9 @@ class CreateCoursesTable extends Migration
             $table->unsignedBigInteger('study_year_id');
             $table->string('thumbnail')->nullable()->default('default-course.png');
             $table->integer('semester');
+            $table->double('core_competence_knowledge_weight')->default(0);
+            $table->double('core_competence_skill_weight')->default(0);
+            $table->double('presence_weight')->default(0);
             $table->integer('number_of_meetings')->default(0);
             $table->tinyText('description')->nullable();
             $table->enum('status', ['open', 'close']);

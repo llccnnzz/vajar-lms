@@ -17,6 +17,8 @@
                 enctype="multipart/form-data">
                 @csrf
                 <div class="card-body">
+                    <h5 style="font-size: 15px;" class="mb-0">Setting Umum</h5>
+                    <hr>
                     <div class="row mb-4">
                         <label for="number_of_meetings" class="col-sm-3 col-form-label">Jumlah Pertemuan</label>
                         <div class="col-sm-9">
@@ -47,6 +49,26 @@
                             </div>
                         </div>
                     @endcan
+                    <h5 style="font-size: 15px;" class="mb-0">Setting Bobot Penilaian</h5>
+                    <hr>
+                    <div class="row mb-4">
+                        <label for="number_of_meeting" class="col-sm-3 col-form-label">Bobot Kompetensi Inti Pengetahuan</label>
+                        <div class="col-sm-9">
+                            <input type="number" name="core_competence_knowledge_weight" class="form-control" value="{{ getClassroomInfo()->core_competence_knowledge_weight }}">
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <label for="number_of_meeting" class="col-sm-3 col-form-label">Bobot Kompetensi Inti Keterampilan</label>
+                        <div class="col-sm-9">
+                            <input type="number" name="core_competence_skill_weight" class="form-control" value="{{ getClassroomInfo()->core_competence_skill_weight }}">
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <label for="number_of_meeting" class="col-sm-3 col-form-label">Bobot Kehadiran</label>
+                        <div class="col-sm-9">
+                            <input type="number" name="presence_weight" class="form-control" value="{{ getClassroomInfo()->presence_weight }}">
+                        </div>
+                    </div>
                 </div>
                 <div class="card-footer text-end">
                     @can('update-course-setting')

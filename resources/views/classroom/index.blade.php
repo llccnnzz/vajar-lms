@@ -36,6 +36,13 @@
                                 {{ $course->created_at->locale('id')->isoFormat('LLLL') }}
                             </small>
                         </center>
+                        <center>
+                            <small>
+                                Bobot Pengetahuan: {{ $course->core_competence_knowledge_weight }}% |
+                                Bobot Keterampilan: {{ $course->core_competence_skill_weight }}% |
+                                Bobot Kehadiran: {{ $course->presence_weight }}%
+                            </small>
+                        </center>
                     </div>
                 </div>
             </div>

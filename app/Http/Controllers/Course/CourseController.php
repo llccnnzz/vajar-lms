@@ -98,6 +98,12 @@ class CourseController extends Controller
             'subject_id' => Hashids::decode($request->subject_id)[0],
         ]);
 
+        if ($request->core_competence_knowledge_weight + $request->core_competence_skill_weight + $request->presence_weight != 100) {
+            return response()->json([
+                'message' => 'Jumlah bobot pengetahuan, keterampilan, dan kehadiran harus tepat 100%',
+            ], 500);
+        }
+
         if ($request->hasFile('thumbnail_img')) {
             $randomName = Str::random(16) . '.' . $request->file('thumbnail_img')->getClientOriginalExtension();
             $request->file('thumbnail_img')->move(public_path('storages/course-thumbnails'), $randomName);
@@ -109,7 +115,7 @@ class CourseController extends Controller
         }
 
         Course::create($request->only([
-            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'number_of_meetings', 'description', 'status'
+            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'number_of_meetings', 'description', 'status', 'core_competence_knowledge_weight', 'core_competence_skill_weight', 'presence_weight'
         ]));
 
         return response()->json([
@@ -139,6 +145,12 @@ class CourseController extends Controller
 
     public function update(Course $course, Request $request)
     {
+        if ($request->core_competence_knowledge_weight + $request->core_competence_skill_weight + $request->presence_weight != 100) {
+            return response()->json([
+                'message' => 'Jumlah bobot pengetahuan, keterampilan, dan kehadiran harus tepat 100%',
+            ], 500);
+        }
+
         if ($request->hasFile('thumbnail_img')) {
             if ($course->thumbnail != 'default-course.png') {
                 $imgPath = public_path('storages/course-thumbnails' . '/' . $course->thumbnail);
@@ -160,9 +172,9 @@ class CourseController extends Controller
             'subject_id' => Hashids::decode($request->subject_id)[0],
         ]);
 
-        $request->update([
-            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'number_of_meetings', 'description', 'status'
-        ]);
+        $course->update($request->only([
+            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'number_of_meetings', 'description', 'status', 'core_competence_knowledge_weight', 'core_competence_skill_weight', 'presence_weight'
+        ]));
 
         return response()->json([
             'message' => 'Berhasil mengupdate course'
