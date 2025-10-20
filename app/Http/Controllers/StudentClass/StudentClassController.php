@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\ClassGroup;
 use App\Models\Student;
 use App\Models\StudentClass;
+use App\Exports\StudentClassExport;
 use Exception;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
+use Excel;
 
 class StudentClassController extends Controller
 {
@@ -62,5 +64,10 @@ class StudentClassController extends Controller
                 'trace' => $e->getTrace()
             ], 500);
         }
+    }
+
+    public function export()
+    {
+        return Excel::download(new StudentClassExport, 'Data Kelas Siswa.xlsx');
     }
 }

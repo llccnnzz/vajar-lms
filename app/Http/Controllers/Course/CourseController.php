@@ -9,11 +9,13 @@ use App\Models\Course;
 use App\Models\StudyYear;
 use App\Models\Subject;
 use App\Models\Teacher;
+use App\Exports\CourseExport;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Str;
+use Excel;
 
 class CourseController extends Controller
 {
@@ -211,5 +213,10 @@ class CourseController extends Controller
                 ]);
             }
         }
+    }
+
+    public function export()
+    {
+        return Excel::download(new CourseExport, 'Data Course.xlsx');
     }
 }

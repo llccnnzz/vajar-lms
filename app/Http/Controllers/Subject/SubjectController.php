@@ -7,10 +7,12 @@ use App\Http\Requests\SubjectRequest;
 use App\Models\Degree;
 use App\Models\Major;
 use App\Models\Subject;
+use App\Exports\SubjectExport;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
+use Excel;
 
 class SubjectController extends Controller
 {
@@ -196,5 +198,10 @@ class SubjectController extends Controller
                 ]);
             }
         }
+    }
+
+    public function export()
+    {
+        return Excel::download(new SubjectExport, 'Data Mata Pelajaran.xlsx');
     }
 }

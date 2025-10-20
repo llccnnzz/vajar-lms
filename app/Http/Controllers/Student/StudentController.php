@@ -14,6 +14,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use App\Exports\ImportStudentTemplates;
+use App\Exports\StudentExport;
 use App\Imports\StudentImports;
 use Excel;
 use File;
@@ -267,5 +268,10 @@ class StudentController extends Controller
                 'message' => $e->getMessage()
             ], 500);
         }
+    }
+
+    public function export()
+    {
+        return Excel::download(new StudentExport, 'Data Siswa.xlsx');
     }
 }

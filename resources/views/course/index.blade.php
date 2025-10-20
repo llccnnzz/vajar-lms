@@ -58,6 +58,9 @@
                         <button class="btn btn-danger mx-1 d-none" id="bulkDelete"><i class="fa fa-trash-alt"></i>
                             Delete</button>
                     @endcan
+                    @can('read-course')
+                        <a href="{{ route('course.export') }}" class="btn btn-success waves-effect waves-light"><i class="fa fa-download"></i> Export Excel</a>
+                    @endcan
                     @can('create-course')
                         <button class="btn btn-primary add waves-effect waves-light add-course-btn" data-bs-toggle="modal" data-bs-target="#course">
                             <i class="fa fa-plus"></i>

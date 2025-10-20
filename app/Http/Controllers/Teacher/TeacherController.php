@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Teacher;
 
 use App\Exports\TeacherImportTemplate;
+use App\Exports\TeacherExport;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
@@ -307,5 +308,10 @@ class TeacherController extends Controller
     public function exportTemplate()
     {
         return Excel::download(new TeacherImportTemplate, 'Template Import Guru.xlsx');
+    }
+
+    public function export()
+    {
+        return Excel::download(new TeacherExport, 'Data Guru.xlsx');
     }
 }

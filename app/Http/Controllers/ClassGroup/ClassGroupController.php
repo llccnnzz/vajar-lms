@@ -7,10 +7,12 @@ use App\Http\Requests\ClassGroupRequest;
 use App\Models\ClassGroup;
 use App\Models\Degree;
 use App\Models\Major;
+use App\Exports\ClassGroupExport;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
+use Excel;
 
 class ClassGroupController extends Controller
 {
@@ -202,5 +204,10 @@ class ClassGroupController extends Controller
                 ]);
             }
         }
+    }
+
+    public function export()
+    {
+        return Excel::download(new ClassGroupExport, 'Data Kelas.xlsx');
     }
 }

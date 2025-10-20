@@ -9,10 +9,13 @@
 
 @section('content')
     <div class="card shadow-sm mb-3">
-        <div class="card-header">
-            <h5 class="card-title">Kelola Data Siswa Aktif - Tahun Ajaran
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Kelola Data Siswa Aktif - Tahun Ajaran
                 {{ getStudyYear()->year . ' / ' . (getStudyYear()->year + 1) }}
             </h5>
+            @can('read-student-classes')
+                <a href="{{ route('student-classes.export') }}" class="btn btn-success waves-effect waves-light"><i class="fa fa-download"></i> Export Excel</a>
+            @endcan
         </div>
         <div class="card-body">
             <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"

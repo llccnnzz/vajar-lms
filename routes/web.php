@@ -188,6 +188,7 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('class-groups')->middleware('can:read-class-groups')->group(function () {
             Route::get('', [ClassGroupController::class, 'index'])->name('class-groups');
             Route::get('getData', [ClassGroupController::class, 'getData'])->name('class-groups.getData');
+            Route::get('export', [ClassGroupController::class, 'export'])->name('class-groups.export');
             Route::post('store', [ClassGroupController::class, 'store'])->middleware('can:create-class-groups')->name('class-groups.store');
             Route::get('{classGroup}/show', [ClassGroupController::class, 'show'])->middleware('can:update-class-groups')->name('class-groups.edit');
             Route::post('{classGroup}/update', [ClassGroupController::class, 'update'])->middleware('can:update-class-groups')->name('class-groups.update');
@@ -211,6 +212,7 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('subjects')->middleware('can:read-subjects')->group(function () {
             Route::get('', [SubjectController::class, 'index'])->name('subjects');
             Route::get('getData', [SubjectController::class, 'getData'])->name('subjects.getData');
+            Route::get('export', [SubjectController::class, 'export'])->name('subjects.export');
             Route::post('store', [SubjectController::class, 'store'])->middleware('can:create-subjects')->name('subjects.store');
             Route::get('{subject}/show', [SubjectController::class, 'show'])->middleware('can:update-subjects')->name('subjects.edit');
             Route::post('{subject}/update', [SubjectController::class, 'update'])->middleware('can:update-subjects')->name('subjects.update');
@@ -238,6 +240,7 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('student-classes')->middleware('can:read-student-classes')->group(function () {
             Route::get('', [StudentClassController::class, 'index'])->name('student-classes');
             Route::get('getData', [StudentClassController::class, 'getData'])->name('student-classes.getData');
+            Route::get('export', [StudentClassController::class, 'export'])->name('student-classes.export');
             Route::get('{classGroup}/get-student-class', [StudentClassController::class, 'getStudentClass'])->name('student-classes.getStudentClass');
             Route::get('{classGroup}/show', [StudentClassController::class, 'show'])->middleware('can:update-student-classes')->name('student-classes.edit');
             Route::post('{classGroup}/update', [StudentClassController::class, 'update'])->middleware('can:update-student-classes')->name('student-classes.update');
@@ -258,6 +261,7 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('teacher')->middleware('can:read-teacher')->group(function () {
             Route::get('', [TeacherController::class, 'index'])->name('teacher');
             Route::get('getData', [TeacherController::class, 'getData'])->name('teacher.getData');
+            Route::get('export', [TeacherController::class, 'export'])->name('teacher.export');
             Route::get('create', [TeacherController::class, 'create'])->middleware('can:create-teacher')->name('teacher.create');
             Route::post('store', [TeacherController::class, 'store'])->middleware('can:create-teacher')->name('teacher.store');
             Route::get('{teacher}/edit', [TeacherController::class, 'edit'])->middleware('can:update-teacher')->name('teacher.edit');
@@ -276,6 +280,7 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('student')->middleware('can:read-student')->group(function () {
             Route::get('', [StudentController::class, 'index'])->name('student');
             Route::get('getData', [StudentController::class, 'getData'])->name('student.getData');
+            Route::get('export', [StudentController::class, 'export'])->name('student.export');
             Route::get('create', [StudentController::class, 'create'])->name('student.create');
             Route::post('store', [StudentController::class, 'store'])->middleware('can:create-student')->name('student.store');
             Route::get('{student}/detail', [StudentController::class, 'show'])->name('student.detail');
@@ -346,6 +351,7 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('course')->middleware('can:read-course')->group(function () {
             Route::get('', [CourseController::class, 'index'])->name('course');
             Route::get('getData', [CourseController::class, 'getData'])->name('course.getData');
+            Route::get('export', [CourseController::class, 'export'])->name('course.export');
             Route::post('create', [CourseController::class, 'create'])->middleware('can:create-course')->name('course.create');
             Route::post('store', [CourseController::class, 'store'])->middleware('can:create-course')->name('course.store');
             Route::get('{course}/show', [CourseController::class, 'show'])->middleware('can:update-course')->name('course.edit');

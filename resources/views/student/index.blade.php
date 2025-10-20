@@ -16,6 +16,9 @@
                     @can('delete-student')
                         <button class="btn btn-danger mx-1 d-none" id="bulkDelete"><i class="fa fa-trash-alt"></i> Delete</button>
                     @endcan
+                    @can('read-student')
+                        <a href="{{ route('student.export') }}" class="btn btn-success waves-effect waves-light"><i class="fa fa-download"></i> Export Excel</a>
+                    @endcan
                     @can('create-student')
                         <button class="btn btn-dark add waves-effect waves-light" data-bs-toggle="modal" data-bs-target="#myModal"><i class="fa fa-upload"></i> Import Siswa</button>
                         <button class="btn btn-primary add waves-effect waves-light" data-toggle="ajax" data-target="{{ route('student.create') }}"><i class="fa fa-plus"></i> Tambah Siswa

@@ -15,6 +15,9 @@
                     @can('delete-teacher')
                         <button class="btn btn-danger mx-1 d-none" id="bulkDelete"><i class="fa fa-trash-alt"></i> Delete</button>
                     @endcan
+                    @can('read-teacher')
+                        <a href="{{ route('teacher.export') }}" class="btn btn-success waves-effect waves-light"><i class="fa fa-download"></i> Export Excel</a>
+                    @endcan
                     @can('create-teacher')
                         <button class="btn btn-light waves-effect waves-light" data-bs-toggle="modal"
                             data-bs-target="#myModal"><i class="fa fa-upload"></i> Import Guru
