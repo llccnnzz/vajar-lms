@@ -673,6 +673,8 @@ Route::middleware('maintenance')->group(function () {
         Route::post('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions', [StudentClassDetailController::class, 'storeDiscussion'])->name('students.class-detail.store-discussion');
         Route::put('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions/{discussion}', [StudentClassDetailController::class, 'updateDiscussion'])->name('students.class-detail.update-discussion');
         Route::delete('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions/{discussion}', [StudentClassDetailController::class, 'deleteDiscussion'])->name('students.class-detail.delete-discussion');
+        Route::get('{course}/certificate/check-eligibility', [StudentClassDetailController::class, 'checkCertificateEligibility'])->name('students.certificate.check-eligibility');
+        Route::get('{course}/certificate/download', [StudentClassDetailController::class, 'downloadCertificate'])->name('students.certificate.download');
         Route::prefix('classroom/{course}')->group(function () {
             Route::get('video-conference/{videoConference}/conference-room', [VideoConferenceController::class, 'studentMeetingRoom'])->name('student.classroom.conference-room');
         });

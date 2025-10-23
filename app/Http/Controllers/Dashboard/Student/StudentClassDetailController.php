@@ -402,4 +402,49 @@ class StudentClassDetailController extends Controller
             'message' => 'Diskusi berhasil dihapus'
         ]);
     }
+
+    /**
+     * Check certificate eligibility
+     */
+    public function checkCertificateEligibility(Course $course)
+    {
+        $student = Auth::user()->userable;
+        $certificateService = new \App\Services\CertificateService();
+
+        $isEligible = $certificateService->checkIfEligible($student, $course);
+
+        return response()->json([
+            'success' => true,
+            'is_eligible' => $isEligible
+        ]);
+    }
+
+    /**
+     * Download certificate
+     */
+    public function downloadCertificate(Course $course)
+    {
+        // $this->authorize('read-course');
+
+        $student = Auth::user()->userable;
+        $certificateService = new \App\Services\CertificateService();
+
+        // Check if student is eligible
+        if (!$certificateService->checkIfEligible($student, $course)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda belum menyelesaikan semua video course'
+            ], 403);
+        }
+
+        // Generate certificate
+        $certificateImage = $certificateService->generateCertificate($student, $course);
+
+        // Return as download
+        $filename = 'Certificate_' . $student->name . '_' . $course->subject->name . '.png';
+
+        return response($certificateImage)
+            ->header('Content-Type', 'image/png')
+            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+    }
 }

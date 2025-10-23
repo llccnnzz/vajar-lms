@@ -256,11 +256,11 @@
         }
 
         /* .video-content {
-            background: white;
-            border-radius: 8px;
-            padding: 1.5rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        } */
+                background: white;
+                border-radius: 8px;
+                padding: 1.5rem;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            } */
 
         .video-info h3 {
             margin-bottom: 1rem;
@@ -575,8 +575,8 @@
             </div>
         </div>
     </div>
-
-    <div class="row mb-5" data-course-id="{{ $course->hashid }}" data-teaching-material-id="{{ $teachingMaterial->hashid }}">
+    <div class="row mb-5" data-course-id="{{ $course->hashid }}"
+        data-teaching-material-id="{{ $teachingMaterial->hashid }}">
         <!-- Video Player Section -->
         <div class="col-lg-8">
             <!-- Video Player Card -->
@@ -654,102 +654,39 @@
 
         <!-- Video Sidebar -->
         <div class="col-lg-4">
-            <div class="video-sidebar">
-                    <div class="course-stats card">
-                        <div class="stat-item">
-                            <div class="stat-number">{{ $videoCourseDetails->count() }}</div>
-                            <div class="stat-label">Videos</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-number" id="overallProgress">{{ $overallProgress }}%</div>
-                            <div class="stat-label">Progress</div>
-                        </div>
-                    </div>
+            @php
+                $certificateService = new \App\Services\CertificateService();
+                $isEligible = $certificateService->checkIfEligible(Auth::user()->userable, $course);
+            @endphp
 
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="progressBar" style="width: {{ $overallProgress }}%"></div>
-                    </div>
-
-                <!-- Progress Detail Section -->
-                <div class="progress-detail card mb-4">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h6 class="mb-0">
-                            <i class="fa fa-chart-line"></i> Progress Detail
-                        </h6>
-                        <button class="btn btn-sm btn-outline-primary" id="refreshProgressBtn" title="Refresh Progress">
-                            <i class="fa fa-refresh"></i>
-                        </button>
-                    </div>
-                    <div class="card-body">
-                        @php
-                            $totalVideos = $videoCourseDetails->count();
-                            $watchedVideos = collect($videoProgress)->where('is_watched', true)->count();
-                            $unwatchedVideos = $totalVideos - $watchedVideos;
-                        @endphp
-
-                        <div class="row text-center">
-                            <div class="col-4">
-                                <div class="progress-stat">
-                                    <div class="stat-number text-success">{{ $watchedVideos }}</div>
-                                    <div class="stat-label">Selesai</div>
-                                </div>
-                            </div>
-                            <div class="col-4">
-                                <div class="progress-stat">
-                                    <div class="stat-number text-warning">{{ $unwatchedVideos }}</div>
-                                    <div class="stat-label">Belum</div>
-                                </div>
-                            </div>
-                            <div class="col-4">
-                                <div class="progress-stat">
-                                    <div class="stat-number text-primary">{{ $totalVideos }}</div>
-                                    <div class="stat-label">Total</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <hr class="my-3">
-
-                        <!-- Video Progress List -->
-                        <div class="video-progress-list">
-                            <h6 class="mb-2">Status Video:</h6>
-                            @foreach ($videoCourseDetails as $index => $videoDetail)
-                                @php
-                                    $progress = $videoProgress[$videoDetail->id] ?? null;
-                                    $isWatched = $progress ? $progress->is_watched : false;
-                                    $watchedAt = $progress ? $progress->watched_at : null;
-                                @endphp
-                                <div class="video-progress-item d-flex justify-content-between align-items-center py-2 {{ $isWatched ? 'completed' : '' }}">
-                                    <div class="d-flex align-items-center">
-                                        <div class="progress-icon me-2">
-                                            @if($isWatched)
-                                                <i class="fa fa-check-circle text-success"></i>
-                                            @else
-                                                <i class="fa fa-circle text-muted"></i>
-                                            @endif
-                                        </div>
-                                        <div>
-                                            <div class="video-title-small">{{ $index + 1 }}. {{ Str::limit($videoDetail->title, 30) }}</div>
-                                            @if($isWatched && $watchedAt)
-                                                <small class="text-muted">
-                                                    <i class="fa fa-clock"></i>
-                                                    Selesai: {{ $watchedAt->format('d/m/Y H:i') }}
-                                                </small>
-                                            @endif
-                                        </div>
-                                    </div>
-                                    <div class="progress-status">
-                                        @if($isWatched)
-                                            <span class="badge bg-success">Selesai</span>
-                                        @else
-                                            <span class="badge bg-secondary">Belum</span>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
+            @if($isEligible)
+                <div class="alert bg-success text-white mb-3">
+                    <i class="fa fa-check-circle me-2"></i><b>SELAMAT!</b> Anda telah menyelesaikan semua video course. Anda dapat mengunduh e-certificate Anda.
+                    <hr>
+                    <div class="text-center">
+                        <a href="{{ route('students.certificate.download', ['course' => $course->hashid]) }}" class="text-white" target="_blank">
+                            <i class="fa fa-download me-2"></i>Unduh E-Certificate
+                        </a>
                     </div>
                 </div>
+            @endif
+            <div class="video-sidebar">
+                <div class="course-stats card">
+                    <div class="stat-item">
+                        <div class="stat-number" id="videoProgress">{{ $videoCourseDetails->count() }}</div>
+                        <div class="stat-label">Videos</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="overallProgress">{{ $overallProgress }}%</div>
+                        <div class="stat-label">Progress</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: {{ $overallProgress }}%"></div>
+                </div>
+
+                <!-- Progress Detail Section -->
 
                 <h5 class="mb-3">Daftar Video</h5>
                 <div class="video-list">
@@ -771,10 +708,9 @@
                         <div class="video-item {{ $loop->first ? 'active' : '' }} {{ $isWatched ? 'completed' : '' }} {{ !$isUnlocked ? 'locked' : '' }}"
                             data-video-id="{{ $videoDetail->hashid }}"
                             data-embedded-video="{{ $videoDetail->embedded_video }}"
-                            data-title="{{ $videoDetail->title }}"
-                            data-description="{{ $videoDetail->description }}"
+                            data-title="{{ $videoDetail->title }}" data-description="{{ $videoDetail->description }}"
                             data-locked="{{ !$isUnlocked ? 'true' : 'false' }}">
-                            @if($isWatched)
+                            @if ($isWatched)
                                 <i class="fa fa-check-circle text-success video-status-icon"></i>
                             @elseif(!$isUnlocked)
                                 <i class="fa fa-lock text-muted video-status-icon"></i>
@@ -784,7 +720,7 @@
                             </div>
                             <div class="video-duration">
                                 <i class="fa fa-play-circle"></i> Video {{ $index + 1 }}
-                                @if(!$isUnlocked)
+                                @if (!$isUnlocked)
                                     <span class="text-muted"> - Terkunci</span>
                                 @endif
                             </div>
