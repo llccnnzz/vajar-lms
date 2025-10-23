@@ -460,6 +460,7 @@
                                 <th>Video Selesai</th>
                                 <th>Terakhir Update</th>
                                 <th>Status</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="studentProgressTableBody">

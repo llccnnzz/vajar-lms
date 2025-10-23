@@ -20,9 +20,9 @@ class Certificate extends Model
         return $this->belongsTo(Student::class);
     }
 
-    public function course()
+    public function teachingMaterial()
     {
-        return $this->belongsTo(Course::class);
+        return $this->belongsTo(TeachingMaterial::class);
     }
 
     /**

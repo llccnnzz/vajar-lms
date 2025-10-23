@@ -15,6 +15,7 @@ use App\Models\TeachingMaterial;
 use App\Models\User;
 use App\Models\VideoCourseDetail;
 use App\Models\VideoCourseDiscussion;
+use App\Services\CertificateService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -472,6 +473,7 @@ class TeachingMaterialController extends Controller
 
             $progressData[] = [
                 'student_id' => $student->id,
+                'student_hashid' => $student->hashid,
                 'student_name' => $student->name,
                 'watched_videos' => $watchedVideos,
                 'total_videos' => $totalVideos,
@@ -509,5 +511,14 @@ class TeachingMaterialController extends Controller
                 'message' => 'Gagal mengexport data: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    public function downloadCertificate(Request $request, Course $course, TeachingMaterial $teachingMaterial, Student $student, CertificateService $certificateService)
+    {
+        $certificate = $certificateService->generateCertificate($student, $teachingMaterial);
+
+        return response($certificate)
+            ->header('Content-Type', 'image/png')
+            ->header('Content-Disposition', 'attachment; filename="certificate.png"');
     }
 }

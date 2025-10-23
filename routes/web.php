@@ -491,6 +491,8 @@ Route::middleware('maintenance')->group(function () {
 
                     // Export student progress to Excel
                     Route::get('{teachingMaterial}/export-student-progress-excel', [TeachingMaterialController::class, 'exportStudentProgressExcel'])->name('classroom.teaching-materials.export-student-progress-excel');
+
+                    Route::get('{teachingMaterial}/certificate/download/{student}', [TeachingMaterialController::class, 'downloadCertificate'])->name('classroom.teaching-materials.certificate.download');
                 });
 
                 // Broadcast WA
@@ -657,6 +659,11 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{quiz}/take/{attempt}', [StudentQuizController::class, 'take'])->name('student.quiz.take')->middleware('can:take-student-quiz');
             Route::post('{quiz}/submit/{attempt}', [StudentQuizController::class, 'submit'])->name('student.quiz.submit')->middleware('can:take-student-quiz');
             Route::get('result/{attempt}', [StudentQuizController::class, 'result'])->name('student.quiz.result')->middleware('can:view-student-quiz-result');
+
+            // Auto-save routes
+            Route::post('{quiz}/attempt/{attempt}/save-answer', [StudentQuizController::class, 'saveAnswer'])->name('student.quiz.save-answer')->middleware('can:take-student-quiz');
+            Route::get('{quiz}/attempt/{attempt}/get-answers', [StudentQuizController::class, 'getAnswers'])->name('student.quiz.get-answers')->middleware('can:take-student-quiz');
+            Route::post('{quiz}/attempt/{attempt}/save-all-answers', [StudentQuizController::class, 'saveAllAnswers'])->name('student.quiz.save-all-answers')->middleware('can:take-student-quiz');
         });
 
         Route::get('knowledge-task', [KnowledgeTaskController::class, 'index'])->name('students.knowledge-task');
@@ -673,8 +680,8 @@ Route::middleware('maintenance')->group(function () {
         Route::post('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions', [StudentClassDetailController::class, 'storeDiscussion'])->name('students.class-detail.store-discussion');
         Route::put('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions/{discussion}', [StudentClassDetailController::class, 'updateDiscussion'])->name('students.class-detail.update-discussion');
         Route::delete('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/discussions/{discussion}', [StudentClassDetailController::class, 'deleteDiscussion'])->name('students.class-detail.delete-discussion');
-        Route::get('{course}/certificate/check-eligibility', [StudentClassDetailController::class, 'checkCertificateEligibility'])->name('students.certificate.check-eligibility');
-        Route::get('{course}/certificate/download', [StudentClassDetailController::class, 'downloadCertificate'])->name('students.certificate.download');
+        Route::get('{course}/teaching-materials/{teachingMaterial}/certificate/check-eligibility', [StudentClassDetailController::class, 'checkCertificateEligibility'])->name('students.certificate.check-eligibility');
+        Route::get('{course}/teaching-materials/{teachingMaterial}/certificate/download', [StudentClassDetailController::class, 'downloadCertificate'])->name('students.certificate.download');
         Route::prefix('classroom/{course}')->group(function () {
             Route::get('video-conference/{videoConference}/conference-room', [VideoConferenceController::class, 'studentMeetingRoom'])->name('student.classroom.conference-room');
         });

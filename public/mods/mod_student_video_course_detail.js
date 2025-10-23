@@ -164,10 +164,13 @@ function trackVideoWatch(videoItem) {
         if (data.success) {
             updateProgressUI(videoItem, data);
 
-            // Show completion notification
-            if (data.is_completed && !videoItem.classList.contains('completed')) {
-                showNotification('Video berhasil diselesaikan!', 'success');
-            }
+            // Video completed - no notification needed
+
+            // Check certificate eligibility after video progress update
+            setTimeout(() => {
+                checkCertificateEligibility();
+                console.log('checkCertificateEligibility');
+            }, 500); // Wait 1 second for progress to be saved
         }
     })
     .catch(error => {
@@ -263,24 +266,6 @@ function getTeachingMaterialId() {
     return container ? container.dataset.teachingMaterialId : null;
 }
 
-function showNotification(message, type) {
-    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
-    const notification = `
-        <div class="alert ${alertClass} alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
-            ${message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    `;
-    document.body.insertAdjacentHTML('beforeend', notification);
-
-    // Auto remove after 5 seconds
-    setTimeout(() => {
-        const alert = document.querySelector('.alert');
-        if (alert) {
-            alert.remove();
-        }
-    }, 5000);
-}
 
 // Discussion Forum Functions
 function initDiscussionForum() {
@@ -703,6 +688,69 @@ function deleteDiscussion(discussionId) {
         alert('Error: Gagal menghapus diskusi');
     });
 }
+
+// Certificate Functions
+function checkCertificateEligibility() {
+    const courseId = getCourseId();
+    const teachingMaterialId = getTeachingMaterialId();
+
+    if (!courseId || !teachingMaterialId) {
+        return;
+    }
+
+    fetch(`/student/${courseId}/teaching-materials/${teachingMaterialId}/certificate/check-eligibility`, {
+        method: 'GET',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.is_eligible) {
+            showCertificateAlert();
+        }
+    })
+    .catch(error => {
+        console.error('Error checking certificate eligibility:', error);
+    });
+}
+
+function showCertificateAlert() {
+    // Check if alert already exists
+    const existingAlert = document.getElementById('certificateAlert');
+    if (existingAlert) {
+        return; // Alert already exists
+    }
+
+    // Get course and teaching material IDs
+    const courseId = getCourseId();
+    const teachingMaterialId = getTeachingMaterialId();
+
+    if (!courseId || !teachingMaterialId) {
+        return;
+    }
+
+    // Create certificate alert
+    const alertHtml = `
+        <div class="alert bg-success text-white mb-3" id="certificateAlert">
+            <i class="fa fa-check-circle me-2"></i><b>SELAMAT!</b> Anda telah menyelesaikan semua video course. Anda dapat mengunduh e-certificate Anda.
+            <hr>
+            <div class="text-center">
+                <a href="/student/${courseId}/teaching-materials/${teachingMaterialId}/certificate/download" class="text-white" target="_blank">
+                    <i class="fa fa-download me-2"></i>Unduh E-Certificate
+                </a>
+            </div>
+        </div>
+    `;
+
+    // Insert alert at the top of sidebar
+    const sidebar = document.querySelector('.col-lg-4');
+    if (sidebar) {
+        sidebar.insertAdjacentHTML('afterbegin', alertHtml);
+    }
+}
+
+
 
 // Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', function() {

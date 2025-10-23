@@ -190,7 +190,7 @@
                                                 <i class="bx bx-show"></i> Lihat Hasil
                                             </a>
                                         @elseif($attempt->status === 'in_progress')
-                                            <a href="{{ route('student.quiz.take', [$quiz, $attempt]) }}" class="btn btn-sm btn-warning" data-toggle="ajax">
+                                            <a href="{{ route('student.quiz.take', [$quiz, $attempt]) }}" class="btn btn-sm btn-warning">
                                                 <i class="bx bx-play"></i> Lanjutkan
                                             </a>
                                         @endif

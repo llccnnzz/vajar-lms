@@ -33,4 +33,9 @@ class TeachingMaterial extends Model
     {
         return $this->hasMany(VideoCourseDetail::class);
     }
+
+    public function certificates()
+    {
+        return $this->hasMany(Certificate::class);
+    }
 }

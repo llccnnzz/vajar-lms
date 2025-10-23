@@ -16,18 +16,18 @@ class CreateCertificatesTable extends Migration
         Schema::create('certificates', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('student_id');
-            $table->unsignedBigInteger('course_id');
+            $table->unsignedBigInteger('teaching_material_id');
             $table->string('certificate_number')->unique();
             $table->string('student_name');
-            $table->string('course_name');
+            $table->string('teaching_material_name');
             $table->date('completion_date');
             $table->timestamps();
 
             $table->foreign('student_id')->references('id')->on('students')->onUpdate('cascade')->onDelete('cascade');
-            $table->foreign('course_id')->references('id')->on('courses')->onUpdate('cascade')->onDelete('cascade');
+            $table->foreign('teaching_material_id')->references('id')->on('teaching_materials')->onUpdate('cascade')->onDelete('cascade');
 
-            // Unique constraint: one certificate per student per course
-            $table->unique(['student_id', 'course_id']);
+            // Unique constraint: one certificate per student per teaching material
+            $table->unique(['student_id', 'teaching_material_id']);
         });
     }
 

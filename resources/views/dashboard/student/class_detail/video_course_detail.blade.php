@@ -12,6 +12,7 @@
 
 @section('content')
     <meta name="user-id" content="{{ Auth::id() }}">
+    <div data-course-id="{{ $course->hashid }}" data-teaching-material-id="{{ $teachingMaterial->hashid }}" style="display: none;"></div>
     <style>
         /* Clean Course Interface */
         .course-header {
@@ -656,15 +657,15 @@
         <div class="col-lg-4">
             @php
                 $certificateService = new \App\Services\CertificateService();
-                $isEligible = $certificateService->checkIfEligible(Auth::user()->userable, $course);
+                $isEligible = $certificateService->checkIfEligible(Auth::user()->userable, $teachingMaterial);
             @endphp
 
             @if($isEligible)
-                <div class="alert bg-success text-white mb-3">
+                <div class="alert bg-success text-white mb-3" id="certificateAlert">
                     <i class="fa fa-check-circle me-2"></i><b>SELAMAT!</b> Anda telah menyelesaikan semua video course. Anda dapat mengunduh e-certificate Anda.
                     <hr>
                     <div class="text-center">
-                        <a href="{{ route('students.certificate.download', ['course' => $course->hashid]) }}" class="text-white" target="_blank">
+                        <a href="{{ route('students.certificate.download', ['course' => $course->hashid, 'teachingMaterial' => $teachingMaterial->hashid]) }}" class="text-white" target="_blank">
                             <i class="fa fa-download me-2"></i>Unduh E-Certificate
                         </a>
                     </div>
@@ -733,4 +734,5 @@
             </div>
         </div>
     </div>
+
 @endsection

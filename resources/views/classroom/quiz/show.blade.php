@@ -312,7 +312,7 @@
                                                                                 <div class="d-flex align-items-center">
                                                                                     <div class="me-3">
                                                                                         <span class="badge bg-{{ $option->is_correct ? 'success' : 'secondary' }} rounded-circle">
-                                                                                            {{ $optionIndex + 1 }}
+                                                                                            {{ chr(65 + $optionIndex) }}
                                                                                         </span>
                                                                                     </div>
                                                                                     <div class="flex-grow-1">

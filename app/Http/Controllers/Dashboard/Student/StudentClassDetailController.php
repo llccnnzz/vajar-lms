@@ -10,7 +10,6 @@ use App\Models\Student;
 use DateTime;
 use DateTimeZone;
 use Illuminate\Http\Request;
-use DataTables;
 use App\Models\VideoConference;
 use App\Models\TeachingMaterial;
 use App\Models\VideoCourseDetail;
@@ -18,6 +17,7 @@ use App\Models\VideoCourseProgress;
 use App\Models\VideoCourseDiscussion;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Yajra\DataTables\Facades\DataTables;
 
 class StudentClassDetailController extends Controller
 {
@@ -406,12 +406,12 @@ class StudentClassDetailController extends Controller
     /**
      * Check certificate eligibility
      */
-    public function checkCertificateEligibility(Course $course)
+    public function checkCertificateEligibility(Course $course, TeachingMaterial $teachingMaterial)
     {
         $student = Auth::user()->userable;
         $certificateService = new \App\Services\CertificateService();
 
-        $isEligible = $certificateService->checkIfEligible($student, $course);
+        $isEligible = $certificateService->checkIfEligible($student, $teachingMaterial);
 
         return response()->json([
             'success' => true,
@@ -422,7 +422,7 @@ class StudentClassDetailController extends Controller
     /**
      * Download certificate
      */
-    public function downloadCertificate(Course $course)
+    public function downloadCertificate(Course $course, TeachingMaterial $teachingMaterial)
     {
         // $this->authorize('read-course');
 
@@ -430,7 +430,7 @@ class StudentClassDetailController extends Controller
         $certificateService = new \App\Services\CertificateService();
 
         // Check if student is eligible
-        if (!$certificateService->checkIfEligible($student, $course)) {
+        if (!$certificateService->checkIfEligible($student, $teachingMaterial)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum menyelesaikan semua video course'
@@ -438,10 +438,10 @@ class StudentClassDetailController extends Controller
         }
 
         // Generate certificate
-        $certificateImage = $certificateService->generateCertificate($student, $course);
+        $certificateImage = $certificateService->generateCertificate($student, $teachingMaterial);
 
         // Return as download
-        $filename = 'Certificate_' . $student->name . '_' . $course->subject->name . '.png';
+        $filename = 'Certificate_' . $student->name . '_' . $teachingMaterial->name . '.png';
 
         return response($certificateImage)
             ->header('Content-Type', 'image/png')

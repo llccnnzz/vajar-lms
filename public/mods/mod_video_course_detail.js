@@ -844,11 +844,15 @@ function updateStudentProgressSummary(data) {
     document.getElementById('inProgressStudents').textContent = data.in_progress_students;
     document.getElementById('notStartedStudents').textContent = data.not_started_students;
 
+    const courseId = getTeacherCourseId();
+    const teachingMaterialId = getTeacherTeachingMaterialId();
+
     // Update table
     const tableBody = document.getElementById('studentProgressTableBody');
     if (tableBody && data.progress_data) {
         let html = '';
         data.progress_data.forEach((student, index) => {
+            console.log(student);
             const statusClass = getStatusClass(student.status);
             const statusText = getStatusText(student.status);
             const progressColor = getProgressColor(student.progress_percentage);
@@ -873,6 +877,19 @@ function updateStudentProgressSummary(data) {
                     </td>
                     <td>
                         <span class="student-status ${statusClass}">${statusText}</span>
+                    </td>
+                    <td>
+                        ${student.status === 'completed' ? `
+                            <a href="/teacher/classroom/${courseId}/teaching-materials/${teachingMaterialId}/certificate/download/${student.student_hashid}" class="btn btn-primary btn-sm view-certificate-btn" target="_blank">
+                                <i class="fa fa-download"></i>
+                                Download Sertifikat
+                            </a>
+                        ` : `
+                            <button class="btn btn-primary btn-sm view-certificate-btn" disabled>
+                                <i class="fa fa-download"></i>
+                                Sertifikat Belum Tersedia
+                            </button>
+                        `}
                     </td>
                 </tr>
             `;

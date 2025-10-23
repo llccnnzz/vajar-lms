@@ -93,6 +93,7 @@ class StudentQuizController extends Controller
         $data = [
             'title' => 'Mengikuti Quiz',
             'quiz' => $quiz,
+            'mods' => 'take_quiz',
             'attempt' => $attempt,
         ];
 
@@ -161,5 +162,141 @@ class StudentQuizController extends Controller
         ];
 
         return view($this->defaultLayout('dashboard.student.quiz.result'), $data);
+    }
+
+    public function saveAnswer(Request $request, Quiz $quiz, QuizAttempt $attempt)
+    {
+        $this->authorize('take-student-quiz');
+
+        $student = Auth::user()->userable;
+
+        // Verify attempt belongs to student
+        if ($attempt->student_id !== $student->id) {
+            abort(403);
+        }
+
+        $questionId = $request->question_id;
+        $question = $quiz->questions()->find($questionId);
+
+        if (!$question) {
+            return response()->json(['success' => false, 'message' => 'Question not found']);
+        }
+
+        // Find or create answer record
+        $answer = $attempt->answers()->where('question_id', $questionId)->first();
+        if (!$answer) {
+            $answer = $attempt->answers()->create([
+                'question_id' => $questionId,
+                'points_earned' => 0
+            ]);
+        }
+
+        // Update answer based on question type
+        if ($request->has('option_id')) {
+            // Single choice
+            $answer->update([
+                'selected_option_id' => $request->option_id,
+                'answer_text' => null,
+                'answer_image' => null
+            ]);
+        } elseif ($request->has('option_ids')) {
+            // Multiple choice
+            $answer->update([
+                'selected_option_ids' => json_encode($request->option_ids),
+                'answer_text' => null,
+                'answer_image' => null
+            ]);
+        } elseif ($request->has('text')) {
+            // Text answer
+            $answer->update([
+                'answer_text' => $request->text,
+                'selected_option_id' => null,
+                'selected_option_ids' => null
+            ]);
+        }
+
+        // Handle file upload
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('storages/quiz-answers'), $filename);
+            $answer->update(['answer_image' => $filename]);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    public function getAnswers(Quiz $quiz, QuizAttempt $attempt)
+    {
+        $this->authorize('take-student-quiz');
+
+        $student = Auth::user()->userable;
+
+        // Verify attempt belongs to student
+        if ($attempt->student_id !== $student->id) {
+            abort(403);
+        }
+
+        $answers = $attempt->answers()->get()->keyBy('question_id')->map(function ($answer) {
+            $data = [];
+
+            if ($answer->selected_option_id) {
+                $data['option_id'] = $answer->selected_option_id;
+            }
+
+            if ($answer->selected_option_ids) {
+                $data['option_ids'] = json_decode($answer->selected_option_ids, true);
+            }
+
+            if ($answer->answer_text) {
+                $data['text'] = $answer->answer_text;
+            }
+
+            if ($answer->answer_image) {
+                $data['image_filename'] = $answer->answer_image;
+            }
+
+            return $data;
+        });
+
+        return response()->json(['success' => true, 'answers' => $answers]);
+    }
+
+    public function saveAllAnswers(Request $request, Quiz $quiz, QuizAttempt $attempt)
+    {
+        $this->authorize('take-student-quiz');
+
+        $student = Auth::user()->userable;
+
+        // Verify attempt belongs to student
+        if ($attempt->student_id !== $student->id) {
+            abort(403);
+        }
+
+        $answers = $request->answers;
+
+        foreach ($answers as $key => $value) {
+            // Extract question ID from key like "answers[123][option_id]"
+            if (preg_match('/answers\[(\d+)\]/', $key, $matches)) {
+                $questionId = $matches[1];
+
+                $answer = $attempt->answers()->where('question_id', $questionId)->first();
+                if (!$answer) {
+                    $answer = $attempt->answers()->create([
+                        'question_id' => $questionId,
+                        'points_earned' => 0
+                    ]);
+                }
+
+                // Update based on the specific field
+                if (strpos($key, '[option_id]') !== false) {
+                    $answer->update(['selected_option_id' => $value]);
+                } elseif (strpos($key, '[text]') !== false) {
+                    $answer->update(['answer_text' => $value]);
+                }
+            }
+        }
+
+        return response()->json(['success' => true]);
     }
 }

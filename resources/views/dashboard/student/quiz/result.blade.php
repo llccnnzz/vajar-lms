@@ -158,7 +158,10 @@
                                                                 $isSelectedByUser = false;
                                                                 if ($userAnswer) {
                                                                     if ($question->question_type === 'multiple_select') {
-                                                                        $isSelectedByUser = in_array($option->id, $userAnswer->selected_option_ids ?? []);
+                                                                        $selectedOptionIds = is_string($userAnswer->selected_option_ids)
+                                                                            ? json_decode($userAnswer->selected_option_ids, true) ?? []
+                                                                            : $userAnswer->selected_option_ids ?? [];
+                                                                        $isSelectedByUser = in_array($option->id, $selectedOptionIds);
                                                                     } else {
                                                                         $isSelectedByUser = $userAnswer->selected_option_id == $option->id;
                                                                     }

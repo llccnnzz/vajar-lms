@@ -10,6 +10,14 @@
 @endsection
 
 @section('content')
+    <style>
+        /* File upload feedback */
+        .file-uploaded {
+            display: block;
+            margin-top: 0.25rem;
+        }
+    </style>
+
     <!-- Quiz Header -->
     <div class="row">
         <div class="col-12">
@@ -102,7 +110,7 @@
                                                         <img src="{{ asset('storages/quiz-options/' . $option->option_image) }}"
                                                              alt="Option Image" class="me-2" style="max-height: 50px;">
                                                     @endif
-                                                    <span>{{ $option->option_text }}</span>
+                                                    <span> {{ chr(65 + $optionIndex) }}. {{ $option->option_text }}</span>
                                                 </label>
                                             </div>
                                         @endforeach
@@ -126,7 +134,7 @@
                                                         <img src="{{ asset('storages/quiz-options/' . $option->option_image) }}"
                                                              alt="Option Image" class="me-2" style="max-height: 50px;">
                                                     @endif
-                                                    <span>{{ $option->option_text }}</span>
+                                                    <span> {{ chr(65 + $optionIndex) }}. {{ $option->option_text }}</span>
                                                 </label>
                                             </div>
                                         @endforeach
@@ -146,7 +154,7 @@
                                                         <img src="{{ asset('storages/quiz-options/' . $option->option_image) }}"
                                                              alt="Option Image" class="me-2" style="max-height: 50px;">
                                                     @endif
-                                                    <span>{{ $option->option_text }}</span>
+                                                    <span> {{ chr(65 + $optionIndex) }}. {{ $option->option_text }}</span>
                                                 </label>
                                             </div>
                                         @endforeach
@@ -180,17 +188,11 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center">
                             <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-secondary" id="saveProgress">
-                                    <i class="bx bx-save"></i> Simpan Sementara
-                                </button>
-                                <button type="button" class="btn btn-warning" id="previewAnswers">
-                                    <i class="bx bx-show"></i> Preview Jawaban
-                                </button>
-                            </div>
-                            <div class="d-flex gap-2">
                                 <button type="button" class="btn btn-outline-secondary" data-toggle="ajax" data-target="{{ route('student.quiz.show', $quiz) }}">
                                     <i class="bx bx-arrow-back"></i> Kembali
                                 </button>
+                            </div>
+                            <div class="d-flex gap-2">
                                 <button type="submit" class="btn btn-success" id="submitQuiz">
                                     <i class="bx bx-check"></i> Submit Quiz
                                 </button>
@@ -226,27 +228,10 @@
     </div>
 </div>
 
-<!-- Preview Answers Modal -->
-<div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="previewModalLabel">Preview Jawaban</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body" id="previewContent">
-                <!-- Preview content will be loaded here -->
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-            </div>
-        </div>
-    </div>
-</div>
 @endsection
 
 @push('scripts')
-<script src="{{ asset('mods/mod_student_quiz.js') }}"></script>
+<script src="{{ asset('mods/mod_take_quiz.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     @if($quiz->time_limit)
@@ -339,52 +324,6 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('quizForm').submit();
     });
 
-    // Preview answers
-    document.getElementById('previewAnswers').addEventListener('click', function() {
-        const formData = new FormData(document.getElementById('quizForm'));
-        let previewHtml = '<h6>Jawaban Anda:</h6><ul class="list-group">';
-
-        let questionIndex = 1;
-        document.querySelectorAll('.question-item').forEach(function(questionItem) {
-            const questionId = questionItem.dataset.questionId;
-            const questionText = questionItem.querySelector('p.h6').textContent;
-
-            previewHtml += `<li class="list-group-item">
-                <strong>Pertanyaan ${questionIndex}:</strong> ${questionText}<br>`;
-
-            // Check for selected options (radio)
-            const selectedOption = questionItem.querySelector('input[type="radio"]:checked');
-            if (selectedOption) {
-                const optionText = selectedOption.nextElementSibling.textContent.trim();
-                previewHtml += `<strong>Jawaban:</strong> ${optionText}`;
-            } else {
-                // Check for multiple selected options (checkbox)
-                const selectedCheckboxes = questionItem.querySelectorAll('input[type="checkbox"]:checked');
-                if (selectedCheckboxes.length > 0) {
-                    const selectedTexts = Array.from(selectedCheckboxes).map(cb =>
-                        cb.nextElementSibling.textContent.trim()
-                    ).join(', ');
-                    previewHtml += `<strong>Jawaban:</strong> ${selectedTexts}`;
-                } else {
-                    // Check for text answer
-                    const textAnswer = questionItem.querySelector('textarea');
-                    if (textAnswer && textAnswer.value.trim()) {
-                        previewHtml += `<strong>Jawaban:</strong> ${textAnswer.value}`;
-                    } else {
-                        previewHtml += `<strong>Jawaban:</strong> <em class="text-muted">Belum dijawab</em>`;
-                    }
-                }
-            }
-
-            previewHtml += '</li>';
-            questionIndex++;
-        });
-
-        previewHtml += '</ul>';
-
-        document.getElementById('previewContent').innerHTML = previewHtml;
-        $('#previewModal').modal('show');
-    });
 
     // Clean up on page unload
     window.addEventListener('beforeunload', function() {
