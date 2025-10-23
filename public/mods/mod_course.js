@@ -24,7 +24,7 @@ table = initDataTable(
         {
             name: "id",
             data: "id",
-            sortable: false,
+            // sortable: false,
             searchable: false,
         },
         {
