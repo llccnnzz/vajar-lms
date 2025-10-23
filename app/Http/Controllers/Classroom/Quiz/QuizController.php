@@ -52,6 +52,51 @@ class QuizController extends Controller
             ->make();
     }
 
+    public function getAttemptsData(Course $course, Quiz $quiz)
+    {
+        $this->authorize('read-quiz');
+
+        $attempts = $quiz->attempts()->with('student')->get();
+
+        return DataTables::of($attempts)
+            ->addColumn('student_name', function ($attempt) {
+                return $attempt->student->name;
+            })
+            ->addColumn('status_badge', function ($attempt) {
+                $statusClass = $attempt->status === 'completed' ? 'success' :
+                              ($attempt->status === 'in_progress' ? 'warning' : 'danger');
+                $statusText = ucfirst($attempt->status);
+                return "<span class='badge bg-{$statusClass}'>{$statusText}</span>";
+            })
+            ->addColumn('score_display', function ($attempt) {
+                return $attempt->score ?? '-';
+            })
+            ->addColumn('percentage_display', function ($attempt) {
+                return $attempt->percentage ? $attempt->percentage . '%' : '-';
+            })
+            ->addColumn('started_at_formatted', function ($attempt) {
+                return $attempt->started_at ? $attempt->started_at->format('d/m/Y H:i') : '-';
+            })
+            ->addColumn('submitted_at_formatted', function ($attempt) {
+                return $attempt->submitted_at ? $attempt->submitted_at->format('d/m/Y H:i') : '-';
+            })
+            ->addColumn('actions', function ($attempt) {
+                if ($attempt->status === 'completed') {
+                    return "<a href='" . route('classroom.quiz.attempt.detail', [$attempt->quiz->course, $attempt->quiz, $attempt]) . "'
+                            class='btn btn-sm btn-info waves-effect' data-toggle='ajax'>
+                            <i class='bx bx-show'></i> Lihat Detail
+                           </a>";
+                } else {
+                    return "<span class='text-muted'>Belum selesai</span>";
+                }
+            })
+            ->addColumn('hashid', function ($attempt) {
+                return $attempt->hashid;
+            })
+            ->rawColumns(['status_badge', 'actions'])
+            ->make();
+    }
+
     public function create(Course $course)
     {
         $this->authorize('create-quiz');

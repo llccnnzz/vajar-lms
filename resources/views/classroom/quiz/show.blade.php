@@ -10,6 +10,7 @@
 @endsection
 
 @section('content')
+<meta name="course-id" content="{{ $course->hashid }}">
 <style>
 .accordion-header {
     position: relative;
@@ -367,10 +368,12 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table class="table table-striped">
-                                <thead>
+                            <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"
+                                style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"
+                                data-url="{{ route('classroom.quiz.attempts.data', [$course, $quiz]) }}"
+                                width="100%">
+                                <thead class="table-light">
                                     <tr>
-                                        <th>No</th>
                                         <th>Nama Siswa</th>
                                         <th>Status</th>
                                         <th>Skor</th>
@@ -380,36 +383,6 @@
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    @foreach ($quiz->attempts as $index => $attempt)
-                                        <tr>
-                                            <td>{{ $index + 1 }}</td>
-                                            <td>{{ $attempt->student->name }}</td>
-                                            <td>
-                                                <span
-                                                    class="badge bg-{{ $attempt->status === 'completed' ? 'success' : ($attempt->status === 'in_progress' ? 'warning' : 'danger') }}">
-                                                    {{ ucfirst($attempt->status) }}
-                                                </span>
-                                            </td>
-                                            <td>{{ $attempt->score ?? '-' }}</td>
-                                            <td>{{ $attempt->percentage ? $attempt->percentage . '%' : '-' }}</td>
-                                            <td>{{ $attempt->started_at ? $attempt->started_at->format('d/m/Y H:i') : '-' }}
-                                            </td>
-                                            <td>{{ $attempt->submitted_at ? $attempt->submitted_at->format('d/m/Y H:i') : '-' }}
-                                            </td>
-                                            <td>
-                                                @if($attempt->status === 'completed')
-                                                    <a href="{{ route('classroom.quiz.attempt.detail', [$course, $quiz, $attempt]) }}"
-                                                       class="btn btn-sm btn-info waves-effect" data-toggle="ajax">
-                                                        <i class="bx bx-show"></i> Lihat Detail
-                                                    </a>
-                                                @else
-                                                    <span class="text-muted">Belum selesai</span>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
                             </table>
                         </div>
                     </div>

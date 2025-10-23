@@ -440,3 +440,51 @@ $(document).on('submit', '#editQuestionForm', function(e) {
 
 // Delete question functionality - handled by mod_main.js
 // No custom event handlers needed - use data-toggle="delete" attribute
+
+// DataTable for quiz attempts (if dataTable exists)
+if (typeof table == "undefined") {
+    let table = null;
+}
+
+// Initialize DataTable for quiz attempts if element exists
+if ($('#dataTable').length > 0) {
+    // Get course ID from meta tag
+    var courseId = $('meta[name="course-id"]').attr('content');
+
+    // Initialize DataTable for quiz attempts
+    table = initDataTable('#dataTable', [
+        {
+            name: 'student_name',
+            data: 'student_name',
+        },
+        {
+            name: 'status_badge',
+            data: 'status_badge',
+        },
+        {
+            name: 'score_display',
+            data: 'score_display',
+        },
+        {
+            name: 'percentage_display',
+            data: 'percentage_display',
+        },
+        {
+            name: 'started_at_formatted',
+            data: 'started_at_formatted',
+        },
+        {
+            name: 'submitted_at_formatted',
+            data: 'submitted_at_formatted',
+        },
+        {
+            name: 'actions',
+            data: 'actions',
+            sortable: false,
+            searchable: false,
+        }
+    ], function () {
+        // NO CUSTOM EVENT HANDLERS NEEDED
+        // AJAX navigation is handled by mod_main.js
+    });
+}
