@@ -51,4 +51,30 @@ class QuizAttempt extends Model
 
         return $this;
     }
+
+    /**
+     * Recalculate score using the centralized grading service
+     *
+     * @return QuizAttempt
+     */
+    public function recalculateScore()
+    {
+        $gradingService = app(\App\Services\QuizGradingService::class);
+        return $gradingService->gradeQuizAttempt($this);
+    }
+
+    /**
+     * Mark attempt as completed and calculate score
+     *
+     * @return QuizAttempt
+     */
+    public function markAsCompleted()
+    {
+        $this->update([
+            'status' => 'completed',
+            'submitted_at' => now()
+        ]);
+
+        return $this->recalculateScore();
+    }
 }

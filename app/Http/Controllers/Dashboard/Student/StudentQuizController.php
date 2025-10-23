@@ -6,11 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Http\Requests\QuizSubmissionRequest;
+use App\Services\QuizGradingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class StudentQuizController extends Controller
 {
+    protected $gradingService;
+
+    public function __construct(QuizGradingService $gradingService)
+    {
+        $this->gradingService = $gradingService;
+    }
     public function index()
     {
         $this->authorize('read-student-quiz');
@@ -90,6 +97,17 @@ class StudentQuizController extends Controller
 
         $quiz->load(['questions.options']);
 
+        // Create empty answer records for all questions if not exists
+        foreach ($quiz->questions as $question) {
+            $existingAnswer = $attempt->answers()->where('question_id', $question->id)->first();
+            if (!$existingAnswer) {
+                $attempt->answers()->create([
+                    'question_id' => $question->id,
+                    'points_earned' => 0
+                ]);
+            }
+        }
+
         $data = [
             'title' => 'Mengikuti Quiz',
             'quiz' => $quiz,
@@ -111,28 +129,8 @@ class StudentQuizController extends Controller
             abort(403);
         }
 
-        // Save answers and calculate points for each answer
-        foreach ($request->answers as $questionId => $answer) {
-            $answerData = [
-                'question_id' => $questionId,
-                'answer_text' => $answer['text'] ?? null,
-                'answer_image' => $answer['image'] ?? null,
-                'selected_option_id' => $answer['option_id'] ?? null,
-            ];
-
-            // For multiple_select, save array of selected option IDs
-            if (isset($answer['option_ids']) && is_array($answer['option_ids'])) {
-                $answerData['selected_option_ids'] = $answer['option_ids'];
-            }
-
-            $quizAnswer = $attempt->answers()->create($answerData);
-
-            // Calculate points for this answer
-            $quizAnswer->calculatePoints();
-        }
-
-        // Calculate total score
-        $attempt->calculateScore();
+        // Answers should already be saved via AJAX from saveAnswer method
+        // No need to create new answers here
 
         // Update attempt status
         $attempt->update([
@@ -140,7 +138,15 @@ class StudentQuizController extends Controller
             'status' => 'completed',
         ]);
 
-            return response()->json(['message' => 'Quiz berhasil disubmit']);
+        // Use centralized grading service to calculate all scores
+        $gradedAttempt = $this->gradingService->gradeQuizAttempt($attempt);
+
+        return response()->json([
+            'message' => 'Quiz berhasil disubmit',
+            'score' => $gradedAttempt->score,
+            'total_points' => $gradedAttempt->total_points,
+            'percentage' => $gradedAttempt->percentage
+        ]);
     }
 
     public function result(QuizAttempt $attempt)
@@ -182,13 +188,10 @@ class StudentQuizController extends Controller
             return response()->json(['success' => false, 'message' => 'Question not found']);
         }
 
-        // Find or create answer record
+        // Find existing answer record
         $answer = $attempt->answers()->where('question_id', $questionId)->first();
         if (!$answer) {
-            $answer = $attempt->answers()->create([
-                'question_id' => $questionId,
-                'points_earned' => 0
-            ]);
+            return response()->json(['success' => false, 'message' => 'Answer not found. Please refresh and try again.']);
         }
 
         // Update answer based on question type
@@ -222,6 +225,9 @@ class StudentQuizController extends Controller
             $file->move(public_path('storages/quiz-answers'), $filename);
             $answer->update(['answer_image' => $filename]);
         }
+
+        // Recalculate points for this specific answer using centralized grading
+        $this->gradingService->gradeQuizAttempt($attempt);
 
         return response()->json(['success' => true]);
     }
@@ -273,30 +279,21 @@ class StudentQuizController extends Controller
             abort(403);
         }
 
-        $answers = $request->answers;
+        // Update attempt status to completed
+        $attempt->update([
+            'submitted_at' => now(),
+            'status' => 'completed',
+        ]);
 
-        foreach ($answers as $key => $value) {
-            // Extract question ID from key like "answers[123][option_id]"
-            if (preg_match('/answers\[(\d+)\]/', $key, $matches)) {
-                $questionId = $matches[1];
+        // Recalculate all points for this attempt using centralized grading
+        $gradedAttempt = $this->gradingService->gradeQuizAttempt($attempt);
 
-                $answer = $attempt->answers()->where('question_id', $questionId)->first();
-                if (!$answer) {
-                    $answer = $attempt->answers()->create([
-                        'question_id' => $questionId,
-                        'points_earned' => 0
-                    ]);
-                }
-
-                // Update based on the specific field
-                if (strpos($key, '[option_id]') !== false) {
-                    $answer->update(['selected_option_id' => $value]);
-                } elseif (strpos($key, '[text]') !== false) {
-                    $answer->update(['answer_text' => $value]);
-                }
-            }
-        }
-
-        return response()->json(['success' => true]);
+        return response()->json([
+            'success' => true,
+            'message' => 'Quiz berhasil disubmit',
+            'score' => $gradedAttempt->score,
+            'total_points' => $gradedAttempt->total_points,
+            'percentage' => $gradedAttempt->percentage
+        ]);
     }
 }

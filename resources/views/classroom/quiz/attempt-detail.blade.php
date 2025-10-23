@@ -159,7 +159,15 @@
                                                                     @php
                                                                         $isSelectedByStudent = false;
                                                                         if ($question->question_type === 'multiple_select') {
-                                                                            $isSelectedByStudent = in_array($option->id, $answer->selected_option_ids ?? []);
+                                                                            // Handle both array and JSON string for selected_option_ids
+                                                                            $selectedIds = $answer->selected_option_ids ?? [];
+                                                                            if (is_string($selectedIds)) {
+                                                                                $selectedIds = json_decode($selectedIds, true) ?? [];
+                                                                            }
+                                                                            if (!is_array($selectedIds)) {
+                                                                                $selectedIds = [];
+                                                                            }
+                                                                            $isSelectedByStudent = in_array($option->id, $selectedIds);
                                                                         } else {
                                                                             $isSelectedByStudent = $answer->selected_option_id == $option->id;
                                                                         }

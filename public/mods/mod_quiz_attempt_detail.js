@@ -33,21 +33,19 @@ $(document).ready(function() {
                     alert('Success: ' + response.message);
                 }
 
-                // Update score display
-                $('.text-primary').each(function() {
-                    if ($(this).text().includes('Skor')) {
-                        $(this).next().text(response.new_score);
-                    }
-                });
+                // Update statistic card - Skor
+                $('.card.bg-light .text-primary').text(response.new_score);
 
-                // Update percentage display
-                $('.text-success, .text-danger').each(function() {
-                    if ($(this).text().includes('%')) {
-                        $(this).text(response.new_percentage + '%');
-                        $(this).removeClass('text-success text-danger')
+                // Update statistic card - Total Poin
+                if (response.new_total_points) {
+                    $('.card.bg-light .text-info').text(response.new_total_points);
+                }
+
+                // Update statistic card - Persentase
+                const percentageElement = $('.card.bg-light .text-success, .card.bg-light .text-danger');
+                percentageElement.text(response.new_percentage + '%');
+                percentageElement.removeClass('text-success text-danger')
                                .addClass(response.new_percentage >= 70 ? 'text-success' : 'text-danger');
-                    }
-                });
 
                 // Update badges - find specific badges by their content
                 const accordionItem = button.closest('.accordion-item');

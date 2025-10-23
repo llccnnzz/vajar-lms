@@ -55,8 +55,18 @@ class QuizAnswer extends Model
                 ->pluck('id')
                 ->toArray();
 
-            // Get selected option IDs
+            // Get selected option IDs - handle both array and JSON string
             $selectedIds = $this->selected_option_ids ?? [];
+
+            // If it's a JSON string, decode it to array
+            if (is_string($selectedIds)) {
+                $selectedIds = json_decode($selectedIds, true) ?? [];
+            }
+
+            // Ensure it's an array
+            if (!is_array($selectedIds)) {
+                $selectedIds = [];
+            }
 
             // Check if all selected options are correct and all correct options are selected
             sort($correctOptionIds);

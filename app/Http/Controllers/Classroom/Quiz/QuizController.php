@@ -7,12 +7,19 @@ use App\Models\Course;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Http\Requests\QuizRequest;
+use App\Services\QuizGradingService;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\Facades\DataTables;
 
 class QuizController extends Controller
 {
+    protected $gradingService;
+
+    public function __construct(QuizGradingService $gradingService)
+    {
+        $this->gradingService = $gradingService;
+    }
     public function index(Course $course)
     {
         $this->authorize('read-quiz');
@@ -147,21 +154,25 @@ class QuizController extends Controller
 
         $answer = $attempt->answers()->findOrFail(Hashids::decode($request->answer_id)[0]);
 
-        // Update points earned
+        // Get max points for this question
+        $maxPoints = $answer->question->points;
+        $pointsEarned = min($request->points_earned, $maxPoints); // Ensure points don't exceed max
+
+        // Update points earned for all question types (MC, MS, TF, Essay)
+        // This allows teacher to override auto-grading for any question type
         $answer->update([
-            'points_earned' => $request->points_earned,
-            'is_correct' => $request->points_earned > 0,
+            'points_earned' => $pointsEarned,
+            'is_correct' => $pointsEarned > 0,
         ]);
 
-        // Recalculate total score
-        $attempt->calculateScore();
-
-        $freshAttempt = $attempt->fresh();
+        // Use centralized grading service to recalculate all scores
+        $gradedAttempt = $this->gradingService->gradeQuizAttempt($attempt);
 
         return response()->json([
             'message' => 'Nilai berhasil diperbarui',
-            'new_score' => $freshAttempt->score,
-            'new_percentage' => $freshAttempt->percentage,
+            'new_score' => $gradedAttempt->score,
+            'new_total_points' => $gradedAttempt->total_points,
+            'new_percentage' => $gradedAttempt->percentage,
         ]);
     }
 }

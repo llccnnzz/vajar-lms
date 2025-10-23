@@ -41,4 +41,26 @@ class Quiz extends Model
     {
         return 'hashid';
     }
+
+    /**
+     * Recalculate scores for all attempts of this quiz
+     *
+     * @return int Number of attempts updated
+     */
+    public function recalculateAllScores()
+    {
+        $gradingService = app(\App\Services\QuizGradingService::class);
+        return $gradingService->gradeQuiz($this);
+    }
+
+    /**
+     * Get grading statistics for this quiz
+     *
+     * @return array
+     */
+    public function getGradingStats()
+    {
+        $gradingService = app(\App\Services\QuizGradingService::class);
+        return $gradingService->getQuizGradingStats($this);
+    }
 }

@@ -164,8 +164,6 @@
                                 <tr>
                                     <th>No</th>
                                     <th>Status</th>
-                                    <th>Skor</th>
-                                    <th>Persentase</th>
                                     <th>Tanggal Mulai</th>
                                     <th>Tanggal Submit</th>
                                     <th>Actions</th>
@@ -180,8 +178,6 @@
                                             {{ ucfirst($attempt->status) }}
                                         </span>
                                     </td>
-                                    <td>{{ $attempt->score ?? '-' }}</td>
-                                    <td>{{ $attempt->percentage ? $attempt->percentage . '%' : '-' }}</td>
                                     <td>{{ $attempt->started_at ? $attempt->started_at->format('d/m/Y H:i') : '-' }}</td>
                                     <td>{{ $attempt->submitted_at ? $attempt->submitted_at->format('d/m/Y H:i') : '-' }}</td>
                                     <td>
