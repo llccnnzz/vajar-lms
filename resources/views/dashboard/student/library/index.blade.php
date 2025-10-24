@@ -66,7 +66,7 @@
                                         <div class="d-flex align-items-start">
                                             <div class="flex-grow-1 overflow-hidden">
                                                 <h5 class="font-size-15 text-truncate">
-                                                    <a href="#" class="text-dark">{{ $book->title }}</a>
+                                                    <a href="{{ route('student.library.show', $book->hashid) }}" class="text-dark" data-toggle="ajax">{{ $book->title }}</a>
                                                 </h5>
                                                 <p class="font-size-13 text-muted mb-0">
                                                     <i class='bx bx-user'></i> {{ $book->author }}
@@ -92,7 +92,11 @@
                                             </li>
                                         </ul>
                                         <div>
-                                            @if($book->isAvailable())
+                                            @if(in_array($book->id, $existingLoans))
+                                                <button class="btn btn-warning w-100" disabled>
+                                                    <i class="bx bx-time"></i> Sudah Dipinjam
+                                                </button>
+                                            @elseif($book->isAvailable())
                                                 <button class="btn btn-primary waves-effect w-100 borrow-btn"
                                                         data-book-id="{{ $book->hashid }}"
                                                         data-book-title="{{ $book->title }}">

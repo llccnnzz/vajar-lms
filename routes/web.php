@@ -706,9 +706,8 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('library')->group(function () {
             Route::get('', [StudentLibraryController::class, 'index'])->name('student.library.index');
             Route::get('my-loans', [StudentLibraryController::class, 'myLoans'])->name('student.library.my-loans');
+            Route::get('{book}', [StudentLibraryController::class, 'show'])->name('student.library.show');
             Route::post('borrow/{book}', [StudentLibraryController::class, 'borrowBook'])->name('student.library.borrow');
-            Route::post('extend/{bookLoan}', [StudentLibraryController::class, 'requestExtension'])->name('student.library.extend');
-            Route::post('return/{bookLoan}', [StudentLibraryController::class, 'returnBook'])->name('student.library.return');
         });
     });
 });

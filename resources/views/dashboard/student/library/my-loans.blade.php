@@ -90,25 +90,9 @@
                                     <div class="col-md-2">
                                         @if($loan->status === 'borrowed')
                                             <div class="d-flex flex-column gap-2">
-                                                @if($loan->canExtend())
-                                                    <button class="btn btn-sm btn-outline-warning extend-btn"
-                                                            data-loan-id="{{ $loan->hashid }}">
-                                                        <i class="bx bx-refresh"></i> Perpanjang
-                                                    </button>
-                                                @else
-                                                    <small class="text-muted">
-                                                        @if($loan->extension_count >= 1)
-                                                            Sudah diperpanjang
-                                                        @elseif($loan->isOverdue())
-                                                            Tidak dapat diperpanjang
-                                                        @endif
-                                                    </small>
-                                                @endif
-                                                <button class="btn btn-sm btn-outline-success return-btn"
-                                                        data-loan-id="{{ $loan->hashid }}"
-                                                        data-book-title="{{ $loan->book->title }}">
-                                                    <i class="bx bx-check"></i> Kembalikan
-                                                </button>
+                                                <small class="text-muted">
+                                                    <i class="bx bx-info-circle"></i> Hubungi admin perpustakaan untuk pengembalian
+                                                </small>
                                             </div>
                                         @endif
                                     </div>

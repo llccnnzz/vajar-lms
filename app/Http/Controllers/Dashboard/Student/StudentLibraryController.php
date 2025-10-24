@@ -25,14 +25,51 @@ class StudentLibraryController extends Controller
 
         $categories = BookCategory::all();
 
+        // Get existing loans for current student
+        $student = Auth::user()->userable;
+        $existingLoans = collect();
+
+        if ($student && $student instanceof Student) {
+            $existingLoans = BookLoan::where('student_id', $student->id)
+                ->whereIn('status', ['borrowed', 'pending'])
+                ->pluck('book_id')
+                ->toArray();
+        }
+
         $data = [
             'title' => 'E-Library',
             'mods' => 'student_library',
             'books' => $books,
-            'categories' => $categories
+            'categories' => $categories,
+            'existingLoans' => $existingLoans
         ];
 
         return view($this->defaultLayout('dashboard.student.library.index'), $data);
+    }
+
+    public function show(Book $book)
+    {
+        $this->authorize('read-student-library');
+
+        $student = Auth::user()->userable;
+        $existingLoan = null;
+
+        // Check if student already borrowed this book (only if user is a student)
+        if ($student && $student instanceof Student) {
+            $existingLoan = BookLoan::where('student_id', $student->id)
+                ->where('book_id', $book->id)
+                ->whereIn('status', ['borrowed', 'pending'])
+                ->first();
+        }
+
+        $data = [
+            'title' => 'Detail Buku',
+            'mods' => 'student_library',
+            'book' => $book,
+            'existingLoan' => $existingLoan
+        ];
+
+        return view($this->defaultLayout('dashboard.student.library.show'), $data);
     }
 
     public function myLoans()
@@ -40,10 +77,15 @@ class StudentLibraryController extends Controller
         $this->authorize('read-student-library');
 
         $student = Auth::user()->userable;
-        $loans = BookLoan::with(['book', 'book.bookCategory'])
-            ->where('student_id', $student->id)
-            ->orderBy('created_at', 'DESC')
-            ->get();
+        $loans = collect();
+
+        // Only get loans if user is a student
+        if ($student && $student instanceof Student) {
+            $loans = BookLoan::with(['book', 'book.bookCategory'])
+                ->where('student_id', $student->id)
+                ->orderBy('created_at', 'DESC')
+                ->get();
+        }
 
         $data = [
             'title' => 'Peminjaman Saya',
@@ -106,55 +148,4 @@ class StudentLibraryController extends Controller
         return response()->json(['message' => 'Buku berhasil dipinjam']);
     }
 
-    public function requestExtension(BookLoan $bookLoan)
-    {
-        $this->authorize('extend-student-library');
-
-        $student = Auth::user()->userable;
-
-        // Check if loan belongs to student
-        if ($bookLoan->student_id !== $student->id) {
-            return response()->json(['message' => 'Peminjaman tidak valid'], 400);
-        }
-
-        // Check if can extend
-        if (!$bookLoan->canExtend()) {
-            return response()->json(['message' => 'Peminjaman tidak dapat diperpanjang'], 400);
-        }
-
-        // Extend loan
-        if ($bookLoan->extendLoan()) {
-            return response()->json(['message' => 'Peminjaman berhasil diperpanjang']);
-        }
-
-        return response()->json(['message' => 'Gagal memperpanjang peminjaman'], 400);
-    }
-
-    public function returnBook(BookLoan $bookLoan)
-    {
-        $this->authorize('extend-student-library');
-
-        $student = Auth::user()->userable;
-
-        // Check if loan belongs to student
-        if ($bookLoan->student_id !== $student->id) {
-            return response()->json(['message' => 'Peminjaman tidak valid'], 400);
-        }
-
-        // Check if loan is still borrowed
-        if ($bookLoan->status !== 'borrowed') {
-            return response()->json(['message' => 'Buku sudah dikembalikan'], 400);
-        }
-
-        // Return book
-        $bookLoan->update([
-            'status' => 'returned',
-            'return_date' => now()
-        ]);
-
-        // Update book available quantity
-        $bookLoan->book->increment('available_quantity');
-
-        return response()->json(['message' => 'Buku berhasil dikembalikan']);
-    }
 }
