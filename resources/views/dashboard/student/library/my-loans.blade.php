@@ -36,8 +36,13 @@
                             <div class="list-group-item">
                                 <div class="row align-items-center">
                                     <div class="col-md-2">
-                                        <img src="{{ $loan->book->cover_image ? asset('storage/' . $loan->book->cover_image) : asset('assets/images/placeholder-book.jpg') }}"
-                                            alt="{{ $loan->book->title }}" class="img-fluid rounded" style="height: 80px; object-fit: cover;">
+                                        @if($loan->book->cover_image)
+                                            <img src="{{ asset('storage/' . $loan->book->cover_image) }}" alt="{{ $loan->book->title }}" class="img-fluid rounded" style="height: 80px; object-fit: cover;">
+                                        @else
+                                            <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 80px;">
+                                                <i class="mdi mdi-book" style="font-size: 2rem; color: #6c757d;"></i>
+                                            </div>
+                                        @endif
                                     </div>
                                     <div class="col-md-6">
                                         <strong class="mb-2">{{ $loan->book->title }}</strong>

@@ -335,11 +335,14 @@ Route::middleware('maintenance')->group(function () {
             Route::prefix('book-loans')->middleware('can:read-book-loans')->group(function () {
                 Route::get('', [BookLoanController::class, 'index'])->name('book-loans.index');
                 Route::get('get-data', [BookLoanController::class, 'getData'])->name('book-loans.get-data');
+                Route::get('get-stats', [BookLoanController::class, 'getStats'])->name('book-loans.get-stats');
+                Route::get('export-excel', [BookLoanController::class, 'exportExcel'])->name('book-loans.export-excel');
                 Route::get('{bookLoan}', [BookLoanController::class, 'show'])->name('book-loans.show');
                 Route::post('{bookLoan}/return', [BookLoanController::class, 'returnBook'])->middleware('can:return-book-loans')->name('book-loans.return');
                 Route::post('{bookLoan}/extend', [BookLoanController::class, 'extendLoan'])->middleware('can:extend-book-loans')->name('book-loans.extend');
                 Route::post('{bookLoan}/approve', [BookLoanController::class, 'approveLoan'])->middleware('can:approve-book-loans')->name('book-loans.approve');
                 Route::post('{bookLoan}/reject', [BookLoanController::class, 'rejectLoan'])->middleware('can:reject-book-loans')->name('book-loans.reject');
+                Route::post('{bookLoan}/pay-fine', [BookLoanController::class, 'payFine'])->middleware('can:pay-book-fines')->name('book-loans.pay-fine');
             });
 
             // Library Settings

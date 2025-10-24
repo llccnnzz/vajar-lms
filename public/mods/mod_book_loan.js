@@ -17,6 +17,10 @@ $(document).ready(function() {
                 data: 'student.user.name',
             },
             {
+                name: 'student.identity_number',
+                data: 'student.identity_number',
+            },
+            {
                 name: 'loan_date',
                 data: 'loan_date',
             },
@@ -63,7 +67,20 @@ $(document).ready(function() {
                 name: 'fine_amount',
                 data: 'fine_amount',
                 mRender: function(data, type, row) {
-                    return data ? 'Rp ' + new Intl.NumberFormat('id-ID').format(data) : '-';
+                    if (!data || data <= 0) {
+                        return '-';
+                    }
+
+                    let fineDisplay = 'Rp ' + new Intl.NumberFormat('id-ID').format(data);
+
+                    // Add payment status
+                    if (row.fine_paid_at) {
+                        fineDisplay += ' <span class="badge bg-success ms-1">Lunas</span>';
+                    } else {
+                        fineDisplay += ' <span class="badge bg-danger ms-1">Belum Bayar</span>';
+                    }
+
+                    return fineDisplay;
                 }
             },
             {
@@ -90,7 +107,7 @@ $(document).ready(function() {
                     }
 
                     // Return and extend actions for borrowed loans
-                    if (row.status === 'borrowed') {
+                    if (row.status === 'borrowed' || row.status === 'overdue') {
                         if (userPermissions.includes('return-book-loans')) {
                             render += '<button class="btn btn-sm btn-success btn-return" data-id="' + data + '" data-book-title="' + row.book_title + '">';
                             render += '<i class="mdi mdi-check"></i> Kembalikan';
@@ -100,8 +117,15 @@ $(document).ready(function() {
                         if (row.can_extend && userPermissions.includes('extend-book-loans')) {
                             render += '<button class="btn btn-sm btn-warning btn-extend" data-id="' + data + '" data-book-title="' + row.book_title + '">';
                             render += '<i class="mdi mdi-clock-plus"></i> Perpanjang';
-                            render += '</button>';
+                            render += '</button> ';
                         }
+                    }
+
+                    // Pay fine action for loans with unpaid fines
+                    if (row.fine_amount > 0 && !row.fine_paid_at && userPermissions.includes('pay-book-fines')) {
+                        render += '<button class="btn btn-sm btn-info btn-pay-fine" data-id="' + data + '" data-book-title="' + row.book_title + '" data-fine-amount="' + row.fine_amount + '">';
+                        render += '<i class="mdi mdi-credit-card"></i> Bayar Denda';
+                        render += '</button>';
                     }
 
                     return render;
@@ -208,15 +232,175 @@ $(document).ready(function() {
         });
     });
 
-    // Filter selector
-    $('#status_filter').on('change', function() {
-        const filter = $(this).val();
+    // Handle pay fine button click
+    $(document).on('click', '.btn-pay-fine', function(e) {
+        e.preventDefault();
 
-        // Reload DataTable with filter
-        if ($.fn.DataTable.isDataTable('#dataTable')) {
-            $('#dataTable').DataTable().ajax.url($('#dataTable').data('url') + '?filter=' + filter).load();
+        const bookLoanId = $(this).data('id');
+        const bookTitle = $(this).data('book-title');
+        const fineAmount = $(this).data('fine-amount');
+
+        Swal.fire({
+            title: 'Konfirmasi Pembayaran Denda',
+            html: `
+                <div class="text-start">
+                    <p><strong>Buku:</strong> ${bookTitle}</p>
+                    <p><strong>Jumlah Denda:</strong> Rp ${new Intl.NumberFormat('id-ID').format(fineAmount)}</p>
+                    <p class="text-muted">Apakah Anda yakin ingin menandai denda ini sebagai sudah dibayar?</p>
+                </div>
+            `,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#17a2b8',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, Bayar Denda',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                payFine(bookLoanId);
+            }
+        });
+    });
+
+    // Initialize flatpickr for date range
+    flatpickr("#date_range_filter", {
+        mode: "range",
+        dateFormat: "Y-m-d",
+        placeholder: "Pilih rentang tanggal",
+        onChange: function(selectedDates, dateStr, instance) {
+            reloadDataTable();
         }
     });
+
+    // Filter selectors
+    $('#status_filter').on('change', function() {
+        reloadDataTable();
+    });
+
+    $('#student_filter').on('change', function() {
+        reloadDataTable();
+    });
+
+    // Handle export Excel button click with current filters
+    $('#exportExcelBtn').on('click', function(e) {
+        e.preventDefault();
+
+        const statusFilter = $('#status_filter').val();
+        const studentFilter = $('#student_filter').val();
+        const dateRange = $('#date_range_filter').val();
+
+        // Build URL with current filters
+        let url = '/administrator/library/book-loans/export-excel';
+        const params = new URLSearchParams();
+
+        if (statusFilter !== 'all') {
+            params.append('filter', statusFilter);
+        }
+
+        if (studentFilter !== 'all') {
+            params.append('student', studentFilter);
+        }
+
+        // Handle date range filter
+        if (dateRange && dateRange.includes(' to ')) {
+            const dates = dateRange.split(' to ');
+            if (dates.length === 2) {
+                params.append('date_from', dates[0]);
+                params.append('date_to', dates[1]);
+            }
+        }
+
+        const queryString = params.toString();
+        const fullUrl = queryString ? url + '?' + queryString : url;
+
+        // Open new tab with filtered URL
+        window.open(fullUrl, '_blank');
+    });
+
+
+    function reloadDataTable() {
+        const statusFilter = $('#status_filter').val();
+        const studentFilter = $('#student_filter').val();
+        const dateRange = $('#date_range_filter').val();
+
+        // Build URL with all filters
+        let url = $('#dataTable').data('url');
+        const params = new URLSearchParams();
+
+        if (statusFilter !== 'all') {
+            params.append('filter', statusFilter);
+        }
+
+        if (studentFilter !== 'all') {
+            params.append('student', studentFilter);
+        }
+
+        // Handle date range filter
+        if (dateRange && dateRange.includes(' to ')) {
+            const dates = dateRange.split(' to ');
+            if (dates.length === 2) {
+                params.append('date_from', dates[0]);
+                params.append('date_to', dates[1]);
+            }
+        }
+
+        const queryString = params.toString();
+        const fullUrl = queryString ? url + '?' + queryString : url;
+
+        // Reload DataTable with filters
+        if ($.fn.DataTable.isDataTable('#dataTable')) {
+            $('#dataTable').DataTable().ajax.url(fullUrl).load();
+        }
+
+        // Update stats cards
+        updateStatsCards();
+    }
+
+    function updateStatsCards() {
+        const statusFilter = $('#status_filter').val();
+        const studentFilter = $('#student_filter').val();
+        const dateRange = $('#date_range_filter').val();
+
+        // Build URL with all filters
+        let url = '/administrator/library/book-loans/get-stats';
+        const params = new URLSearchParams();
+
+        if (statusFilter !== 'all') {
+            params.append('filter', statusFilter);
+        }
+
+        if (studentFilter !== 'all') {
+            params.append('student', studentFilter);
+        }
+
+        // Handle date range filter
+        if (dateRange && dateRange.includes(' to ')) {
+            const dates = dateRange.split(' to ');
+            if (dates.length === 2) {
+                params.append('date_from', dates[0]);
+                params.append('date_to', dates[1]);
+            }
+        }
+
+        const queryString = params.toString();
+        const fullUrl = queryString ? url + '?' + queryString : url;
+
+        // Fetch updated stats
+        $.ajax({
+            url: fullUrl,
+            type: 'GET',
+            success: function(response) {
+                // Update card values
+                $('#totalBorrowed').text(response.total_borrowed || 0);
+                $('#totalOverdue').text(response.total_overdue || 0);
+                $('#totalUnpaidFine').text('Rp ' + new Intl.NumberFormat('id-ID').format(response.total_unpaid_fine || 0));
+                $('#totalPaidFine').text('Rp ' + new Intl.NumberFormat('id-ID').format(response.total_paid_fine || 0));
+            },
+            error: function(xhr) {
+                console.error('Error updating stats:', xhr);
+            }
+        });
+    }
 });
 
 function approveLoan(bookLoanId) {
@@ -319,4 +503,30 @@ function extendLoan(bookLoanId) {
         }
     });
 }
+
+function payFine(bookLoanId) {
+    $.ajax({
+        url: `/administrator/library/book-loans/${bookLoanId}/pay-fine`,
+        type: 'POST',
+        data: {
+            _token: $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function(response) {
+            if (response.success) {
+                showToast('success', response.message);
+                // Reload DataTable
+                if ($.fn.DataTable.isDataTable('#dataTable')) {
+                    $('#dataTable').DataTable().ajax.reload();
+                }
+            } else {
+                showToast('error', response.message);
+            }
+        },
+        error: function(xhr) {
+            const response = xhr.responseJSON;
+            showToast('error', response.message || 'Terjadi kesalahan');
+        }
+    });
+}
+
 

@@ -13,12 +13,59 @@
 @endsection
 
 @section('content')
+    <!-- Quick Info Cards -->
+    <div class="row mb-1">
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div class="d-flex align-items-center justify-content-center mb-2">
+                        <i class="mdi mdi-book-open-variant text-primary" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="card-title text-primary mb-1" id="totalBorrowed">{{ $stats['total_borrowed'] ?? 0 }}</h4>
+                    <p class="card-text text-muted mb-0">Buku Belum Kembali</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div class="d-flex align-items-center justify-content-center mb-2">
+                        <i class="mdi mdi-alert-circle text-danger" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="card-title text-danger mb-1" id="totalOverdue">{{ $stats['total_overdue'] ?? 0 }}</h4>
+                    <p class="card-text text-muted mb-0">Buku Terlambat</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div class="d-flex align-items-center justify-content-center mb-2">
+                        <i class="mdi mdi-credit-card text-warning" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="card-title text-warning mb-1" id="totalUnpaidFine">Rp {{ number_format($stats['total_unpaid_fine'] ?? 0, 0, ',', '.') }}</h4>
+                    <p class="card-text text-muted mb-0">Denda Belum Bayar</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div class="d-flex align-items-center justify-content-center mb-2">
+                        <i class="mdi mdi-check-circle text-success" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="card-title text-success mb-1" id="totalPaidFine">Rp {{ number_format($stats['total_paid_fine'] ?? 0, 0, ',', '.') }}</h4>
+                    <p class="card-text text-muted mb-0">Denda Sudah Bayar</p>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <div class="row">
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <div class="form-group">
-                        <label for="status_filter">Filter Status</label>
+                        <label for="status_filter">Status</label>
                         <select name="status_filter" id="status_filter" class="form-control js-choices filter-form">
                             <option value="all">Semua Status</option>
                             <option value="pending">Menunggu Persetujuan</option>
@@ -27,6 +74,24 @@
                             <option value="returned">Dikembalikan</option>
                             <option value="rejected">Ditolak</option>
                         </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="student_filter">Siswa</label>
+                        <select name="student_filter" id="student_filter" class="form-control js-choices filter-form">
+                            <option value="all">Semua Siswa</option>
+                            @foreach($students as $student)
+                                <option value="{{ $student->id }}">{{ $student->user->name }} | {{ $student->identity_number }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="date_range_filter">Tanggal Peminjaman</label>
+                        <input type="text" name="date_range_filter" id="date_range_filter" class="form-control flatpickr"
+                               placeholder="Pilih rentang tanggal" autocomplete="off">
                     </div>
                 </div>
             </div>
@@ -50,6 +115,7 @@
                                     <th>No</th>
                                     <th>Buku</th>
                                     <th>Siswa</th>
+                                    <th>NISN</th>
                                     <th>Tanggal Pinjam</th>
                                     <th>Jatuh Tempo</th>
                                     <th>Status</th>
@@ -61,6 +127,15 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Export Section -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-body text-end">
+            <a href="{{ route('book-loans.export-excel') }}" target="_blank" class="btn btn-success" id="exportExcelBtn">
+                <i class="mdi mdi-file-excel"></i> Export Excel
+            </a>
         </div>
     </div>
 @endsection

@@ -101,7 +101,7 @@ class PermissionSeeder extends Seeder
             'read-library-dashboard',
             'read-book-categories', 'create-book-categories', 'update-book-categories', 'delete-book-categories',
             'read-books', 'create-books', 'update-books', 'delete-books',
-            'read-book-loans', 'create-book-loans', 'update-book-loans', 'return-book-loans', 'extend-book-loans', 'approve-book-loans', 'reject-book-loans',
+            'read-book-loans', 'create-book-loans', 'update-book-loans', 'return-book-loans', 'extend-book-loans', 'approve-book-loans', 'reject-book-loans', 'pay-book-fines',
             'read-library-settings', 'update-library-settings',
             'read-student-library', 'borrow-student-library', 'extend-student-library',
         ]);

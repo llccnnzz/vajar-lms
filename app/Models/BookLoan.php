@@ -20,6 +20,7 @@ class BookLoan extends Model
         'return_date',
         'extension_count',
         'fine_amount',
+        'fine_paid_at',
         'status',
         'notes',
         'approved_by',
@@ -37,6 +38,7 @@ class BookLoan extends Model
         'return_date' => 'date',
         'extension_count' => 'integer',
         'fine_amount' => 'decimal:2',
+        'fine_paid_at' => 'datetime',
         'approved_at' => 'datetime',
         'rejected_at' => 'datetime'
     ];
@@ -144,5 +146,35 @@ class BookLoan extends Model
     public function isRejected()
     {
         return $this->status === 'rejected';
+    }
+
+    public function isFinePaid()
+    {
+        return $this->fine_paid_at !== null;
+    }
+
+    public function payFine()
+    {
+        if ($this->isFinePaid()) {
+            return false;
+        }
+
+        $this->fine_paid_at = now();
+        $this->save();
+
+        return true;
+    }
+
+    public function getFineStatus()
+    {
+        if ($this->fine_amount <= 0) {
+            return 'no_fine';
+        }
+
+        if ($this->isFinePaid()) {
+            return 'paid';
+        }
+
+        return 'unpaid';
     }
 }

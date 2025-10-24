@@ -29,8 +29,16 @@
                 </div>
             </div>
             <div class="card-body">
-                <!-- Filter by Category -->
+                <!-- Search and Filter -->
                 <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bx bx-search"></i>
+                            </span>
+                            <input type="text" class="form-control" id="searchInput" placeholder="Cari buku berdasarkan judul, penulis, atau ISBN...">
+                        </div>
+                    </div>
                     <div class="col-md-6">
                         <select class="form-select" id="categoryFilter">
                             <option value="">Semua Kategori</option>
@@ -45,10 +53,15 @@
                 <div class="row" id="booksGrid">
                     @if($books->count() > 0)
                         @foreach($books as $book)
-                            <div class="col-xl-3 col-lg-4 col-md-6 book-item mb-3" data-category="{{ $book->book_category_id }}">
+                            <div class="col-xl-3 col-lg-4 col-md-6 book-item mb-3" data-category="{{ $book->book_category_id }}" data-isbn="{{ $book->isbn ?? '' }}">
                                 <div class="card p-1 mb-xl-0">
-                                    <img src="{{ $book->cover_image ? asset('storage/' . $book->cover_image) : asset('assets/images/placeholder-book.jpg') }}"
-                                        alt="{{ $book->title }}" class="card-img-top img-fluid" style="height: 200px; object-fit: cover;">
+                                    @if($book->cover_image)
+                                        <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="card-img-top img-fluid" style="height: 200px; object-fit: cover;">
+                                    @else
+                                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                            <i class="mdi mdi-book" style="font-size: 3rem; color: #6c757d;"></i>
+                                        </div>
+                                    @endif
                                     <div class="p-3">
                                         <div class="d-flex align-items-start">
                                             <div class="flex-grow-1 overflow-hidden">

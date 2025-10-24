@@ -19,6 +19,13 @@ class Kernel extends ConsoleKernel
         $schedule->command('teachers:send-inactive-notification')
                  ->dailyAt('09:00')
                  ->timezone('Asia/Jakarta');
+
+        // Update overdue book loans daily at 8:00 AM
+        $schedule->command('library:update-overdue-loans')
+                 ->dailyAt('08:00')
+                 ->timezone('Asia/Jakarta')
+                 ->withoutOverlapping()
+                 ->runInBackground();
     }
 
     /**
