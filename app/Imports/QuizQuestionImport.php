@@ -129,13 +129,13 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
             ['text' => $row['opsi_d'] ?? $row['option_d'] ?? '', 'is_correct' => false],
         ];
 
-        // Validate that we have at least 2 options
+        // Validate that we have at least 2 options (either text or image)
         $validOptions = array_filter($options, function($option) {
-            return !empty($option['text']);
+            return !empty($option['text']) || !empty($option['image']);
         });
 
         if (count($validOptions) < 2) {
-            throw new \Exception("Pertanyaan pilihan ganda harus memiliki minimal 2 opsi");
+            throw new \Exception("Pertanyaan pilihan ganda harus memiliki minimal 2 opsi (teks atau gambar)");
         }
 
         // Get and clean correct answer(s)
@@ -163,7 +163,7 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
                 }
 
                 $correctIndex = array_search($answer, $validAnswers);
-                if (!isset($options[$correctIndex]) || empty($options[$correctIndex]['text'])) {
+                if (!isset($options[$correctIndex]) || (empty($options[$correctIndex]['text']) && empty($options[$correctIndex]['image']))) {
                     throw new \Exception("Opsi jawaban benar '{$answer}' kosong atau tidak valid");
                 }
             }
@@ -178,7 +178,7 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
             }
 
             $correctIndex = array_search($correctAnswerCleaned, $validAnswers);
-            if (!isset($options[$correctIndex]) || empty($options[$correctIndex]['text'])) {
+            if (!isset($options[$correctIndex]) || (empty($options[$correctIndex]['text']) && empty($options[$correctIndex]['image']))) {
                 throw new \Exception("Opsi jawaban benar kosong atau tidak valid");
             }
         }
@@ -239,13 +239,13 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
             ['text' => $row['opsi_d'] ?? $row['option_d'] ?? '', 'is_correct' => false],
         ];
 
-        // Validate that we have at least 2 options
+        // Validate that we have at least 2 options (either text or image)
         $validOptions = array_filter($options, function($option) {
-            return !empty($option['text']);
+            return !empty($option['text']) || !empty($option['image']);
         });
 
         if (count($validOptions) < 2) {
-            throw new \Exception("Pertanyaan pilihan ganda harus memiliki minimal 2 opsi");
+            throw new \Exception("Pertanyaan pilihan ganda harus memiliki minimal 2 opsi (teks atau gambar)");
         }
 
         // Get and clean correct answer(s)
@@ -265,14 +265,14 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
             // Mark multiple options as correct
             foreach ($correctAnswers as $answer) {
                 $correctIndex = array_search($answer, $validAnswers);
-                if (isset($options[$correctIndex]) && !empty($options[$correctIndex]['text'])) {
+                if (isset($options[$correctIndex]) && (!empty($options[$correctIndex]['text']) || !empty($options[$correctIndex]['image']))) {
                     $options[$correctIndex]['is_correct'] = true;
                 }
             }
         } else {
             // For single choice (multiple_choice)
             $correctIndex = array_search($correctAnswerCleaned, $validAnswers);
-            if (isset($options[$correctIndex]) && !empty($options[$correctIndex]['text'])) {
+            if (isset($options[$correctIndex]) && (!empty($options[$correctIndex]['text']) || !empty($options[$correctIndex]['image']))) {
                 $options[$correctIndex]['is_correct'] = true;
             } else {
                 throw new \Exception("Opsi jawaban benar kosong atau tidak valid");
@@ -281,9 +281,10 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
 
         // Create options
         foreach ($options as $index => $option) {
-            if (!empty($option['text'])) {
+            if (!empty($option['text']) || !empty($option['image'])) {
                 $question->options()->create([
-                    'option_text' => $option['text'],
+                    'option_text' => $option['text'] ?? null,
+                    'option_image' => $option['image'] ?? null,
                     'is_correct' => $option['is_correct'],
                     'order_index' => $index
                 ]);

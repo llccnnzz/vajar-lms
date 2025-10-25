@@ -35,7 +35,7 @@ class QuizQuestionRequest extends FormRequest
         // Add validation for options based on question type
         if (in_array($this->question_type, ['multiple_choice', 'multiple_select'])) {
             $rules['options'] = 'required|array|min:2';
-            $rules['options.*.text'] = 'required|string';
+            $rules['options.*.text'] = 'nullable|string';
             $rules['options.*.image'] = 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048';
             $rules['options.*.is_correct'] = 'boolean';
         }
@@ -65,7 +65,6 @@ class QuizQuestionRequest extends FormRequest
             'options.required' => 'Opsi jawaban harus diisi untuk tipe multiple choice',
             'options.array' => 'Opsi jawaban harus berupa array',
             'options.min' => 'Minimal 2 opsi jawaban',
-            'options.*.text.required' => 'Teks opsi harus diisi',
             'options.*.text.string' => 'Teks opsi harus berupa string',
             'options.*.image.image' => 'File opsi harus berupa gambar',
             'options.*.image.mimes' => 'Gambar opsi harus berformat jpeg, png, jpg, atau gif',

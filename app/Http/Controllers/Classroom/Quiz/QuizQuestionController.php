@@ -58,23 +58,26 @@ class QuizQuestionController extends Controller
         // Create options for multiple choice and multiple select questions
         if (in_array($request->question_type, ['multiple_choice', 'multiple_select'])) {
             foreach ($request->options as $index => $option) {
-                $optionData = [
-                    'option_text' => $option['text'],
-                    'is_correct' => (bool) ($option['is_correct'] ?? false),
-                    'order_index' => $index,
-                ];
+                // Only create option if it has text or image
+                if (!empty($option['text']) || (isset($option['image']) && $option['image'] && $option['image']->isValid())) {
+                    $optionData = [
+                        'option_text' => $option['text'] ?? null,
+                        'is_correct' => (bool) ($option['is_correct'] ?? false),
+                        'order_index' => $index,
+                    ];
 
-                // Handle option image upload
-                if (isset($option['image']) && $option['image'] && $option['image']->isValid()) {
-                    $filePicture = $option['image'];
-                    $fileNameOption = 'quiz_options_' . rand(0, 999999999);
-                    $fileNameOption .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+                    // Handle option image upload
+                    if (isset($option['image']) && $option['image'] && $option['image']->isValid()) {
+                        $filePicture = $option['image'];
+                        $fileNameOption = 'quiz_options_' . rand(0, 999999999);
+                        $fileNameOption .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
 
-                    Storage::disk('public')->put('storages/quiz-options/' . $fileNameOption, file_get_contents($filePicture));
-                    $optionData['option_image'] = $fileNameOption;
+                        Storage::disk('public')->put('storages/quiz-options/' . $fileNameOption, file_get_contents($filePicture));
+                        $optionData['option_image'] = $fileNameOption;
+                    }
+
+                    $question->options()->create($optionData);
                 }
-
-                $question->options()->create($optionData);
             }
         }
 
@@ -154,39 +157,48 @@ class QuizQuestionController extends Controller
                 'correct_option' => $correctOption,
                 'options' => $request->options,
                 'options_count' => count($request->options),
-                'existing_options' => $existingOptions
+                'existing_options' => $existingOptions,
+                'all_request_data' => $request->all()
             ]);
 
             foreach ($request->options as $index => $option) {
-                $optionData = [
-                    'option_text' => $option['text'],
-                    'is_correct' => ($index == $correctOption), // Use correct_option field
-                    'order_index' => $index,
-                ];
+                // Check if option has content (text or new image or existing image)
+                $hasText = !empty($option['text']);
+                $hasNewImage = isset($option['image']) && $option['image'] && $option['image']->isValid();
+                $hasExistingImage = isset($existingOptions[$index]) && $existingOptions[$index]->option_image;
 
-                // Handle option image upload
-                if (isset($option['image']) && $option['image'] && $option['image']->isValid()) {
-                    // Delete old image if exists (use order_index as key)
-                    if (isset($existingOptions[$index]) && $existingOptions[$index]->option_image) {
-                        if (Storage::disk('public')->exists('storages/quiz-options/' . $existingOptions[$index]->option_image)) {
-                            Storage::disk('public')->delete('storages/quiz-options/' . $existingOptions[$index]->option_image);
+                // Always create option if it existed before OR has any content
+                if ($hasText || $hasNewImage || $hasExistingImage) {
+                    $optionData = [
+                        'option_text' => $option['text'] ?? null,
+                        'is_correct' => ($index == $correctOption), // Use correct_option field
+                        'order_index' => $index,
+                    ];
+
+                    // Handle option image upload
+                    if ($hasNewImage) {
+                        // Delete old image if exists (use order_index as key)
+                        if ($hasExistingImage) {
+                            if (Storage::disk('public')->exists('storages/quiz-options/' . $existingOptions[$index]->option_image)) {
+                                Storage::disk('public')->delete('storages/quiz-options/' . $existingOptions[$index]->option_image);
+                            }
+                        }
+
+                        $filePicture = $option['image'];
+                        $fileNameOption = 'quiz_options_' . rand(0, 999999999);
+                        $fileNameOption .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+
+                        Storage::disk('public')->put('storages/quiz-options/' . $fileNameOption, file_get_contents($filePicture));
+                        $optionData['option_image'] = $fileNameOption;
+                    } else {
+                        // Keep existing image if no new image uploaded (use order_index as key)
+                        if ($hasExistingImage) {
+                            $optionData['option_image'] = $existingOptions[$index]->option_image;
                         }
                     }
 
-                    $filePicture = $option['image'];
-                    $fileNameOption = 'quiz_options_' . rand(0, 999999999);
-                    $fileNameOption .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
-
-                    Storage::disk('public')->put('storages/quiz-options/' . $fileNameOption, file_get_contents($filePicture));
-                    $optionData['option_image'] = $fileNameOption;
-                } else {
-                    // Keep existing image if no new image uploaded (use order_index as key)
-                    if (isset($existingOptions[$index]) && $existingOptions[$index]->option_image) {
-                        $optionData['option_image'] = $existingOptions[$index]->option_image;
-                    }
+                    $question->options()->create($optionData);
                 }
-
-                $question->options()->create($optionData);
             }
         }
 

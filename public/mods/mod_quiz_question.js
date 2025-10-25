@@ -139,17 +139,28 @@ function initializeQuizForm() {
         });
     }
 
-    // Form validation
-    if (addQuestionForm) {
+    // Form validation - use data attribute to prevent multiple attachments
+    if (addQuestionForm && !addQuestionForm.hasAttribute('data-validator-attached')) {
+        addQuestionForm.setAttribute('data-validator-attached', 'true');
         addQuestionForm.addEventListener('submit', function(e) {
             const questionType = questionTypeSelect.value;
 
             if (questionType === 'multiple_choice' || questionType === 'multiple_select') {
                 const options = document.querySelectorAll('input[name^="options["][name$="[text]"]');
+                const optionImages = document.querySelectorAll('input[name^="options["][name$="[image]"]');
 
-                if (options.length < 2) {
+                // Count valid options (either has text or image)
+                let validOptionsCount = 0;
+                options.forEach((textInput, index) => {
+                    const imageInput = optionImages[index];
+                    if (textInput.value.trim() !== '' || (imageInput && imageInput.files.length > 0)) {
+                        validOptionsCount++;
+                    }
+                });
+
+                if (validOptionsCount < 2) {
                     e.preventDefault();
-                    alert('Minimal 2 opsi jawaban diperlukan');
+                    alert('Minimal 2 opsi jawaban diperlukan (teks atau gambar)');
                     return;
                 }
 
@@ -239,9 +250,14 @@ function loadQuestionData(questionId) {
                 $('#edit_optionsContainer').show();
                 $('#edit_optionsList').empty();
 
+                // Reset option count for edit form
+                optionCount = 0;
+
                 if (response.options && response.options.length > 0) {
                     response.options.forEach(function(option) {
-                        addEditOption(option.text, option.is_correct);
+                        // Handle null or undefined text values
+                        const optionText = option.text === null || option.text === undefined ? '' : option.text;
+                        addEditOption(optionText, option.is_correct, option.image);
                     });
                 } else {
                     addEditOption('', false);
@@ -262,7 +278,7 @@ function loadQuestionData(questionId) {
 }
 
 // Function to add option for edit modal
-function addEditOption(text = '', isCorrect = false) {
+function addEditOption(text = '', isCorrect = false, existingImage = null) {
     optionCount++;
     const optionsList = document.getElementById('edit_optionsList');
 
@@ -287,6 +303,13 @@ function addEditOption(text = '', isCorrect = false) {
     // For multiple_select, add hidden input before checkbox to ensure unchecked sends "0"
     const hiddenInputHtml = isMultipleSelect ? `<input type="hidden" name="${inputName}" value="0">` : '';
 
+    // Create image preview HTML if existing image exists
+    const imagePreviewHtml = existingImage ?
+        `<div class="mt-2">
+            <img src="/storages/quiz-options/${existingImage}" alt="Current Image" class="img-fluid" style="max-height: 60px;">
+            <p class="text-muted small mt-1">Gambar saat ini</p>
+        </div>` : '';
+
     optionDiv.innerHTML = `
         <div class="row">
             <div class="col-md-8">
@@ -299,6 +322,7 @@ function addEditOption(text = '', isCorrect = false) {
             </div>
             <div class="col-md-3">
                 <input type="file" class="form-control" name="options[${optionCount}][image]" accept="image/*">
+                ${imagePreviewHtml}
             </div>
             <div class="col-md-1 text-end">
                 <button type="button" class="btn btn-sm btn-danger remove-option" title="Hapus Opsi">
@@ -391,10 +415,24 @@ $(document).on('submit', '#editQuestionForm', function(e) {
 
     if (questionType === 'multiple_choice' || questionType === 'multiple_select') {
         const options = document.querySelectorAll('#edit_optionsList input[name^="options["][name$="[text]"]');
+        const optionImages = document.querySelectorAll('#edit_optionsList input[name^="options["][name$="[image]"]');
 
-        if (options.length < 2) {
+        // Count valid options (either has text or image or existing image)
+        let validOptionsCount = 0;
+        options.forEach((textInput, index) => {
+            const imageInput = optionImages[index];
+            const hasText = textInput.value.trim() !== '';
+            const hasNewImage = imageInput && imageInput.files.length > 0;
+            const hasExistingImage = imageInput && imageInput.closest('.col-md-3').querySelector('img');
+
+            if (hasText || hasNewImage || hasExistingImage) {
+                validOptionsCount++;
+            }
+        });
+
+        if (validOptionsCount < 2) {
             e.preventDefault();
-            alert('Minimal 2 opsi jawaban diperlukan');
+            alert('Minimal 2 opsi jawaban diperlukan (teks atau gambar)');
             return;
         }
 

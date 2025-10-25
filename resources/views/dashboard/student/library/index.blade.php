@@ -93,7 +93,7 @@
                                         </ul>
                                         <div>
                                             @if(in_array($book->id, $existingLoans))
-                                                <button class="btn btn-warning w-100" disabled>
+                                                <button class="btn btn-info w-100" disabled>
                                                     <i class="bx bx-time"></i> Sudah Dipinjam
                                                 </button>
                                             @elseif($book->isAvailable())
