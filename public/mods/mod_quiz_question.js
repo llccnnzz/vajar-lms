@@ -286,9 +286,8 @@ function addEditOption(text = '', isCorrect = false, existingImage = null) {
         return;
     }
 
-    // Set first option as correct by default (only if no existing options)
-    const isFirstOption = optionsList.children.length === 0;
-    const shouldBeCorrect = isFirstOption || isCorrect;
+    // Use the actual isCorrect value from database, don't force first option as correct
+    const shouldBeCorrect = isCorrect;
 
     // Check question type to determine radio or checkbox
     const questionType = document.getElementById('edit_question_type').value;
