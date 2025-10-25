@@ -108,7 +108,6 @@ class QuizQuestionController extends Controller
     {
         $this->authorize('update-quiz-question');
 
-
         // Filter only the fields that should be saved to quiz_questions table
         $questionData = $request->only([
             'question_text',
@@ -149,12 +148,9 @@ class QuizQuestionController extends Controller
 
             $question->options()->delete(); // Remove old options
 
-            // Get the correct option from the form
-            $correctOption = $request->input('correct_option');
-
             // Debug logging
             Log::info('Edit Question Options Debug:', [
-                'correct_option' => $correctOption,
+                'question_type' => $request->question_type,
                 'options' => $request->options,
                 'options_count' => count($request->options),
                 'existing_options' => $existingOptions,
@@ -169,11 +165,23 @@ class QuizQuestionController extends Controller
 
                 // Always create option if it existed before OR has any content
                 if ($hasText || $hasNewImage || $hasExistingImage) {
-                    $optionData = [
-                        'option_text' => $option['text'] ?? null,
-                        'is_correct' => ($index == $correctOption), // Use correct_option field
-                        'order_index' => $index,
-                    ];
+                    // Different handling for multiple_choice vs multiple_select
+                    if ($request->question_type === 'multiple_choice') {
+                        // For multiple_choice, use correct_option field
+                        $correctOption = $request->input('correct_option');
+                        $optionData = [
+                            'option_text' => $option['text'] ?? null,
+                            'is_correct' => ($index == $correctOption),
+                            'order_index' => $index,
+                        ];
+                    } else {
+                        // For multiple_select, use is_correct from form data
+                        $optionData = [
+                            'option_text' => $option['text'] ?? null,
+                            'is_correct' => (bool) ($option['is_correct'] ?? false),
+                            'order_index' => $index,
+                        ];
+                    }
 
                     // Handle option image upload
                     if ($hasNewImage) {
