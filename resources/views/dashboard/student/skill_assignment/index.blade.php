@@ -149,6 +149,7 @@
                                                                         </a>
                                                                         <hr>
                                                                     @else
+                                                                        @if($item->skill_assessment[0]->attachment)
                                                                         <a href="{{ route('students.knowledge-assignment.download-tugas', $item->skill_assessment[0]->attachment) }}"
                                                                             target="_blank"
                                                                             style="margin-right: 10px;white-space: nowrap">
@@ -174,6 +175,7 @@
                                                                             @endif
                                                                         </a>
                                                                         <hr>
+                                                                        @endif
                                                                     @endif
                                                                     @if (checkDateDiff($item->end_time))
                                                                         <button class="btn btn-primary btn-sm showFormUpload"
