@@ -286,9 +286,8 @@ function addEditOption(text = '', isCorrect = false, existingImage = null) {
         return;
     }
 
-    // Set first option as correct by default (only if no existing options)
-    const isFirstOption = optionsList.children.length === 0;
-    const shouldBeCorrect = isFirstOption || isCorrect;
+    // Use the actual isCorrect value from database, don't force first option as correct
+    const shouldBeCorrect = isCorrect;
 
     // Check question type to determine radio or checkbox
     const questionType = document.getElementById('edit_question_type').value;
@@ -300,8 +299,9 @@ function addEditOption(text = '', isCorrect = false, existingImage = null) {
     const optionDiv = document.createElement('div');
     optionDiv.className = 'option-item';
 
-    // For multiple_select, add hidden input before checkbox to ensure unchecked sends "0"
-    const hiddenInputHtml = isMultipleSelect ? `<input type="hidden" name="${inputName}" value="0">` : '';
+    // For multiple_select, don't add hidden input - let checkbox handle the value
+    // For multiple_choice, add hidden input to ensure unchecked sends "0"
+    const hiddenInputHtml = isMultipleSelect ? '' : '';
 
     // Create image preview HTML if existing image exists
     const imagePreviewHtml = existingImage ?
