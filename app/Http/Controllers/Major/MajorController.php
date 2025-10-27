@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Major;
 
+use App\Exports\MajorExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MajorRequest;
 use App\Models\Major;
+use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
 
@@ -94,7 +97,7 @@ class MajorController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
-                'trace' => $e->getTrace
+                'trace' => $e->getTrace()
             ]);
         }
     }
@@ -166,5 +169,10 @@ class MajorController extends Controller
                 ]);
             }
         }
+    }
+
+    public function export()
+    {
+        return Excel::download(new MajorExport, 'data-jurusan-' . date('Y-m-d-H-i-s') . '.xlsx');
     }
 }

@@ -175,6 +175,7 @@ Route::middleware('maintenance')->group(function () {
             Route::delete('{major}/delete', [MajorController::class, 'destroy'])->middleware('can:delete-majors')->name('majors.delete');
             Route::post('multipleDelete', [MajorController::class, 'multipleDelete'])->middleware('can:delete-majors')->name('majors.bulk-delete');
             Route::get('{major}/updateStatus', [MajorController::class, 'updateStatus'])->middleware('can:update-majors')->name('majors.updateStatus');
+            Route::get('export', [MajorController::class, 'export'])->name('majors.export');
         });
         // Positions
         Route::prefix('positions')->middleware('can:read-position')->group(function () {
