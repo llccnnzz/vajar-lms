@@ -20,9 +20,9 @@ class Kernel extends ConsoleKernel
                  ->dailyAt('09:00')
                  ->timezone('Asia/Jakarta');
 
-        // Update overdue book loans daily at 8:00 AM
+        // Update overdue book loans daily at 00:01 AM
         $schedule->command('library:update-overdue-loans')
-                 ->dailyAt('08:00')
+                 ->dailyAt('00:01')
                  ->timezone('Asia/Jakarta')
                  ->withoutOverlapping()
                  ->runInBackground();

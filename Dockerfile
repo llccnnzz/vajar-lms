@@ -5,6 +5,7 @@ FROM php:8.0-fpm-alpine
 RUN apk add --no-cache \
     nginx \
     supervisor \
+    dcron \
     git \
     curl \
     libpng-dev \
@@ -60,6 +61,10 @@ COPY docker/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
 # Create supervisor log directory
 RUN mkdir -p /var/log/supervisor
+
+# Copy cron configuration
+COPY docker/cron/crontab /etc/crontabs/root
+RUN chmod 0644 /etc/crontabs/root
 
 # Copy entrypoint script
 COPY docker/scripts/entrypoint.sh /usr/local/bin/entrypoint.sh

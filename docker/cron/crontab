@@ -1,0 +1,5 @@
+# Laravel Scheduler - Run every minute
+* * * * * cd /var/www/html && php artisan schedule:run >> /var/log/cron.log 2>&1
+
+# Library Overdue Loans Update - Run daily at 00:01 AM
+1 0 * * * cd /var/www/html && php artisan library:update-overdue-loans >> /var/log/cron.log 2>&1

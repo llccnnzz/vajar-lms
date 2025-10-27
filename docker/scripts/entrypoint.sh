@@ -45,5 +45,10 @@ chown -R www-data:www-data /var/www/html/bootstrap/cache
 chmod -R 755 /var/www/html/storage
 chmod -R 755 /var/www/html/bootstrap/cache
 
+# Create cron log file and set permissions
+touch /var/log/cron.log
+chown www-data:www-data /var/log/cron.log
+chmod 644 /var/log/cron.log
+
 # Start supervisor
 exec "$@"
