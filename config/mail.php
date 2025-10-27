@@ -115,4 +115,6 @@ return [
         ],
     ],
 
+    'admin_email' => env('INACTIVE_NOTIFICATION_EMAIL')
+
 ];
