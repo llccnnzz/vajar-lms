@@ -78,12 +78,19 @@
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
-                        <label for="student_filter">Siswa</label>
-                        <select name="student_filter" id="student_filter" class="form-control js-choices filter-form">
-                            <option value="all">Semua Siswa</option>
-                            @foreach($students as $student)
-                                <option value="{{ $student->id }}">{{ $student->user->name }} | {{ $student->identity_number }}</option>
-                            @endforeach
+                        <label for="borrower_filter">Peminjam</label>
+                        <select name="borrower_filter" id="borrower_filter" class="form-control js-choices filter-form">
+                            <option value="all">Semua Peminjam</option>
+                            <optgroup label="Siswa">
+                                @foreach($students as $student)
+                                    <option value="student_{{ $student->id }}">{{ $student->user->name }} | {{ $student->identity_number }}</option>
+                                @endforeach
+                            </optgroup>
+                            <optgroup label="Guru">
+                                @foreach($teachers as $teacher)
+                                    <option value="teacher_{{ $teacher->id }}">{{ $teacher->user->name }} | {{ $teacher->identity_number ?? '-' }}</option>
+                                @endforeach
+                            </optgroup>
                         </select>
                     </div>
                 </div>
@@ -114,8 +121,8 @@
                                 <thead class="table-light">
                                     <th>No</th>
                                     <th>Buku</th>
-                                    <th>Siswa</th>
-                                    <th>NISN</th>
+                                    <th>Peminjam</th>
+                                    <th>NISN/NIP</th>
                                     <th>Tanggal Pinjam</th>
                                     <th>Jatuh Tempo</th>
                                     <th>Status</th>

@@ -104,6 +104,7 @@ class PermissionSeeder extends Seeder
             'read-book-loans', 'create-book-loans', 'update-book-loans', 'return-book-loans', 'extend-book-loans', 'approve-book-loans', 'reject-book-loans', 'pay-book-fines',
             'read-library-settings', 'update-library-settings',
             'read-student-library', 'borrow-student-library', 'extend-student-library',
+            'read-teacher-library', 'borrow-teacher-library',
         ]);
 
         $this->insertPermission($webPermission);

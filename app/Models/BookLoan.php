@@ -15,6 +15,7 @@ class BookLoan extends Model
     protected $fillable = [
         'book_id',
         'student_id',
+        'teacher_id',
         'loan_date',
         'due_date',
         'return_date',
@@ -51,6 +52,11 @@ class BookLoan extends Model
     public function student()
     {
         return $this->belongsTo(Student::class);
+    }
+
+    public function teacher()
+    {
+        return $this->belongsTo(Teacher::class);
     }
 
     public function calculateFine()

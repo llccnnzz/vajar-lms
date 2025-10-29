@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Dashboard\Teacher;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TeacherRequest;
 use App\Models\Announcement;
+use App\Models\Book;
+use App\Models\BookLoan;
 use App\Models\Course;
 use App\Models\Major;
 use App\Models\Subject;
@@ -32,6 +34,9 @@ class TeacherDashboardController extends Controller
             'studentCount' => $this->getStudentCount($this->getClassCount()),
             'majorCount' => $this->getMajorCount($this->getClassCount()),
             'majors' => Major::all(),
+            'totalBooks' => $this->getTotalBooks(),
+            'availableBooks' => $this->getAvailableBooks(),
+            'myLoans' => $this->getMyLoans()
         ];
 
         return view($this->defaultLayout('dashboard.index'), $data);
@@ -280,5 +285,23 @@ class TeacherDashboardController extends Controller
                 'trace' => $e->getTrace()
             ], 500);
         }
+    }
+
+    protected function getTotalBooks()
+    {
+        return Book::count();
+    }
+
+    protected function getAvailableBooks()
+    {
+        return Book::where('available_quantity', '>', 0)->count();
+    }
+
+    protected function getMyLoans()
+    {
+        $teacher = getInfoLogin()->userable;
+        return BookLoan::where('teacher_id', $teacher->id)
+            ->whereIn('status', ['borrowed', 'pending'])
+            ->count();
     }
 }

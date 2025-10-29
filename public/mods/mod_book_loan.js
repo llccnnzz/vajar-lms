@@ -13,12 +13,12 @@ $(document).ready(function() {
                 data: 'book.title',
             },
             {
-                name: 'student.user.name',
-                data: 'student.user.name',
+                name: 'borrower_name',
+                data: 'borrower_name',
             },
             {
-                name: 'student.identity_number',
-                data: 'student.identity_number',
+                name: 'borrower_identity',
+                data: 'borrower_identity',
             },
             {
                 name: 'loan_date',
@@ -277,7 +277,7 @@ $(document).ready(function() {
         reloadDataTable();
     });
 
-    $('#student_filter').on('change', function() {
+    $('#borrower_filter').on('change', function() {
         reloadDataTable();
     });
 
@@ -286,7 +286,7 @@ $(document).ready(function() {
         e.preventDefault();
 
         const statusFilter = $('#status_filter').val();
-        const studentFilter = $('#student_filter').val();
+        const borrowerFilter = $('#borrower_filter').val();
         const dateRange = $('#date_range_filter').val();
 
         // Build URL with current filters
@@ -297,8 +297,12 @@ $(document).ready(function() {
             params.append('filter', statusFilter);
         }
 
-        if (studentFilter !== 'all') {
-            params.append('student', studentFilter);
+        if (borrowerFilter && borrowerFilter !== 'all') {
+            if (borrowerFilter.startsWith('student_')) {
+                params.append('student', borrowerFilter.replace('student_', ''));
+            } else if (borrowerFilter.startsWith('teacher_')) {
+                params.append('teacher', borrowerFilter.replace('teacher_', ''));
+            }
         }
 
         // Handle date range filter
@@ -320,7 +324,7 @@ $(document).ready(function() {
 
     function reloadDataTable() {
         const statusFilter = $('#status_filter').val();
-        const studentFilter = $('#student_filter').val();
+        const borrowerFilter = $('#borrower_filter').val();
         const dateRange = $('#date_range_filter').val();
 
         // Build URL with all filters
@@ -331,8 +335,12 @@ $(document).ready(function() {
             params.append('filter', statusFilter);
         }
 
-        if (studentFilter !== 'all') {
-            params.append('student', studentFilter);
+        if (borrowerFilter && borrowerFilter !== 'all') {
+            if (borrowerFilter.startsWith('student_')) {
+                params.append('student', borrowerFilter.replace('student_', ''));
+            } else if (borrowerFilter.startsWith('teacher_')) {
+                params.append('teacher', borrowerFilter.replace('teacher_', ''));
+            }
         }
 
         // Handle date range filter
@@ -358,7 +366,7 @@ $(document).ready(function() {
 
     function updateStatsCards() {
         const statusFilter = $('#status_filter').val();
-        const studentFilter = $('#student_filter').val();
+        const borrowerFilter = $('#borrower_filter').val();
         const dateRange = $('#date_range_filter').val();
 
         // Build URL with all filters
@@ -369,8 +377,12 @@ $(document).ready(function() {
             params.append('filter', statusFilter);
         }
 
-        if (studentFilter !== 'all') {
-            params.append('student', studentFilter);
+        if (borrowerFilter && borrowerFilter !== 'all') {
+            if (borrowerFilter.startsWith('student_')) {
+                params.append('student', borrowerFilter.replace('student_', ''));
+            } else if (borrowerFilter.startsWith('teacher_')) {
+                params.append('teacher', borrowerFilter.replace('teacher_', ''));
+            }
         }
 
         // Handle date range filter

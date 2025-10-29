@@ -23,4 +23,14 @@ class Teacher extends Model
     {
         return $this->belongsTo(Position::class);
     }
+
+    public function bookLoans()
+    {
+        return $this->hasMany(BookLoan::class);
+    }
+
+    public function user()
+    {
+        return $this->morphOne(User::class, 'userable');
+    }
 }

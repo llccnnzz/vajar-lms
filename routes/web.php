@@ -433,6 +433,15 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{user}/update-password', [UserController::class, 'updatePassword'])->name('teachers.update-password');
             Route::post('{user}/update-password', [UserController::class, 'postUpdatePassword'])->name('teachers.postUpdatePassword');
         });
+
+        // E-Library (must be before {course} route)
+        Route::prefix('library')->group(function () {
+            Route::get('', [\App\Http\Controllers\Dashboard\Teacher\TeacherLibraryController::class, 'index'])->name('teacher.library.index');
+            Route::get('my-loans', [\App\Http\Controllers\Dashboard\Teacher\TeacherLibraryController::class, 'myLoans'])->name('teacher.library.my-loans');
+            Route::get('{book}', [\App\Http\Controllers\Dashboard\Teacher\TeacherLibraryController::class, 'show'])->name('teacher.library.show');
+            Route::post('borrow/{book}', [\App\Http\Controllers\Dashboard\Teacher\TeacherLibraryController::class, 'borrowBook'])->name('teacher.library.borrow');
+        });
+
         Route::get('{course}', [ClassroomController::class, 'signinClassroom'])->name('classroom.signin');
         Route::get('', [ClassroomController::class, 'signoutClassroom'])->name('classroom.signout');
 

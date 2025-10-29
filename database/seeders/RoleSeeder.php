@@ -123,6 +123,7 @@ class RoleSeeder extends Seeder
             'broadcast-wa',
             'read-quiz', 'create-quiz', 'update-quiz', 'delete-quiz',
             'read-quiz-question', 'create-quiz-question', 'update-quiz-question', 'delete-quiz-question',
+            'read-teacher-library', 'borrow-teacher-library',
         ]);
     }
 }

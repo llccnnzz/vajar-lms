@@ -73,7 +73,14 @@
                                     <div class="col">
                                         <strong class="mb-2">{{ $loan->book->title }}</strong>
                                         <p class="text-muted mb-0">
-                                            <i class='bx bx-user'></i> {{ $loan->student->name }}
+                                            <i class='bx bx-user'></i>
+                                            @if($loan->student)
+                                                {{ $loan->student->user->name }} (Siswa)
+                                            @elseif($loan->teacher)
+                                                {{ $loan->teacher->user->name }} (Guru)
+                                            @else
+                                                -
+                                            @endif
                                         </p>
                                         <p class="text-muted mb-0">
                                             <i class='bx bx-calendar'></i> {{ $loan->loan_date->format('d M Y') }}
@@ -115,7 +122,14 @@
                                     <div class="col">
                                         <strong class="mb-2">{{ $loan->book->title }}</strong>
                                         <p class="text-muted mb-0">
-                                            <i class='bx bx-user'></i> {{ $loan->student->name }}
+                                            <i class='bx bx-user'></i>
+                                            @if($loan->student)
+                                                {{ $loan->student->user->name }} (Siswa)
+                                            @elseif($loan->teacher)
+                                                {{ $loan->teacher->user->name }} (Guru)
+                                            @else
+                                                -
+                                            @endif
                                         </p>
                                         <p class="text-muted mb-0">
                                             <i class='bx bx-time'></i> Jatuh tempo: {{ $loan->due_date->format('d M Y') }}

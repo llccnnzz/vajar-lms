@@ -14,6 +14,7 @@ class BookLoanController extends Controller
     public function index()
     {
         $students = \App\Models\Student::with('user')->orderBy('created_at', 'desc')->get();
+        $teachers = \App\Models\Teacher::with('user')->orderBy('created_at', 'desc')->get();
 
         // Calculate statistics
         $stats = [
@@ -31,6 +32,7 @@ class BookLoanController extends Controller
             'title' => 'Peminjaman Buku',
             'mods' => 'book_loan',
             'students' => $students,
+            'teachers' => $teachers,
             'stats' => $stats
         ];
 
@@ -39,7 +41,7 @@ class BookLoanController extends Controller
 
     public function getData(Request $request)
     {
-        $query = BookLoan::with(['book.bookCategory', 'student.user']);
+        $query = BookLoan::with(['book.bookCategory', 'student.user', 'teacher.user']);
 
         // Apply status filter if provided
         if ($request->has('filter') && $request->filter !== 'all') {
@@ -49,6 +51,11 @@ class BookLoanController extends Controller
         // Apply student filter if provided
         if ($request->has('student') && $request->student !== 'all') {
             $query->where('student_id', $request->student);
+        }
+
+        // Apply teacher filter if provided
+        if ($request->has('teacher') && $request->teacher !== 'all') {
+            $query->where('teacher_id', $request->teacher);
         }
 
         // Apply date range filter if provided
@@ -67,11 +74,29 @@ class BookLoanController extends Controller
             ->addColumn('book.title', function ($bookLoan) {
                 return $bookLoan->book->title;
             })
-            ->addColumn('student.user.name', function ($bookLoan) {
-                return $bookLoan->student->user->name;
+            ->addColumn('borrower_name', function ($bookLoan) {
+                if ($bookLoan->student) {
+                    return $bookLoan->student->user->name;
+                } elseif ($bookLoan->teacher) {
+                    return $bookLoan->teacher->user->name;
+                }
+                return '-';
             })
-            ->addColumn('student.identity_number', function ($bookLoan) {
-                return $bookLoan->student->identity_number;
+            ->addColumn('borrower_type', function ($bookLoan) {
+                if ($bookLoan->student) {
+                    return 'Siswa';
+                } elseif ($bookLoan->teacher) {
+                    return 'Guru';
+                }
+                return '-';
+            })
+            ->addColumn('borrower_identity', function ($bookLoan) {
+                if ($bookLoan->student) {
+                    return $bookLoan->student->identity_number;
+                } elseif ($bookLoan->teacher) {
+                    return $bookLoan->teacher->identity_number ?? '-';
+                }
+                return '-';
             })
             ->addColumn('loan_date', function ($bookLoan) {
                 return $bookLoan->loan_date->format('d/m/Y');
@@ -97,12 +122,15 @@ class BookLoanController extends Controller
             ->addColumn('fine_paid_at', function ($bookLoan) {
                 return $bookLoan->fine_paid_at ? $bookLoan->fine_paid_at->format('d/m/Y H:i') : null;
             })
+            ->addColumn('rejection_reason', function ($bookLoan) {
+                return $bookLoan->rejection_reason;
+            })
             ->make(true);
     }
 
     public function show(BookLoan $bookLoan)
     {
-        $bookLoan->load(['book.bookCategory', 'student.user']);
+        $bookLoan->load(['book.bookCategory', 'student.user', 'teacher.user']);
 
         $data = [
             'title' => 'Detail Peminjaman',

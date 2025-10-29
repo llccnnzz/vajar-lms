@@ -343,6 +343,14 @@
                 </a>
             </li>
         @else
+            @can('read-teacher-library')
+                <li>
+                    <a href="{{ route('teacher.library.index') }}" data-toggle="ajax">
+                        <i data-feather="book"></i>
+                        <span data-key="t-teacher-library">E-Library</span>
+                    </a>
+                </li>
+            @endcan
             {{-- <li>
                 <a href="#" data-toggle="ajax">
                     <i data-feather="bookmark"></i>

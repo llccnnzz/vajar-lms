@@ -41,13 +41,13 @@ class UpdateOverdueLoans extends Command
         // Find loans that should be marked as overdue (status = 'borrowed' and past due date)
         $newOverdueLoans = BookLoan::where('status', 'borrowed')
             ->where('due_date', '<', Carbon::now())
-            ->with(['book', 'student.user'])
+            ->with(['book', 'student.user', 'teacher.user'])
             ->get();
 
         // Find loans that are already overdue and need fine update
         $existingOverdueLoans = BookLoan::where('status', 'overdue')
             ->where('due_date', '<', Carbon::now())
-            ->with(['book', 'student.user'])
+            ->with(['book', 'student.user', 'teacher.user'])
             ->get();
 
         // Combine both collections
@@ -63,13 +63,25 @@ class UpdateOverdueLoans extends Command
         if ($this->option('dry-run')) {
             $this->warn('DRY RUN MODE - No changes will be made');
             $this->table(
-                ['Student', 'Book', 'Due Date', 'Days Overdue', 'Calculated Fine'],
+                ['Borrower', 'Type', 'Book', 'Due Date', 'Days Overdue', 'Calculated Fine'],
                 $overdueLoans->map(function ($loan) use ($finePerDay) {
                     $overdueDays = Carbon::now()->diffInDays($loan->due_date);
                     $calculatedFine = $overdueDays * $finePerDay;
 
+                    $borrowerName = '';
+                    $borrowerType = '';
+
+                    if ($loan->student) {
+                        $borrowerName = $loan->student->user->name;
+                        $borrowerType = 'Siswa';
+                    } elseif ($loan->teacher) {
+                        $borrowerName = $loan->teacher->user->name;
+                        $borrowerType = 'Guru';
+                    }
+
                     return [
-                        $loan->student->user->name,
+                        $borrowerName,
+                        $borrowerType,
                         $loan->book->title,
                         $loan->due_date->format('d/m/Y'),
                         $overdueDays,
@@ -109,11 +121,28 @@ class UpdateOverdueLoans extends Command
                     // SendOverdueNotificationJob::dispatch($loan);
                 }
 
+                // Get borrower info
+                $borrowerName = '';
+                $borrowerType = '';
+                $borrowerId = null;
+
+                if ($loan->student) {
+                    $borrowerName = $loan->student->user->name;
+                    $borrowerType = 'Siswa';
+                    $borrowerId = $loan->student_id;
+                } elseif ($loan->teacher) {
+                    $borrowerName = $loan->teacher->user->name;
+                    $borrowerType = 'Guru';
+                    $borrowerId = $loan->teacher_id;
+                }
+
                 // Log the update
                 $action = $wasNewOverdue ? 'marked as overdue' : 'fine updated';
                 Log::info("Book loan {$action}", [
                     'loan_id' => $loan->id,
                     'student_id' => $loan->student_id,
+                    'teacher_id' => $loan->teacher_id,
+                    'borrower_type' => $borrowerType,
                     'book_id' => $loan->book_id,
                     'due_date' => $loan->due_date,
                     'overdue_days' => $overdueDays,
@@ -123,7 +152,7 @@ class UpdateOverdueLoans extends Command
                 ]);
 
                 $statusIcon = $wasNewOverdue ? '🆕' : ($fineIncreased ? '💰' : '✓');
-                $this->line("{$statusIcon} Updated: {$loan->student->user->name} - {$loan->book->title} (Fine: Rp " . number_format($calculatedFine, 0, ',', '.') . ")");
+                $this->line("{$statusIcon} Updated: {$borrowerName} ({$borrowerType}) - {$loan->book->title} (Fine: Rp " . number_format($calculatedFine, 0, ',', '.') . ")");
 
             } catch (\Exception $e) {
                 $this->error("Failed to update loan ID {$loan->id}: " . $e->getMessage());
