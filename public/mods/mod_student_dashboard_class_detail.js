@@ -387,7 +387,7 @@ table2 = initDataTable(
             sortable: false,
             searchable: false,
             mRender: function (data, i, row) {
-                var render = ``;
+                var render = ``, ext = ``;
 
                 if (
                     userPermissions.includes(

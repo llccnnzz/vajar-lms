@@ -69,7 +69,7 @@ class StudentClassDetailController extends Controller
             })
             ->addColumn('urlDownloadAssignment', function ($data) {
                 if ($data->knowledge_assessment->count() > 0) {
-                    return route('students.knowledge-assignment.download-tugas', $data->knowledge_assessment[0]->attachment);
+                    return $data->knowledge_assessment[0]->attachment ? route('students.knowledge-assignment.download-tugas', $data->knowledge_assessment[0]->attachment) : '';
                 } else {
                     return '';
                 }
@@ -153,7 +153,7 @@ class StudentClassDetailController extends Controller
             })
             ->addColumn('urlDownloadAssignment', function ($data) {
                 if ($data->skill_assessment->count() > 0) {
-                    return route('students.skill-assignment.download-tugas', $data->skill_assessment[0]->attachment);
+                    return $data->skill_assessment[0]->attachment ? route('students.skill-assignment.download-tugas', $data->skill_assessment[0]->attachment) : '';
                 } else {
                     return '';
                 }

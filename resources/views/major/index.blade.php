@@ -16,6 +16,11 @@
                     @can('delete-majors')
                         <button class="btn btn-danger mx-1 d-none" id="bulkDelete"><i class="fa fa-trash-alt"></i> Delete</button>
                     @endcan
+                    @can('read-majors')
+                        <a href="{{ route('majors.export') }}" class="btn btn-success waves-effect waves-light">
+                            <i class="fa fa-download"></i> Export Excel
+                        </a>
+                    @endcan
                     @can('create-majors')
                         <button class="btn btn-light add waves-effect waves-light" data-bs-toggle="modal"
                             data-bs-target="#myModal"><i class="fa fa-plus"></i> Tambah Jurusan
