@@ -54,6 +54,10 @@ class StudentDashboardController extends Controller
 
     protected function getCourse()
     {
+        if (count(getStudentInfo()->studentClass) <= 0) {
+            return [];
+        }
+
         $course = Course::where('class_group_id', \getStudentInfo()->studentClass[0]->class_group_id)
             ->where(['study_year_id' => \getStudyYear()->id, 'semester' => \getStudyYear()->semester, 'status' => 'open'])
             ->with(['teacher', 'subject', 'classGroup.studentClass', 'classGroup.major', 'classGroup.degree', 'studyYear', 'basicComptence', 'videoConference', 'assignment'])

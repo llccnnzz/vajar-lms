@@ -36,7 +36,7 @@ class AuthController extends Controller
                     if(Auth::attempt(['username' => $request->username, 'password' => $request->password])){
                         $user = Auth::user();
 
-                        if ($user->roles[0]->name == 'Siswa' && $user->userable->studentClass->count() <= 0) {
+                        if ($user->roles[0]->name == 'Siswa' && ($user->userable->studentClass->count() <= 0 || !getInfoLogin()->studentClass)) {
                             Auth::logout();
                             return response()->json([
                                 'message' => 'Anda belum memiliki kelas, harap hubungi admin'

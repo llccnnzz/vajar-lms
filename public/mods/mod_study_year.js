@@ -8,8 +8,8 @@ initDataTable('#dataTable', [{
                 <td>
                     <div class="form-check font-size-16">
                         <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
-                        <label class="form-check-label"></label> 
-                    </div> 
+                        <label class="form-check-label"></label>
+                    </div>
                 </td>`
         }
     },
@@ -17,7 +17,7 @@ initDataTable('#dataTable', [{
         name: 'year',
         data: 'year',
         mRender: function (data, type, row) {
-            return `${data} / ${data + 1}`;
+            return `${data} / ${parseInt(data) + 1}`;
         }
     },
     {
@@ -26,15 +26,15 @@ initDataTable('#dataTable', [{
         mRender: function (data, type, row) {
             let odd = (data == 1) ?
                 `<span class="text-success">
-                    <strong> GANJIL</strong> 
+                    <strong> GANJIL</strong>
                     <i class="mdi mdi-check-circle mr-1" style="font-size:16px;"></i>
                     </span>` :
                 `<span class="text-muted semester" data-id="${row.hashid}" style="cursor:pointer;">
                     <strong> GANJIL</strong>
                 </span>`
             let even = (data == 2) ?
-                `<span class="text-success"> 
-                    <strong> GENAP</strong>  
+                `<span class="text-success">
+                    <strong> GENAP</strong>
                     <i class="mdi mdi-check-circle mr-1" style="font-size:16px;"></i>
                 </span>` :
                 `<span class="text-muted semester" data-id="${row.hashid}" style="cursor:pointer;">
