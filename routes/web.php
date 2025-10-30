@@ -312,7 +312,9 @@ Route::middleware('maintenance')->group(function () {
             Route::prefix('book-categories')->middleware('can:read-book-categories')->group(function () {
                 Route::get('', [BookCategoryController::class, 'index'])->name('book-categories.index');
                 Route::get('get-data', [BookCategoryController::class, 'getData'])->name('book-categories.get-data');
+                Route::get('download-template', [BookCategoryController::class, 'downloadTemplate'])->name('book-categories.download-template');
                 Route::get('create', [BookCategoryController::class, 'create'])->middleware('can:create-book-categories')->name('book-categories.create');
+                Route::post('import', [BookCategoryController::class, 'import'])->middleware('can:create-book-categories')->name('book-categories.import');
                 Route::post('store', [BookCategoryController::class, 'store'])->middleware('can:create-book-categories')->name('book-categories.store');
                 Route::get('{bookCategory}', [BookCategoryController::class, 'show'])->name('book-categories.show');
                 Route::get('{bookCategory}/edit', [BookCategoryController::class, 'edit'])->middleware('can:update-book-categories')->name('book-categories.edit');
@@ -324,7 +326,9 @@ Route::middleware('maintenance')->group(function () {
             Route::prefix('books')->middleware('can:read-books')->group(function () {
                 Route::get('', [BookController::class, 'index'])->name('books.index');
                 Route::get('get-data', [BookController::class, 'getData'])->name('books.get-data');
+                Route::get('download-template', [BookController::class, 'downloadTemplate'])->name('books.download-template');
                 Route::get('create', [BookController::class, 'create'])->middleware('can:create-books')->name('books.create');
+                Route::post('import', [BookController::class, 'import'])->middleware('can:create-books')->name('books.import');
                 Route::post('store', [BookController::class, 'store'])->middleware('can:create-books')->name('books.store');
                 Route::get('{book}', [BookController::class, 'show'])->name('books.show');
                 Route::get('{book}/edit', [BookController::class, 'edit'])->middleware('can:update-books')->name('books.edit');

@@ -9,6 +9,9 @@ use App\Models\BookCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Yajra\DataTables\DataTables;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\BookImportTemplate;
+use App\Imports\BookImport;
 
 class BookController extends Controller
 {
@@ -180,5 +183,25 @@ class BookController extends Controller
             'success' => true,
             'message' => 'Buku telah dihapus'
         ]);
+    }
+
+    public function downloadTemplate()
+    {
+        $this->authorize('read-books');
+
+        return Excel::download(new BookImportTemplate, 'Template Import Buku.xlsx');
+    }
+
+    public function import(Request $request)
+    {
+        $this->authorize('create-books');
+
+        $request->validate([
+            'file' => 'required|mimes:csv,xls,xlsx'
+        ]);
+
+        Excel::import(new BookImport, $request->file('file'));
+
+        return response()->json(['message' => 'Import data berhasil']);
     }
 }

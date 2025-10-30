@@ -7,6 +7,9 @@ use App\Http\Requests\BookCategoryRequest;
 use App\Models\BookCategory;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\BookCategoryImportTemplate;
+use App\Imports\BookCategoryImport;
 
 class BookCategoryController extends Controller
 {
@@ -121,5 +124,25 @@ class BookCategoryController extends Controller
             'success' => true,
             'message' => 'Kategori buku telah dihapus'
         ]);
+    }
+
+    public function downloadTemplate()
+    {
+        $this->authorize('read-book-categories');
+
+        return Excel::download(new BookCategoryImportTemplate, 'Template Import Kategori Buku.xlsx');
+    }
+
+    public function import(Request $request)
+    {
+        $this->authorize('create-book-categories');
+
+        $request->validate([
+            'file' => 'required|mimes:csv,xls,xlsx'
+        ]);
+
+        Excel::import(new BookCategoryImport, $request->file('file'));
+
+        return response()->json(['message' => 'Import data berhasil']);
     }
 }

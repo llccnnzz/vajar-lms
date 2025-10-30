@@ -25,6 +25,9 @@
                             </div>
                             @can('create-book-categories')
                                 <div class="col-auto">
+                                    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#importBookCategoriesModal">
+                                        <i class="mdi mdi-upload me-1"></i> Import
+                                    </button>
                                     <a href="{{ route('book-categories.create') }}" class="btn btn-primary" data-toggle="ajax">
                                         <i class="mdi mdi-plus me-1"></i> Tambah Kategori
                                     </a>
@@ -53,5 +56,34 @@
             </div>
         </div>
     </div>
+    @can('create-book-categories')
+    <div class="modal fade" id="importBookCategoriesModal" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form action="{{ route('book-categories.import') }}" method="post" data-request="ajax" enctype="multipart/form-data"
+                      data-success-callback="{{ route('book-categories.index') }}">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fa fa-upload"></i> Import Kategori Buku</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <a href="{{ route('book-categories.download-template') }}" target="_blank" class="btn btn-rounded shadow btn-outline-success btn-sm"><i class="fa fa-download"></i> Download Template</a>
+                        </div>
+                        <div class="mb-3">
+                            <label for="importBookCategoriesFile" class="form-label">File <span class="text-danger">*</span></label>
+                            <input type="file" name="file" id="importBookCategoriesFile" class="form-control" />
+                            <p class="text-muted small mt-1">Keterangan : Upload file dengan format (.xls, .xlsx, .csv).</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-danger" type="button" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    @endcan
 @endsection
 
