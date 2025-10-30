@@ -23,14 +23,14 @@ class LibrarianDashboardController extends Controller
         $todayLoans = BookLoan::whereDate('loan_date', today())->count();
 
         // Recent loans
-        $recentLoans = BookLoan::with(['book', 'student'])
+        $recentLoans = BookLoan::with(['book', 'student.user', 'teacher.user'])
             ->where('status', 'borrowed')
             ->orderBy('loan_date', 'desc')
             ->limit(5)
             ->get();
 
         // Overdue books
-        $overdueBooks = BookLoan::with(['book', 'student'])
+        $overdueBooks = BookLoan::with(['book', 'student.user', 'teacher.user'])
             ->where('status', 'overdue')
             ->orderBy('due_date', 'asc')
             ->limit(5)

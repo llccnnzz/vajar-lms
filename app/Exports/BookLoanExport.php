@@ -22,7 +22,7 @@ class BookLoanExport implements FromCollection, WithHeadings, WithMapping, WithS
 
     public function collection()
     {
-        $query = BookLoan::with(['book.bookCategory', 'student.user']);
+        $query = BookLoan::with(['book.bookCategory', 'student.user', 'teacher.user']);
 
         // Apply status filter
         if (isset($this->filters['status']) && $this->filters['status'] !== 'all') {
@@ -32,6 +32,11 @@ class BookLoanExport implements FromCollection, WithHeadings, WithMapping, WithS
         // Apply student filter
         if (isset($this->filters['student']) && $this->filters['student'] !== 'all') {
             $query->where('student_id', $this->filters['student']);
+        }
+
+        // Apply teacher filter
+        if (isset($this->filters['teacher']) && $this->filters['teacher'] !== 'all') {
+            $query->where('teacher_id', $this->filters['teacher']);
         }
 
         // Apply date range filter
@@ -52,8 +57,9 @@ class BookLoanExport implements FromCollection, WithHeadings, WithMapping, WithS
             'No',
             'Judul Buku',
             'Kategori Buku',
-            'Nama Siswa',
-            'NISN',
+            'Nama Peminjam',
+            'Tipe Peminjam',
+            'NISN/NIP',
             'Tanggal Pinjam',
             'Jatuh Tempo',
             'Tanggal Kembali',
@@ -103,12 +109,28 @@ class BookLoanExport implements FromCollection, WithHeadings, WithMapping, WithS
             $fineStatus = 'Tidak Ada Denda';
         }
 
+        // Get borrower information
+        $borrowerName = '';
+        $borrowerType = '';
+        $borrowerIdentity = '';
+
+        if ($bookLoan->student) {
+            $borrowerName = $bookLoan->student->user->name;
+            $borrowerType = 'Siswa';
+            $borrowerIdentity = $bookLoan->student->identity_number;
+        } elseif ($bookLoan->teacher) {
+            $borrowerName = $bookLoan->teacher->user->name;
+            $borrowerType = 'Guru';
+            $borrowerIdentity = $bookLoan->teacher->identity_number ?? '-';
+        }
+
         return [
             $counter,
             $bookLoan->book->title,
             $bookLoan->book->bookCategory->name ?? '-',
-            $bookLoan->student->user->name,
-            $bookLoan->student->identity_number,
+            $borrowerName,
+            $borrowerType,
+            $borrowerIdentity,
             $bookLoan->loan_date->format('d/m/Y'),
             $bookLoan->due_date->format('d/m/Y'),
             $bookLoan->return_date ? $bookLoan->return_date->format('d/m/Y') : '-',
@@ -143,17 +165,18 @@ class BookLoanExport implements FromCollection, WithHeadings, WithMapping, WithS
             'A' => 5,   // No
             'B' => 30,  // Judul Buku
             'C' => 20,  // Kategori Buku
-            'D' => 25,  // Nama Siswa
-            'E' => 15,   // NISN
-            'F' => 15,   // Tanggal Pinjam
-            'G' => 15,   // Jatuh Tempo
-            'H' => 15,   // Tanggal Kembali
-            'I' => 20,   // Status
-            'J' => 20,   // Jumlah Denda
-            'K' => 25,   // Status Pembayaran Denda
-            'L' => 25,   // Tanggal Pembayaran Denda
-            'M' => 15,   // Perpanjangan
-            'N' => 30,   // Catatan
+            'D' => 25,  // Nama Peminjam
+            'E' => 15,  // Tipe Peminjam
+            'F' => 15,  // NISN/NIP
+            'G' => 15,  // Tanggal Pinjam
+            'H' => 15,  // Jatuh Tempo
+            'I' => 15,  // Tanggal Kembali
+            'J' => 20,  // Status
+            'K' => 20,  // Jumlah Denda
+            'L' => 25,  // Status Pembayaran Denda
+            'M' => 25,  // Tanggal Pembayaran Denda
+            'N' => 15,  // Perpanjangan
+            'O' => 30,  // Catatan
         ];
     }
 
