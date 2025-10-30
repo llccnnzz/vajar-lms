@@ -36,6 +36,10 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
         // First, validate all data before importing any
         $validationErrors = [];
         foreach ($rows as $index => $row) {
+            // Skip completely empty rows
+            if ($this->isRowEmpty($row)) {
+                continue;
+            }
             try {
                 Log::info('Validating row', [
                     'row_number' => $index + 2,
@@ -62,6 +66,10 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
         // If all data is valid, import everything using database transaction
         DB::transaction(function () use ($rows) {
             foreach ($rows as $index => $row) {
+                // Skip completely empty rows
+                if ($this->isRowEmpty($row)) {
+                    continue;
+                }
                 Log::info('Importing row', [
                     'row_number' => $index + 2,
                     'row_data' => $row->toArray()
@@ -71,6 +79,18 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
                 $this->successCount++;
             }
         });
+    }
+
+    protected function isRowEmpty($row): bool
+    {
+        // Consider a row empty if all values are null/empty string/whitespace
+        $values = is_array($row) ? $row : $row->toArray();
+        foreach ($values as $value) {
+            if (!is_null($value) && trim((string) $value) !== '') {
+                return false;
+            }
+        }
+        return true;
     }
 
     protected function validateQuestionData($row, $rowNumber)
@@ -314,14 +334,14 @@ class QuizQuestionImport implements ToCollection, WithHeadingRow, WithValidation
             '*.points' => 'nullable|numeric|min:0.01',
             '*.status_aktif' => 'nullable|in:0,1',
             '*.is_active' => 'nullable|in:0,1',
-            '*.opsi_a' => 'nullable|string|max:500',
-            '*.option_a' => 'nullable|string|max:500',
-            '*.opsi_b' => 'nullable|string|max:500',
-            '*.option_b' => 'nullable|string|max:500',
-            '*.opsi_c' => 'nullable|string|max:500',
-            '*.option_c' => 'nullable|string|max:500',
-            '*.opsi_d' => 'nullable|string|max:500',
-            '*.option_d' => 'nullable|string|max:500',
+            '*.opsi_a' => 'nullable|max:500',
+            '*.option_a' => 'nullable|max:500',
+            '*.opsi_b' => 'nullable|max:500',
+            '*.option_b' => 'nullable|max:500',
+            '*.opsi_c' => 'nullable|max:500',
+            '*.option_c' => 'nullable|max:500',
+            '*.opsi_d' => 'nullable|max:500',
+            '*.option_d' => 'nullable|max:500',
             '*.jawaban_benar' => 'nullable|string|max:50',
             '*.correct_answer' => 'nullable|string|max:50',
         ];
