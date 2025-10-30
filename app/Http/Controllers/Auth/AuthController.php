@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\StudentClass;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
@@ -36,11 +37,15 @@ class AuthController extends Controller
                     if(Auth::attempt(['username' => $request->username, 'password' => $request->password])){
                         $user = Auth::user();
 
-                        if ($user->roles[0]->name == 'Siswa' && ($user->userable->studentClass->count() <= 0 || !getInfoLogin()->studentClass)) {
-                            Auth::logout();
-                            return response()->json([
-                                'message' => 'Anda belum memiliki kelas, harap hubungi admin'
-                            ], 500);
+                        if ($user->roles[0]->name == 'Siswa') {
+                            // Get active study year
+                            $studentClass = StudentClass::where('study_year_id', getStudyYear()->id)->where('student_id', $user->userable->id)->first();
+                            if (!$studentClass) {
+                                Auth::logout();
+                                return response()->json([
+                                    'message' => 'Anda belum memiliki kelas, harap hubungi admin'
+                                ], 500);
+                            }
                         }
 
                         $user->last_login = date('Y-m-d H:i:s');
