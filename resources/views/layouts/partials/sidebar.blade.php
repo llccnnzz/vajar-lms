@@ -297,6 +297,10 @@
                             <li><a href="{{ route('classroom.semester-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}"
                                     data-toggle="ajax"> Semester</a></li>
                         @endcan
+                        @can('read-teacher-semester-assessment')
+                            <li><a href="{{ route('classroom.quiz-assessments', ['course' => hashId(getClassroomInfo()->id)]) }}"
+                                    data-toggle="ajax"> Penilaian Quiz</a></li>
+                        @endcan
                     </ul>
                 </li>
             @endcanany

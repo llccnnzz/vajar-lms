@@ -47,6 +47,7 @@ use App\Models\HolidaySetting;
 use App\Http\Controllers\Classroom\VideoConference\VideoConferenceController;
 use App\Http\Controllers\Classroom\SkillAssessment\SkillAssessmentController;
 use App\Http\Controllers\Classroom\SemesterAssessment\SemesterAssessmentController;
+use App\Http\Controllers\Classroom\QuizAssessment\QuizAssessmentController;
 use App\Http\Controllers\Classroom\Quiz\QuizController;
 use App\Http\Controllers\Classroom\Quiz\QuizQuestionController;
 use App\Http\Controllers\Dashboard\Student\StudentQuizController;
@@ -588,6 +589,14 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('getData', [SemesterAssessmentController::class, 'getData'])->name('classroom.semester-assessments.getData');
                     Route::post('store-or-update', [SemesterAssessmentController::class, 'storeOrUpdate'])->name('classroom.semester-assessments.storeOrUpdate');
                     Route::get('export', [SemesterAssessmentController::class, 'export'])->name('classroom.semester-assessments.export');
+                });
+
+                // Quiz Assessments
+                Route::prefix('quiz-assessments')->middleware('can:read-teacher-semester-assessment')->group(function () {
+                    Route::get('', [QuizAssessmentController::class, 'index'])->name('classroom.quiz-assessments');
+                    Route::get('getData', [QuizAssessmentController::class, 'getData'])->name('classroom.quiz-assessments.getData');
+                    Route::post('store-or-update', [QuizAssessmentController::class, 'storeOrUpdate'])->name('classroom.quiz-assessments.storeOrUpdate');
+                    Route::get('export', [QuizAssessmentController::class, 'export'])->name('classroom.quiz-assessments.export');
                 });
 
                 // Quiz Management
