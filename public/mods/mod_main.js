@@ -493,12 +493,16 @@ const initDataTable = (el, columns = [], drawCallback) => {
 
     table.on("responsive-display", () => {
         mainAct();
-        drawCallback()
+        if (typeof drawCallback != "undefined") {
+            drawCallback();
+        }
     });
 
     table.on("draw.dt", () => {
         mainAct();
-        drawCallback()
+        if (typeof drawCallback != "undefined") {
+            drawCallback();
+        }
     });
     window.tableDataTable = table;
 

@@ -3,73 +3,27 @@
 namespace App\Exports;
 
 use App\Models\ClassGroup;
-use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\WithHeadings;
-use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\WithStyles;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
-class ClassGroupExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnWidths
+class ClassGroupExport implements WithMultipleSheets
 {
-    public function collection()
+    public function sheets(): array
     {
-        return ClassGroup::with(['degree', 'major'])->orderBy('created_at', 'DESC')->get();
-    }
-
-    public function headings(): array
-    {
-        return [
-            'No',
-            'Angkatan',
-            'Jurusan',
-            'Kode Kelas',
-            'Nama Kelas',
-            'Status',
+        $sheets = [
+            new ClassGroupListSheet()
         ];
-    }
 
-    public function map($classGroup): array
-    {
-        static $no = 0;
-        $no++;
+        // Get all class groups with degree relationship loaded
+        $classGroups = ClassGroup::with(['degree', 'major'])
+            ->orderBy('created_at', 'DESC')
+            ->get();
 
-        return [
-            $no,
-            $classGroup->degree->degree ?? '-',
-            $classGroup->major->name ?? '-',
-            $classGroup->code,
-            $classGroup->name,
-            $classGroup->status ? 'Aktif' : 'Tidak Aktif',
-        ];
-    }
+        // Add student sheet for each class group
+        foreach ($classGroups as $classGroup) {
+            $sheets[] = new ClassGroupStudentSheet($classGroup);
+        }
 
-    public function styles(Worksheet $sheet)
-    {
-        return [
-            1 => [
-                'font' => [
-                    'bold' => true,
-                    'color' => ['rgb' => 'FFFFFF']
-                ],
-                'fill' => [
-                    'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => '4472C4']
-                ]
-            ],
-        ];
-    }
-
-    public function columnWidths(): array
-    {
-        return [
-            'A' => 5,
-            'B' => 12,
-            'C' => 25,
-            'D' => 15,
-            'E' => 25,
-            'F' => 12,
-        ];
+        return $sheets;
     }
 }
 
