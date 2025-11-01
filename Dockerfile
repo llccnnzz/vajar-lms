@@ -17,7 +17,18 @@ RUN apk add --no-cache \
     oniguruma-dev \
     icu-dev \
     libxml2-dev \
-    mysql-client
+    mysql-client \
+    imagemagick \
+    imagemagick-dev \
+    libgomp \
+    libtool \
+    autoconf \
+    g++ \
+    make \
+    && pecl install imagick \
+    && docker-php-ext-enable imagick
+
+RUN apk del autoconf g++ make libtool imagemagick-dev
 
 # Install PHP extensions
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
