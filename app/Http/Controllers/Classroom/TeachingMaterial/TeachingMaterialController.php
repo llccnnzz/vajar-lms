@@ -518,7 +518,7 @@ class TeachingMaterialController extends Controller
         $certificate = $certificateService->generateCertificate($student, $teachingMaterial);
 
         return response($certificate)
-            ->header('Content-Type', 'image/png')
-            ->header('Content-Disposition', 'attachment; filename="certificate.png"');
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'attachment; filename="certificate.pdf"');
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Student;
 use App\Models\TeachingMaterial;
 use App\Models\VideoCourseProgress;
+use Carbon\Carbon;
 use Intervention\Image\Facades\Image;
 
 class CertificateService
@@ -33,8 +34,13 @@ class CertificateService
             ]);
         }
 
-        // Generate PNG certificate
-        return $this->createCertificateImage($certificate);
+        $certificateImage = $this->createCertificateImage($certificate);
+        $image = new \Imagick();
+        $image->readImageBlob($certificateImage);
+        $image->setImageFormat('pdf');
+
+        // Generate PDF certificate
+        return $image->getImageBlob();
     }
 
     /**
@@ -47,37 +53,58 @@ class CertificateService
         $img = Image::make($templatePath);
 
         // Write certificate number at top (adjust coordinates based on template)
-        $img->text("No : {$certificate->certificate_number}", 650, 275, function($font) {
-            $fontPath = public_path('assets/fonts/Arial.ttf');
+        $img->text($certificate->certificate_number, 800, 442, function($font) {
+            $fontPath = public_path('assets/fonts/MontserratSemiBold.ttf');
             if (file_exists($fontPath)) {
                 $font->file($fontPath);
             }
-            $font->size(24);
+            $font->size(39);
             $font->color('#000000');
-            $font->align('center');
+            $font->align('left');
         });
 
         // Write student name in center (adjust coordinates based on template)
-        $img->text($certificate->student_name, 650, 520, function($font) {
+        $img->text($certificate->student_name, 1000, 680, function($font) use ($certificate) {
             $fontPath = public_path('assets/fonts/BrittanySignature.ttf');
             if (file_exists($fontPath)) {
                 $font->file($fontPath);
             }
-            $font->size(48);
+
+            if (strlen($certificate->student_name) > 58) {
+                $font->size(60);
+            } elseif (strlen($certificate->student_name) > 30) {
+                $font->size(80);
+            } else {
+                $font->size(120);
+            }
+
             $font->color('#000000');
             $font->align('center');
             $font->valign('middle');
         });
 
         // Write teaching material info and completion date
-        $completionText = "Yang sudah menyelesaikan Training\n\npada :\n\n{$certificate->teaching_material_name}\n\n{$certificate->completion_date->format('d/m/Y')}";
-
-        $img->text($completionText, 650, 650, function($font) {
-            $fontPath = public_path('assets/fonts/Arial.ttf');
+        $img->text($certificate->teaching_material_name, 1000, 940, function($font) use ($certificate) {
+            $fontPath = public_path('assets/fonts/MontserratSemiBold.ttf');
             if (file_exists($fontPath)) {
                 $font->file($fontPath);
             }
-            $font->size(20);
+            if (strlen($certificate->teaching_material_name) > 60) {
+                $font->size(35);
+            } else {
+                $font->size(45);
+            }
+            $font->color('#000000');
+            $font->align('center');
+        });
+
+        // Write teaching material info and completion date
+        $img->text(Carbon::parse($certificate->completion_date)->locale('id')->isoFormat('D MMMM Y'), 1000, 1080, function($font) {
+            $fontPath = public_path('assets/fonts/MontserratSemiBold.ttf');
+            if (file_exists($fontPath)) {
+                $font->file($fontPath);
+            }
+            $font->size(45);
             $font->color('#000000');
             $font->align('center');
         });

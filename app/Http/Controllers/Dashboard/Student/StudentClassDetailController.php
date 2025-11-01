@@ -441,10 +441,10 @@ class StudentClassDetailController extends Controller
         $certificateImage = $certificateService->generateCertificate($student, $teachingMaterial);
 
         // Return as download
-        $filename = 'Certificate_' . $student->name . '_' . $teachingMaterial->name . '.png';
+        $filename = 'Certificate_' . $student->name . '_' . $teachingMaterial->name . '.pdf';
 
         return response($certificateImage)
-            ->header('Content-Type', 'image/png')
+            ->header('Content-Type', 'application/pdf')
             ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
     }
 }
