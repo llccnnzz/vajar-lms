@@ -46,6 +46,22 @@
                             <td>: {{ $student->major->name }}</td>
                         </tr>
                         <tr>
+                            <th style="white-space: nowrap">Kelas</th>
+                            <td>:
+                                @php
+                                    $activeClass = $student->studentClass->first();
+                                @endphp
+                                @if($activeClass && $activeClass->classGroup)
+                                    {{ $activeClass->classGroup->degree->degree }}-{{ $activeClass->classGroup->name }}
+                                    @if($activeClass->shift)
+                                        ({{ $activeClass->shift->name }})
+                                    @endif
+                                @else
+                                    <span class="text-muted">-</span>
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
                             <th style="white-space: nowrap">Jenis Kelamin</th>
                             <td>:
                                 {{ $student->gender == 'male' ? 'Laki - laki' : ($student->gender == 'female' ? 'Perempuan' : 'Lainnya') }}

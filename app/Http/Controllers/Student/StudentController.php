@@ -37,7 +37,11 @@ class StudentController extends Controller
 
     public function getData()
     {
-        return DataTables::of(Student::query())->make();
+        return DataTables::of(Student::query())
+            ->addColumn('hashid', function ($data) {
+                return Hashids::encode($data->id);
+            })
+            ->make();
     }
 
     public function create()
@@ -96,6 +100,18 @@ class StudentController extends Controller
 
     public function show(Student $student)
     {
+        $studyYearId = \getStudyYear() ? \getStudyYear()->id : null;
+
+        $student->load([
+            'major',
+            'studentClass' => function ($query) use ($studyYearId) {
+                if ($studyYearId) {
+                    $query->where('study_year_id', $studyYearId);
+                }
+                $query->with(['classGroup.degree', 'shift'])->orderBy('created_at', 'DESC');
+            }
+        ]);
+
         $data = [
             'title' => 'Detail Siswa',
             'mods' => 'student',
