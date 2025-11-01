@@ -14,8 +14,6 @@ class NotificationController extends Controller
             'is_read' => true
         ]);
 
-        return response()->json([
-            'data' => $user->notification
-        ]);
+        return redirect()->back()->with('success', 'Notifikasi berhasil dibaca');
     }
 }
