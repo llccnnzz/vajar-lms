@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Mtvs\EloquentHashids\HasHashid;
 use Mtvs\EloquentHashids\HashidRouting;
 use Carbon\Carbon;
+use App\Models\Notification;
 
 class BookLoan extends Model
 {
@@ -118,6 +119,17 @@ class BookLoan extends Model
         $this->approved_at = now();
         $this->save();
 
+        Notification::create([
+            'user_id' => $this->student ? $this->student->user->id : $this->teacher->user->id,
+            'name' => 'Peminjaman Buku Disetujui',
+            'message' => 'Peminjaman buku ' . $this->book->title . ' oleh ' . ($this->student ? $this->student->user->name : $this->teacher->user->name) . ' telah disetujui',
+            'sourceable_type' => BookLoan::class,
+            'sourceable_id' => $this->id,
+            'path' => route($this->student ? 'student.library.my-loans' : 'teacher.library.my-loans'),
+            'is_read' => false,
+            'created_at' => now()
+        ]);
+
         // Update book available quantity
         $this->book->decrement('available_quantity');
 
@@ -135,6 +147,17 @@ class BookLoan extends Model
         $this->rejected_at = now();
         $this->rejection_reason = $reason;
         $this->save();
+
+        Notification::create([
+            'user_id' => $this->student ? $this->student->user->id : $this->teacher->user->id,
+            'name' => 'Peminjaman Buku Ditolak',
+            'message' => 'Peminjaman buku ' . $this->book->title . ' oleh ' . ($this->student ? $this->student->user->name : $this->teacher->user->name) . ' telah ditolak',
+            'sourceable_type' => BookLoan::class,
+            'sourceable_id' => $this->id,
+            'path' => route($this->student ? 'student.library.my-loans' : 'teacher.library.my-loans'),
+            'is_read' => false,
+            'created_at' => now()
+        ]);
 
         return true;
     }
