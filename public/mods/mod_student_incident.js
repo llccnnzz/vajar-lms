@@ -107,6 +107,8 @@ initDataTable('#dataTable', [{
                     console.log(error)
                 })
         })
+    }, {
+        order: [[1, 'asc']]
     });
 $(function () {
     $('.flatpickr').flatpickr();
