@@ -480,7 +480,7 @@ const resetInvalid = () => {
     }
 };
 
-const initDataTable = (el, columns = [], drawCallback) => {
+const initDataTable = (el, columns = [], drawCallback, otherOptions = {}) => {
     let url = $(el).data("url");
     const table = $(el).DataTable({
         serverSide: true,
@@ -489,6 +489,7 @@ const initDataTable = (el, columns = [], drawCallback) => {
         columns: columns,
         responsive: true,
         drawCallback,
+        ...otherOptions
     });
 
     table.on("responsive-display", () => {
