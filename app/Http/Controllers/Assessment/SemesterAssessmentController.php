@@ -7,7 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Models\ClassGroup;
 use App\Models\Course;
 use App\Models\SemesterAssessment;
+use App\Models\Student;
 use App\Models\StudyYear;
+use App\Services\SemesterAssessmentCalculationService;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Maatwebsite\Excel\Facades\Excel;
@@ -32,17 +34,43 @@ class SemesterAssessmentController extends Controller
         if (($request->course != null || $request->course != '') && ($request->periode != null || $request->periode != '')) {
             $courseId = Hashids::decode($request->course)[0];
             $periodeId = Hashids::decode($request->periode)[0];
-            $query = SemesterAssessment::where(['course_id' => $courseId, 'study_year_id' => $periodeId, 'semester' => $request->semester])->with('student');
-            return DataTables::of($query->get())->addColumn('identity_number', function ($data) {
-                return $data->student->identity_number;
-            })->addColumn('student_name', function ($data) {
-                return $data->student->name;
-            })->addColumn('gender', function ($data) {
-                return $data->student->gender == 'male' ? 'L' : 'P';
-            })->addColumn('status', function ($data) {
-                return $data->student->status;
-            })->addColumn('birthday', function ($data) {
-                return $data->student->birthplace . ', ' . $data->student->birthdate;
+            
+            // Get course with weight columns
+            $course = Course::where('id', $courseId)->first();
+            
+            if (!$course) {
+                return DataTables::of([])->make();
+            }
+            
+            // Get study year
+            $studyYear = StudyYear::where('id', $periodeId)->first();
+            
+            if (!$studyYear) {
+                return DataTables::of([])->make();
+            }
+            
+            // Get all students in the class group for this course
+            $students = Student::whereHas('studentClass', function ($q) use ($course, $periodeId) {
+                $q->where('class_group_id', $course->class_group_id)
+                  ->where('study_year_id', $periodeId);
+            })->get();
+            
+            $calculationService = new SemesterAssessmentCalculationService();
+            $semester = $request->semester;
+            
+            return DataTables::of($students)->addColumn('identity_number', function ($student) {
+                return $student->identity_number;
+            })->addColumn('student_name', function ($student) {
+                return $student->name;
+            })->addColumn('gender', function ($student) {
+                return $student->gender == 'male' ? 'L' : 'P';
+            })->addColumn('status', function ($student) {
+                return $student->status;
+            })->addColumn('birthday', function ($student) {
+                return $student->birthplace . ', ' . $student->birthdate;
+            })->addColumn('score', function ($student) use ($course, $studyYear, $semester, $calculationService) {
+                $calculation = $calculationService->calculateFinalScore($course, $student, $studyYear, $semester);
+                return $calculation['final_score'];
             })->make();
         } else {
             return DataTables::of([])->make();
@@ -90,7 +118,30 @@ class SemesterAssessmentController extends Controller
             $periodeId = Hashids::decode($request->periode)[0];
             $course = Course::where('id', $courseId)->with(['classGroup.degree'])->first();
             $studyYear = StudyYear::where('id', $periodeId)->first();
-            $data = SemesterAssessment::where(['course_id' => $courseId, 'study_year_id' => $periodeId, 'semester' => $request->semester])->with(['student'])->get();
+            
+            if (!$course || !$studyYear) {
+                return redirect()->route('semester-assessment');
+            }
+            
+            // Get all students in the class group for this course
+            $students = Student::whereHas('studentClass', function ($q) use ($course, $periodeId) {
+                $q->where('class_group_id', $course->class_group_id)
+                  ->where('study_year_id', $periodeId);
+            })->get();
+            
+            // Calculate scores for each student
+            $calculationService = new SemesterAssessmentCalculationService();
+            $semester = $request->semester;
+            
+            $data = $students->map(function ($student) use ($course, $studyYear, $semester, $calculationService) {
+                $calculation = $calculationService->calculateFinalScore($course, $student, $studyYear, $semester);
+                return (object) [
+                    'student' => $student,
+                    'score' => $calculation['final_score'],
+                    'calculation' => $calculation
+                ];
+            });
+            
             if ($request->type == 'excel') {
                 return self::exportExcel($data, $studyYear, $request->semester, $course);
             } else {

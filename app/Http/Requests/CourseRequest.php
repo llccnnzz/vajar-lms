@@ -35,6 +35,8 @@ class CourseRequest extends FormRequest
             'core_competence_knowledge_weight' => 'required|numeric|min:0|max:100',
             'core_competence_skill_weight' => 'required|numeric|min:0|max:100',
             'presence_weight' => 'required|numeric|min:0|max:100',
+            'quiz_weight' => 'required|numeric|min:0|max:100',
+            'semester_assessment_weight' => 'required|numeric|min:0|max:100',
         ];
     }
 }

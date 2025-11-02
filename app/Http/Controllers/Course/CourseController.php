@@ -98,9 +98,15 @@ class CourseController extends Controller
             'subject_id' => Hashids::decode($request->subject_id)[0],
         ]);
 
-        if ($request->core_competence_knowledge_weight + $request->core_competence_skill_weight + $request->presence_weight != 100) {
+        $totalWeight = $request->core_competence_knowledge_weight + 
+                      $request->core_competence_skill_weight + 
+                      $request->presence_weight + 
+                      $request->quiz_weight + 
+                      $request->semester_assessment_weight;
+        
+        if ($totalWeight != 100) {
             return response()->json([
-                'message' => 'Jumlah bobot pengetahuan, keterampilan, dan kehadiran harus tepat 100%',
+                'message' => 'Jumlah bobot pengetahuan, keterampilan, kehadiran, quiz, dan penilaian semester harus tepat 100%',
             ], 500);
         }
 
@@ -115,7 +121,7 @@ class CourseController extends Controller
         }
 
         Course::create($request->only([
-            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'number_of_meetings', 'description', 'status', 'core_competence_knowledge_weight', 'core_competence_skill_weight', 'presence_weight'
+            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'number_of_meetings', 'description', 'status', 'core_competence_knowledge_weight', 'core_competence_skill_weight', 'presence_weight', 'quiz_weight', 'semester_assessment_weight'
         ]));
 
         return response()->json([
@@ -145,9 +151,15 @@ class CourseController extends Controller
 
     public function update(Course $course, Request $request)
     {
-        if ($request->core_competence_knowledge_weight + $request->core_competence_skill_weight + $request->presence_weight != 100) {
+        $totalWeight = $request->core_competence_knowledge_weight + 
+                      $request->core_competence_skill_weight + 
+                      $request->presence_weight + 
+                      $request->quiz_weight + 
+                      $request->semester_assessment_weight;
+        
+        if ($totalWeight != 100) {
             return response()->json([
-                'message' => 'Jumlah bobot pengetahuan, keterampilan, dan kehadiran harus tepat 100%',
+                'message' => 'Jumlah bobot pengetahuan, keterampilan, kehadiran, quiz, dan penilaian semester harus tepat 100%',
             ], 500);
         }
 
@@ -173,7 +185,7 @@ class CourseController extends Controller
         ]);
 
         $course->update($request->only([
-            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'number_of_meetings', 'description', 'status', 'core_competence_knowledge_weight', 'core_competence_skill_weight', 'presence_weight'
+            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'number_of_meetings', 'description', 'status', 'core_competence_knowledge_weight', 'core_competence_skill_weight', 'presence_weight', 'quiz_weight', 'semester_assessment_weight'
         ]));
 
         return response()->json([

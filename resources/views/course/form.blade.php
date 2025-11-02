@@ -81,19 +81,33 @@
                             <div class="col-lg-4">
                                 <div class="form-group mb-3">
                                     <label for="">Bobot Pengetahuan (%)<span class="text-danger">*</span></label>
-                                    <input type="number" name="core_competence_knowledge_weight" class="form-control" value="20">
+                                    <input type="number" name="core_competence_knowledge_weight" id="core-competence-knowledge-weight" class="form-control" value="20">
                                 </div>
                             </div>
                             <div class="col-lg-4">
                                 <div class="form-group mb-3">
                                     <label for="">Bobot Keterampilan (%)<span class="text-danger">*</span></label>
-                                    <input type="number" name="core_competence_skill_weight" class="form-control" value="40">
+                                    <input type="number" name="core_competence_skill_weight" id="core-competence-skill-weight" class="form-control" value="40">
                                 </div>
                             </div>
                             <div class="col-lg-4">
                                 <div class="form-group mb-3">
                                     <label for="">Bobot Kehadiran (%)<span class="text-danger">*</span></label>
-                                    <input type="number" name="presence_weight" class="form-control" value="40">
+                                    <input type="number" name="presence_weight" id="presence-weight" class="form-control" value="40">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="form-group mb-3">
+                                    <label for="">Bobot Quiz (%)<span class="text-danger">*</span></label>
+                                    <input type="number" name="quiz_weight" id="quiz-weight" class="form-control" value="0">
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group mb-3">
+                                    <label for="">Bobot Penilaian Semester (%)<span class="text-danger">*</span></label>
+                                    <input type="number" name="semester_assessment_weight" id="semester-assessment-weight" class="form-control" value="0">
                                 </div>
                             </div>
                         </div>

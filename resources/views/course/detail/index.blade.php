@@ -97,7 +97,9 @@
                                                     <small>
                                                         Bobot Pengetahuan: {{ $course->core_competence_knowledge_weight }}% |
                                                         Bobot Keterampilan: {{ $course->core_competence_skill_weight }}% |
-                                                        Bobot Kehadiran: {{ $course->presence_weight }}%
+                                                        Bobot Kehadiran: {{ $course->presence_weight }}% |
+                                                        Bobot Quiz: {{ $course->quiz_weight ?? 0 }}% |
+                                                        Bobot Penilaian Semester: {{ $course->semester_assessment_weight ?? 0 }}%
                                                     </small>
                                                 </center>
                                             </div>

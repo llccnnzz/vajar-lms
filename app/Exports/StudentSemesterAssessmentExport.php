@@ -16,8 +16,10 @@ class StudentSemesterAssessmentExport implements FromView, ShouldAutoSize, WithS
     protected $studyYear;
     protected $semester;
     protected $course;
+    
     public function __construct($data)
     {
+        // Data structure: collection of objects with student, score, and calculation
         $this->data = $data['data'];
         $this->studyYear = $data['studyYear'];
         $this->semester = $data['semester'];
