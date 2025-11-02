@@ -37,6 +37,7 @@
                     <th>Email</th>
                     <th>Role</th>
                     <th>Online</th>
+                    <th>Terakhir Login</th>
                     <th>Status</th>
                     <th></th>
                 </thead>
