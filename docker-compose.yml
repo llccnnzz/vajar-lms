@@ -19,6 +19,7 @@ services:
       - APP_KEY=base64:kQRssenGC8wKajLt61nTZgYm5VQ3ypN5lF06UDXBIQs=
       - APP_DEBUG=false
       - APP_URL=http://localhost:8080
+      - ASSET_URL=${ASSET_URL}
 
       # Database Configuration (External Database)
       - DB_CONNECTION=mysql
