@@ -50,6 +50,11 @@ services:
       # Logging
       - LOG_CHANNEL=${LOG_CHANNEL}
       - LOG_LEVEL=${LOG_LEVEL}
+
+      - RUANG_WA_ACCESS_KEY=${RUANG_WA_ACCESS_KEY}
+      - RUANG_WA_USERNAME=${RUANG_WA_USERNAME}
+
+      - INACTIVE_NOTIFICATION_EMAIL=${INACTIVE_NOTIFICATION_EMAIL}
     networks:
       - elearning-network
     extra_hosts:

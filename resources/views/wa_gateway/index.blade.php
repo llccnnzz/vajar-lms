@@ -10,7 +10,7 @@
 @section('content')
     <div class="row">
         <div class="col">
-            @if ($waDevice['result'] == 'true')
+            @if (!is_null($waDevice) && $waDevice['result'] == 'true')
                 <div class="row mt-4">
                     <div class="col-md-6">
                         <div class="card">
