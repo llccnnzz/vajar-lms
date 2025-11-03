@@ -1,5 +1,5 @@
 <div class="modal fade" data-bs-keyboard="false" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen">
+    <div class="modal-dialog modal-fullscreen" style="height: auto;">
         <div class="modal-content">
             <form action="{{ route('classroom.knowledge-assessments.create-or-update-assessment', ['course' => $course->hashid, 'assignment' => $assignment->hashid]) }}" method="post" data-request="ajax" data-modal-close="false">
                 <div class="modal-header">
@@ -94,7 +94,7 @@
                                     <td style="vertical-align: top !important">
                                         @if ($assignment->is_uploaded)
                                             @if($item->knowledgeAssessment->count() > 0 && !is_null($item->knowledgeAssessment[0]->attachment))
-                                                <a href="{{ asset('storages/knowledge-assessments/' . $item->knowledgeAssessment[0]->attachment) }}" target="_blank" class="btn btn-soft-success btn-sm btn-rounded px-3"><i class="fa fa-download"></i> Download Tugas</a>
+                                                <a href="{{ $item->knowledgeAssessment[0]->attachment_type === 'file' ? asset('storages/knowledge-assessments/' . $item->knowledgeAssessment[0]->attachment) : $item->knowledgeAssessment[0]->attachment }}" target="_blank" class="btn btn-soft-success btn-sm btn-rounded px-3"><i class="fa fa-download"></i> Download Tugas</a>
                                             @else
                                                 <span class="badge badge-soft-danger p-2">Belum dikerjakan</span>
                                             @endif

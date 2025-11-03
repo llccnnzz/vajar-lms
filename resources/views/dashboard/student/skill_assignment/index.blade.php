@@ -150,7 +150,7 @@
                                                                         <hr>
                                                                     @else
                                                                         @if($item->skill_assessment[0]->attachment)
-                                                                        <a href="{{ route('students.knowledge-assignment.download-tugas', $item->skill_assessment[0]->attachment) }}"
+                                                                        <a href="{{ route('students.skill-assignment.download-tugas', $item->skill_assessment[0]->attachment) }}"
                                                                             target="_blank"
                                                                             style="margin-right: 10px;white-space: nowrap">
                                                                             @php $exts = explode('.', $item->skill_assessment[0]->attachment);$ext = end($exts); @endphp

@@ -1,5 +1,5 @@
 <div class="modal fade" data-bs-keyboard="false" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen">
+    <div class="modal-dialog modal-fullscreen" style="height: auto;">
         <div class="modal-content">
             <form action="{{ route('classroom.skill-assessments.create-or-update-assessment', ['course' => $course->hashid, 'assignment' => $assignment->hashid]) }}" method="post" data-request="ajax" data-modal-close="false">
                 <div class="modal-header">
@@ -43,7 +43,7 @@
                                 @endif
                                 <th>Keterangan</th>
                             @endif
-                            
+
                             {{-- table produk --}}
                             @if($assignment->scheme == 'product')
                                 <th>Perencanaan</th>
@@ -56,7 +56,7 @@
                                 @endif
                                 <th>Keterangan</th>
                             @endif
-    
+
                             {{-- table project --}}
                             @if($assignment->scheme == 'project')
                                 <th>Persiapan</th>
@@ -69,7 +69,7 @@
                                 @endif
                                 <th>Keterangan</th>
                             @endif
-    
+
                             {{-- table project --}}
                             @if($assignment->scheme == 'practice')
                                 <th>Materi</th>
@@ -101,7 +101,7 @@
                                         @if($assignment->is_uploaded)
                                             <td style="vertical-align: top!important">
                                                 @if($item->skillAssessment->count() > 0 && !is_null($item->skillAssessment[0]->attachment))
-                                                    <a href="{{ $item->skillAssessment[0]->attachment_type ? route('classroom.skill-assessments.download-assessment', ['course' => $course->hashid, 'skillAssessment' => $item->skillAssessment[0]->hashid]) : $item->skillAssessment[0]->attachment }}" target="_blank" class="btn btn-soft-success btn-sm btn-rounded px-3"><i class="fa fa-download"></i> Download Tugas</a>
+                                                    <a href="{{ $item->skillAssessment[0]->attachment_type === 'file' ? route('classroom.skill-assessments.download-assessment', ['course' => $course->hashid, 'skillAssessment' => $item->skillAssessment[0]->hashid]) : $item->skillAssessment[0]->attachment }}" target="_blank" class="btn btn-soft-success btn-sm btn-rounded px-3"><i class="fa fa-download"></i> Download Tugas</a>
                                                 @else
                                                     <span class="badge badge-soft-danger p-2">Belum dikerjakan</span>
                                                 @endif
@@ -111,7 +111,7 @@
                                             <textarea name="description[]" rows="2" class="form-control">{{ $item->skillAssessment->count() > 0 ? $item->skillAssessment[0]->description : '' }}</textarea>
                                         </td>
                                     @endif
-    
+
                                     {{-- table product --}}
                                     @if($assignment->scheme == 'product')
                                         <td class="col-1" style="vertical-align: top!important">
@@ -152,7 +152,7 @@
                                         @if($assignment->is_uploaded)
                                             <td style="vertical-align: top!important">
                                                 @if($item->skillAssessment->count() > 0 && !is_null($item->skillAssessment[0]->attachment))
-                                                    <a href="{{ $item->skillAssessment[0]->attachment_type ? route('classroom.skill-assessments.download-assessment', ['course' => $course->hashid, 'skillAssessment' => $item->skillAssessment[0]->hashid]) : $item->skillAssessment[0]->attachment }}" target="_blank" class="btn btn-soft-success btn-sm btn-rounded px-3"><i class="fa fa-download"></i> Download Tugas</a>
+                                                    <a href="{{ $item->skillAssessment[0]->attachment_type === 'file' ? route('classroom.skill-assessments.download-assessment', ['course' => $course->hashid, 'skillAssessment' => $item->skillAssessment[0]->hashid]) : $item->skillAssessment[0]->attachment }}" target="_blank" class="btn btn-soft-success btn-sm btn-rounded px-3"><i class="fa fa-download"></i> Download Tugas</a>
                                                 @else
                                                     <span class="badge badge-soft-danger p-2">Belum dikerjakan</span>
                                                 @endif
@@ -162,7 +162,7 @@
                                             <textarea name="description[]" rows="2" class="form-control">{{ $item->skillAssessment->count() > 0 ? $item->skillAssessment[0]->description : '' }}</textarea>
                                         </td>
                                     @endif
-    
+
                                     {{-- table project --}}
                                     @if($assignment->scheme == 'project')
                                         <td class="col-1" style="vertical-align: top!important">
@@ -215,7 +215,7 @@
                                         @if($assignment->is_uploaded)
                                             <td style="vertical-align: top!important">
                                                 @if($item->skillAssessment->count() > 0 && !is_null($item->skillAssessment[0]->attachment))
-                                                    <a href="{{ $item->skillAssessment[0]->attachment_type ? route('classroom.skill-assessments.download-assessment', ['course' => $course->hashid, 'skillAssessment' => $item->skillAssessment[0]->hashid]) : $item->skillAssessment[0]->attachment }}" target="_blank" class="btn btn-soft-success btn-sm btn-ro  unded px-3"><i class="fa fa-download"></i> Download Tugas</a>
+                                                    <a href="{{ $item->skillAssessment[0]->attachment_type === 'file' ? route('classroom.skill-assessments.download-assessment', ['course' => $course->hashid, 'skillAssessment' => $item->skillAssessment[0]->hashid]) : $item->skillAssessment[0]->attachment }}" target="_blank" class="btn btn-soft-success btn-sm btn-ro  unded px-3"><i class="fa fa-download"></i> Download Tugas</a>
                                                 @else
                                                     <span class="badge badge-soft-danger p-2">Belum dikerjakan</span>
                                                 @endif
@@ -225,7 +225,7 @@
                                             <textarea name="description[]" rows="2" class="form-control">{{ $item->skillAssessment->count() > 0 ? $item->skillAssessment[0]->description : '' }}</textarea>
                                         </td>
                                     @endif
-    
+
                                     {{-- table practice --}}
                                     @if($assignment->scheme == 'practice')
                                         <td class="col-1" style="vertical-align: top!important">
@@ -271,7 +271,7 @@
                                         @if($assignment->is_uploaded)
                                             <td style="vertical-align: top!important">
                                                 @if($item->skillAssessment->count() > 0 && !is_null($item->skillAssessment[0]->attachment))
-                                                    <a href="{{ $item->skillAssessment[0]->attachment_type ? route('classroom.skill-assessments.download-assessment', ['course' => $course->hashid, 'skillAssessment' => $item->skillAssessment[0]->hashid]) : $item->skillAssessment[0]->attachment }}" target="_blank" class="btn btn-soft-success btn-sm btn-rounded px-3"><i class="fa fa-download"></i> Download Tugas</a>
+                                                    <a href="{{ $item->skillAssessment[0]->attachment_type === 'file' ? route('classroom.skill-assessments.download-assessment', ['course' => $course->hashid, 'skillAssessment' => $item->skillAssessment[0]->hashid]) : $item->skillAssessment[0]->attachment }}" target="_blank" class="btn btn-soft-success btn-sm btn-rounded px-3"><i class="fa fa-download"></i> Download Tugas</a>
                                                 @else
                                                     <span class="badge badge-soft-danger p-2">Belum dikerjakan</span>
                                                 @endif
@@ -287,6 +287,6 @@
                     </table>
                 </div>
             </form>
-        </div> 
+        </div>
     </div>
 </div>

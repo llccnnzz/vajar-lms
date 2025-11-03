@@ -60,10 +60,18 @@ class SendInactiveUserNotificationToAdminJob implements ShouldQueue
         if ($inactiveTeachers->count() > 0 || $inactiveStudents->count() > 0) {
             try {
                 // Send email notification to admin
-                $adminEmail = config('mail.admin_email', config('mail.from.address'));
-                Mail::to($adminEmail)->send(new InactiveUserNotificationToAdminMail($inactiveTeachers, $inactiveStudents, $days));
+                $superAdminEmail = config('mail.admin_email', config('mail.from.address'));
+                $adminEmail = User::role('Administrator')->first()->email;
 
-                Log::info("Inactive user notification sent to admin: {$adminEmail}. Teachers: {$inactiveTeachers->count()}, Students: {$inactiveStudents->count()}");
+                $mail = Mail::to($superAdminEmail);
+
+                if ($adminEmail) {
+                    $mail->cc($adminEmail);
+                }
+
+                $mail->send(new InactiveUserNotificationToAdminMail($inactiveTeachers, $inactiveStudents, $days));
+
+                Log::info("Inactive user notification sent to admin: {$superAdminEmail} and admin: {$adminEmail}. Teachers: {$inactiveTeachers->count()}, Students: {$inactiveStudents->count()}");
             } catch (\Exception $e) {
                 Log::error("Failed to send inactive user notification to admin: " . $e->getMessage());
             }

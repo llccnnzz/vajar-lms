@@ -146,9 +146,6 @@
                 <li>Periksa apakah ada masalah teknis dengan sistem login</li>
                 <li>Pertimbangkan untuk mengirim pengingat tambahan</li>
             </ul>
-
-            <p>Silakan klik tombol di bawah ini untuk mengakses dashboard admin:</p>
-            <a href="{{ $adminDashboardUrl }}" class="button">Buka Dashboard Admin</a>
         @endif
 
         <p>Laporan ini dikirim secara otomatis oleh sistem E-Learning App.</p>

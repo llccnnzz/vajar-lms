@@ -67,5 +67,25 @@
             <p>Penyelenggara telah mengakhiri meet ini</p>
         </div>
     @endif
+
+    <!-- Modal Copy Link -->
+    <div class="modal fade" id="modalCopyLink" tabindex="-1" aria-labelledby="modalCopyLinkLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalCopyLinkLabel">Link Video Conference</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label for="meet-link" class="form-label">Salin link di bawah ini untuk dibagikan ke siswa:</label>
+                    <input type="text" class="form-control" id="meet-link" readonly style="font-size: 14px;">
+                    <small><b>Tips: </b> Tekan CTRL + C untuk menyalin link</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 

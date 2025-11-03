@@ -50,6 +50,8 @@ class SemesterAssessmentController extends Controller
         if(\Request::ajax()){
             try {
                 foreach($request->student_id as $key=>$val){
+                    $score = $request->score[$key] !== null && $request->score[$key] !== '' ? $request->score[$key] : 0;
+
                     $check = SemesterAssessment::where([
                         'course_id' => $course->id,
                         'student_id' => Hashids::decode($request->student_id[$key])[0],
@@ -60,9 +62,9 @@ class SemesterAssessmentController extends Controller
                     if($check->count() > 0){
                         $data = $check->first();
 
-                        if($data->score !== $request->score[$key]){
+                        if($data->score != $score){
                             $check->update([
-                                'score' => $request->score[$key]
+                                'score' => $score
                             ]);
                         }
                     } else {
@@ -71,7 +73,7 @@ class SemesterAssessmentController extends Controller
                             'student_id' => Hashids::decode($request->student_id[$key])[0],
                             'study_year_id' => getStudyYear()->id,
                             'semester' => getStudyYear()->semester,
-                            'score' => $request->score[$key]
+                            'score' => $score
                         ]);
                     }
                 }
@@ -79,7 +81,7 @@ class SemesterAssessmentController extends Controller
                 return response()->json([
                     'message' => 'Data telah ditambahkan'
                 ]);
-            } catch(Exception $e){
+            } catch(\Exception $e){
                 return response()->json([
                     'message' => $e->getMessage(),
                     'trace' => $e->getTrace()

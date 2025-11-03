@@ -44,6 +44,7 @@ if ($('#dataTable').length) {
                 name: 'assignment_detail',
                 data: 'assignment_detail',
                 sortable: false,
+                searchable: false,
                 width: '60',
                 sClass: 'nowrap text-center',
                 mRender: function (data) {

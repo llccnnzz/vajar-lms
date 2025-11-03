@@ -63,14 +63,17 @@ function kickAllParticipants() {
 }
 
 $(".copy-link").on("click", function () {
-    const inputEl = document.createElement("input");
-    inputEl.value = `${$("meta[name=base-url]").attr(
+    const meetLink = `${$("meta[name=base-url]").attr(
         "content"
     )}/student/classroom/${$("#course-id").val()}/video-conference/${$(
         "#video-conference-id"
     ).val()}/conference-room`;
-    inputEl.select();
-    inputEl.setSelectionRange(0, 999999);
-    navigator.clipboard.writeText(inputEl.value);
-    showToast("success", "Berhasil menyalin link meet untuk siswa");
+
+    $("#meet-link").val(meetLink);
+    $("#modalCopyLink").modal("show");
+
+    // Auto select text when modal is shown
+    setTimeout(function() {
+        $("#meet-link").select();
+    }, 300);
 });

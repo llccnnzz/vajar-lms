@@ -22,6 +22,7 @@ if ($('#dataTable').length) {
                 name: 'assignment_detail',
                 data: 'assignment_detail',
                 sortable: false,
+                searchable: false,
                 width: '60',
                 sClass: 'nowrap text-center',
                 mRender: function (data) {
@@ -156,7 +157,7 @@ if ($('#dataTable').length) {
 
                             if (res.status == 200) {
                                 // if ($(this).length) {
-                                    
+
                                 // }
                                 $(`#status-${$(this).data('delete-id')}`).html(`<input type="hidden" class="form-control" name="is_finished[]" value="0">`)
                                 $(`#remedial-${$(this).data('delete-id')}`).html(`<input type="hidden" class="form-control remedial" id="remedial" name="remedial[]" placeholder="Nilai remidi" autocomplete="off" max="100" min="0">`)
@@ -165,7 +166,7 @@ if ($('#dataTable').length) {
                                 console.log($(this).data('delete-id'))
                                 $(this).remove()
                                 // $(`#status-${$(this).data('id')}`).remove()
-                                
+
                                 // if ($('.delete-score').length == 0) {
                                     // $('#tableContent').remove()
                                     if (tableDataTable == null) {
@@ -197,7 +198,7 @@ if ($('#dataTable').length) {
                     }, 400)
                 })
 
-                $('.score').on('keyup click', function (e) { 
+                $('.score').on('keyup click', function (e) {
                     onChangeScore($(this).data('score'))
                     // console.log($(this).data('score'))
                  })

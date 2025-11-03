@@ -19,6 +19,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Excel;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class TeacherController extends Controller
@@ -226,15 +227,30 @@ class TeacherController extends Controller
     public function destroy(Teacher $teacher)
     {
         try {
+            DB::beginTransaction();
+            $user = User::where(['userable_type' => Teacher::class, 'userable_id' => $teacher->id])->first();
+
             $path = public_path('assets/images/teachers');
             if (file_exists($path . '/' . $teacher->picture) && $teacher->picture != 'default.png') {
                 File::delete($path . '/' . $teacher->picture);
             }
+
+            $pathUser = public_path('assets/images/users');
+            if ($user && file_exists($pathUser . '/' . $user->picture) && $user->picture != 'default.png') {
+                File::delete($pathUser . '/' . $user->picture);
+            }
+
+            if ($user) {
+                $user->delete();
+            }
+
             $teacher->delete();
+            DB::commit();
             return response()->json([
                 'message' => 'Data telah dihapus'
             ]);
         } catch (QueryException $e) {
+            DB::rollBack();
             if ($e->getCode() == '23000') {
                 return response()->json([
                     'message' => 'Data tidak dapat dihapus karena sudah digunakan'
@@ -250,22 +266,36 @@ class TeacherController extends Controller
     public function multipleDelete(Request $request)
     {
         try {
+            DB::beginTransaction();
             $id = [];
             foreach ($request->hashid as $hashid) {
                 array_push($id, Hashids::decode($hashid));
             }
 
             $teacher = Teacher::whereIn('id', $id)->get();
+            $pathUser = public_path('assets/images/users');
+
             foreach ($teacher as $t) {
                 if (file_exists(public_path('assets/images/teachers/' . $t->picture)) && $t->picture != 'default.png') {
                     File::delete(public_path('assets/images/teachers/' . $t->picture));
                 }
+
+                $user = User::where(['userable_type' => Teacher::class, 'userable_id' => $t->id])->first();
+                if ($user) {
+                    if (file_exists($pathUser . '/' . $user->picture) && $user->picture != 'default.png') {
+                        File::delete($pathUser . '/' . $user->picture);
+                    }
+                    $user->delete();
+                }
             }
+
             Teacher::destroy($id);
+            DB::commit();
             return response()->json([
                 'message' => 'Data telah dihapus'
             ]);
         } catch (QueryException $e) {
+            DB::rollBack();
             if ($e->getCode() == '23000') {
                 return response()->json([
                     'message' => 'Data tidak dapat dihapus karena sudah digunakan'
