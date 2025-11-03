@@ -186,6 +186,11 @@ function scanEditBtn() {
         $("#stts").val(data.status);
         $("#meeting-number").val(data.number_of_meetings);
         $("#description").html(data.description);
+        $("#core-competence-knowledge-weight").val(data.core_competence_knowledge_weight);
+        $("#core-competence-skill-weight").val(data.core_competence_skill_weight);
+        $("#presence-weight").val(data.presence_weight);
+        $("#quiz-weight").val(data.quiz_weight ?? 0);
+        $("#semester-assessment-weight").val(data.semester_assessment_weight ?? 0);
         $("#course-form").attr(
             "action",
             `${$("meta[name=base-url]").attr(

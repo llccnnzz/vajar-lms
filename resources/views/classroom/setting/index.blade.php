@@ -69,6 +69,18 @@
                             <input type="number" name="presence_weight" class="form-control" value="{{ getClassroomInfo()->presence_weight }}">
                         </div>
                     </div>
+                    <div class="row mb-4">
+                        <label for="number_of_meeting" class="col-sm-3 col-form-label">Bobot Quiz</label>
+                        <div class="col-sm-9">
+                            <input type="number" name="quiz_weight" class="form-control" value="{{ getClassroomInfo()->quiz_weight ?? 0 }}">
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <label for="number_of_meeting" class="col-sm-3 col-form-label">Bobot Penilaian Semester</label>
+                        <div class="col-sm-9">
+                            <input type="number" name="semester_assessment_weight" class="form-control" value="{{ getClassroomInfo()->semester_assessment_weight ?? 0 }}">
+                        </div>
+                    </div>
                 </div>
                 <div class="card-footer text-end">
                     @can('update-course-setting')

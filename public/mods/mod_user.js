@@ -64,6 +64,25 @@ initDataTable('#dataTable', [{
         }
     },
     {
+        name: 'last_login',
+        data: 'last_login',
+        mRender: function (data, type, row) {
+            if (data == null) {
+                return '<span class="text-muted">Belum pernah login</span>';
+            }
+            // Format tanggal Indonesia
+            const date = new Date(data);
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            return date.toLocaleDateString('id-ID', options);
+        }
+    },
+    {
         name: 'is_active',
         data: 'is_active',
         mRender: function (data, type, row, meta) {
