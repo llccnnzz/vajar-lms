@@ -39,9 +39,6 @@ class StudentIncidentController extends Controller
             ->addColumn('identity_number', function ($data) {
                 return $data->student->identity_number;
             })
-            ->addColumn('date', function ($data) {
-                return localDateFormat($data->date);
-            })
             ->addColumn('name', function ($data) {
                 return $data->student->name;
             })

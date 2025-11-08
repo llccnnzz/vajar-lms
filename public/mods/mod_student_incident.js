@@ -10,6 +10,16 @@ initDataTable('#dataTable', [{
         {
             name: 'date',
             data: 'date',
+            mRender: function (data, type, row) {
+                const date = new Date(data);
+                const formatted = date.toLocaleDateString('id-ID', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                });
+                return formatted;
+            }
         },
         {
             name: 'identity_number',

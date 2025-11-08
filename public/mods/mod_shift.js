@@ -10,8 +10,8 @@ if($('#dataTable').length){
                     <td>
                         <div class="form-check font-size-16">
                             <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
-                            <label class="form-check-label"></label> 
-                        </div> 
+                            <label class="form-check-label"></label>
+                        </div>
                     </td>`
             }
         },
@@ -55,7 +55,7 @@ if($('#dataTable').length){
             data: 'status',
             mRender: function(data, type, row){
                 var render = ``
-    
+
                 if(data == 1){
                     render += `<span class="badge badge-soft-success">Aktif</span>`
                 } else {
@@ -67,7 +67,7 @@ if($('#dataTable').length){
                         <i class="fa fa-pencil-alt p-2" onclick="updateStatus('${row.hashid}')"></i>
                     `
                 }
-    
+
                 return render
             }
         },
@@ -77,17 +77,18 @@ if($('#dataTable').length){
             width: '100',
             sClass: 'text-center',
             sortable: false,
+            searchable: false,
             mRender: function(data){
                 var render = ``
-                
+
                 if(userPermissions.includes('update-shift')){
-                    render += `<button class="btn btn-outline-primary btn-sm mx-1" data-toggle="edit" data-id="${data}"><i class="fa fa-edit"></i></button>` 
+                    render += `<button class="btn btn-outline-primary btn-sm mx-1" data-toggle="edit" data-id="${data}"><i class="fa fa-edit"></i></button>`
                 }
-    
+
                 if(userPermissions.includes('delete-shift')){
-                    render += `<button class="btn btn-outline-danger btn-sm mx-1" data-toggle="delete" data-id="${data}"><i class="fa fa-trash"></i></button>` 
+                    render += `<button class="btn btn-outline-danger btn-sm mx-1" data-toggle="delete" data-id="${data}"><i class="fa fa-trash"></i></button>`
                 }
-    
+
                 return render
             }
         }
@@ -112,9 +113,9 @@ function updateStatus(id){
                     swal.showLoading()
                 }
             })
-        
+
             let res = await fetch(`${window.location.href}/${id}/updateStatus`)
-        
+
             swal.close()
             if(await res.status == 200){
                 tableDataTable.ajax.reload()
