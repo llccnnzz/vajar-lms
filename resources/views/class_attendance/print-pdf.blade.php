@@ -32,10 +32,34 @@
     <h2 class="text-center">Pelajaran {{ $course->subject->name }}</h2>
     <table class="table text-center" cellpadding="4" width="100%">
         <tr>
-            <th>No.</th>
-            <th>Nama </th>
+            <th rowspan="2">No.</th>
+            <th rowspan="2">Nama </th>
             @for ($i = 1; $i <= $course->number_of_meetings; $i++)
                 <th>Pertemuan ke-{{ $i }}</th>
+            @endfor
+        </tr>
+        <tr>
+            @for ($i = 1; $i <= $course->number_of_meetings; $i++)
+                @php
+                    $meetingDate = null;
+                    foreach($students as $student) {
+                        if($student->attendance->count() > 0) {
+                            foreach($student->attendance as $attendance) {
+                                if($attendance->type == 'course' && $attendance->number_of_meetings == $i) {
+                                    $meetingDate = $attendance->date;
+                                    break 2;
+                                }
+                            }
+                        }
+                    }
+                @endphp
+                <th style="font-size: 9px; font-weight: normal;">
+                    @if($meetingDate)
+                        {{ \Carbon\Carbon::parse($meetingDate)->format('d/m/Y') }}
+                    @else
+                        -
+                    @endif
+                </th>
             @endfor
         </tr>
         @foreach($students as $student)

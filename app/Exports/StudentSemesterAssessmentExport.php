@@ -16,7 +16,7 @@ class StudentSemesterAssessmentExport implements FromView, ShouldAutoSize, WithS
     protected $studyYear;
     protected $semester;
     protected $course;
-    
+
     public function __construct($data)
     {
         // Data structure: collection of objects with student, score, and calculation
@@ -29,6 +29,7 @@ class StudentSemesterAssessmentExport implements FromView, ShouldAutoSize, WithS
     {
         $sheet->mergeCells('A1:D1');
         $sheet->mergeCells('A2:D2');
+        $sheet->mergeCells('A3:D3');
     }
     public function columnWidths(): array
     {

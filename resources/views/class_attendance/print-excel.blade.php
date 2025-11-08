@@ -1,32 +1,56 @@
 <table cellpadding="4" width="100%">
     <tr>
-        <th style="text-align: center;font-weight: bold" colspan="{{ $course->number_of_meetings }}">
+        <th style="text-align: center;font-weight: bold" colspan="{{ 2 + $course->number_of_meetings }}">
             Presensi Kelas Ajar {{ '(' . $course->classGroup->degree->degree . ')  ' . $course->classGroup->name }}
         </th>
     </tr>
     <tr>
-        <th style="text-align: center;font-weight: bold" colspan="{{ $course->number_of_meetings }}">
+        <th style="text-align: center;font-weight: bold" colspan="{{ 2 + $course->number_of_meetings }}">
             Tahun Ajaran {{ $studyYear->year . '/' . ($studyYear->year + 1) }}
         </th>
     </tr>
     <tr>
-        <th style="text-align: center;font-weight: bold" colspan="{{ $course->number_of_meetings }}">
+        <th style="text-align: center;font-weight: bold" colspan="{{ 2 + $course->number_of_meetings }}">
             Semester {{ $studyYear->semester == 1 ? 'Ganjil' : 'Genap' }}
         </th>
     </tr>
     <tr>
-        <th style="text-align: center;font-weight: bold" colspan="{{ $course->number_of_meetings }}">
+        <th style="text-align: center;font-weight: bold" colspan="{{ 2 + $course->number_of_meetings }}">
             Pelajaran {{ $course->subject->name }}
         </th>
     </tr>
     <tr>
-        <th style="text-align: center" colspan="{{ $course->number_of_meetings }}"></th>
+        <th style="text-align: center" colspan="{{ 2 + $course->number_of_meetings }}"></th>
     </tr>
     <tr>
-        <th style="text-align: center;font-weight: bold">No</th>
-        <th style="text-align: center;font-weight: bold">Nama</th>
+        <th style="text-align: center;font-weight: bold" rowspan="2">No</th>
+        <th style="text-align: center;font-weight: bold" rowspan="2">Nama</th>
         @for ($i = 1; $i <= $course->number_of_meetings; $i++)
             <th style="text-align: center;font-weight: bold">Pertemuan {{ $i }}</th>
+        @endfor
+    </tr>
+    <tr>
+        @for ($i = 1; $i <= $course->number_of_meetings; $i++)
+            @php
+                $meetingDate = null;
+                foreach($students as $student) {
+                    if($student->attendance->count() > 0) {
+                        foreach($student->attendance as $attendance) {
+                            if($attendance->type == 'course' && $attendance->number_of_meetings == $i) {
+                                $meetingDate = $attendance->date;
+                                break 2;
+                            }
+                        }
+                    }
+                }
+            @endphp
+            <th style="text-align: center;font-weight: normal;font-size: 10px;">
+                @if($meetingDate)
+                    {{ \Carbon\Carbon::parse($meetingDate)->format('d/m/Y') }}
+                @else
+                    -
+                @endif
+            </th>
         @endfor
     </tr>
     @foreach($students as $student)

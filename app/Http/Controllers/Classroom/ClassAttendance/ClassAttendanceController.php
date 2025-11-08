@@ -138,6 +138,7 @@ class ClassAttendanceController extends Controller
             }])->get(),
             'studyYear' => StudyYear::find(Hashids::decode($year)[0]),
             'classGroup' => $classRoom,
+            'course' => $classRoom,
             'numberOfMeeting' => $numberOfMeeting
         ];
 
@@ -163,6 +164,7 @@ class ClassAttendanceController extends Controller
             })->get(),
             'studyYear' => StudyYear::find(Hashids::decode($year)[0]),
             'classGroup' => $classRoom,
+            'course' => $classRoom,
             'numberOfMeeting' => $numberOfMeeting
         ];
 

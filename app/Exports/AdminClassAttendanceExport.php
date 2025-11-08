@@ -47,6 +47,7 @@ class AdminClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
+                // Style for header row (Pertemuan)
                 $event->sheet->getStyle('A6:Z6')->applyFromArray([
                     'font' => [
                         'bold' => true
@@ -67,6 +68,17 @@ class AdminClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
                             'color' => ['argb' => '000000'],
                         ],
                     ]
+                ]);
+                
+                // Style for date row (tanggal di bawah header pertemuan)
+                $event->sheet->getStyle('C7:Z7')->applyFromArray([
+                    'font' => [
+                        'size' => 10,
+                        'bold' => false
+                    ],
+                    'alignment' => [
+                        'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    ],
                 ]);
             }
         ];

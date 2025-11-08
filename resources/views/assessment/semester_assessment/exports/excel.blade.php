@@ -1,6 +1,7 @@
  <h2 style="text-align:center;">Nilai Semester Kelas
      {{ $course->classGroup->degree->degree . ' ' . $course->classGroup->name }}
  </h2>
+ <h4 style="text-align:center;">Mata Pelajaran: {{ $course->subject->name }}</h4>
  <h4 style="text-align:center;">Tahun Ajaran {{ $studyYear->year . '/' . ($studyYear->year + 1) }}
      {{ $semester == '1' ? 'Ganjil' : 'Genap' }}
  </h4>

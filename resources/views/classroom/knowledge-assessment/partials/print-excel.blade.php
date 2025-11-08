@@ -5,7 +5,9 @@
         </th>
     </tr>
     <tr>
-        <th style="text-align: center" colspan="8"></th>
+        <th style="text-align: center" colspan="8">
+            Mata Pelajaran: {{ $course->subject->name }}
+        </th>
     </tr>
     <tr>
         <th style="text-align: center;font-weight: bold">No.</th>

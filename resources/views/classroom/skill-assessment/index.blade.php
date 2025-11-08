@@ -17,7 +17,6 @@
                 @can('create-teacher-skill-assessment')
                     <button class="btn btn-primary" id="create"><i class="fa fa-plus"></i> Buat Tugas</button>
                 @endcan
-                <button class="btn btn-success"><i class="fa fa-download"></i> Export Excel</button>
             </div>
 
             <table id="dataTable" class="table align-middle datatable dt-responsive table-check nowrap"

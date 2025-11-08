@@ -30,6 +30,7 @@ class ClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
     {
         $data = [
             'classGroup' => $this->classGroup,
+            'course' => $this->classGroup,
             'studyYear' => StudyYear::find(Hashids::decode($this->yearId)[0]),
             'numberOfMeeting' => $this->numberOfMeeting,
             'students' => Student::whereHas('studentClass', function ($q) {
@@ -50,7 +51,7 @@ class ClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
-                $event->sheet->getStyle('A4:D4')->applyFromArray([
+                $event->sheet->getStyle('A5:E5')->applyFromArray([
                     'font' => [
                         'bold' => true
                     ],
