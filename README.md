@@ -135,41 +135,41 @@ Student:
 
 ### Prerequisites
 - Docker & Docker Compose
-- MySQL/MariaDB database (external atau container terpisah)
-- Port 8080 tersedia
+- MySQL/MariaDB database (external or separate container)
+- Port 8080 available
 
-### Quick Start dengan Docker
+### Quick Start with Docker
 ```bash
-# 1. Copy environment file untuk Docker
+# 1. Copy environment file for Docker
 cp env.docker.example .env
 
-# 2. Edit file .env dan sesuaikan konfigurasi:
-#    - DB_HOST: gunakan host.docker.internal (Docker Desktop) atau IP host (Linux)
-#    - DB_DATABASE, DB_USERNAME, DB_PASSWORD: sesuaikan dengan database Anda
+# 2. Edit .env file and configure:
+#    - DB_HOST: use host.docker.internal (Docker Desktop) or host IP (Linux)
+#    - DB_DATABASE, DB_USERNAME, DB_PASSWORD: match your database settings
 #    - APP_URL: http://localhost:8080
-#    - Konfigurasi email dan lainnya sesuai kebutuhan
+#    - Email configuration and others as needed
 
-# 3. Build dan jalankan container
+# 3. Build and run container
 docker-compose build
 docker-compose up -d
 
-# 4. Setup aplikasi (masuk ke container)
+# 4. Setup application (enter container)
 docker-compose exec app sh
 
-# 5. Di dalam container, jalankan:
+# 5. Inside the container, run:
 php artisan key:generate
 php artisan migrate
 php artisan db:seed
 php artisan storage:link
 
-# 6. Akses aplikasi di browser
+# 6. Access application in browser
 # http://localhost:8080
 ```
 
 ### Docker Configuration Details
 - **Container Name**: `elearning-app`
 - **Port Mapping**: `8080:80` (host:container)
-- **PHP Version**: 8.0-FPM dengan Alpine Linux
+- **PHP Version**: 8.0-FPM with Alpine Linux
 - **Web Server**: Nginx
 - **Process Manager**: Supervisor
 - **Storage Volumes**: 
@@ -179,7 +179,7 @@ php artisan storage:link
 
 ### Docker Commands
 ```bash
-# Lihat logs
+# View logs
 docker-compose logs -f app
 
 # Stop container
@@ -188,32 +188,32 @@ docker-compose down
 # Restart container
 docker-compose restart
 
-# Rebuild container (setelah perubahan Dockerfile)
+# Rebuild container (after Dockerfile changes)
 docker-compose build --no-cache
 docker-compose up -d
 
-# Masuk ke container
+# Enter container
 docker-compose exec app sh
 
-# Optimize untuk production
+# Optimize for production
 docker-compose exec app php artisan config:cache
 docker-compose exec app php artisan route:cache
 docker-compose exec app php artisan view:cache
 ```
 
-### Database Configuration untuk Docker
-Aplikasi menggunakan database eksternal. Pastikan:
-- Database sudah berjalan dan accessible
-- Untuk Docker Desktop: gunakan `host.docker.internal` sebagai `DB_HOST`
-- Untuk Linux: gunakan IP host atau `172.17.0.1` sebagai `DB_HOST`
-- Pastikan firewall mengizinkan koneksi dari container ke database
+### Database Configuration for Docker
+The application uses an external database. Ensure:
+- Database is running and accessible
+- For Docker Desktop: use `host.docker.internal` as `DB_HOST`
+- For Linux: use host IP or `172.17.0.1` as `DB_HOST`
+- Ensure firewall allows connections from container to database
 
 ### Troubleshooting Docker
 ```bash
-# Cek status container
+# Check container status
 docker-compose ps
 
-# Cek logs untuk error
+# Check logs for errors
 docker-compose logs app
 
 # Fix permission issues
@@ -221,7 +221,7 @@ sudo chown -R $USER:$USER storage/
 sudo chmod -R 755 storage/
 ```
 
-Untuk dokumentasi lengkap Docker, lihat [docker/README.md](docker/README.md)
+For complete Docker documentation, see [docker/README.md](docker/README.md)
 
 ## 📁 Project Structure
 
