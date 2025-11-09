@@ -116,20 +116,112 @@ php artisan db:seed
 php artisan serve
 ```
 
-### Default Login Credentials
+### Default Seeder for Development Login Credentials
 ```
 Administrator:
-- Email: admin@school.com
-- Password: password
+- Username: admin
+- Password: 1234
 
 Teacher:
-- Email: teacher@school.com  
-- Password: password
+- Username: suyono
+- Password: guru
 
 Student:
-- Email: student@school.com
-- Password: password
+- Username: ridho
+- Password: siswa
 ```
+
+## 🐳 Docker Setup
+
+### Prerequisites
+- Docker & Docker Compose
+- MySQL/MariaDB database (external atau container terpisah)
+- Port 8080 tersedia
+
+### Quick Start dengan Docker
+```bash
+# 1. Copy environment file untuk Docker
+cp env.docker.example .env
+
+# 2. Edit file .env dan sesuaikan konfigurasi:
+#    - DB_HOST: gunakan host.docker.internal (Docker Desktop) atau IP host (Linux)
+#    - DB_DATABASE, DB_USERNAME, DB_PASSWORD: sesuaikan dengan database Anda
+#    - APP_URL: http://localhost:8080
+#    - Konfigurasi email dan lainnya sesuai kebutuhan
+
+# 3. Build dan jalankan container
+docker-compose build
+docker-compose up -d
+
+# 4. Setup aplikasi (masuk ke container)
+docker-compose exec app sh
+
+# 5. Di dalam container, jalankan:
+php artisan key:generate
+php artisan migrate
+php artisan db:seed
+php artisan storage:link
+
+# 6. Akses aplikasi di browser
+# http://localhost:8080
+```
+
+### Docker Configuration Details
+- **Container Name**: `elearning-app`
+- **Port Mapping**: `8080:80` (host:container)
+- **PHP Version**: 8.0-FPM dengan Alpine Linux
+- **Web Server**: Nginx
+- **Process Manager**: Supervisor
+- **Storage Volumes**: 
+  - `./storage` → Laravel storage
+  - `./public/storages` → File uploads
+  - `./public/quiz-answers` → Quiz answers
+
+### Docker Commands
+```bash
+# Lihat logs
+docker-compose logs -f app
+
+# Stop container
+docker-compose down
+
+# Restart container
+docker-compose restart
+
+# Rebuild container (setelah perubahan Dockerfile)
+docker-compose build --no-cache
+docker-compose up -d
+
+# Masuk ke container
+docker-compose exec app sh
+
+# Optimize untuk production
+docker-compose exec app php artisan config:cache
+docker-compose exec app php artisan route:cache
+docker-compose exec app php artisan view:cache
+```
+
+### Database Configuration untuk Docker
+Aplikasi menggunakan database eksternal. Pastikan:
+- Database sudah berjalan dan accessible
+- Untuk Docker Desktop: gunakan `host.docker.internal` sebagai `DB_HOST`
+- Untuk Linux: gunakan IP host atau `172.17.0.1` sebagai `DB_HOST`
+- Pastikan firewall mengizinkan koneksi dari container ke database
+
+### Troubleshooting Docker
+```bash
+# Cek status container
+docker-compose ps
+
+# Cek logs untuk error
+docker-compose logs app
+
+# Fix permission issues
+sudo chown -R $USER:$USER storage/
+sudo chmod -R 755 storage/
+```
+
+Untuk dokumentasi lengkap Docker, lihat [docker/README.md](docker/README.md)
 
 ## 📁 Project Structure
 
@@ -153,8 +245,6 @@ e-learning-app/
 │   └── mods/               # Custom JavaScript modules
 └── docs/                   # Documentation
 ```
-
-## 🎨 Screenshots
 
 ### Dashboard Overview
 - **Admin Dashboard** - System overview and user management
@@ -180,33 +270,6 @@ e-learning-app/
 - **Column Names**: snake_case (e.g., `user_id`, `created_at`)
 - **Foreign Keys**: `{table}_id` (e.g., `user_id`, `course_id`)
 
-## 📈 Roadmap
-
-### Version 2.0 (Planned)
-- [ ] Mobile App (React Native)
-- [ ] Advanced Analytics Dashboard
-- [ ] AI-powered Learning Recommendations
-- [ ] Integration with External LMS
-- [ ] Multi-language Support
-
-### Version 1.1 (In Progress)
-- [ ] Enhanced Video Conference Features
-- [ ] Advanced Quiz Types
-- [ ] Improved Mobile Responsiveness
-- [ ] Performance Optimizations
-
-## 📝 License
-
-This project is a private project and owned by **David Mahbubi**.
-
-## 📞 Support
-
-If you have any questions or need help:
-
-- 📧 Email: ulrichdavid0370@gmail.com
-- 🐛 Issues: [GitHub Issues](https://github.com/your-username/e-learning-app/issues)
-- 📖 Documentation: [Wiki](https://github.com/your-username/e-learning-app/wiki)
-
 ## 🙏 Acknowledgments
 
 - [Laravel Framework](https://laravel.com) - Amazing PHP framework
@@ -215,7 +278,3 @@ If you have any questions or need help:
 - [DataTables](https://datatables.net) - Interactive tables
 
 ---
-
-<p align="center">
-  <strong>Private Project</strong> - Owned by David Mahbubi
-</p>
