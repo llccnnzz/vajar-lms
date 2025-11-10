@@ -141,29 +141,28 @@ Student:
 ### Quick Start with Docker
 ```bash
 # 1. Copy environment file for Docker
-cp env.docker.example .env
+cp env.example .env
 
 # 2. Edit .env file and configure:
 #    - DB_HOST: use host.docker.internal (Docker Desktop) or host IP (Linux)
 #    - DB_DATABASE, DB_USERNAME, DB_PASSWORD: match your database settings
 #    - APP_URL: http://localhost:8080
+#    - ASSET_URL: if using SSL/HTTPS, set to https://your-domain.com, otherwise leave empty or use http
 #    - Email configuration and others as needed
 
 # 3. Build and run container
-docker-compose build
-docker-compose up -d
+docker compose build
+docker compose up -d
 
 # 4. Setup application (enter container)
-docker-compose exec app sh
+docker compose exec app sh
 
 # 5. Inside the container, run:
-php artisan key:generate
 php artisan migrate
 php artisan db:seed
-php artisan storage:link
 
 # 6. Access application in browser
-# http://localhost:8080
+# http://localhost:8080 (or adjust as your domain configuration)
 ```
 
 ### Docker Configuration Details
@@ -180,25 +179,25 @@ php artisan storage:link
 ### Docker Commands
 ```bash
 # View logs
-docker-compose logs -f app
+docker compose logs -f app
 
 # Stop container
-docker-compose down
+docker compose down
 
 # Restart container
-docker-compose restart
+docker compose restart
 
 # Rebuild container (after Dockerfile changes)
-docker-compose build --no-cache
-docker-compose up -d
+docker compose build --no-cache
+docker compose up -d
 
 # Enter container
-docker-compose exec app sh
+docker compose exec app sh
 
 # Optimize for production
-docker-compose exec app php artisan config:cache
-docker-compose exec app php artisan route:cache
-docker-compose exec app php artisan view:cache
+docker compose exec app php artisan config:cache
+docker compose exec app php artisan route:cache
+docker compose exec app php artisan view:cache
 ```
 
 ### Database Configuration for Docker
@@ -211,10 +210,10 @@ The application uses an external database. Ensure:
 ### Troubleshooting Docker
 ```bash
 # Check container status
-docker-compose ps
+docker compose ps
 
 # Check logs for errors
-docker-compose logs app
+docker compose logs app
 
 # Fix permission issues
 sudo chown -R $USER:$USER storage/

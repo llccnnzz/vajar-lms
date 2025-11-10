@@ -34,19 +34,19 @@ cp env.docker.example .env
 ### 2. Build dan Jalankan
 ```bash
 # Build image
-docker-compose build
+docker compose build
 
 # Jalankan container
-docker-compose up -d
+docker compose up -d
 
 # Lihat logs
-docker-compose logs -f app
+docker compose logs -f app
 ```
 
 ### 3. Setup Aplikasi (Opsional)
 ```bash
 # Masuk ke container
-docker-compose exec app sh
+docker compose exec app sh
 
 # Jalankan migrasi (jika diperlukan)
 php artisan migrate
@@ -95,10 +95,10 @@ Aplikasi menggunakan file-based storage untuk:
 ### Container tidak bisa start
 ```bash
 # Cek logs
-docker-compose logs app
+docker compose logs app
 
 # Cek status container
-docker-compose ps
+docker compose ps
 ```
 
 ### Database connection error
@@ -117,8 +117,8 @@ sudo chmod -R 755 storage/
 ### Asset tidak muncul
 ```bash
 # Rebuild container
-docker-compose build --no-cache
-docker-compose up -d
+docker compose build --no-cache
+docker compose up -d
 ```
 
 ## Development
@@ -131,12 +131,12 @@ Ubah `APP_DEBUG=true` di `.env` untuk development mode.
 ### Optimasi untuk production
 ```bash
 # Optimize Laravel
-docker-compose exec app php artisan config:cache
-docker-compose exec app php artisan route:cache
-docker-compose exec app php artisan view:cache
+docker compose exec app php artisan config:cache
+docker compose exec app php artisan route:cache
+docker compose exec app php artisan view:cache
 
 # Optimize Composer
-docker-compose exec app composer install --optimize-autoloader --no-dev
+docker compose exec app composer install --optimize-autoloader --no-dev
 ```
 
 ### Security
@@ -150,7 +150,7 @@ docker-compose exec app composer install --optimize-autoloader --no-dev
 ### Health check
 ```bash
 # Cek status services
-docker-compose ps
+docker compose ps
 
 # Cek resource usage
 docker stats
@@ -159,8 +159,8 @@ docker stats
 ### Logs
 ```bash
 # Semua logs
-docker-compose logs
+docker compose logs
 
 # Logs specific service
-docker-compose logs app
+docker compose logs app
 ```
