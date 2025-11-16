@@ -9,13 +9,13 @@
                             <li class="nav-item">
                                 <a class="nav-link active" data-bs-toggle="tab" href="#home1" role="tab">
                                     <span class="d-block d-sm-none"><i class="fas fa-edit"></i></span>
-                                    <span class="d-none d-sm-block">Tugas</span> 
+                                    <span class="d-none d-sm-block">Tugas</span>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" data-bs-toggle="tab" href="#profile1" role="tab">
                                     <span class="d-block d-sm-none"><i class="far fa-file-alt"></i></span>
-                                    <span class="d-none d-sm-block nowrap">File Instruksi</span> 
+                                    <span class="d-none d-sm-block nowrap">File Instruksi</span>
                                 </a>
                             </li>
                         </ul>
@@ -110,7 +110,7 @@
                                             <select name="basic_competence" id="basic_competence" class="form-control js-choices">
                                                 <option value="">Pilih Kompetensi Dasar (KD)</option>
                                                 @foreach($basicCompetence as $item)
-                                                <option value="{{ $item->hashid }}">{{ $item->coreCompetence->code }}.{{ $item->code }} {{ $item->name }}</option>
+                                                <option value="{{ $item->hashid }}" {{ isset($assignment) && $assignment->basic_competence == $item->hashid ? 'selected' : '' }}>{{ $item->coreCompetence->code }}.{{ $item->code }} {{ $item->name }}</option>
                                                 @endforeach
                                             </select>
                                         @endif
@@ -154,7 +154,7 @@
                                     </div>
                                     <div class="col">
                                         <div class="form-check form-switch form-switch-md" dir="ltr">
-                                            <input type="checkbox" class="form-check-input" name="allow_late_collection" id="customSwitchsizemd" value="1" {{ isset($assignment) && $assignment->is_uploaded ? 'checked' : ''}}>
+                                            <input type="checkbox" class="form-check-input" name="allow_late_collection" id="customSwitchsizemd" value="1" {{ isset($assignment) && $assignment->allow_late_collection ? 'checked' : ''}}>
                                         </div>
                                     </div>
                                 </div>
@@ -173,7 +173,7 @@
                             </div>
                             <div class="row">
                                 <div class="col-md-4 col-sm-4 col-12">
-                                    
+
                                 </div>
                                 <div class="col">
                                     <div class="alert alert-info">

@@ -64,6 +64,12 @@ RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html/storage \
     && chmod -R 755 /var/www/html/bootstrap/cache
 
+# Copy PHP configuration for large file uploads
+COPY docker/php/upload.ini /usr/local/etc/php/conf.d/upload.ini
+
+# Copy PHP-FPM pool configuration for large file uploads
+COPY docker/php/php-fpm-pool.conf /usr/local/etc/php-fpm.d/www.conf
+
 # Copy Nginx configuration
 COPY docker/nginx/default.conf /etc/nginx/http.d/default.conf
 

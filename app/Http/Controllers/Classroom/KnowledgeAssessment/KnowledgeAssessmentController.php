@@ -248,7 +248,7 @@ class KnowledgeAssessmentController extends Controller
                 'message' => 'Data telah diupdate'
             ]);
         } catch (Exception $e) {
-            return response()->message([
+            return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()
             ], 500);

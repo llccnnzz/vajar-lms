@@ -43,7 +43,7 @@ class SkillAssessmentController extends Controller
             $q->with(['basicCompetence' => function ($q) {
                 $q->with(['coreCompetence']);
             }]);
-        }])->where('type', 'skill')->orderByDesc('id'))->addColumn('time', function ($data) {
+        }])->where('course_id', $course->id)->where('type', 'skill')->orderByDesc('id'))->addColumn('time', function ($data) {
             return Carbon::parse($data->start_time)->format('d M Y') . ' Pukul ' . Carbon::parse($data->start_time)->format('H:i') . ' Sampai ' . Carbon::parse($data->end_time)->format('d M Y') . ' Pukul ' . Carbon::parse($data->end_time)->format('H:i');
         })->addColumn('sum_assessment', function ($data) {
             return $data->skill_assessment->count();
@@ -62,7 +62,7 @@ class SkillAssessmentController extends Controller
                 'action' => route('classroom.skill-assessments.store', ['course' => $course->hashid]),
                 'basicCompetence' => BasicCompetence::whereHas('coreCompetence', function ($q) {
                     $q->where('key', 'keterampilan');
-                })->get()
+                })->where('course_id', $course->id)->get()
             ];
 
             return view('classroom.skill-assessment.partials.modal', $data);
@@ -178,7 +178,10 @@ class SkillAssessmentController extends Controller
         try {
             DB::transaction(function () use ($request, $course, $assignment) {
                 $request->merge(['is_uploaded' => $request->has('is_uploaded') ? $request->is_uploaded : 0]);
-                $assignment->update($request->only('name', 'scheme', 'description', 'start_time', 'end_time', 'is_uploaded'));
+                $request->merge([
+                    'allow_late_collection' => $request->has('allow_late_collection') ? $request->allow_late_collection : 0,
+                ]);
+                $assignment->update($request->only('name', 'scheme', 'description', 'start_time', 'end_time', 'is_uploaded', 'allow_late_collection'));
 
                 if ($request->has('basic_competence')) {
                     $assignmentDetail = new Collection();
