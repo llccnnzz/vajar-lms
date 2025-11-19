@@ -98,12 +98,12 @@ class CourseController extends Controller
             'subject_id' => Hashids::decode($request->subject_id)[0],
         ]);
 
-        $totalWeight = $request->core_competence_knowledge_weight + 
-                      $request->core_competence_skill_weight + 
-                      $request->presence_weight + 
-                      $request->quiz_weight + 
+        $totalWeight = $request->core_competence_knowledge_weight +
+                      $request->core_competence_skill_weight +
+                      $request->presence_weight +
+                      $request->quiz_weight +
                       $request->semester_assessment_weight;
-        
+
         if ($totalWeight != 100) {
             return response()->json([
                 'message' => 'Jumlah bobot pengetahuan, keterampilan, kehadiran, quiz, dan penilaian semester harus tepat 100%',
@@ -151,12 +151,12 @@ class CourseController extends Controller
 
     public function update(Course $course, Request $request)
     {
-        $totalWeight = $request->core_competence_knowledge_weight + 
-                      $request->core_competence_skill_weight + 
-                      $request->presence_weight + 
-                      $request->quiz_weight + 
+        $totalWeight = $request->core_competence_knowledge_weight +
+                      $request->core_competence_skill_weight +
+                      $request->presence_weight +
+                      $request->quiz_weight +
                       $request->semester_assessment_weight;
-        
+
         if ($totalWeight != 100) {
             return response()->json([
                 'message' => 'Jumlah bobot pengetahuan, keterampilan, kehadiran, quiz, dan penilaian semester harus tepat 100%',
@@ -182,6 +182,7 @@ class CourseController extends Controller
             'study_year_id' => Hashids::decode($request->study_year_id)[0],
             'teacher_id' => Hashids::decode($request->teacher_id)[0],
             'subject_id' => Hashids::decode($request->subject_id)[0],
+            'number_of_meetings' => $request->meeting_numbers,
         ]);
 
         $course->update($request->only([

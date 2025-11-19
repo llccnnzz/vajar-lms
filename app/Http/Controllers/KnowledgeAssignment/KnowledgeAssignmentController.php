@@ -5,6 +5,7 @@ namespace App\Http\Controllers\KnowledgeAssignment;
 use App\Http\Controllers\Controller;
 use App\Models\Assignment;
 use App\Models\KnowledgeAssessment;
+use App\Models\StudentClass;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Response;
@@ -16,12 +17,33 @@ class KnowledgeAssignmentController extends Controller
 
     public function index()
     {
+        $studentId = getInfoLogin()->userable_id;
+
+        // Get class group IDs from student classes
+        $classGroupIds = StudentClass::where('student_id', $studentId)
+            ->pluck('class_group_id')
+            ->toArray();
+
+        $query = Assignment::with(['knowledge_assessment' => function ($q) use ($studentId) {
+            $q->where('student_id', $studentId);
+        }])
+        ->where('type', 'knowledge')
+        ->whereIsUploaded(true);
+
+        // Filter by class group if student has classes
+        if (!empty($classGroupIds)) {
+            $query->whereHas('course', function ($query) use ($classGroupIds) {
+                $query->whereIn('class_group_id', $classGroupIds);
+            });
+        } else {
+            // If student has no classes, return empty collection
+            $query->whereRaw('1 = 0');
+        }
+
         $data = [
             'title' => 'Daftar Tugas Pengetahuan',
             'mods' => 'knowledge_assignment',
-            'assignments' => Assignment::with(['knowledge_assessment' => function ($q) {
-                $q->where('student_id', getInfoLogin()->userable_id);
-            }])->where('type', 'knowledge')->whereIsUploaded(true)->orderBy('start_time', 'desc')->get(),
+            'assignments' => $query->orderBy('start_time', 'desc')->get(),
         ];
 
         return view($this->defaultLayout('dashboard.student.knowledge_assignment.index'), $data);

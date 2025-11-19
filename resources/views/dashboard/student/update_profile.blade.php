@@ -43,16 +43,16 @@
                             <div class="card-body">
                                 @csrf
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    {{-- <div class="col-md-6">
                                         <div class="form-group mb-3">
-                                            <label for="">NIS / NISN (Username) <span
+                                            <label for="">Username <span
                                                     class="text-danger">*</span></label>
-                                            <input type="text" name="identity_number" id="identity_number"
-                                                class="form-control" placeholder="NIS / NISN" autocomplete="off"
-                                                value="{{ Auth::user()->userable->identity_number }}">
+                                            <input type="text" name="username" id="username"
+                                                class="form-control" placeholder="Username" autocomplete="off"
+                                                value="{{ Auth::user()->username }}">
                                         </div>
-                                    </div>
-                                    <div class="col-md-6">
+                                    </div> --}}
+                                    <div class="col">
                                         <div class="form-group mb-3">
                                             <label for="">Nama Lengkap <span class="text-danger">*</span></label>
                                             <input type="text" name="name" id="name" class="form-control"

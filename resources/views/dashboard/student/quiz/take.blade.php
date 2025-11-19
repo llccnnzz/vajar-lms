@@ -28,7 +28,9 @@
                         @if($quiz->time_limit)
                             <div class="d-flex align-items-center">
                                 <i class="bx bx-time me-2"></i>
-                                <span id="timer" class="h5 mb-0 text-white">00:00:00</span>
+                                <span id="timer" class="h5 mb-0 text-white"
+                                      data-time-limit="{{ $quiz->time_limit * 60 }}"
+                                      data-started-at="{{ $attempt->started_at->timestamp }}">00:00:00</span>
                             </div>
                         @endif
                     </div>
@@ -233,102 +235,28 @@
 @push('scripts')
 <script src="{{ asset('mods/mod_take_quiz.js') }}"></script>
 <script>
+// Submit confirmation
 document.addEventListener('DOMContentLoaded', function() {
-    @if($quiz->time_limit)
-        // Timer functionality
-        let timeLimit = {{ $quiz->time_limit * 60 }}; // Convert to seconds
-        let timeLeft = timeLimit;
+    const submitQuizBtn = document.getElementById('submitQuiz');
+    const confirmSubmitBtn = document.getElementById('confirmSubmit');
 
-        function updateTimer() {
-            const hours = Math.floor(timeLeft / 3600);
-            const minutes = Math.floor((timeLeft % 3600) / 60);
-            const seconds = timeLeft % 60;
-
-            document.getElementById('timer').textContent =
-                String(hours).padStart(2, '0') + ':' +
-                String(minutes).padStart(2, '0') + ':' +
-                String(seconds).padStart(2, '0');
-
-            if (timeLeft <= 0) {
-                alert('Waktu quiz telah habis! Quiz akan otomatis disubmit.');
-                document.getElementById('quizForm').submit();
-                return;
-            }
-
-            timeLeft--;
-        }
-
-        setInterval(updateTimer, 1000);
-        updateTimer(); // Initial call
-    @endif
-
-    // Auto-save functionality
-    let autoSaveInterval;
-
-    function startAutoSave() {
-        autoSaveInterval = setInterval(function() {
-            // Save form data to localStorage
-            const formData = new FormData(document.getElementById('quizForm'));
-            const answers = {};
-
-            for (let [key, value] of formData.entries()) {
-                if (key.startsWith('answers[')) {
-                    answers[key] = value;
-                }
-            }
-
-            localStorage.setItem('quiz_answers_{{ $attempt->id }}', JSON.stringify(answers));
-        }, 30000); // Auto-save every 30 seconds
+    if (submitQuizBtn) {
+        submitQuizBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const submitModal = new bootstrap.Modal(document.getElementById('submitModal'));
+            submitModal.show();
+        });
     }
 
-    function stopAutoSave() {
-        if (autoSaveInterval) {
-            clearInterval(autoSaveInterval);
-        }
-    }
-
-    // Load saved answers
-    function loadSavedAnswers() {
-        const savedAnswers = localStorage.getItem('quiz_answers_{{ $attempt->id }}');
-        if (savedAnswers) {
-            const answers = JSON.parse(savedAnswers);
-
-            for (let [key, value] of Object.entries(answers)) {
-                const input = document.querySelector(`[name="${key}"]`);
-                if (input) {
-                    if (input.type === 'radio') {
-                        input.checked = input.value === value;
-                    } else if (input.type === 'checkbox') {
-                        input.checked = input.value === value;
-                    } else {
-                        input.value = value;
-                    }
-                }
+    if (confirmSubmitBtn) {
+        confirmSubmitBtn.addEventListener('click', function() {
+            if (window.takeQuizModule && window.takeQuizModule.stopAutoSave) {
+                window.takeQuizModule.stopAutoSave();
             }
-        }
+            localStorage.removeItem('quiz_answers_{{ $attempt->id }}');
+            document.getElementById('quizForm').submit();
+        });
     }
-
-    // Initialize
-    startAutoSave();
-    loadSavedAnswers();
-
-    // Submit confirmation
-    document.getElementById('submitQuiz').addEventListener('click', function(e) {
-        e.preventDefault();
-        $('#submitModal').modal('show');
-    });
-
-    document.getElementById('confirmSubmit').addEventListener('click', function() {
-        stopAutoSave();
-        localStorage.removeItem('quiz_answers_{{ $attempt->id }}');
-        document.getElementById('quizForm').submit();
-    });
-
-
-    // Clean up on page unload
-    window.addEventListener('beforeunload', function() {
-        stopAutoSave();
-    });
 });
 </script>
 @endpush

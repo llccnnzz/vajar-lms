@@ -20,8 +20,91 @@ function getAttemptId() {
     return match ? match[2] : null;
 }
 
+// Timer functionality
+let timerInterval = null;
+let timerStarted = false;
+
+function initTimer() {
+    const timerElement = document.getElementById('timer');
+    if (!timerElement) return;
+
+    const timeLimit = parseInt(timerElement.getAttribute('data-time-limit')) || 0;
+    const startedAt = parseInt(timerElement.getAttribute('data-started-at')) || 0;
+
+    if (!timeLimit || !startedAt) return;
+
+    // Clear existing timer if any
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+
+    function updateTimer() {
+        const now = Math.floor(Date.now() / 1000);
+        const elapsed = now - startedAt;
+        const timeLeft = Math.max(0, timeLimit - elapsed);
+
+        const hours = Math.floor(timeLeft / 3600);
+        const minutes = Math.floor((timeLeft % 3600) / 60);
+        const seconds = timeLeft % 60;
+
+        timerElement.textContent =
+            String(hours).padStart(2, '0') + ':' +
+            String(minutes).padStart(2, '0') + ':' +
+            String(seconds).padStart(2, '0');
+
+        // Change color when time is running out
+        if (timeLeft <= 300) { // Less than 5 minutes
+            timerElement.classList.add('text-warning');
+        }
+        if (timeLeft <= 60) { // Less than 1 minute
+            timerElement.classList.remove('text-warning');
+            timerElement.classList.add('text-danger');
+        }
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+
+            // Auto-submit quiz
+            const quizForm = document.getElementById('quizForm');
+            if (quizForm) {
+                alert('Waktu quiz telah habis! Quiz akan otomatis disubmit.');
+
+                // Stop auto-save before submitting
+                if (window.takeQuizModule && window.takeQuizModule.stopAutoSave) {
+                    window.takeQuizModule.stopAutoSave();
+                }
+
+                // Submit form
+                quizForm.submit();
+            }
+            return;
+        }
+    }
+
+    // Update immediately
+    updateTimer();
+
+    // Update every second
+    timerInterval = setInterval(updateTimer, 1000);
+    timerStarted = true;
+}
+
+function stopTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerStarted = false;
+    }
+}
+
 // Initialize quiz functionality
 function initTakeQuiz() {
+    // Check if quiz form exists
+    const quizForm = document.getElementById('quizForm');
+    if (!quizForm) return;
+
     // Bind change events to all form inputs
     bindAnswerEvents();
 
@@ -30,6 +113,12 @@ function initTakeQuiz() {
 
     // Start auto-save interval
     startAutoSave();
+
+    // Initialize timer (only if timer element exists)
+    const timerElement = document.getElementById('timer');
+    if (timerElement) {
+        initTimer();
+    }
 }
 
 // Bind change events to form inputs
@@ -262,20 +351,75 @@ function saveAllAnswers() {
 }
 
 // Initialize when DOM is ready
-document.addEventListener('DOMContentLoaded', function() {
+function initializeQuizModule() {
+    // Stop existing timer if any
+    if (timerInterval) {
+        stopTimer();
+    }
+
+    // Initialize quiz functionality
     initTakeQuiz();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeQuizModule();
 });
 
 // Also try immediate initialization in case DOM is already loaded
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initTakeQuiz);
+    document.addEventListener('DOMContentLoaded', initializeQuizModule);
 } else {
-    initTakeQuiz();
+    initializeQuizModule();
 }
+
+// Reinitialize after AJAX content load (for SPA navigation)
+// Listen for content updates in v-render container
+let contentObserver = null;
+
+function setupContentObserver() {
+    const vRender = document.querySelector('v-render');
+    if (vRender && !contentObserver) {
+        contentObserver = new MutationObserver(function(mutations) {
+            // Check if timer element exists in the new content
+            const timerElement = document.getElementById('timer');
+            if (timerElement) {
+                // Small delay to ensure DOM is fully ready
+                setTimeout(function() {
+                    initializeQuizModule();
+                }, 100);
+            }
+        });
+
+        contentObserver.observe(vRender, {
+            childList: true,
+            subtree: true
+        });
+    }
+}
+
+// Setup observer when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupContentObserver);
+} else {
+    setupContentObserver();
+}
+
+// Also listen for custom event that might be triggered after AJAX load
+document.addEventListener('quizContentLoaded', function() {
+    initializeQuizModule();
+});
 
 // Clean up on page unload
 window.addEventListener('beforeunload', function() {
     stopAutoSave();
+    stopTimer();
 });
+
+// Export functions for external access
+window.takeQuizModule = {
+    stopAutoSave: stopAutoSave,
+    stopTimer: stopTimer,
+    initTimer: initTimer
+};
 
 } // End of module wrapper

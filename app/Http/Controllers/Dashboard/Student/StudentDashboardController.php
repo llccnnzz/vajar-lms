@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Dashboard\Student;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StudentRequest;
 use App\Models\Announcement;
+use App\Models\Assignment;
 use App\Models\Book;
 use App\Models\BookLoan;
 use App\Models\Course;
+use App\Models\StudentClass;
 use App\Models\VideoConference;
 use App\Models\Quiz;
 use App\Models\Student;
@@ -23,15 +25,12 @@ class StudentDashboardController extends Controller
     {
 
         $courses = $this->getCourse();
-        $knowledgeAssignment = 0;
-        $skillAssignment = 0;
-        $totalAssignment = 0;
 
-        foreach ($courses as $key => $course) {
-            $knowledgeAssignment += $course->assignment->where('type', 'knowledge')->count();
-            $skillAssignment += $course->assignment->where('type', 'skill')->count();
-            $totalAssignment = $knowledgeAssignment + $skillAssignment;
-        }
+        // Get assignment counts filtered by student's classes
+        $assignmentCounts = $this->getAssignmentCounts();
+        $knowledgeAssignment = $assignmentCounts['knowledge'];
+        $skillAssignment = $assignmentCounts['skill'];
+        $totalAssignment = $assignmentCounts['total'];
 
         $data = [
             'title' => 'Dashboard',
@@ -169,7 +168,7 @@ class StudentDashboardController extends Controller
             }
             // update student
             $student->update([
-                'identity_number'   => $request->identity_number,
+                // 'identity_number'   => $request->identity_number,
                 'name' => $request->name,
                 'gender' => $request->gender,
                 'phone_number' => $request->phone_number,
@@ -214,5 +213,43 @@ class StudentDashboardController extends Controller
         return BookLoan::where('student_id', $student->id)
             ->where('status', 'borrowed')
             ->count();
+    }
+
+    protected function getAssignmentCounts()
+    {
+        $studentId = getInfoLogin()->userable_id;
+
+        // Get class group IDs from student classes
+        $classGroupIds = StudentClass::where('student_id', $studentId)
+            ->pluck('class_group_id')
+            ->toArray();
+
+        if (empty($classGroupIds)) {
+            return [
+                'knowledge' => 0,
+                'skill' => 0,
+                'total' => 0
+            ];
+        }
+
+        // Count assignments filtered by class group
+        $knowledgeAssignment = Assignment::whereHas('course', function ($query) use ($classGroupIds) {
+            $query->whereIn('class_group_id', $classGroupIds);
+        })
+        ->where('type', 'knowledge')
+        ->where('is_uploaded', true)
+        ->count();
+
+        $skillAssignment = Assignment::whereHas('course', function ($query) use ($classGroupIds) {
+            $query->whereIn('class_group_id', $classGroupIds);
+        })
+        ->where('type', 'skill')
+        ->count();
+
+        return [
+            'knowledge' => $knowledgeAssignment,
+            'skill' => $skillAssignment,
+            'total' => $knowledgeAssignment + $skillAssignment
+        ];
     }
 }

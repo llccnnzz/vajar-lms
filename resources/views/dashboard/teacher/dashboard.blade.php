@@ -303,7 +303,7 @@
                                                 <li class="list-inline-item me-3">
                                                     <a href="javascript: void(0);" class="text-muted">
                                                         <i class="bx bx-package align-middle text-muted me-1"></i>
-                                                        {{ isset($item->basicCompetence) ? $item->basicCompetence->count() : '0' }}
+                                                        {{ isset($item->basicComptence) ? $item->basicComptence->count() : '0' }}
                                                         KD
                                                     </a>
                                                 </li>
