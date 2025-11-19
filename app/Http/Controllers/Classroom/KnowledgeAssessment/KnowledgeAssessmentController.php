@@ -65,7 +65,7 @@ class KnowledgeAssessmentController extends Controller
                 'action' => route('classroom.knowledge-assessments.store', ['course' => $course->hashid]),
                 'basicCompetence' => BasicCompetence::whereHas('coreCompetence', function ($q) {
                     $q->where('key', 'pengetahuan');
-                })->get(),
+                })->where('course_id', $course->id)->get(),
                 'numberOfMeetings' => $course->number_of_meetings
             ];
 
