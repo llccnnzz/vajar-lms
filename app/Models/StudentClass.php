@@ -26,4 +26,9 @@ class StudentClass extends Model
     {
         return $this->belongsTo(Shift::class);
     }
+
+    public function studyYear()
+    {
+        return $this->belongsTo(StudyYear::class);
+    }
 }
