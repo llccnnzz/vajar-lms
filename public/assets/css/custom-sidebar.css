@@ -1,0 +1,73 @@
+/* Custom Sidebar Active Submenu Indicator */
+
+/* Active submenu item with left border indicator */
+#sidebar-menu .submenu li a.active {
+    position: relative;
+    background-color: rgba(85, 110, 230, 0.1);
+    color: #556ee6 !important;
+    font-weight: 500;
+    border-radius: 4px;
+}
+
+#sidebar-menu .submenu li a.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background-color: #556ee6;
+    border-radius: 0 4px 4px 0;
+}
+
+#sidebar-menu .submenu li a:hover {
+    background-color: rgba(85, 110, 230, 0.05);
+    transition: all 0.3s ease;
+}
+
+/* Dark sidebar theme */
+body[data-sidebar="dark"] #sidebar-menu .submenu li a.active {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #fff !important;
+}
+
+body[data-sidebar="dark"] #sidebar-menu .submenu li a.active::before {
+    background-color: #556ee6;
+}
+
+body[data-sidebar="dark"] #sidebar-menu .submenu li a:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Brand sidebar theme */
+body[data-sidebar="brand"] #sidebar-menu .submenu li a.active {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #fff !important;
+}
+
+body[data-sidebar="brand"] #sidebar-menu .submenu li a.active::before {
+    background-color: #fff;
+}
+
+body[data-sidebar="brand"] #sidebar-menu .submenu li a:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Additional styling for better visual */
+#sidebar-menu .submenu li a {
+    transition: all 0.2s ease;
+    padding: 8px 20px 8px 40px;
+}
+
+/* Active parent menu when submenu is active */
+#sidebar-menu .mm-active > a {
+    color: #556ee6 !important;
+}
+
+body[data-sidebar="dark"] #sidebar-menu .mm-active > a {
+    color: #fff !important;
+}
+
+body[data-sidebar="brand"] #sidebar-menu .mm-active > a {
+    color: #fff !important;
+}

@@ -6,7 +6,13 @@ use App\Http\Requests\StudentRequest;
 use App\Models\Student;
 use App\Models\User;
 use App\Models\Major;
+use App\Models\Course;
+use App\Models\Assignment;
+use App\Models\Quiz;
+use App\Models\Book;
+use App\Models\BookLoan;
 use Illuminate\Http\Request;
+use Exception;
 use Yajra\DataTables\DataTables;
 use Vinkla\Hashids\Facades\Hashids;
 use App\Http\Controllers\Controller;
@@ -32,7 +38,7 @@ class StudentController extends Controller
 
         return view(
             $this->defaultLayout,
-            $data
+            $data,
         );
     }
 
@@ -62,13 +68,13 @@ class StudentController extends Controller
         try {
             if ($request->hasFile('file')) {
                 $filePicture = $request->file('file');
-                $fileNameUser = 'users_' . rand(0, 999999999);
-                $fileNameStudent = 'students_' . rand(0, 999999999);
-                $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
-                $fileNameStudent .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+                $fileNameUser = 'users_'.rand(0, 999999999);
+                $fileNameStudent = 'students_'.rand(0, 999999999);
+                $fileNameUser .= '_'.rand(0, 9999999999).'.'.$filePicture->getClientOriginalExtension();
+                $fileNameStudent .= '_'.rand(0, 9999999999).'.'.$filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
-                Storage::disk('public')->put('assets/images/students/' . $fileNameStudent, file_get_contents($filePicture));
+                Storage::disk('public')->put('assets/images/users/'.$fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('assets/images/students/'.$fileNameStudent, file_get_contents($filePicture));
             } else {
                 $fileNameUser = 'default.png';
                 $fileNameStudent = 'default.png';
@@ -105,18 +111,41 @@ class StudentController extends Controller
 
         $student->load([
             'major',
-            'studentClass' => function ($query) use ($studyYearId) {
-                if ($studyYearId) {
-                    $query->where('study_year_id', $studyYearId);
-                }
-                $query->with(['classGroup.degree', 'shift'])->orderBy('created_at', 'DESC');
-            }
+            'user',
+            'studentClass' => function ($query) {
+                $query->with(['classGroup.degree', 'shift', 'studyYear'])->orderBy('created_at', 'DESC');
+            },
+            'attendance',
+            'videoCourseProgress',
+            'certificates'
         ]);
+
+        $courses = $this->getCourses($student);
+        $assignmentCounts = $this->getAssignmentCounts($student);
+        $progressData = $this->getProgressData($student, $courses);
 
         $data = [
             'title' => 'Detail Siswa',
             'mods' => 'student',
-            'student' => $student
+            'student' => $student,
+            'courses' => $courses,
+            'courseCount' => $courses->count(),
+            'knowledgeAssignmentCount' => $assignmentCounts['knowledge'],
+            'skillAssignmentCount' => $assignmentCounts['skill'],
+            'totalAssignment' => $assignmentCounts['total'],
+            'totalQuiz' => $this->getTotalQuiz($courses),
+            'recentQuizzes' => $this->getRecentQuizzes($courses),
+            'totalBooks' => $this->getTotalBooks(),
+            'availableBooks' => $this->getAvailableBooks(),
+            'myLoans' => $this->getMyLoans($student),
+            'allClasses' => $student->studentClass,
+            'lastLogin' => $student->user ? $student->user->last_login : null,
+            'lastActivity' => $student->user ? $student->user->last_activity_at : null,
+            'attendanceRate' => $progressData['attendanceRate'],
+            'videoProgress' => $progressData['videoProgress'],
+            'completedVideos' => $progressData['completedVideos'],
+            'totalVideos' => $progressData['totalVideos'],
+            'totalCertificates' => $student->certificates->count()
         ];
 
         return view($this->defaultLayout('student.detail'), $data);
@@ -142,22 +171,22 @@ class StudentController extends Controller
             if ($request->hasFile('file')) {
 
                 $pathUser = public_path('assets/images/users');
-                if (file_exists($pathUser . '/' . $user->picture) && $user->picture != 'default.png') {
-                    File::delete($pathUser . '/' . $user->picture);
+                if (file_exists($pathUser.'/'.$user->picture) && $user->picture != 'default.png') {
+                    File::delete($pathUser.'/'.$user->picture);
                 }
                 $pathStudent = public_path('assets/images/students');
-                if (file_exists($pathStudent . '/' . $student->picture) && $student->picture != 'default.png') {
-                    File::delete($pathStudent . '/' . $student->picture);
+                if (file_exists($pathStudent.'/'.$student->picture) && $student->picture != 'default.png') {
+                    File::delete($pathStudent.'/'.$student->picture);
                 }
 
                 $filePicture = $request->file('file');
-                $fileNameUser = 'users_' . rand(0, 999999999);
-                $fileNameStudent = 'students_' . rand(0, 999999999);
-                $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
-                $fileNameStudent .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+                $fileNameUser = 'users_'.rand(0, 999999999);
+                $fileNameStudent = 'students_'.rand(0, 999999999);
+                $fileNameUser .= '_'.rand(0, 9999999999).'.'.$filePicture->getClientOriginalExtension();
+                $fileNameStudent .= '_'.rand(0, 9999999999).'.'.$filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
-                Storage::disk('public')->put('assets/images/students/' . $fileNameStudent, file_get_contents($filePicture));
+                Storage::disk('public')->put('assets/images/users/'.$fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('assets/images/students/'.$fileNameStudent, file_get_contents($filePicture));
             } else {
                 $fileNameUser = $user->picture;
                 $fileNameStudent = $student->picture;
@@ -189,13 +218,13 @@ class StudentController extends Controller
         try {
             $Student->update(
                 [
-                    'status' => !$Student->status
-                ]
+                    'status' => ! $Student->status
+                ],
             );
             return response()->json(
                 [
                     'message' => 'Data telah diupdate'
-                ]
+                ],
             );
         } catch (Exception $e) {
             return response()->json([
@@ -212,13 +241,13 @@ class StudentController extends Controller
             $user = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first();
 
             $path = public_path('assets/images/students');
-            if (file_exists($path . '/' . $student->picture) && $student->picture != 'default.png') {
-                File::delete($path . '/' . $student->picture);
+            if (file_exists($path.'/'.$student->picture) && $student->picture != 'default.png') {
+                File::delete($path.'/'.$student->picture);
             }
 
             $pathUser = public_path('assets/images/users');
-            if ($user && file_exists($pathUser . '/' . $user->picture) && $user->picture != 'default.png') {
-                File::delete($pathUser . '/' . $user->picture);
+            if ($user && file_exists($pathUser.'/'.$user->picture) && $user->picture != 'default.png') {
+                File::delete($pathUser.'/'.$user->picture);
             }
 
             if ($user) {
@@ -257,14 +286,14 @@ class StudentController extends Controller
 
             $pathUser = public_path('assets/images/users');
             foreach ($student as $t) {
-                if (file_exists(public_path('assets/images/students/' . $t->picture)) && $t->picture != 'default.png') {
-                    File::delete(public_path('assets/images/students/' . $t->picture));
+                if (file_exists(public_path('assets/images/students/'.$t->picture)) && $t->picture != 'default.png') {
+                    File::delete(public_path('assets/images/students/'.$t->picture));
                 }
 
                 $user = User::where(['userable_type' => Student::class, 'userable_id' => $t->id])->first();
                 if ($user) {
-                    if (file_exists($pathUser . '/' . $user->picture) && $user->picture != 'default.png') {
-                        File::delete($pathUser . '/' . $user->picture);
+                    if (file_exists($pathUser.'/'.$user->picture) && $user->picture != 'default.png') {
+                        File::delete($pathUser.'/'.$user->picture);
                     }
                     $user->delete();
                 }
@@ -319,5 +348,94 @@ class StudentController extends Controller
     public function export()
     {
         return Excel::download(new StudentExport, 'Data Siswa.xlsx');
+    }
+
+    private function getCourses(Student $student)
+    {
+        $studyYearId = \getStudyYear() ? \getStudyYear()->id : null;
+
+        $activeClass = $student->studentClass->first();
+        if (! $activeClass) {
+            return collect([]);
+        }
+
+        return Course::with(['teacher', 'subject'])
+            ->where('study_year_id', $studyYearId)
+            ->where('class_group_id', $activeClass->class_group_id)
+            ->where('status', 'open')
+            ->get();
+    }
+
+    private function getAssignmentCounts(Student $student)
+    {
+        $courses = $this->getCourses($student);
+        $courseIds = $courses->pluck('id');
+
+        $knowledgeCount = Assignment::whereIn('course_id', $courseIds)
+            ->where('type', 'knowledge')
+            ->count();
+
+        $skillCount = Assignment::whereIn('course_id', $courseIds)
+            ->where('type', 'skill')
+            ->count();
+
+        return [
+            'knowledge' => $knowledgeCount,
+            'skill' => $skillCount,
+            'total' => $knowledgeCount + $skillCount
+        ];
+    }
+
+    private function getRecentQuizzes($courses)
+    {
+        $courseIds = $courses->pluck('id');
+
+        return Quiz::with('course.subject')
+            ->whereIn('course_id', $courseIds)
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+    }
+
+    private function getTotalQuiz($courses)
+    {
+        $courseIds = $courses->pluck('id');
+
+        return Quiz::whereIn('course_id', $courseIds)->count();
+    }
+
+    private function getTotalBooks()
+    {
+        return Book::count();
+    }
+
+    private function getAvailableBooks()
+    {
+        return Book::where('available_quantity', '>', 0)->count();
+    }
+
+    private function getMyLoans(Student $student)
+    {
+        return BookLoan::where('student_id', $student->id)->count();
+    }
+
+    private function getProgressData(Student $student, $courses)
+    {
+        // Calculate attendance rate
+        $totalAttendance = $student->attendance->count();
+        $presentAttendance = $student->attendance->where('status', 'present')->count();
+        $attendanceRate = $totalAttendance > 0 ? ($presentAttendance / $totalAttendance) * 100 : 0;
+
+        // Calculate video progress
+        $totalVideos = $student->videoCourseProgress->count();
+        $completedVideos = $student->videoCourseProgress->where('is_completed', true)->count();
+        $videoProgress = $totalVideos > 0 ? ($completedVideos / $totalVideos) * 100 : 0;
+
+        return [
+            'attendanceRate' => round($attendanceRate, 2),
+            'videoProgress' => round($videoProgress, 2),
+            'completedVideos' => $completedVideos,
+            'totalVideos' => $totalVideos
+        ];
     }
 }
