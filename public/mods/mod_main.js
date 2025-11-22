@@ -316,6 +316,36 @@ const pushState = (url) => {
     handleLocation();
 };
 
+// Update sidebar active state
+const updateSidebarActiveState = () => {
+    // Remove all active classes first
+    $("#sidebar-menu a").removeClass("active");
+    $("#sidebar-menu li").removeClass("mm-active");
+    $("#sidebar-menu ul").removeClass("mm-show");
+
+    // Get current URL without query params or hash
+    var currentUrl = window.location.href.split(/[?#]/)[0];
+
+    // Add active class to matching menu items
+    $("#sidebar-menu a").each(function () {
+        if (this.href == currentUrl) {
+            $(this).addClass("active");
+            $(this).parent().addClass("mm-active");
+            $(this).parent().parent().addClass("mm-show");
+            $(this).parent().parent().prev().addClass("mm-active");
+            $(this).parent().parent().parent().addClass("mm-active");
+            $(this).parent().parent().parent().parent().addClass("mm-show");
+            $(this)
+                .parent()
+                .parent()
+                .parent()
+                .parent()
+                .parent()
+                .addClass("mm-active");
+        }
+    });
+};
+
 const handleLocation = () => {
     if ($("#qr-scanner__dashboard_section_csr span button").length)
         $("#qr-scanner__dashboard_section_csr span button").click();
@@ -348,6 +378,7 @@ const handleLocation = () => {
             if (res.status == 401) window.location.reload();
             else $("v-render").html(res.response);
             mainAct();
+            updateSidebarActiveState();
         });
 };
 
@@ -489,7 +520,7 @@ const initDataTable = (el, columns = [], drawCallback, otherOptions = {}) => {
         columns: columns,
         responsive: true,
         drawCallback,
-        ...otherOptions
+        ...otherOptions,
     });
 
     table.on("responsive-display", () => {
