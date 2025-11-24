@@ -4,24 +4,20 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
-use Illuminate\Http\Request;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
-use Spatie\Permission\Models\Role;
-use DataTables;
-use Vinkla\Hashids\Facades\Hashids;
-use Illuminate\Support\Facades\Hash;
+use Exception;
 use File;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
+use Vinkla\Hashids\Facades\Hashids;
+use Yajra\DataTables\Facades\DataTables;
 
 class UserController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         $data = [
@@ -32,11 +28,6 @@ class UserController extends Controller
         return view($this->defaultLayout, $data);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function getData()
     {
         return DataTables::of(User::whereHas('roles', function ($q) {
@@ -49,11 +40,6 @@ class UserController extends Controller
             })->make();
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         $data = [
@@ -68,12 +54,6 @@ class UserController extends Controller
         return view($this->defaultLayout('user.form'), $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(UserRequest $request)
     {
         try {
@@ -91,8 +71,8 @@ class UserController extends Controller
             if ($request->hasFile('file')) {
                 $path = public_path('assets/images/users');
                 $file = $request->file('file');
-                $filename = 'users_' . rand(0, 999999999);
-                $filename .= '_' . rand(0, 9999999999) . '.' . $file->getClientOriginalExtension();
+                $filename = 'users_'.rand(0, 999999999);
+                $filename .= '_'.rand(0, 9999999999).'.'.$file->getClientOriginalExtension();
                 $file->move($path, $filename);
             } else {
                 $filename = 'default.png';
@@ -113,23 +93,11 @@ class UserController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit(User $user)
     {
         $data = [
@@ -145,13 +113,6 @@ class UserController extends Controller
         return view($this->defaultLayout('user.form'), $data);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(UserRequest $request, User $user)
     {
         try {
@@ -168,12 +129,12 @@ class UserController extends Controller
 
             if ($request->hasFile('file')) {
                 $path = public_path('assets/images/users');
-                if (file_exists($path . '/' . $user->picture) && $user->picture != 'default.png') {
-                    File::delete($path . '/' . $user->picture);
+                if (file_exists($path.'/'.$user->picture) && $user->picture != 'default.png') {
+                    File::delete($path.'/'.$user->picture);
                 }
                 $file = $request->file('file');
-                $filename = 'users_' . rand(0, 999999999);
-                $filename .= '_' . rand(0, 9999999999) . '.' . $file->getClientOriginalExtension();
+                $filename = 'users_'.rand(0, 999999999);
+                $filename .= '_'.rand(0, 9999999999).'.'.$file->getClientOriginalExtension();
                 $file->move($path, $filename);
             } else {
                 $filename = $user->picture;
@@ -189,23 +150,17 @@ class UserController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
-                'trace' => $e->getTrace
+                'trace' => $e->getTrace()
             ]);
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(User $user)
     {
         try {
             $path = public_path('assets/images/users');
-            if (file_exists($path . '/' . $user->picture) && $user->picture != 'default.png') {
-                File::delete($path . '/' . $user->picture);
+            if (file_exists($path.'/'.$user->picture) && $user->picture != 'default.png') {
+                File::delete($path.'/'.$user->picture);
             }
             $user->delete();
 
@@ -230,7 +185,7 @@ class UserController extends Controller
     {
         try {
             $user->update([
-                'is_active' => !$user->is_active
+                'is_active' => ! $user->is_active
             ]);
 
             return response()->json([
@@ -254,8 +209,8 @@ class UserController extends Controller
 
             $user = User::whereIn('id', $id);
             foreach ($user as $u) {
-                if (file_exists(public_path('assets/images/users/' . $u->picture)) && $u->picture != 'default.png') {
-                    File::delete(public_path('assets/images/users/' . $u->picture));
+                if (file_exists(public_path('assets/images/users/'.$u->picture)) && $u->picture != 'default.png') {
+                    File::delete(public_path('assets/images/users/'.$u->picture));
                 }
             }
             User::destroy($id);
