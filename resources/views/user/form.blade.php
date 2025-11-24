@@ -59,7 +59,7 @@
                     </div>
                     <div class="form-group mb-3">
                         <label for="">Role <span class="text-danger">*</span></label>
-                        <select name="role" id="role" class="form-control">
+                        <select name="role" id="role" class="form-control" {{ isset($value) ? 'disabled' : '' }}>
                             <option value="">Pilih Role</option>
                             @foreach ($roles as $role)
                                 <option value="{{ $role->name }}"
