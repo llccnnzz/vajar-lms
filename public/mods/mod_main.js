@@ -430,6 +430,14 @@ const submitForm = async (e) => {
     } else {
         if (data.status == 422) {
             showInvalid(data.response.errors);
+        } else if (data.status == 429) {
+            // Handle rate limit exceeded (lockout)
+            showToast("danger", data.response.message);
+            if (data.response.lockout && data.response.redirect) {
+                setTimeout(() => {
+                    window.location.href = data.response.redirect;
+                }, 2000); // Redirect after 2 seconds
+            }
         } else if (data.status == 500) {
             showToast("warning", data.response.message);
         } else {
