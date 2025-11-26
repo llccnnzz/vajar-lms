@@ -24,7 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        if ($this->app->environment('production')) {
+        // Force HTTPS for staging and production environments
+        // Local environment will use HTTP for development
+        if (!$this->app->environment('local')) {
             URL::forceScheme('https');
         }
     }
