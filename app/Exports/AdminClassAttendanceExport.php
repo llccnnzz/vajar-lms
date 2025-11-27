@@ -29,9 +29,11 @@ class AdminClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
 
     public function view(): View
     {
+        $courseData = Course::where(['class_group_id' => hashId($this->classGroup, 'decode')[0], 'study_year_id' => hashId($this->year, 'decode')[0], 'semester' => $this->semester, 'id' => hashId($this->course, 'decode')[0]])->with('subject')->first();
+        
         $data = [
             'studyYear' => StudyYear::find(Hashids::decode($this->year)[0]),
-            'course' => Course::where(['class_group_id' => hashId($this->classGroup, 'decode')[0], 'study_year_id' => hashId($this->year, 'decode')[0], 'semester' => $this->semester, 'id' => hashId($this->course, 'decode')[0]])->with('subject')->first(),
+            'course' => $courseData,
             'students' => Student::whereHas('studentClass', function ($q) {
                 $q->where(['class_group_id' => hashId($this->classGroup, 'deocde')[0], 'study_year_id' => Hashids::decode($this->year)[0]]);
             })->with(['attendance' => function ($q) {
@@ -39,6 +41,9 @@ class AdminClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
                 $q->whereType('course');
             }])->get()
         ];
+        
+        // Store for use in registerEvents
+        $this->numberOfMeetings = $courseData->number_of_meetings;
 
         return view('class_attendance.print-excel', $data);
     }
@@ -47,8 +52,12 @@ class AdminClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
+                // Calculate last column based on number of meetings
+                $lastColumnIndex = 2 + ($this->numberOfMeetings ?? 20); // Default 20 if not set
+                $lastColumn = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($lastColumnIndex);
+                
                 // Style for header row (Pertemuan)
-                $event->sheet->getStyle('A6:Z6')->applyFromArray([
+                $event->sheet->getStyle("A6:{$lastColumn}6")->applyFromArray([
                     'font' => [
                         'bold' => true
                     ],
@@ -71,7 +80,7 @@ class AdminClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
                 ]);
                 
                 // Style for date row (tanggal di bawah header pertemuan)
-                $event->sheet->getStyle('C7:Z7')->applyFromArray([
+                $event->sheet->getStyle("C7:{$lastColumn}7")->applyFromArray([
                     'font' => [
                         'size' => 10,
                         'bold' => false

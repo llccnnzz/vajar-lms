@@ -301,6 +301,7 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('semester-assessment')->middleware('can:read-semester-assessment')->group(function () {
             Route::get('', [StudentSemesterAssessmentController::class, 'index'])->name('semester-assessment');
             Route::get('getCourse', [StudentSemesterAssessmentController::class, 'getCourse'])->name('semester-assessment.getCourse');
+            Route::get('getAvailableCourses', [StudentSemesterAssessmentController::class, 'getAvailableCourses'])->name('semester-assessment.getAvailableCourses');
             Route::get('getData', [StudentSemesterAssessmentController::class, 'getData'])->name('semester-assessment.getData');
             Route::get('export', [StudentSemesterAssessmentController::class, 'export'])->name('semester-assessment.export');
         });
@@ -394,8 +395,10 @@ Route::middleware('maintenance')->group(function () {
         });
 
         Route::prefix('school-present')->middleware('can:read-school-present')->group(function () {
-            Route::get('', [SchoolPresentController::class, 'index'])->name('school-presents');
+            Route::get('', [SchoolPresentController::class, 'index'])->name('admin.school-present');
+            Route::get('getAvailableClassGroups', [SchoolPresentController::class, 'getAvailableClassGroups'])->name('admin.school-present.getAvailableClassGroups');
             Route::get('{year}/{month}/{classGrouop}/getData', [SchoolPresentController::class, 'getData'])->name('school-presents.getData');
+            Route::get('export', [SchoolPresentController::class, 'export'])->name('admin.school-present.export');
             Route::get('{year}/{month}/{classGrouop}/print-pdf', [SchoolPresentController::class, 'printPdf'])->name('school-presents.printPdf');
             Route::get('{year}/{month}/{classGrouop}/print-excel', [SchoolPresentController::class, 'printExcel'])->name('school-presents.printExcel');
         });
@@ -420,8 +423,9 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('class-attendance')->middleware('can:read-admin-class-attendance')->group(function () {
             Route::get('', [AdminClassAttendanceController::class, 'index'])->name('admin.class-attendance');
             Route::get('getCourse', [AdminClassAttendanceController::class, 'getCourse'])->name('admin.class-attendance.getCourse');
+            Route::get('getAvailableCourses', [AdminClassAttendanceController::class, 'getAvailableCourses'])->name('admin.class-attendance.getAvailableCourses');
             Route::get('{classGroup}/{course}/{studyYear}/{semester}/getData', [AdminClassAttendanceController::class, 'getData'])->name('admin.class-attendance.getData');
-            // Route::get('export', [AdminClassAttendanceController::class, 'export'])->name('admin.class-attendance.export');
+            Route::get('export', [AdminClassAttendanceController::class, 'export'])->name('admin.class-attendance.export');
             Route::get('{classGroup}/{course}/{studyYear}/{semester}/print-pdf', [AdminClassAttendanceController::class, 'printPdf'])->name('admin.class-attendance.print-pdf');
             Route::get('{classGroup}/{course}/{studyYear}/{semester}/print-excel', [AdminClassAttendanceController::class, 'printExcel'])->name('admin.class-attendance.print-excel');
         });

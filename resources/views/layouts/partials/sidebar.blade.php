@@ -135,7 +135,7 @@
                         <li><a href="{{ route('admin.class-attendance') }}" data-toggle="ajax">Presensi Kelas Ajar</a></li>
                     @endcan
                     @can('read-school-present')
-                        <li><a href="{{ route('school-presents') }}" data-toggle="ajax">Presensi Sekolah</a></li>
+                        <li><a href="{{ route('admin.school-present') }}" data-toggle="ajax">Presensi Sekolah</a></li>
                     @endcan
                 </ul>
             </li>
