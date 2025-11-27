@@ -180,7 +180,6 @@
                 
                 <form action="{{ route('settings.menu-labels.update') }}" method="POST">
                     @csrf
-                    @method('PUT')
                     <div class="table-responsive mt-3">
                         <table class="table table-bordered table-hover">
                             <thead class="table-light">

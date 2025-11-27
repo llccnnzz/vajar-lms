@@ -18,7 +18,7 @@ class MajorController extends Controller
     public function index()
     {
         $data = [
-            'title' => getMenuLabel('jurusan'),
+            'title' => getMenuLabel('data-jurusan'),
             'mods' => 'major',
             'action' => route('majors.store')
         ];

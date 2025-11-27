@@ -32,7 +32,7 @@ class StudentController extends Controller
     public function index()
     {
         $data = [
-            'title' => getMenuLabel('siswa'),
+            'title' => getMenuLabel('data-siswa'),
             'mods' => 'student',
         ];
 

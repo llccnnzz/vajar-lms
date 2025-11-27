@@ -90,30 +90,14 @@ class SettingController extends Controller
         try {
             $customNames = $request->input('custom_name', []);
             
-            // Paired slugs mapping: when "data-*" is updated, also update "*"
-            $pairedSlugs = [
-                'data-jabatan' => 'jabatan',
-                'data-jurusan' => 'jurusan',
-                'data-kelas' => 'kelas',
-                'data-guru' => 'guru',
-                'data-siswa' => 'siswa',
-            ];
-            
+            // Update menu labels
+            // No need for paired slugs anymore since content titles use the same sidebar slugs
             foreach ($customNames as $id => $customName) {
                 $customName = !empty($customName) ? $customName : null;
                 
-                // Update the label
                 $menuLabel = MenuLabel::find($id);
                 if ($menuLabel) {
                     $menuLabel->update(['custom_name' => $customName]);
-                    
-                    // Auto-sync paired label
-                    if (isset($pairedSlugs[$menuLabel->slug]) && $customName !== null) {
-                        $pairedSlug = $pairedSlugs[$menuLabel->slug];
-                        MenuLabel::where('slug', $pairedSlug)->update([
-                            'custom_name' => $customName
-                        ]);
-                    }
                 }
             }
 

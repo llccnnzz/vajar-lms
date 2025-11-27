@@ -27,7 +27,7 @@ class TeacherController extends Controller
     public function index()
     {
         $data = [
-            'title' => getMenuLabel('guru'),
+            'title' => getMenuLabel('data-guru'),
             'mods' => 'teacher',
             'action' => route('teacher.store')
         ];

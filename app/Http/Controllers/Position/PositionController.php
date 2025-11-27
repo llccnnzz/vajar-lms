@@ -15,7 +15,7 @@ class PositionController extends Controller
     public function index()
     {
         $data = [
-            'title' => getMenuLabel('jabatan'),
+            'title' => getMenuLabel('data-jabatan'),
             'mods' => 'position',
             'action' => route('position.store')
         ];

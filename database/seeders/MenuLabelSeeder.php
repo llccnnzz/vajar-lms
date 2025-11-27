@@ -10,6 +10,7 @@ class MenuLabelSeeder extends Seeder
     public function run()
     {
         $menuLabels = [
+            // Menu Sidebar - Master Data
             [
                 'slug' => 'master-data',
                 'default_name' => 'Master Data',
@@ -38,32 +39,6 @@ class MenuLabelSeeder extends Seeder
             [
                 'slug' => 'data-siswa',
                 'default_name' => 'Data Siswa',
-                'custom_name' => null,
-            ],
-
-            [
-                'slug' => 'jabatan',
-                'default_name' => 'Jabatan',
-                'custom_name' => null,
-            ],
-            [
-                'slug' => 'jurusan',
-                'default_name' => 'Jurusan',
-                'custom_name' => null,
-            ],
-            [
-                'slug' => 'kelas',
-                'default_name' => 'Kelas',
-                'custom_name' => null,
-            ],
-            [
-                'slug' => 'guru',
-                'default_name' => 'Guru',
-                'custom_name' => null,
-            ],
-            [
-                'slug' => 'siswa',
-                'default_name' => 'Siswa',
                 'custom_name' => null,
             ],
         ];
