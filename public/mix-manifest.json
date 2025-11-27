@@ -1,4 +1,6 @@
 {
     "/js/app.js": "/js/app.js",
+    "/js/filepond.js": "/js/filepond.js",
+    "/css/filepond.css": "/css/filepond.css",
     "/css/app.css": "/css/app.css"
 }

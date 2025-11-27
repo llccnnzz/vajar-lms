@@ -5,7 +5,6 @@ namespace App\Exports\Classroom;
 use App\Models\Student;
 use App\Models\StudyYear;
 use Illuminate\Contracts\View\View;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
@@ -28,20 +27,38 @@ class ClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
 
     public function view(): View
     {
+        // Handle multiple meetings
+        $meetings = explode(',', $this->numberOfMeeting);
+        $isMultiple = count($meetings) > 1;
+        $groupedData = [];
+
+        foreach ($meetings as $meeting) {
+            $students = Student::whereHas('studentClass', function ($q) {
+                $q->where(['class_group_id' => $this->classGroup->class_group_id, 'study_year_id' => Hashids::decode($this->yearId)[0]]);
+            })->with(['attendance' => function ($q) use ($meeting) {
+                $q->whereNumberOfMeetings($meeting);
+                $q->whereType('course');
+            }])->where(function ($q) {
+                $q->where('name', 'like', '%'.($this->filter != null ? $this->filter : '').'%')
+                    ->orWhere('identity_number', 'like', '%'.($this->filter != null ? $this->filter : '').'%');
+            })->get();
+
+            if ($students->isNotEmpty()) {
+                $groupedData[] = [
+                    'meeting' => $meeting,
+                    'students' => $students
+                ];
+            }
+        }
+
         $data = [
             'classGroup' => $this->classGroup,
             'course' => $this->classGroup,
             'studyYear' => StudyYear::find(Hashids::decode($this->yearId)[0]),
             'numberOfMeeting' => $this->numberOfMeeting,
-            'students' => Student::whereHas('studentClass', function ($q) {
-                $q->where(['class_group_id' => $this->classGroup->class_group_id, 'study_year_id' => Hashids::decode($this->yearId)[0]]);
-            })->with(['attendance' => function ($q) {
-                $q->whereNumberOfMeetings($this->numberOfMeeting);
-                $q->whereType('course');
-            }])->where(function ($q) {
-                $q->where('name', 'like', '%' . ($this->filter != null ? $this->filter : '') . '%')
-                    ->orWhere('identity_number', 'like', '%' . ($this->filter != null ? $this->filter : '') . '%');
-            })->get()
+            'meetings' => $meetings,
+            'isMultiple' => $isMultiple,
+            'groupedData' => $groupedData
         ];
 
         return view('classroom.class_attendance.print-excel', $data);

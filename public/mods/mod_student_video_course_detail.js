@@ -5,86 +5,118 @@
 
 // Prevent multiple initializations
 if (typeof window.studentVideoCourseInitialized === 'undefined') {
-    window.studentVideoCourseInitialized = true;
+  window.studentVideoCourseInitialized = true;
 
-if (typeof currentVideoId === 'undefined') {
+  if (typeof currentVideoId === 'undefined') {
     var currentVideoId = null;
-}
+  }
 
-// Simple initialization without class
-function initStudentVideoCourse() {
+  // Track watch time
+  var videoStartTime = null;
+  var watchTimeInterval = null;
+  var totalWatchedSeconds = 0;
+
+  // Simple initialization without class
+  function initStudentVideoCourse() {
     // Check and unlock videos that should be unlocked on page load
     checkAndUnlockVideosOnLoad();
 
     // Bind click events to video items - use more specific delegation
     const videoList = document.querySelector('.video-list');
     if (videoList) {
-        videoList.addEventListener('click', function(e) {
-            const videoItem = e.target.closest('.video-item');
-            if (videoItem) {
-                // ALWAYS prevent default and stop propagation first
-                e.preventDefault();
-                e.stopPropagation();
-                e.stopImmediatePropagation();
+      videoList.addEventListener(
+        'click',
+        function (e) {
+          const videoItem = e.target.closest('.video-item');
+          if (videoItem) {
+            // ALWAYS prevent default and stop propagation first
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
 
-                // Check if video is locked - check both class and data attribute
-                if (videoItem.classList.contains('locked') || videoItem.dataset.locked === 'true') {
-                    alert('Video ini masih terkunci. Tonton video sebelumnya terlebih dahulu!');
-                    return false;
-                }
-
-                playVideo(videoItem);
+            // Check if video is locked - check both class and data attribute
+            if (
+              videoItem.classList.contains('locked') ||
+              videoItem.dataset.locked === 'true'
+            ) {
+              alert(
+                'Video ini masih terkunci. Tonton video sebelumnya terlebih dahulu!'
+              );
+              return false;
             }
-        }, true); // Use capture phase to catch event earlier
-        const videoItem = videoList.querySelector('.video-item.active');
+
+            playVideo(videoItem);
+          }
+        },
+        true
+      ); // Use capture phase to catch event earlier
+
+      // Start tracking the initially active video
+      const videoItem = videoList.querySelector('.video-item.active');
+      if (videoItem) {
         currentVideoId = videoItem.dataset.videoId;
-        trackVideoWatch(videoItem);
+        startWatchTimeTracking(videoItem);
+      }
     }
 
     // Initialize discussion functionality
     initDiscussionForum();
-}
 
-function checkAndUnlockVideosOnLoad() {
+    // Clean up watch time interval on page unload
+    window.addEventListener('beforeunload', () => {
+      if (watchTimeInterval) {
+        clearInterval(watchTimeInterval);
+      }
+    });
+  }
+
+  function checkAndUnlockVideosOnLoad() {
     // Get all video items
     const videoItems = document.querySelectorAll('.video-item');
 
     videoItems.forEach((videoItem, index) => {
-        // Skip first video (always unlocked)
-        if (index === 0) return;
+      // Skip first video (always unlocked)
+      if (index === 0) return;
 
-        // Check if current video is locked
-        if (videoItem.classList.contains('locked') || videoItem.dataset.locked === 'true') {
-            // Check if previous video is completed
-            const previousVideo = videoItems[index - 1];
-            if (previousVideo && previousVideo.classList.contains('completed')) {
-                // Remove locked state
-                videoItem.classList.remove('locked');
-                videoItem.dataset.locked = 'false';
-                videoItem.removeAttribute('data-locked');
-                videoItem.style.cursor = 'pointer';
+      // Check if current video is locked
+      if (
+        videoItem.classList.contains('locked') ||
+        videoItem.dataset.locked === 'true'
+      ) {
+        // Check if previous video is completed
+        const previousVideo = videoItems[index - 1];
+        if (previousVideo && previousVideo.classList.contains('completed')) {
+          // Remove locked state
+          videoItem.classList.remove('locked');
+          videoItem.dataset.locked = 'false';
+          videoItem.removeAttribute('data-locked');
+          videoItem.style.cursor = 'pointer';
 
-                // Remove lock icon
-                const lockIcon = videoItem.querySelector('.fa-lock.video-status-icon');
-                if (lockIcon) {
-                    lockIcon.remove();
-                }
+          // Remove lock icon
+          const lockIcon = videoItem.querySelector(
+            '.fa-lock.video-status-icon'
+          );
+          if (lockIcon) {
+            lockIcon.remove();
+          }
 
-                // Remove locked text
-                const durationElement = videoItem.querySelector('.video-duration');
-                const lockedText = durationElement ? durationElement.querySelector('.text-muted') : null;
-                if (lockedText) {
-                    lockedText.remove();
-                }
-            }
+          // Remove locked text
+          const durationElement = videoItem.querySelector('.video-duration');
+          const lockedText = durationElement
+            ? durationElement.querySelector('.text-muted')
+            : null;
+          if (lockedText) {
+            lockedText.remove();
+          }
         }
+      }
     });
-}
+  }
 
-function playVideo(videoItem) {
+  function playVideo(videoItem) {
     // Remove active class from all video items
-    document.querySelectorAll('.video-item').forEach(item => {
-        item.classList.remove('active');
+    document.querySelectorAll('.video-item').forEach((item) => {
+      item.classList.remove('active');
     });
 
     // Add active class to clicked video
@@ -97,217 +129,258 @@ function playVideo(videoItem) {
 
     // Update video player content
     const videoPlayer = document.getElementById('videoPlayer');
-    const videoWrapper = videoPlayer ? videoPlayer.querySelector('.video-content-wrapper') : null;
+    const videoWrapper = videoPlayer
+      ? videoPlayer.querySelector('.video-content-wrapper')
+      : null;
 
     if (videoPlayer && videoWrapper) {
-        // Clear existing content first
-        videoWrapper.innerHTML = '';
+      // Clear existing content first
+      videoWrapper.innerHTML = '';
 
-        // Add the new embedded video content directly
-        videoWrapper.innerHTML = embeddedVideo;
+      // Add the new embedded video content directly
+      videoWrapper.innerHTML = embeddedVideo;
 
-        // Force re-render by temporarily hiding and showing
-        videoPlayer.style.display = 'none';
-        setTimeout(() => {
-            videoPlayer.style.display = 'block';
-        }, 10);
+      // Force re-render by temporarily hiding and showing
+      videoPlayer.style.display = 'none';
+      setTimeout(() => {
+        videoPlayer.style.display = 'block';
+      }, 10);
     }
 
     // Update video info
     const titleElement = document.getElementById('currentVideoTitle');
-    const descriptionElement = document.getElementById('currentVideoDescription');
+    const descriptionElement = document.getElementById(
+      'currentVideoDescription'
+    );
 
     if (titleElement) {
-        titleElement.textContent = title;
+      titleElement.textContent = title;
     }
 
     if (descriptionElement) {
-        if (description) {
-            descriptionElement.textContent = description;
-            descriptionElement.style.display = 'block';
-        } else {
-            descriptionElement.style.display = 'none';
-        }
+      if (description) {
+        descriptionElement.textContent = description;
+        descriptionElement.style.display = 'block';
+      } else {
+        descriptionElement.style.display = 'none';
+      }
     }
 
     // Set current video ID
     currentVideoId = videoItem.dataset.videoId;
 
-    // Track video watch (mark as watched)
-    trackVideoWatch(videoItem);
+    // Reset and start watch time tracking
+    startWatchTimeTracking(videoItem);
 
     // Load discussions for the new video
     loadDiscussions();
-}
+  }
 
-function trackVideoWatch(videoItem) {
+  function startWatchTimeTracking(videoItem) {
+    // Clear any existing interval
+    if (watchTimeInterval) {
+      clearInterval(watchTimeInterval);
+    }
+
+    // Reset watch time
+    videoStartTime = Date.now();
+    totalWatchedSeconds = 0;
+
+    // Update watch time every 5 seconds
+    watchTimeInterval = setInterval(() => {
+      const currentTime = Date.now();
+      const elapsedSeconds = Math.floor((currentTime - videoStartTime) / 1000);
+      totalWatchedSeconds = elapsedSeconds;
+
+      // Send update to server
+      trackVideoWatch(videoItem, totalWatchedSeconds);
+    }, 5000); // Update every 5 seconds
+  }
+
+  function trackVideoWatch(videoItem, timeWatchedSeconds = 0) {
     if (!currentVideoId) return;
 
     const courseId = getCourseId();
     const teachingMaterialId = getTeachingMaterialId();
 
     if (!courseId || !teachingMaterialId) {
-        return;
+      return;
     }
 
     // Send watch event to server
-    fetch(`/student/${courseId}/teaching-materials/${teachingMaterialId}/video-course-detail/${currentVideoId}/track-progress`, {
+    fetch(
+      `/student/${courseId}/teaching-materials/${teachingMaterialId}/video-course-detail/${currentVideoId}/track-progress`,
+      {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document
+            .querySelector('meta[name="csrf-token"]')
+            .getAttribute('content'),
         },
-        body: JSON.stringify({})
-    })
-    .then(response => response.json())
-    .then(data => {
+        body: JSON.stringify({
+          time_watched_seconds: timeWatchedSeconds,
+        }),
+      }
+    )
+      .then((response) => response.json())
+      .then((data) => {
         if (data.success) {
-            updateProgressUI(videoItem, data);
+          updateProgressUI(videoItem, data);
 
-            // Video completed - no notification needed
-
-            // Check certificate eligibility after video progress update
-            setTimeout(() => {
-                checkCertificateEligibility();
-                console.log('checkCertificateEligibility');
-            }, 500); // Wait 1 second for progress to be saved
+          // Check certificate eligibility after video progress update
+          setTimeout(() => {
+            checkCertificateEligibility();
+            console.log('checkCertificateEligibility');
+          }, 500);
         }
-    })
-    .catch(error => {
+      })
+      .catch((error) => {
         // Silent error handling
-    });
-}
+      });
+  }
 
-function updateProgressUI(videoItem, data) {
-    // Mark video as watched (completed)
+  function updateProgressUI(videoItem, data) {
+    // Mark video as watched (completed) only if 3 minutes requirement is met
     if (data.is_watched) {
-        videoItem.classList.add('completed');
+      videoItem.classList.add('completed');
 
-        // Add checkmark icon if not already present (on the right side)
-        if (!videoItem.querySelector('.fa-check-circle')) {
-            // Remove lock icon if exists
-            const lockIcon = videoItem.querySelector('.fa-lock.video-status-icon');
-            if (lockIcon) {
-                lockIcon.remove();
-            }
-
-            // Create checkmark icon at the right side
-            const checkIcon = document.createElement('i');
-            checkIcon.className = 'fa fa-check-circle text-success video-status-icon';
-            videoItem.insertBefore(checkIcon, videoItem.firstChild);
+      // Add checkmark icon if not already present (on the right side)
+      if (!videoItem.querySelector('.fa-check-circle')) {
+        // Remove lock icon if exists
+        const lockIcon = videoItem.querySelector('.fa-lock.video-status-icon');
+        if (lockIcon) {
+          lockIcon.remove();
         }
 
-        // Remove progress bar if exists (video is watched, not in progress)
-        const progressContainer = videoItem.querySelector('.video-progress');
-        if (progressContainer) {
-            progressContainer.remove();
-        }
+        // Create checkmark icon at the right side
+        const checkIcon = document.createElement('i');
+        checkIcon.className =
+          'fa fa-check-circle text-success video-status-icon';
+        videoItem.insertBefore(checkIcon, videoItem.firstChild);
+      }
 
-        // Unlock next video
-        unlockNextVideo(videoItem);
+      // Remove progress bar if exists (video is watched, not in progress)
+      const progressContainer = videoItem.querySelector('.video-progress');
+      if (progressContainer) {
+        progressContainer.remove();
+      }
+    }
+
+    // Only unlock next video if 3 minutes requirement is met
+    if (data.can_unlock_next) {
+      unlockNextVideo(videoItem);
     }
 
     // Update overall progress
     if (data.overall_progress !== undefined) {
-        const overallProgressElement = document.getElementById('overallProgress');
-        const progressBarElement = document.getElementById('progressBar');
+      const overallProgressElement = document.getElementById('overallProgress');
+      const progressBarElement = document.getElementById('progressBar');
 
-        if (overallProgressElement) {
-            overallProgressElement.textContent = Math.round(data.overall_progress) + '%';
-        }
+      if (overallProgressElement) {
+        overallProgressElement.textContent =
+          Math.round(data.overall_progress) + '%';
+      }
 
-        if (progressBarElement) {
-            progressBarElement.style.width = data.overall_progress + '%';
-        }
+      if (progressBarElement) {
+        progressBarElement.style.width = data.overall_progress + '%';
+      }
     }
-}
+  }
 
-function unlockNextVideo(currentVideoItem) {
+  function unlockNextVideo(currentVideoItem) {
     // Find next video item
     let nextVideo = currentVideoItem.nextElementSibling;
 
     // Skip non-video elements
     while (nextVideo && !nextVideo.classList.contains('video-item')) {
-        nextVideo = nextVideo.nextElementSibling;
+      nextVideo = nextVideo.nextElementSibling;
     }
 
-    if (nextVideo && (nextVideo.dataset.locked === 'true' || nextVideo.classList.contains('locked'))) {
-        // Remove locked state - IMPORTANT: remove both class and data attribute
-        nextVideo.classList.remove('locked');
-        nextVideo.dataset.locked = 'false';
-        nextVideo.removeAttribute('data-locked'); // Also remove attribute
+    if (
+      nextVideo &&
+      (nextVideo.dataset.locked === 'true' ||
+        nextVideo.classList.contains('locked'))
+    ) {
+      // Remove locked state - IMPORTANT: remove both class and data attribute
+      nextVideo.classList.remove('locked');
+      nextVideo.dataset.locked = 'false';
+      nextVideo.removeAttribute('data-locked'); // Also remove attribute
 
-        // Force re-enable cursor
-        nextVideo.style.cursor = 'pointer';
+      // Force re-enable cursor
+      nextVideo.style.cursor = 'pointer';
 
-        // Update UI elements - remove lock icon from status position
-        const lockIcon = nextVideo.querySelector('.fa-lock.video-status-icon');
-        if (lockIcon) {
-            lockIcon.remove();
-        }
+      // Update UI elements - remove lock icon from status position
+      const lockIcon = nextVideo.querySelector('.fa-lock.video-status-icon');
+      if (lockIcon) {
+        lockIcon.remove();
+      }
 
-        const durationElement = nextVideo.querySelector('.video-duration');
-        const lockedText = durationElement ? durationElement.querySelector('.text-muted') : null;
-        if (lockedText) {
-            lockedText.remove();
-        }
+      const durationElement = nextVideo.querySelector('.video-duration');
+      const lockedText = durationElement
+        ? durationElement.querySelector('.text-muted')
+        : null;
+      if (lockedText) {
+        lockedText.remove();
+      }
     }
-}
+  }
 
-function getCourseId() {
+  function getCourseId() {
     // Get course ID from HTML data attribute
     const container = document.querySelector('[data-course-id]');
     return container ? container.dataset.courseId : null;
-}
+  }
 
-function getTeachingMaterialId() {
+  function getTeachingMaterialId() {
     // Get teaching material ID from HTML data attribute
     const container = document.querySelector('[data-teaching-material-id]');
     return container ? container.dataset.teachingMaterialId : null;
-}
+  }
 
-
-// Discussion Forum Functions
-function initDiscussionForum() {
+  // Discussion Forum Functions
+  function initDiscussionForum() {
     // Character counter for discussion textarea
     const discussionContent = document.getElementById('discussionContent');
     const charCount = document.getElementById('charCount');
 
     if (discussionContent && charCount) {
-        discussionContent.addEventListener('input', function() {
-            charCount.textContent = this.value.length;
-        });
+      discussionContent.addEventListener('input', function () {
+        charCount.textContent = this.value.length;
+      });
     }
 
     // Discussion form submission
     const discussionForm = document.getElementById('discussionForm');
     if (discussionForm) {
-        discussionForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            submitDiscussion();
-        });
+      discussionForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitDiscussion();
+      });
     }
 
     // Load initial discussions
     loadDiscussions();
 
     // Add event listener for delete and reply buttons
-    document.addEventListener('click', function(e) {
-        if (e.target.closest('.delete-discussion-btn')) {
-            e.preventDefault();
-            const discussionId = e.target.closest('.delete-discussion-btn').dataset.discussionId;
-            deleteDiscussion(discussionId);
-        }
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.delete-discussion-btn')) {
+        e.preventDefault();
+        const discussionId = e.target.closest('.delete-discussion-btn').dataset
+          .discussionId;
+        deleteDiscussion(discussionId);
+      }
 
-        if (e.target.closest('.reply-btn')) {
-            e.preventDefault();
-            const discussionId = e.target.closest('.reply-btn').dataset.discussionId;
-            showReplyForm(discussionId);
-        }
+      if (e.target.closest('.reply-btn')) {
+        e.preventDefault();
+        const discussionId =
+          e.target.closest('.reply-btn').dataset.discussionId;
+        showReplyForm(discussionId);
+      }
     });
-}
+  }
 
-function loadDiscussions() {
+  function loadDiscussions() {
     if (!currentVideoId) return;
 
     const discussionsList = document.getElementById('discussionsList');
@@ -317,76 +390,84 @@ function loadDiscussions() {
 
     // Show loading
     if (discussionsLoading) {
-        discussionsLoading.style.display = 'block';
+      discussionsLoading.style.display = 'block';
     }
 
     const courseId = getCourseId();
     const teachingMaterialId = getTeachingMaterialId();
 
     if (!courseId || !teachingMaterialId) {
-        console.error('Missing course or teaching material ID for discussions');
-        return;
+      console.error('Missing course or teaching material ID for discussions');
+      return;
     }
 
-    fetch(`/student/${courseId}/teaching-materials/${teachingMaterialId}/video-course-detail/${currentVideoId}/discussions`, {
+    fetch(
+      `/student/${courseId}/teaching-materials/${teachingMaterialId}/video-course-detail/${currentVideoId}/discussions`,
+      {
         method: 'GET',
         headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
+          'X-CSRF-TOKEN': document
+            .querySelector('meta[name="csrf-token"]')
+            .getAttribute('content'),
+        },
+      }
+    )
+      .then((response) => response.json())
+      .then((data) => {
         if (data.success) {
-            renderDiscussions(data.discussions);
-            updateDiscussionCount(data.discussions.length);
+          renderDiscussions(data.discussions);
+          updateDiscussionCount(data.discussions.length);
         }
-    })
-    .catch(error => {
+      })
+      .catch((error) => {
         console.error('Error loading discussions:', error);
-    })
-    .finally(() => {
+      })
+      .finally(() => {
         if (discussionsLoading) {
-            discussionsLoading.style.display = 'none';
+          discussionsLoading.style.display = 'none';
         }
-    });
-}
+      });
+  }
 
-function renderDiscussions(discussions) {
+  function renderDiscussions(discussions) {
     const discussionsList = document.getElementById('discussionsList');
     if (!discussionsList) return;
 
     if (discussions.length === 0) {
-        discussionsList.innerHTML = `
+      discussionsList.innerHTML = `
             <div class="discussion-empty">
                 <i class="fa fa-comments"></i>
                 <p>Belum ada diskusi untuk video ini</p>
                 <p class="text-muted">Jadilah yang pertama berkomentar!</p>
             </div>
         `;
-        return;
+      return;
     }
 
     let html = '';
-    discussions.forEach(discussion => {
-        html += renderDiscussionItem(discussion);
+    discussions.forEach((discussion) => {
+      html += renderDiscussionItem(discussion);
     });
 
     discussionsList.innerHTML = html;
-}
+  }
 
-function renderDiscussionItem(discussion) {
+  function renderDiscussionItem(discussion) {
     const isPinned = discussion.is_pinned ? 'pinned' : '';
-    const userRole = discussion.user?.userable ?
-        (discussion.user.userable.constructor.name === 'Teacher' ? 'Guru' : 'Siswa') :
-        'User';
-    const userName = discussion.user?.userable?.name || discussion.user?.name || 'Unknown';
+    const userRole = discussion.user?.userable
+      ? discussion.user.userable.constructor.name === 'Teacher'
+        ? 'Guru'
+        : 'Siswa'
+      : 'User';
+    const userName =
+      discussion.user?.userable?.name || discussion.user?.name || 'Unknown';
     const userInitial = userName.charAt(0).toUpperCase();
     const createdAt = new Date(discussion.created_at).toLocaleString('id-ID', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
     });
     const isEdited = discussion.is_edited ? ' (diedit)' : '';
 
@@ -396,11 +477,11 @@ function renderDiscussionItem(discussion) {
 
     let repliesHtml = '';
     if (discussion.replies && discussion.replies.length > 0) {
-        repliesHtml = '<div class="discussion-replies">';
-        discussion.replies.forEach(reply => {
-            repliesHtml += renderReplyItem(reply);
-        });
-        repliesHtml += '</div>';
+      repliesHtml = '<div class="discussion-replies">';
+      discussion.replies.forEach((reply) => {
+        repliesHtml += renderReplyItem(reply);
+      });
+      repliesHtml += '</div>';
     }
 
     return `
@@ -429,20 +510,23 @@ function renderDiscussionItem(discussion) {
             ${repliesHtml}
         </div>
     `;
-}
+  }
 
-function renderReplyItem(reply) {
-    const userRole = reply.user?.userable ?
-        (reply.user.userable.constructor.name === 'Teacher' ? 'Guru' : 'Siswa') :
-        'User';
-    const userName = reply.user?.userable?.name || reply.user?.name || 'Unknown';
+  function renderReplyItem(reply) {
+    const userRole = reply.user?.userable
+      ? reply.user.userable.constructor.name === 'Teacher'
+        ? 'Guru'
+        : 'Siswa'
+      : 'User';
+    const userName =
+      reply.user?.userable?.name || reply.user?.name || 'Unknown';
     const userInitial = userName.charAt(0).toUpperCase();
     const createdAt = new Date(reply.created_at).toLocaleString('id-ID', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
     });
     const isEdited = reply.is_edited ? ' (diedit)' : '';
 
@@ -461,9 +545,9 @@ function renderReplyItem(reply) {
             </div>
         </div>
     `;
-}
+  }
 
-function submitDiscussion() {
+  function submitDiscussion() {
     const discussionContent = document.getElementById('discussionContent');
     if (!discussionContent || !discussionContent.value.trim()) return;
 
@@ -471,70 +555,80 @@ function submitDiscussion() {
     const teachingMaterialId = getTeachingMaterialId();
 
     if (!courseId || !teachingMaterialId || !currentVideoId) {
-        console.error('Missing IDs for discussion submission');
-        return;
+      console.error('Missing IDs for discussion submission');
+      return;
     }
 
     const submitBtn = document.getElementById('submitDiscussion');
     if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Mengirim...';
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Mengirim...';
     }
 
-    fetch(`/student/${courseId}/teaching-materials/${teachingMaterialId}/video-course-detail/${currentVideoId}/discussions`, {
+    fetch(
+      `/student/${courseId}/teaching-materials/${teachingMaterialId}/video-course-detail/${currentVideoId}/discussions`,
+      {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document
+            .querySelector('meta[name="csrf-token"]')
+            .getAttribute('content'),
         },
         body: JSON.stringify({
-            content: discussionContent.value.trim()
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
+          content: discussionContent.value.trim(),
+        }),
+      }
+    )
+      .then((response) => response.json())
+      .then((data) => {
         if (data.success) {
-            discussionContent.value = '';
-            document.getElementById('charCount').textContent = '0';
-            loadDiscussions(); // Reload discussions
+          discussionContent.value = '';
+          document.getElementById('charCount').textContent = '0';
+          loadDiscussions(); // Reload discussions
         } else {
-            alert('Error: ' + (data.message || 'Gagal mengirim komentar'));
+          alert('Error: ' + (data.message || 'Gagal mengirim komentar'));
         }
-    })
-    .catch(error => {
+      })
+      .catch((error) => {
         console.error('Error submitting discussion:', error);
         alert('Error: Gagal mengirim komentar');
-    })
-    .finally(() => {
+      })
+      .finally(() => {
         if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fa fa-paper-plane"></i> Kirim Komentar';
+          submitBtn.disabled = false;
+          submitBtn.innerHTML =
+            '<i class="fa fa-paper-plane"></i> Kirim Komentar';
         }
-    });
-}
+      });
+  }
 
-function updateDiscussionCount(count) {
+  function updateDiscussionCount(count) {
     const discussionCount = document.getElementById('discussionCount');
     if (discussionCount) {
-        discussionCount.textContent = count;
+      discussionCount.textContent = count;
     }
-}
+  }
 
-function checkCanDeleteDiscussion(discussion) {
+  function checkCanDeleteDiscussion(discussion) {
     // Get current user ID from meta tag or global variable
-    const currentUserId = document.querySelector('meta[name="user-id"]')?.getAttribute('content');
+    const currentUserId = document
+      .querySelector('meta[name="user-id"]')
+      ?.getAttribute('content');
     if (!currentUserId) return false;
 
     // User can delete their own discussions
     return discussion.user_id == currentUserId;
-}
+  }
 
-function showReplyForm(discussionId) {
+  function showReplyForm(discussionId) {
     // Check if reply form already exists
-    const existingForm = document.querySelector(`[data-parent-discussion="${discussionId}"]`);
+    const existingForm = document.querySelector(
+      `[data-parent-discussion="${discussionId}"]`
+    );
     if (existingForm) {
-        existingForm.remove();
-        return;
+      existingForm.remove();
+      return;
     }
 
     // Create reply form
@@ -557,169 +651,200 @@ function showReplyForm(discussionId) {
     `;
 
     // Find the discussion item and add the form to its replies section
-    const discussionElement = document.querySelector(`[data-discussion-id="${discussionId}"]`);
+    const discussionElement = document.querySelector(
+      `[data-discussion-id="${discussionId}"]`
+    );
     if (discussionElement) {
-        let repliesSection = discussionElement.querySelector('.discussion-replies');
-        if (!repliesSection) {
-            repliesSection = document.createElement('div');
-            repliesSection.className = 'discussion-replies';
-            discussionElement.appendChild(repliesSection);
-        }
-        repliesSection.appendChild(replyForm);
+      let repliesSection = discussionElement.querySelector(
+        '.discussion-replies'
+      );
+      if (!repliesSection) {
+        repliesSection = document.createElement('div');
+        repliesSection.className = 'discussion-replies';
+        discussionElement.appendChild(repliesSection);
+      }
+      repliesSection.appendChild(replyForm);
 
-        // Add character counter
-        const replyContent = replyForm.querySelector('.reply-content');
-        const charCount = replyForm.querySelector('.reply-char-count');
+      // Add character counter
+      const replyContent = replyForm.querySelector('.reply-content');
+      const charCount = replyForm.querySelector('.reply-char-count');
 
-        replyContent.addEventListener('input', function() {
-            charCount.textContent = this.value.length;
+      replyContent.addEventListener('input', function () {
+        charCount.textContent = this.value.length;
+      });
+
+      // Add event listeners for buttons
+      replyForm
+        .querySelector('.cancel-reply-btn')
+        .addEventListener('click', function () {
+          replyForm.remove();
         });
 
-        // Add event listeners for buttons
-        replyForm.querySelector('.cancel-reply-btn').addEventListener('click', function() {
-            replyForm.remove();
-        });
-
-        replyForm.querySelector('.submit-reply-btn').addEventListener('click', function() {
-            submitReply(discussionId, replyContent.value.trim());
+      replyForm
+        .querySelector('.submit-reply-btn')
+        .addEventListener('click', function () {
+          submitReply(discussionId, replyContent.value.trim());
         });
     }
-}
+  }
 
-function submitReply(parentDiscussionId, content) {
+  function submitReply(parentDiscussionId, content) {
     if (!content) {
-        alert('Konten balasan tidak boleh kosong');
-        return;
+      alert('Konten balasan tidak boleh kosong');
+      return;
     }
 
     const courseId = getCourseId();
     const teachingMaterialId = getTeachingMaterialId();
 
     if (!courseId || !teachingMaterialId || !currentVideoId) {
-        console.error('Missing IDs for reply submission');
-        return;
+      console.error('Missing IDs for reply submission');
+      return;
     }
 
-    const submitBtn = document.querySelector(`[data-parent-id="${parentDiscussionId}"]`);
+    const submitBtn = document.querySelector(
+      `[data-parent-id="${parentDiscussionId}"]`
+    );
     if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Mengirim...';
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Mengirim...';
     }
 
-    fetch(`/student/${courseId}/teaching-materials/${teachingMaterialId}/video-course-detail/${currentVideoId}/discussions`, {
+    fetch(
+      `/student/${courseId}/teaching-materials/${teachingMaterialId}/video-course-detail/${currentVideoId}/discussions`,
+      {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document
+            .querySelector('meta[name="csrf-token"]')
+            .getAttribute('content'),
         },
         body: JSON.stringify({
-            content: content,
-            parent_id: parentDiscussionId // Sending hashid, controller will convert to regular ID
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
+          content: content,
+          parent_id: parentDiscussionId, // Sending hashid, controller will convert to regular ID
+        }),
+      }
+    )
+      .then((response) => response.json())
+      .then((data) => {
         if (data.success) {
-            // Remove the reply form
-            const replyForm = document.querySelector(`[data-parent-discussion="${parentDiscussionId}"]`);
-            if (replyForm) {
-                replyForm.remove();
-            }
+          // Remove the reply form
+          const replyForm = document.querySelector(
+            `[data-parent-discussion="${parentDiscussionId}"]`
+          );
+          if (replyForm) {
+            replyForm.remove();
+          }
 
-            // Reload discussions to show the new reply
-            loadDiscussions();
+          // Reload discussions to show the new reply
+          loadDiscussions();
         } else {
-            alert('Error: ' + (data.message || 'Gagal mengirim balasan'));
+          alert('Error: ' + (data.message || 'Gagal mengirim balasan'));
         }
-    })
-    .catch(error => {
+      })
+      .catch((error) => {
         console.error('Error submitting reply:', error);
         alert('Error: Gagal mengirim balasan');
-    })
-    .finally(() => {
+      })
+      .finally(() => {
         if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fa fa-paper-plane"></i> Kirim Balasan';
+          submitBtn.disabled = false;
+          submitBtn.innerHTML =
+            '<i class="fa fa-paper-plane"></i> Kirim Balasan';
         }
-    });
-}
+      });
+  }
 
-function deleteDiscussion(discussionId) {
+  function deleteDiscussion(discussionId) {
     if (!confirm('Apakah Anda yakin ingin menghapus diskusi ini?')) {
-        return;
+      return;
     }
 
     const courseId = getCourseId();
     const teachingMaterialId = getTeachingMaterialId();
 
     if (!courseId || !teachingMaterialId || !currentVideoId) {
-        console.error('Missing IDs for discussion deletion');
-        return;
+      console.error('Missing IDs for discussion deletion');
+      return;
     }
 
-    fetch(`/student/${courseId}/teaching-materials/${teachingMaterialId}/video-course-detail/${currentVideoId}/discussions/${discussionId}`, {
+    fetch(
+      `/student/${courseId}/teaching-materials/${teachingMaterialId}/video-course-detail/${currentVideoId}/discussions/${discussionId}`,
+      {
         method: 'DELETE',
         headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
+          'X-CSRF-TOKEN': document
+            .querySelector('meta[name="csrf-token"]')
+            .getAttribute('content'),
+        },
+      }
+    )
+      .then((response) => response.json())
+      .then((data) => {
         if (data.success) {
-            // Remove the discussion from UI
-            const discussionElement = document.querySelector(`[data-discussion-id="${discussionId}"]`);
-            if (discussionElement) {
-                discussionElement.remove();
-            }
+          // Remove the discussion from UI
+          const discussionElement = document.querySelector(
+            `[data-discussion-id="${discussionId}"]`
+          );
+          if (discussionElement) {
+            discussionElement.remove();
+          }
 
-            // Update discussion count
-            const discussionsList = document.getElementById('discussionsList');
-            const remainingDiscussions = discussionsList.querySelectorAll('.discussion-item').length;
-            updateDiscussionCount(remainingDiscussions);
+          // Update discussion count
+          const discussionsList = document.getElementById('discussionsList');
+          const remainingDiscussions =
+            discussionsList.querySelectorAll('.discussion-item').length;
+          updateDiscussionCount(remainingDiscussions);
 
-            // Show success message
-            alert('Diskusi berhasil dihapus');
+          // Show success message
+          alert('Diskusi berhasil dihapus');
         } else {
-            alert('Error: ' + (data.message || 'Gagal menghapus diskusi'));
+          alert('Error: ' + (data.message || 'Gagal menghapus diskusi'));
         }
-    })
-    .catch(error => {
+      })
+      .catch((error) => {
         console.error('Error deleting discussion:', error);
         alert('Error: Gagal menghapus diskusi');
-    });
-}
+      });
+  }
 
-// Certificate Functions
-function checkCertificateEligibility() {
+  // Certificate Functions
+  function checkCertificateEligibility() {
     const courseId = getCourseId();
     const teachingMaterialId = getTeachingMaterialId();
 
     if (!courseId || !teachingMaterialId) {
-        return;
+      return;
     }
 
-    fetch(`/student/${courseId}/teaching-materials/${teachingMaterialId}/certificate/check-eligibility`, {
+    fetch(
+      `/student/${courseId}/teaching-materials/${teachingMaterialId}/certificate/check-eligibility`,
+      {
         method: 'GET',
         headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
+          'X-CSRF-TOKEN': document
+            .querySelector('meta[name="csrf-token"]')
+            .getAttribute('content'),
+        },
+      }
+    )
+      .then((response) => response.json())
+      .then((data) => {
         if (data.success && data.is_eligible) {
-            showCertificateAlert();
+          showCertificateAlert();
         }
-    })
-    .catch(error => {
+      })
+      .catch((error) => {
         console.error('Error checking certificate eligibility:', error);
-    });
-}
+      });
+  }
 
-function showCertificateAlert() {
+  function showCertificateAlert() {
     // Check if alert already exists
     const existingAlert = document.getElementById('certificateAlert');
     if (existingAlert) {
-        return; // Alert already exists
+      return; // Alert already exists
     }
 
     // Get course and teaching material IDs
@@ -727,7 +852,7 @@ function showCertificateAlert() {
     const teachingMaterialId = getTeachingMaterialId();
 
     if (!courseId || !teachingMaterialId) {
-        return;
+      return;
     }
 
     // Create certificate alert
@@ -746,22 +871,19 @@ function showCertificateAlert() {
     // Insert alert at the top of sidebar
     const sidebar = document.querySelector('.col-lg-4');
     if (sidebar) {
-        sidebar.insertAdjacentHTML('afterbegin', alertHtml);
+      sidebar.insertAdjacentHTML('afterbegin', alertHtml);
     }
-}
+  }
 
-
-
-// Initialize when DOM is ready
-document.addEventListener('DOMContentLoaded', function() {
+  // Initialize when DOM is ready
+  document.addEventListener('DOMContentLoaded', function () {
     initStudentVideoCourse();
-});
+  });
 
-// Also try immediate initialization in case DOM is already loaded
-if (document.readyState === 'loading') {
+  // Also try immediate initialization in case DOM is already loaded
+  if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initStudentVideoCourse);
-} else {
+  } else {
     initStudentVideoCourse();
-}
-
+  }
 } // End of module wrapper

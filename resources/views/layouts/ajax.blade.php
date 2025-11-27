@@ -13,10 +13,19 @@
 </div>
 <!-- end page title -->
 
+<style>
+    /* Limit Choices.js dropdown height */
+    .choices__list--dropdown .choices__list {
+        max-height: 200px !important;
+    }
+</style>
+
+@stack('styles')
+
 @yield('content')
 
 <script>
-    document.title = "{{ $title . ' | ' . getSetting('web_name') }}";
+    document.title = "{{ $title.' | '.getSetting('web_name') }}";
 
     if (!window.jQuery) {
         document.body.innerHTML = "";
@@ -24,13 +33,15 @@
     }
 </script>
 
+@stack('scripts')
+
 @if (isset($mods))
     @if (is_array($mods))
         @foreach ($mods as $m)
-            <script src="{{ asset('mods/mod_' . $m . '.js') }}?v={{ time() }}"></script>
+            <script src="{{ asset('mods/mod_'.$m.'.js') }}"></script>
         @endforeach
     @else
-        <script src="{{ asset('mods/mod_' . $mods . '.js') }}?v={{ time() }}"></script>
+        <script src="{{ asset('mods/mod_'.$mods.'.js') }}"></script>
     @endif
 @endif
 

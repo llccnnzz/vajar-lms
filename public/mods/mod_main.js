@@ -187,10 +187,15 @@ const mainAct = () => {
 
     if ($(".js-choices").length) {
         $.each($(".js-choices"), (key, val) => {
-            new Choices(val, {
+            const choicesInstance = new Choices(val, {
+                searchEnabled: true,
                 duplicateItemsAllowed: false,
                 position: "bottom",
+                removeItemButton: true,
+                shouldSort: false,
             });
+            // Store instance reference on the element
+            val._choicesInstance = choicesInstance;
         });
     }
 };
