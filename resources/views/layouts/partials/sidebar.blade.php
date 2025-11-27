@@ -32,6 +32,21 @@
         </li>
     @endcan
 
+    @can('read-student-ebooks')
+        @role('Siswa')
+            <li>
+                <a href="javascript: void(0)" class="has-arrow">
+                    <i data-feather="tablet"></i>
+                    <span data-key="t-student-ebook">E-Book</span>
+                </a>
+                <ul class="submenu" aria-expanded="false">
+                    <li><a href="{{ route('student.ebook.catalog') }}" data-toggle="ajax">Katalog E-Book</a></li>
+                    <li><a href="{{ route('student.ebook.my-access') }}" data-toggle="ajax">Akses Saya</a></li>
+                </ul>
+            </li>
+        @endrole
+    @endcan
+
     <li class="menu-title" data-key="t-application">Application</li>
     @unlessrole('Guru|Siswa')
         @canany(['create-majors', 'read-class-groups', 'read-teacher'])
@@ -120,6 +135,31 @@
                     @endcan
                     @can('read-library-settings')
                         <li><a href="{{ route('library.settings') }}" data-toggle="ajax">Pengaturan</a></li>
+                    @endcan
+                </ul>
+            </li>
+        @endcanany
+        @canany(['read-ebook-dashboard', 'read-ebook-categories', 'read-ebooks', 'manage-ebook-access'])
+            <li>
+                <a href="javascript: void(0)" class="has-arrow">
+                    <i data-feather="tablet"></i>
+                    <span data-key="t-ebook">E-Book</span>
+                </a>
+                <ul class="submenu" aria-expanded="false">
+                    @can('read-ebook-dashboard')
+                        <li><a href="{{ route('ebook.dashboard') }}" data-toggle="ajax">Dashboard</a></li>
+                    @endcan
+                    @can('read-ebook-categories')
+                        <li><a href="{{ route('ebook-categories.index') }}" data-toggle="ajax">Kategori E-Book</a></li>
+                    @endcan
+                    @can('read-ebooks')
+                        <li><a href="{{ route('ebooks.index') }}" data-toggle="ajax">E-Book</a></li>
+                    @endcan
+                    @can('manage-ebook-access')
+                        <li><a href="{{ route('ebook.access') }}" data-toggle="ajax">Manajemen Akses</a></li>
+                    @endcan
+                    @can('read-ebook-settings')
+                        <li><a href="{{ route('ebook.settings') }}" data-toggle="ajax">Pengaturan</a></li>
                     @endcan
                 </ul>
             </li>
@@ -353,6 +393,18 @@
                         <i data-feather="book"></i>
                         <span data-key="t-teacher-library">E-Library</span>
                     </a>
+                </li>
+            @endcan
+            @can('read-teacher-ebooks')
+                <li>
+                    <a href="javascript: void(0)" class="has-arrow">
+                        <i data-feather="tablet"></i>
+                        <span data-key="t-teacher-ebook">E-Book</span>
+                    </a>
+                    <ul class="submenu" aria-expanded="false">
+                        <li><a href="{{ route('teacher.ebook.catalog') }}" data-toggle="ajax">Katalog E-Book</a></li>
+                        <li><a href="{{ route('teacher.ebook.my-access') }}" data-toggle="ajax">Akses Saya</a></li>
+                    </ul>
                 </li>
             @endcan
             {{-- <li>

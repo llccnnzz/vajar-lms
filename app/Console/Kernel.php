@@ -26,6 +26,13 @@ class Kernel extends ConsoleKernel
                  ->timezone('Asia/Jakarta')
                  ->withoutOverlapping()
                  ->runInBackground();
+
+        // Auto-expire ebook loans every hour
+        $schedule->command('ebooks:expire')
+                 ->hourly()
+                 ->timezone('Asia/Jakarta')
+                 ->withoutOverlapping()
+                 ->runInBackground();
     }
 
     /**

@@ -1,0 +1,315 @@
+<?php
+
+namespace App\Http\Controllers\Ebook;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\EbookRequest;
+use App\Models\Ebook;
+use App\Models\EbookCategory;
+use App\Models\EbookSetting;
+use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Yajra\DataTables\DataTables;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\EbookImportTemplate;
+use App\Imports\EbookImport;
+
+class EbookController extends Controller
+{
+    public function index()
+    {
+        $this->authorize('read-ebooks');
+
+        $data = [
+            'title' => 'E-Book',
+            'mods' => 'ebook'
+        ];
+
+        return view($this->defaultLayout('ebook.ebook.index'), $data);
+    }
+
+    public function getData()
+    {
+        $this->authorize('read-ebooks');
+
+        return DataTables::of(Ebook::with('ebookCategory')->orderBy('created_at', 'DESC')->get())
+            ->addIndexColumn()
+            ->addColumn('cover', function ($data) {
+                if ($data->cover_image) {
+                    return '<img src="' . asset('storage/' . $data->cover_image) . '" class="rounded" style="width: 50px; height: 70px; object-fit: cover;">';
+                }
+                return '<div class="bg-gradient-primary d-flex align-items-center justify-content-center rounded" style="width: 50px; height: 70px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <i class="mdi mdi-book text-white" style="font-size: 1.5rem;"></i>
+                </div>';
+            })
+            ->addColumn('ebook_category.name', function ($data) {
+                return $data->ebookCategory->name;
+            })
+            ->addColumn('isbn', function ($data) {
+                return $data->isbn ?? '-';
+            })
+            ->addColumn('file_format', function ($data) {
+                $colors = ['pdf' => 'danger', 'epub' => 'success', 'mobi' => 'warning'];
+                $color = $colors[strtolower($data->file_format)] ?? 'secondary';
+                return '<span class="badge bg-' . $color . '">' . strtoupper($data->file_format) . '</span>';
+            })
+            ->addColumn('file_size', function ($data) {
+                return number_format($data->file_size, 2) . ' MB';
+            })
+            ->addColumn('action', function ($data) {
+                $actions = '';
+
+                if (auth()->user()->can('read-ebooks')) {
+                    $actions .= '<a href="' . route('ebooks.show', $data->hashid) . '" class="btn btn-sm btn-info" data-toggle="ajax">
+                        <i class="mdi mdi-eye"></i> Lihat
+                    </a> ';
+                }
+
+                if (auth()->user()->can('update-ebooks')) {
+                    $actions .= '<a href="' . route('ebooks.edit', $data->hashid) . '" class="btn btn-sm btn-warning" data-toggle="ajax">
+                        <i class="mdi mdi-pencil"></i> Edit
+                    </a> ';
+                }
+
+                if (auth()->user()->can('delete-ebooks')) {
+                    $actions .= '<a href="' . route('ebooks.delete', $data->hashid) . '" class="btn btn-sm btn-danger btn-delete" data-title="' . $data->title . '">
+                        <i class="mdi mdi-delete"></i> Hapus
+                    </a>';
+                }
+
+                return $actions;
+            })
+            ->rawColumns(['cover', 'file_format', 'action'])
+            ->make(true);
+    }
+
+    public function create()
+    {
+        $this->authorize('create-ebooks');
+
+        $data = [
+            'title' => 'Tambah E-Book',
+            'mods' => 'ebook',
+            'action' => route('ebooks.store'),
+            'ebookCategories' => EbookCategory::all()
+        ];
+
+        return view($this->defaultLayout('ebook.ebook.create'), $data);
+    }
+
+    public function store(EbookRequest $request)
+    {
+        $this->authorize('create-ebooks');
+
+        $data = $request->validated();
+
+        // Handle cover image upload
+        if ($request->hasFile('cover_image')) {
+            $file = $request->file('cover_image');
+            $fileName = 'ebook_cover_' . time() . '_' . rand(0, 999999999) . '.' . $file->getClientOriginalExtension();
+            $file->storeAs('public/ebooks/covers', $fileName);
+            $data['cover_image'] = 'ebooks/covers/' . $fileName;
+        }
+
+        // Handle ebook file upload (PDF, EPUB, MOBI)
+        if ($request->hasFile('ebook_file')) {
+            $file = $request->file('ebook_file');
+            
+            // Validate file size
+            $settings = EbookSetting::first();
+            $maxSize = $settings ? $settings->max_file_size_mb : 50;
+            if ($file->getSize() / 1024 / 1024 > $maxSize) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Ukuran file melebihi batas maksimal {$maxSize}MB"
+                ], 422);
+            }
+            
+            // Store file in private storage
+            $fileName = time() . '_' . Str::slug($request->title) . '.' . $file->getClientOriginalExtension();
+            $file->storeAs('ebooks', $fileName, 'local');
+            
+            $data['file_path'] = $fileName;
+            $data['file_format'] = $file->getClientOriginalExtension();
+            $data['file_size'] = round($file->getSize() / 1024 / 1024, 2); // Convert to MB
+        }
+
+        Ebook::create($data);
+
+        return response()->json(['message' => 'E-book berhasil ditambahkan']);
+    }
+
+    public function show(Ebook $ebook)
+    {
+        $this->authorize('read-ebooks');
+
+        $ebook->load('ebookCategory');
+
+        $data = [
+            'title' => 'Detail E-Book',
+            'ebook' => $ebook
+        ];
+
+        return view($this->defaultLayout('ebook.ebook.show'), $data);
+    }
+
+    public function view(Ebook $ebook)
+    {
+        $this->authorize('read-ebooks');
+
+        $filePath = storage_path('app/ebooks/' . $ebook->file_path);
+
+        if (!file_exists($filePath)) {
+            abort(404, 'File not found');
+        }
+
+        $mimeTypes = [
+            'pdf' => 'application/pdf',
+            'epub' => 'application/epub+zip',
+            'mobi' => 'application/x-mobipocket-ebook'
+        ];
+
+        $mimeType = $mimeTypes[strtolower($ebook->file_format)] ?? 'application/octet-stream';
+
+        return response()->file($filePath, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline; filename="' . $ebook->title . '.' . $ebook->file_format . '"'
+        ]);
+    }
+
+    public function updatePages(Ebook $ebook)
+    {
+        $this->authorize('update-ebooks');
+
+        $totalPages = request('total_pages');
+        
+        if ($totalPages) {
+            $ebook->update(['total_pages' => $totalPages]);
+            return response()->json(['success' => true, 'total_pages' => $totalPages]);
+        }
+
+        return response()->json(['success' => false], 422);
+    }
+
+    public function edit(Ebook $ebook)
+    {
+        $this->authorize('update-ebooks');
+
+        $data = [
+            'title' => 'Edit E-Book',
+            'ebook' => $ebook,
+            'action' => route('ebooks.update', $ebook->hashid),
+            'ebookCategories' => EbookCategory::all()
+        ];
+
+        return view($this->defaultLayout('ebook.ebook.edit'), $data);
+    }
+
+    public function update(EbookRequest $request, Ebook $ebook)
+    {
+        $this->authorize('update-ebooks');
+
+        $data = $request->validated();
+
+        // Handle cover image update
+        if ($request->hasFile('cover_image')) {
+            // Delete old cover image
+            if ($ebook->cover_image && Storage::exists('public/' . $ebook->cover_image)) {
+                Storage::delete('public/' . $ebook->cover_image);
+            }
+
+            $file = $request->file('cover_image');
+            $fileName = 'ebook_cover_' . time() . '_' . rand(0, 999999999) . '.' . $file->getClientOriginalExtension();
+            $file->storeAs('public/ebooks/covers', $fileName);
+            $data['cover_image'] = 'ebooks/covers/' . $fileName;
+        }
+
+        // Handle ebook file update
+        if ($request->hasFile('ebook_file')) {
+            // Delete old ebook file
+            if ($ebook->file_path && Storage::disk('local')->exists('ebooks/' . $ebook->file_path)) {
+                Storage::disk('local')->delete('ebooks/' . $ebook->file_path);
+            }
+
+            $file = $request->file('ebook_file');
+            
+            // Validate file size
+            $settings = EbookSetting::first();
+            $maxSize = $settings ? $settings->max_file_size_mb : 50;
+            if ($file->getSize() / 1024 / 1024 > $maxSize) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Ukuran file melebihi batas maksimal {$maxSize}MB"
+                ], 422);
+            }
+            
+            // Store new file
+            $fileName = time() . '_' . Str::slug($request->title) . '.' . $file->getClientOriginalExtension();
+            $file->storeAs('ebooks', $fileName, 'local');
+            
+            $data['file_path'] = $fileName;
+            $data['file_format'] = $file->getClientOriginalExtension();
+            $data['file_size'] = round($file->getSize() / 1024 / 1024, 2);
+        }
+
+        $ebook->update($data);
+
+        return response()->json(['message' => 'E-book berhasil diperbarui']);
+    }
+
+    public function destroy(Ebook $ebook)
+    {
+        $this->authorize('delete-ebooks');
+
+        // Delete cover image if exists
+        if ($ebook->cover_image && Storage::exists('public/' . $ebook->cover_image)) {
+            Storage::delete('public/' . $ebook->cover_image);
+        }
+
+        // Delete ebook file if exists
+        if ($ebook->file_path && Storage::disk('local')->exists('ebooks/' . $ebook->file_path)) {
+            Storage::disk('local')->delete('ebooks/' . $ebook->file_path);
+        }
+
+        $ebook->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'E-book telah dihapus'
+        ]);
+    }
+
+    public function download(Ebook $ebook)
+    {
+        $this->authorize('download-ebooks');
+
+        $filePath = storage_path('app/ebooks/' . $ebook->file_path);
+
+        if (!file_exists($filePath)) {
+            abort(404, 'File e-book tidak ditemukan');
+        }
+
+        return response()->download($filePath, $ebook->title . '.' . $ebook->file_format);
+    }
+
+    public function downloadTemplate()
+    {
+        $this->authorize('read-ebooks');
+
+        return Excel::download(new EbookImportTemplate, 'Template Import E-Book.xlsx');
+    }
+
+    public function import(Request $request)
+    {
+        $this->authorize('create-ebooks');
+
+        $request->validate([
+            'file' => 'required|mimes:csv,xls,xlsx'
+        ]);
+
+        Excel::import(new EbookImport, $request->file('file'));
+
+        return response()->json(['message' => 'Import data berhasil']);
+    }
+}
