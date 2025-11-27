@@ -526,6 +526,17 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+                        <div class="mb-3">
+                            <label for="minimalMinutes" class="form-label">Minimal Durasi Tonton (Menit)</label>
+                            <input type="number" class="form-control @error('minimal_minutes') is-invalid @enderror" id="minimalMinutes" name="minimal_minutes" min="1" max="999"
+                                value="{{ old('minimal_minutes', 3) }}" placeholder="3">
+                            <div class="form-text">
+                                Minimal durasi menonton video (dalam menit) sebelum dapat melanjutkan ke video berikutnya. Default: 3 menit.
+                            </div>
+                            @error('minimal_minutes')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>

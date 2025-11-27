@@ -20,6 +20,8 @@
     }
 </style>
 
+@stack('styles')
+
 @yield('content')
 
 <script>
@@ -30,6 +32,8 @@
         window.location.reload();
     }
 </script>
+
+@stack('scripts')
 
 @if (isset($mods))
     @if (is_array($mods))

@@ -1,5 +1,8 @@
 #!/bin/sh
 
+# Set umask so directories created by Laravel have 775 permission (not 755)
+umask 0002
+
 # Wait for database to be ready (optional, since we're using external DB)
 # echo "Waiting for database..."
 # while ! nc -z $DB_HOST $DB_PORT; do
@@ -13,6 +16,37 @@ if [ ! -f .env ]; then
     cp .env.example .env
 fi
 
+# Update .env file with environment variables from docker-compose
+# This ensures Laravel uses the correct configuration from environment
+echo "Updating .env with environment variables..."
+if [ ! -z "$DB_HOST" ]; then
+    sed -i "s/^DB_HOST=.*/DB_HOST=${DB_HOST}/" .env
+fi
+if [ ! -z "$DB_PORT" ]; then
+    sed -i "s/^DB_PORT=.*/DB_PORT=${DB_PORT}/" .env
+fi
+if [ ! -z "$DB_DATABASE" ]; then
+    sed -i "s/^DB_DATABASE=.*/DB_DATABASE=${DB_DATABASE}/" .env
+fi
+if [ ! -z "$DB_USERNAME" ]; then
+    sed -i "s/^DB_USERNAME=.*/DB_USERNAME=${DB_USERNAME}/" .env
+fi
+if [ ! -z "$DB_PASSWORD" ]; then
+    sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=${DB_PASSWORD}/" .env
+fi
+if [ ! -z "$APP_NAME" ]; then
+    sed -i "s/^APP_NAME=.*/APP_NAME=\"${APP_NAME}\"/" .env
+fi
+if [ ! -z "$APP_ENV" ]; then
+    sed -i "s/^APP_ENV=.*/APP_ENV=${APP_ENV}/" .env
+fi
+if [ ! -z "$APP_DEBUG" ]; then
+    sed -i "s/^APP_DEBUG=.*/APP_DEBUG=${APP_DEBUG}/" .env
+fi
+if [ ! -z "$APP_URL" ]; then
+    sed -i "s|^APP_URL=.*|APP_URL=${APP_URL}|" .env
+fi
+
 # Generate application key if not set
 if [ -z "$APP_KEY" ]; then
     echo "Generating application key..."
@@ -21,17 +55,8 @@ else
     echo "Using provided APP_KEY..."
 fi
 
-# Clear and cache configuration
-php artisan config:clear
-php artisan config:cache
-
-# Clear and cache routes
-php artisan route:clear
-php artisan route:cache
-
-# Clear and cache views
-php artisan view:clear
-php artisan view:cache
+# Note: Cache commands (config:cache, route:cache, view:cache) are handled by backend SSH installer
+# This avoids redundant operations during container startup and speeds up restart time
 
 # Run database migrations (optional, uncomment if needed)
 # php artisan migrate --force
@@ -39,11 +64,16 @@ php artisan view:cache
 # Create storage symlink
 php artisan storage:link
 
-# Set proper permissions
+# Set proper permissions with SGID for www-data group write access
 chown -R www-data:www-data /var/www/html/storage
 chown -R www-data:www-data /var/www/html/bootstrap/cache
-chmod -R 755 /var/www/html/storage
-chmod -R 755 /var/www/html/bootstrap/cache
+chmod -R 2775 /var/www/html/storage
+chmod -R 2775 /var/www/html/bootstrap/cache
+
+# CRITICAL: Fix any existing subdirectories that may have wrong permissions
+# This ensures subdirectories created by PHP-FPM also have correct permissions
+find /var/www/html/storage -type d -exec chmod 2775 {} \; 2>/dev/null || true
+find /var/www/html/storage -type d -exec chown www-data:www-data {} \; 2>/dev/null || true
 
 # Create cron log file and set permissions
 touch /var/log/cron.log

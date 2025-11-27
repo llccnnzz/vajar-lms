@@ -48,6 +48,58 @@ class TeachingMaterialController extends Controller
         return view($this->defaultLayout('classroom.teaching_material.index'), $data);
     }
 
+    public function uploadTemp(Request $request, Course $course)
+    {
+        try {
+            if (! $request->hasFile('file')) {
+                return response()->json(['message' => 'No file uploaded'], 400);
+            }
+
+            $file = $request->file('file');
+            $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+            $extension = $file->getClientOriginalExtension();
+            $fileName = $originalName.'.'.$extension;
+            $filePath = public_path(self::FILE_PATH.'/'.$fileName);
+
+            // Check if file exists, add random suffix if duplicate
+            while (file_exists($filePath)) {
+                $randomSuffix = '_'.Str::random(6);
+                $fileName = $originalName.$randomSuffix.'.'.$extension;
+                $filePath = public_path(self::FILE_PATH.'/'.$fileName);
+            }
+
+            $file->move(public_path(self::FILE_PATH), $fileName);
+
+            return response()->json([
+                'status' => 'success',
+                'file_path' => $fileName,
+                'message' => 'File berhasil diupload'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Upload gagal: '.$e->getMessage()], 500);
+        }
+    }
+
+    public function deleteTemp(Request $request, Course $course)
+    {
+        try {
+            $filePath = $request->file_path;
+            $fullPath = public_path(self::FILE_PATH.'/'.$filePath);
+
+            if (file_exists($fullPath)) {
+                unlink($fullPath);
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'File berhasil dihapus'
+                ]);
+            }
+
+            return response()->json(['message' => 'File tidak ditemukan'], 404);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Gagal menghapus file'], 500);
+        }
+    }
+
     public function store(TeachingMaterialRequest $request)
     {
 
@@ -61,6 +113,9 @@ class TeachingMaterialController extends Controller
             if ($request->hasFile('attachment_item')) {
                 $fileName = $this->uploadTeachingMaterial($request);
                 $request->merge(['attachment' => $fileName]);
+            } elseif (! empty($request->attachment_item)) {
+                // File already uploaded, use as is
+                $request->merge(['attachment' => $request->attachment_item]);
             } else {
                 $request->merge(['attachment' => $request->attachment_item]);
             }
@@ -80,7 +135,7 @@ class TeachingMaterialController extends Controller
                 Notification::create([
                     'user_id' => $user->id,
                     'name' => 'Materi / Bahan Ajar',
-                    'message' => Auth::user()->userable->name . ' telah menambahkan materi / bahan ajar baru pada kelas ' . getClassroomInfo()->classGroup->name,
+                    'message' => Auth::user()->userable->name.' telah menambahkan materi / bahan ajar baru pada kelas '.getClassroomInfo()->classGroup->name,
                     'sourceable_type' => TeachingMaterial::class,
                     'sourceable_id' => $teachingMaterial->id,
                     'path' => route('students.class-detail', hashId(getClassroomInfo()->id)),
@@ -103,8 +158,8 @@ class TeachingMaterialController extends Controller
     {
         try {
 
-            if (in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['file']) && file_exists(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment))) {
-                unlink(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment));
+            if (in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['file']) && file_exists(public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment))) {
+                unlink(public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment));
             }
 
             $teachingMaterial->delete();
@@ -120,7 +175,7 @@ class TeachingMaterialController extends Controller
                 ], 500);
             } else {
                 return response()->json([
-                    'message' => 'Gagal menghapus ' . $e->getMessage()
+                    'message' => 'Gagal menghapus '.$e->getMessage()
                 ], 500);
             }
         }
@@ -128,10 +183,20 @@ class TeachingMaterialController extends Controller
 
     public function show(Course $course, TeachingMaterial $teachingMaterial)
     {
+        $data = [
+            'teaching_material' => $teachingMaterial,
+        ];
+
+        // Add file size if attachment exists
+        if ($teachingMaterial->attachment && in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['file'])) {
+            $filePath = public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment);
+            if (file_exists($filePath)) {
+                $data['file_size'] = filesize($filePath);
+            }
+        }
+
         return response()->json([
-            'data' => [
-                'teaching_material' => $teachingMaterial,
-            ]
+            'data' => $data
         ]);
     }
 
@@ -144,8 +209,8 @@ class TeachingMaterialController extends Controller
         // Handle attachment only if type is not video_course
         if ($request->type !== 'video_course') {
             if ($request->hasFile('attachment_item')) {
-                if (file_exists(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment))) {
-                    unlink(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment));
+                if (file_exists(public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment))) {
+                    unlink(public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment));
                 }
                 $name = $this->uploadTeachingMaterial($request);
                 $request->merge(['attachment' => $name]);
@@ -154,8 +219,8 @@ class TeachingMaterialController extends Controller
                     if (in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['link'])) {
                         $request->merge(['attachment' => $request->attachment_item]);
                     } else {
-                        if (file_exists(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment))) {
-                            unlink(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment));
+                        if (file_exists(public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment))) {
+                            unlink(public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment));
                         }
                         $request->merge([
                             'attachment' => $request->attachment_item
@@ -181,7 +246,7 @@ class TeachingMaterialController extends Controller
                 Notification::create([
                     'user_id' => $user->id,
                     'name' => 'Materi / Bahan Ajar',
-                    'message' => Auth::user()->userable->name . ' telah merubah materi / bahan ajar pada kelas ' . getClassroomInfo()->classGroup->name,
+                    'message' => Auth::user()->userable->name.' telah merubah materi / bahan ajar pada kelas '.getClassroomInfo()->classGroup->name,
                     'sourceable_type' => TeachingMaterial::class,
                     'sourceable_id' => $teachingMaterial->id,
                     'path' => route('students.class-detail', hashId(getClassroomInfo()->id)),
@@ -210,9 +275,21 @@ class TeachingMaterialController extends Controller
 
     private function uploadTeachingMaterial(Request $request)
     {
-        $randomName = 'bahan_ajar_' . Str::random(15) . '.' . $request->file('attachment_item')->getClientOriginalExtension();
-        $request->file('attachment_item')->move(public_path(self::FILE_PATH), $randomName);
-        return $randomName;
+        $file = $request->file('attachment_item');
+        $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $extension = $file->getClientOriginalExtension();
+        $fileName = $originalName.'.'.$extension;
+        $filePath = public_path(self::FILE_PATH.'/'.$fileName);
+
+        // Check if file exists, add random suffix if duplicate
+        while (file_exists($filePath)) {
+            $randomSuffix = '_'.Str::random(6);
+            $fileName = $originalName.$randomSuffix.'.'.$extension;
+            $filePath = public_path(self::FILE_PATH.'/'.$fileName);
+        }
+
+        $file->move(public_path(self::FILE_PATH), $fileName);
+        return $fileName;
     }
 
     public function videoCourseDetail(Course $course, TeachingMaterial $teachingMaterial)
@@ -237,7 +314,7 @@ class TeachingMaterialController extends Controller
             'minimal_minutes' => 'nullable|integer|min:1|max:999'
         ]);
 
-        if (!$request->order_index) {
+        if (! $request->order_index) {
             $request->merge(['order_index' => $teachingMaterial->videoCourseDetails()->max('order_index') + 1]);
         }
 
@@ -272,7 +349,7 @@ class TeachingMaterialController extends Controller
             'minimal_minutes' => 'nullable|integer|min:1|max:999'
         ]);
 
-        if (!$request->order_index) {
+        if (! $request->order_index) {
             $request->merge(['order_index' => $teachingMaterial->videoCourseDetails()->max('order_index') + 1]);
         }
 
@@ -352,7 +429,7 @@ class TeachingMaterialController extends Controller
             'video_course_detail_id' => $videoCourseDetail->id,
             'user_id' => Auth::id(),
             'parent_id' => $parentId,
-            'content' => $request->content
+            'content' => $request->input('content')
         ]);
 
         $discussion->load(['user.userable', 'replies.user.userable']);
@@ -370,7 +447,7 @@ class TeachingMaterialController extends Controller
     public function updateDiscussion(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail, VideoCourseDiscussion $discussion)
     {
         // Check if user can edit this discussion
-        if (!$discussion->canEdit(Auth::id())) {
+        if (! $discussion->canEdit(Auth::id())) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki izin untuk mengedit diskusi ini'
@@ -382,7 +459,7 @@ class TeachingMaterialController extends Controller
         ]);
 
         $discussion->update([
-            'content' => $request->content,
+            'content' => $request->input('content'),
             'is_edited' => true,
             'edited_at' => now()
         ]);
@@ -406,7 +483,7 @@ class TeachingMaterialController extends Controller
             (Auth::user()->userable instanceof \App\Models\Teacher ? 'Guru' : 'Siswa') :
             'User';
 
-        if (!$discussion->canDelete(Auth::id(), $userRole)) {
+        if (! $discussion->canDelete(Auth::id(), $userRole)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki izin untuk menghapus diskusi ini'
@@ -502,13 +579,13 @@ class TeachingMaterialController extends Controller
         try {
             $export = new \App\Exports\StudentVideoProgressExport($course, $teachingMaterial);
 
-            $fileName = 'Progress_Video_Course_' . $teachingMaterial->name . '_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+            $fileName = 'Progress_Video_Course_'.$teachingMaterial->name.'_'.now()->format('Y-m-d_H-i-s').'.xlsx';
 
             return \Maatwebsite\Excel\Facades\Excel::download($export, $fileName);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengexport data: ' . $e->getMessage()
+                'message' => 'Gagal mengexport data: '.$e->getMessage()
             ], 500);
         }
     }
