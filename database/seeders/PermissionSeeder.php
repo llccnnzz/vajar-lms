@@ -105,6 +105,14 @@ class PermissionSeeder extends Seeder
             'read-library-settings', 'update-library-settings',
             'read-student-library', 'borrow-student-library', 'extend-student-library',
             'read-teacher-library', 'borrow-teacher-library',
+            # E-Book Permissions
+            'read-ebook-dashboard',
+            'read-ebook-categories', 'create-ebook-categories', 'update-ebook-categories', 'delete-ebook-categories',
+            'read-ebooks', 'create-ebooks', 'update-ebooks', 'delete-ebooks', 'download-ebooks',
+            'read-ebook-loans', 'revoke-ebook-loans',
+            'read-ebook-settings', 'update-ebook-settings',
+            'read-student-ebooks', 'borrow-student-ebooks',
+            'read-teacher-ebooks', 'borrow-teacher-ebooks',
         ]);
 
         $this->insertPermission($webPermission);

@@ -64,6 +64,14 @@ class RoleSeeder extends Seeder
             'read-library-settings', 'update-library-settings',
             'read-student-library', 'borrow-student-library', 'extend-student-library',
             'approve-book-loans', 'reject-book-loans', 'pay-book-fines',
+            # E-Book Permissions
+            'read-ebook-dashboard',
+            'read-ebook-categories', 'create-ebook-categories', 'update-ebook-categories', 'delete-ebook-categories',
+            'read-ebooks', 'create-ebooks', 'update-ebooks', 'delete-ebooks', 'download-ebooks',
+            'read-ebook-loans', 'revoke-ebook-loans',
+            'read-ebook-settings', 'update-ebook-settings',
+            'read-student-ebooks', 'borrow-student-ebooks',
+            'read-teacher-ebooks', 'borrow-teacher-ebooks',
         ]);
         $administrator->givePermissionTo([
             'read-dashboard',
@@ -95,6 +103,14 @@ class RoleSeeder extends Seeder
             'read-library-settings', 'update-library-settings',
             'read-student-library', 'borrow-student-library', 'extend-student-library',
             'approve-book-loans', 'reject-book-loans', 'pay-book-fines',
+            # E-Book Permissions
+            'read-ebook-dashboard',
+            'read-ebook-categories', 'create-ebook-categories', 'update-ebook-categories', 'delete-ebook-categories',
+            'read-ebooks', 'create-ebooks', 'update-ebooks', 'delete-ebooks', 'download-ebooks',
+            'read-ebook-loans', 'revoke-ebook-loans',
+            'read-ebook-settings', 'update-ebook-settings',
+            'read-student-ebooks', 'borrow-student-ebooks',
+            'read-teacher-ebooks', 'borrow-teacher-ebooks',
         ]);
         $student->givePermissionTo([
             'read-dashboard',
@@ -105,6 +121,7 @@ class RoleSeeder extends Seeder
             'join-student-dashboard-video-conference',
             'read-student-quiz', 'take-student-quiz', 'view-student-quiz-result',
             'read-student-library', 'borrow-student-library', 'extend-student-library',
+            'read-student-ebooks', 'borrow-student-ebooks',
         ]);
         $teacher->givePermissionTo([
             'read-dashboard',
@@ -124,6 +141,7 @@ class RoleSeeder extends Seeder
             'read-quiz', 'create-quiz', 'update-quiz', 'delete-quiz',
             'read-quiz-question', 'create-quiz-question', 'update-quiz-question', 'delete-quiz-question',
             'read-teacher-library', 'borrow-teacher-library',
+            'read-teacher-ebooks', 'borrow-teacher-ebooks', 'download-ebooks',
         ]);
     }
 }

@@ -87,4 +87,58 @@
             </div>
         </div><!-- end card-body -->
     </div>
+
+    <!-- Export Modal -->
+    <div class="modal fade" id="exportModal" tabindex="-1" aria-labelledby="exportModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form action="{{ route('semester-assessment.export') }}" method="GET" id="formExportMultiple">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exportModalLabel">
+                            <i class="mdi mdi-file me-2" id="modal-icon"></i><span id="modal-title-text">Pilih Mata Pelajaran untuk Export</span>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info alert-dismissible fade show" role="alert">
+                            <i class="mdi mdi-information me-2"></i>
+                            <span id="modal-info-text">Pilih satu atau lebih mata pelajaran.</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+
+                        <!-- Hidden fields for filter values -->
+                        <input type="hidden" name="type" id="modal-type" value="excel">
+                        <input type="hidden" name="periode" id="modal-periode">
+                        <input type="hidden" name="semester" id="modal-semester">
+
+                        <!-- Select All Checkbox -->
+                        <div class="form-check mb-3 border-bottom pb-2">
+                            <input class="form-check-input" type="checkbox" id="selectAllCourses">
+                            <label class="form-check-label fw-bold" for="selectAllCourses">
+                                Pilih Semua Mata Pelajaran
+                            </label>
+                        </div>
+
+                        <!-- Course List Container -->
+                        <div id="courseListContainer" style="max-height: 300px; overflow-y: auto;">
+                            <div id="courseList">
+                                <!-- Courses will be populated by JavaScript when filters change -->
+                                <p class="text-muted text-center py-3">
+                                    Silakan pilih Tahun Ajaran, Semester, dan Kelas terlebih dahulu.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary waves-effect" data-bs-dismiss="modal">
+                            <i class="mdi mdi-close me-1"></i>Batal
+                        </button>
+                        <button type="submit" class="btn btn-primary waves-effect waves-light" id="btnConfirmExport">
+                            <i class="mdi mdi-file me-1" id="btn-icon"></i><span id="btn-text">Export</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 @endsection

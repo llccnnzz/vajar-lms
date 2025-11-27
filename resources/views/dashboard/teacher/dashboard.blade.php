@@ -255,6 +255,55 @@
                 </div>
             </div>
         </div>
+        @can('read-teacher-ebooks')
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex flex-wrap gap-2">
+                    <h5 class="card-title">
+                        E-Book <span class="badge bg-success ms-1">Digital</span>
+                    </h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <div class="list-group-item">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <a href="{{ route('teacher.ebook.catalog') }}" data-toggle="ajax">
+                                    <strong class="mb-2">Katalog E-Book</strong>
+                                    <p class="text-muted mb-0">
+                                        Lihat semua e-book digital</p>
+                                </a>
+                            </div>
+                            <div class="col-auto">
+                                <a href="{{ route('teacher.ebook.catalog') }}" class="setting-next-link"
+                                    data-toggle="ajax">
+                                    <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="list-group-item">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <a href="{{ route('teacher.ebook.my-access') }}" data-toggle="ajax">
+                                    <strong class="mb-2">Akses Saya</strong>
+                                    <p class="text-muted mb-0">
+                                        Lihat daftar akses e-book</p>
+                                </a>
+                            </div>
+                            <div class="col-auto">
+                                <a href="{{ route('teacher.ebook.my-access') }}" class="setting-next-link"
+                                    data-toggle="ajax">
+                                    <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endcan
     </div>
 </div>
 <div class="row">

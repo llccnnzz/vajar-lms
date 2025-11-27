@@ -15,7 +15,7 @@ class PositionController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Jabatan',
+            'title' => getMenuLabel('data-jabatan'),
             'mods' => 'position',
             'action' => route('position.store')
         ];
@@ -23,11 +23,6 @@ class PositionController extends Controller
         return view($this->defaultLayout, $data);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function getData()
     {
         return DataTables::of(Position::orderBy('created_at', 'DESC')->get())
@@ -36,12 +31,6 @@ class PositionController extends Controller
             })->make();
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(PositionRequest $request)
     {
         try {
@@ -57,12 +46,6 @@ class PositionController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show(Position $position)
     {
         try {
@@ -77,13 +60,6 @@ class PositionController extends Controller
         }
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(PositionRequest $request, Position $position)
     {
         try {
@@ -99,12 +75,6 @@ class PositionController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Position $position)
     {
         try {

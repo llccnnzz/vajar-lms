@@ -52,11 +52,15 @@ use App\Http\Controllers\Classroom\Quiz\QuizController;
 use App\Http\Controllers\Classroom\Quiz\QuizQuestionController;
 use App\Http\Controllers\Dashboard\Student\StudentQuizController;
 use App\Http\Controllers\Dashboard\Student\StudentLibraryController;
+use App\Http\Controllers\Dashboard\Student\StudentEbookController;
 use App\Http\Controllers\Dashboard\Librarian\LibrarianDashboardController;
 use App\Http\Controllers\Library\BookCategoryController;
 use App\Http\Controllers\Library\BookController;
 use App\Http\Controllers\Library\BookLoanController;
 use App\Http\Controllers\Library\LibrarySettingController;
+use App\Http\Controllers\Ebook\EbookCategoryController;
+use App\Http\Controllers\Ebook\EbookController;
+use App\Http\Controllers\Ebook\EbookSettingController;
 use App\Http\Controllers\Course\CourseController;
 use App\Http\Controllers\Course\CourseDetailController;
 use App\Http\Controllers\EPresence\EPresenceController;
@@ -301,6 +305,7 @@ Route::middleware('maintenance')->group(function () {
         Route::prefix('semester-assessment')->middleware('can:read-semester-assessment')->group(function () {
             Route::get('', [StudentSemesterAssessmentController::class, 'index'])->name('semester-assessment');
             Route::get('getCourse', [StudentSemesterAssessmentController::class, 'getCourse'])->name('semester-assessment.getCourse');
+            Route::get('getAvailableCourses', [StudentSemesterAssessmentController::class, 'getAvailableCourses'])->name('semester-assessment.getAvailableCourses');
             Route::get('getData', [StudentSemesterAssessmentController::class, 'getData'])->name('semester-assessment.getData');
             Route::get('export', [StudentSemesterAssessmentController::class, 'export'])->name('semester-assessment.export');
         });
@@ -358,6 +363,60 @@ Route::middleware('maintenance')->group(function () {
             });
         });
 
+        // E-Book System
+        Route::prefix('ebook')->group(function () {
+            // Ebook Dashboard
+            Route::get('dashboard', [\App\Http\Controllers\Dashboard\Ebook\EbookDashboardController::class, 'index'])
+                ->middleware('can:read-ebook-dashboard')
+                ->name('ebook.dashboard');
+
+            // Ebook Categories
+            Route::prefix('categories')->middleware('can:read-ebook-categories')->group(function () {
+                Route::get('', [EbookCategoryController::class, 'index'])->name('ebook-categories.index');
+                Route::get('get-data', [EbookCategoryController::class, 'getData'])->name('ebook-categories.get-data');
+                Route::get('download-template', [EbookCategoryController::class, 'downloadTemplate'])->name('ebook-categories.download-template');
+                Route::get('create', [EbookCategoryController::class, 'create'])->middleware('can:create-ebook-categories')->name('ebook-categories.create');
+                Route::post('import', [EbookCategoryController::class, 'import'])->middleware('can:create-ebook-categories')->name('ebook-categories.import');
+                Route::post('store', [EbookCategoryController::class, 'store'])->middleware('can:create-ebook-categories')->name('ebook-categories.store');
+                Route::get('{ebookCategory}', [EbookCategoryController::class, 'show'])->name('ebook-categories.show');
+                Route::get('{ebookCategory}/edit', [EbookCategoryController::class, 'edit'])->middleware('can:update-ebook-categories')->name('ebook-categories.edit');
+                Route::post('{ebookCategory}/update', [EbookCategoryController::class, 'update'])->middleware('can:update-ebook-categories')->name('ebook-categories.update');
+                Route::delete('{ebookCategory}/delete', [EbookCategoryController::class, 'destroy'])->middleware('can:delete-ebook-categories')->name('ebook-categories.delete');
+            });
+
+            // Ebooks
+            Route::prefix('ebooks')->middleware('can:read-ebooks')->group(function () {
+                Route::get('', [EbookController::class, 'index'])->name('ebooks.index');
+                Route::get('get-data', [EbookController::class, 'getData'])->name('ebooks.get-data');
+                Route::get('download-template', [EbookController::class, 'downloadTemplate'])->name('ebooks.download-template');
+                Route::get('create', [EbookController::class, 'create'])->middleware('can:create-ebooks')->name('ebooks.create');
+                Route::post('import', [EbookController::class, 'import'])->middleware('can:create-ebooks')->name('ebooks.import');
+                Route::post('store', [EbookController::class, 'store'])->middleware('can:create-ebooks')->name('ebooks.store');
+                Route::get('{ebook}/view', [EbookController::class, 'view'])->name('ebooks.view');
+                Route::post('{ebook}/update-pages', [EbookController::class, 'updatePages'])->middleware('can:update-ebooks')->name('ebooks.update-pages');
+                Route::get('{ebook}', [EbookController::class, 'show'])->name('ebooks.show');
+                Route::get('{ebook}/download', [EbookController::class, 'download'])->middleware('can:download-ebooks')->name('ebooks.download');
+                Route::get('{ebook}/edit', [EbookController::class, 'edit'])->middleware('can:update-ebooks')->name('ebooks.edit');
+                Route::post('{ebook}/update', [EbookController::class, 'update'])->middleware('can:update-ebooks')->name('ebooks.update');
+                Route::delete('{ebook}/delete', [EbookController::class, 'destroy'])->middleware('can:delete-ebooks')->name('ebooks.delete');
+            });
+
+            // Ebook Access Management
+            Route::prefix('access')->middleware('can:manage-ebook-access')->group(function () {
+                Route::get('', [\App\Http\Controllers\Ebook\EbookAccessController::class, 'index'])->name('ebook.access');
+                Route::get('data', [\App\Http\Controllers\Ebook\EbookAccessController::class, 'getData'])->name('ebook.access.data');
+                Route::post('{ebookAccess}/approve', [\App\Http\Controllers\Ebook\EbookAccessController::class, 'approve'])->middleware('can:approve-ebook-access')->name('ebook.access.approve');
+                Route::post('{ebookAccess}/reject', [\App\Http\Controllers\Ebook\EbookAccessController::class, 'reject'])->middleware('can:reject-ebook-access')->name('ebook.access.reject');
+                Route::get('pending-count', [\App\Http\Controllers\Ebook\EbookAccessController::class, 'getPendingCount'])->name('ebook.access.pending-count');
+            });
+
+            // Ebook Settings
+            Route::prefix('settings')->middleware('can:read-ebook-settings')->group(function () {
+                Route::get('', [EbookSettingController::class, 'index'])->name('ebook.settings');
+                Route::post('update', [EbookSettingController::class, 'update'])->middleware('can:update-ebook-settings')->name('ebook.settings.update');
+            });
+        });
+
         // Course
         Route::prefix('course')->middleware('can:read-course')->group(function () {
             Route::get('', [CourseController::class, 'index'])->name('course');
@@ -407,6 +466,9 @@ Route::middleware('maintenance')->group(function () {
             Route::post('{setting}/update', [SettingController::class, 'update'])->middleware('can:update-settings')->name('settings.update');
             Route::get('{setting}/updateStatus', [SettingController::class, 'updateStatus'])->middleware('can:update-settings')->name('settings.updateStatus');
 
+            // Menu Labels
+            Route::post('/menu-labels', [SettingController::class, 'updateMenuLabels'])->middleware('can:update-settings')->name('settings.menu-labels.update');
+
             // setting holiday
             Route::get('/holiday', [HolidaySettingController::class, 'index'])->middleware('can:read-holiday-settings')->name('settings.holiday.index');
             Route::post('/holiday/{holidaySetting}/update', [HolidaySettingController::class, 'update'])->middleware('can:update-holiday-settings')->name('settings.holiday.update');
@@ -418,7 +480,6 @@ Route::middleware('maintenance')->group(function () {
             Route::get('', [AdminClassAttendanceController::class, 'index'])->name('admin.class-attendance');
             Route::get('getCourse', [AdminClassAttendanceController::class, 'getCourse'])->name('admin.class-attendance.getCourse');
             Route::get('{classGroup}/{course}/{studyYear}/{semester}/getData', [AdminClassAttendanceController::class, 'getData'])->name('admin.class-attendance.getData');
-            // Route::get('export', [AdminClassAttendanceController::class, 'export'])->name('admin.class-attendance.export');
             Route::get('{classGroup}/{course}/{studyYear}/{semester}/print-pdf', [AdminClassAttendanceController::class, 'printPdf'])->name('admin.class-attendance.print-pdf');
             Route::get('{classGroup}/{course}/{studyYear}/{semester}/print-excel', [AdminClassAttendanceController::class, 'printExcel'])->name('admin.class-attendance.print-excel');
         });
@@ -446,6 +507,17 @@ Route::middleware('maintenance')->group(function () {
             Route::get('my-loans', [\App\Http\Controllers\Dashboard\Teacher\TeacherLibraryController::class, 'myLoans'])->name('teacher.library.my-loans');
             Route::get('{book}', [\App\Http\Controllers\Dashboard\Teacher\TeacherLibraryController::class, 'show'])->name('teacher.library.show');
             Route::post('borrow/{book}', [\App\Http\Controllers\Dashboard\Teacher\TeacherLibraryController::class, 'borrowBook'])->name('teacher.library.borrow');
+        });
+
+        // E-Book System (must be before {course} route)
+        Route::prefix('ebook')->group(function () {
+            Route::get('', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'catalog'])->name('teacher.ebook.catalog');
+            Route::get('my-access', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'myAccess'])->name('teacher.ebook.my-access');
+            Route::get('{ebook}', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'show'])->name('teacher.ebook.show');
+            Route::post('{ebook}/request-access', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'requestAccess'])->name('teacher.ebook.request-access');
+            Route::get('access/{ebookAccess}/viewer', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'viewer'])->name('teacher.ebook.viewer');
+            Route::get('access/{ebookAccess}/stream', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'stream'])->name('teacher.ebook.stream');
+            Route::get('access/{ebookAccess}/check', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'checkAccess'])->name('teacher.ebook.check-access');
         });
 
         Route::get('{course}', [ClassroomController::class, 'signinClassroom'])->name('classroom.signin');
@@ -733,6 +805,17 @@ Route::middleware('maintenance')->group(function () {
             Route::get('my-loans', [StudentLibraryController::class, 'myLoans'])->name('student.library.my-loans');
             Route::get('{book}', [StudentLibraryController::class, 'show'])->name('student.library.show');
             Route::post('borrow/{book}', [StudentLibraryController::class, 'borrowBook'])->name('student.library.borrow');
+        });
+
+        // E-Book System
+        Route::prefix('ebook')->group(function () {
+            Route::get('', [StudentEbookController::class, 'catalog'])->name('student.ebook.catalog');
+            Route::get('my-access', [StudentEbookController::class, 'myAccess'])->name('student.ebook.my-access');
+            Route::get('{ebook}', [StudentEbookController::class, 'show'])->name('student.ebook.show');
+            Route::post('{ebook}/request-access', [StudentEbookController::class, 'requestAccess'])->name('student.ebook.request-access');
+            Route::get('access/{ebookAccess}/viewer', [StudentEbookController::class, 'viewer'])->name('student.ebook.viewer');
+            Route::get('access/{ebookAccess}/stream', [StudentEbookController::class, 'stream'])->name('student.ebook.stream');
+            Route::get('access/{ebookAccess}/check', [StudentEbookController::class, 'checkAccess'])->name('student.ebook.check-access');
         });
     });
 });
