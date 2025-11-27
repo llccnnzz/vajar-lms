@@ -12,11 +12,11 @@
 
 <div class="mb-4">
     <div class="text-end">
-        <a href="" id="printExcel" target="_blank" class="btn btn-light btn-export-excel waves-effect mr-2 waves-light"><i
+        <a href="" id="printExcel" target="_blank" class="btn btn-light waves-effect mr-2 waves-light"><i
                 class="fa fa-file-excel"></i>
             Cetak
             Excel</a>
-        <a href="" id="printPdf" target="_blank" class="btn btn-light btn-export-pdf waves-effect waves-light"><i class="fa fa-file-pdf"></i>
+        <a href="" id="printPdf" target="_blank" class="btn btn-light waves-effect waves-light"><i class="fa fa-file-pdf"></i>
             Cetak
             PDF</a>
     </div>
