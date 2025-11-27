@@ -6,10 +6,10 @@ use App\Models\Course;
 use App\Models\Student;
 use App\Models\StudyYear;
 use Illuminate\Contracts\View\View;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\AfterSheet;
 use Vinkla\Hashids\Facades\Hashids;
 
 class AdminClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
@@ -29,15 +29,79 @@ class AdminClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
 
     public function view(): View
     {
+        $classGroupIds = explode(',', $this->classGroup);
+        $decodedClassGroupIds = array_map(function ($id) {
+            $decoded = hashId($id, 'decode');
+            return ! empty($decoded) ? $decoded[0] : null;
+        }, $classGroupIds);
+        $decodedClassGroupIds = array_filter($decodedClassGroupIds);
+
+        // Handle nested comma-separated course IDs
+        $courseIds = [];
+        foreach (explode(',', $this->course) as $courseId) {
+            if (strpos($courseId, ',') !== false) {
+                $courseIds = array_merge($courseIds, explode(',', $courseId));
+            } else {
+                $courseIds[] = $courseId;
+            }
+        }
+
+        $decodedCourseIds = array_map(function ($id) {
+            $decoded = hashId($id, 'decode');
+            return ! empty($decoded) ? $decoded[0] : null;
+        }, $courseIds);
+        $decodedCourseIds = array_filter($decodedCourseIds);
+
+        $decodedYear = Hashids::decode($this->year);
+        $studyYear = ! empty($decodedYear) ? StudyYear::find($decodedYear[0]) : null;
+        $isMultiple = count($classGroupIds) > 1 || count($courseIds) > 1;
+
+        // If multiple, prepare grouped data by course
+        $groupedData = [];
+        if ($isMultiple) {
+            $courses = Course::whereIn('class_group_id', $decodedClassGroupIds)
+                ->where('study_year_id', hashId($this->year, 'decode')[0])
+                ->where('semester', $this->semester)
+                ->whereIn('id', $decodedCourseIds)
+                ->with('subject', 'classGroup.degree')
+                ->get();
+
+            foreach ($courses as $courseItem) {
+                $students = Student::whereHas('studentClass', function ($q) use ($courseItem) {
+                    $q->where('class_group_id', $courseItem->class_group_id);
+                    $q->where('study_year_id', Hashids::decode($this->year)[0]);
+                })->with(['attendance' => function ($q) use ($courseItem) {
+                    $q->where('course_id', $courseItem->id);
+                    $q->whereType('course');
+                }])->get();
+
+                // Only add to groupedData if students exist
+                if ($students->isNotEmpty()) {
+                    $groupedData[] = [
+                        'course' => $courseItem,
+                        'students' => $students
+                    ];
+                }
+            }
+        }
+
         $data = [
-            'studyYear' => StudyYear::find(Hashids::decode($this->year)[0]),
-            'course' => Course::where(['class_group_id' => hashId($this->classGroup, 'decode')[0], 'study_year_id' => hashId($this->year, 'decode')[0], 'semester' => $this->semester, 'id' => hashId($this->course, 'decode')[0]])->with('subject')->first(),
-            'students' => Student::whereHas('studentClass', function ($q) {
-                $q->where(['class_group_id' => hashId($this->classGroup, 'deocde')[0], 'study_year_id' => Hashids::decode($this->year)[0]]);
-            })->with(['attendance' => function ($q) {
-                $q->whereCourseId(hashId($this->course, 'decode')[0]);
+            'studyYear' => $studyYear,
+            'course' => $isMultiple ? null : Course::whereIn('class_group_id', $decodedClassGroupIds)
+                ->where('study_year_id', hashId($this->year, 'decode')[0])
+                ->where('semester', $this->semester)
+                ->whereIn('id', $decodedCourseIds)
+                ->with('subject', 'classGroup.degree')
+                ->first(),
+            'students' => $isMultiple ? collect() : Student::whereHas('studentClass', function ($q) use ($decodedClassGroupIds) {
+                $q->whereIn('class_group_id', $decodedClassGroupIds);
+                $q->where('study_year_id', Hashids::decode($this->year)[0]);
+            })->with(['attendance' => function ($q) use ($decodedCourseIds) {
+                $q->whereIn('course_id', $decodedCourseIds);
                 $q->whereType('course');
-            }])->get()
+            }])->get(),
+            'isMultiple' => $isMultiple,
+            'groupedData' => $groupedData
         ];
 
         return view('class_attendance.print-excel', $data);
@@ -69,7 +133,7 @@ class AdminClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
                         ],
                     ]
                 ]);
-                
+
                 // Style for date row (tanggal di bawah header pertemuan)
                 $event->sheet->getStyle('C7:Z7')->applyFromArray([
                     'font' => [
