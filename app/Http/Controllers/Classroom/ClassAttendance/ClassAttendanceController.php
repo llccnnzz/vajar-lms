@@ -6,15 +6,14 @@ use App\Exports\Classroom\ClassAttendanceExport;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Student;
-use App\Models\StudentClass;
 use App\Models\StudyYear;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
-use Vinkla\Hashids\Facades\Hashids;
-use Excel;
-use PDF;
 use DataTables;
 use Exception;
+use Excel;
+use Illuminate\Http\Request;
+use PDF;
+use Vinkla\Hashids\Facades\Hashids;
 
 class ClassAttendanceController extends Controller
 {
@@ -34,15 +33,34 @@ class ClassAttendanceController extends Controller
     {
         if (\Request::ajax()) {
             $classRoom = getClassroomInfo();
+
+            // Handle multiple meetings
+            $meetings = explode(',', $numberOfMeeting);
+            $isMultiple = count($meetings) > 1;
+            $groupedData = [];
+
+            foreach ($meetings as $meeting) {
+                $students = Student::whereHas('studentClass', function ($q) use ($year, $classRoom) {
+                    $q->where(['class_group_id' => $classRoom->class_group_id, 'study_year_id' => Hashids::decode($year)[0]]);
+                })->with(['attendance' => function ($q) use ($meeting) {
+                    $q->whereNumberOfMeetings($meeting);
+                    $q->whereType('course');
+                }])->get();
+
+                if ($students->isNotEmpty()) {
+                    $groupedData[] = [
+                        'meeting' => $meeting,
+                        'students' => $students
+                    ];
+                }
+            }
+
             $data = [
                 'studyYear' => StudyYear::find(Hashids::decode($year)[0]),
                 'numberOfMeeting' => $numberOfMeeting,
-                'students' => Student::whereHas('studentClass', function ($q) use ($year, $classRoom) {
-                    $q->where(['class_group_id' => $classRoom->class_group_id, 'study_year_id' => Hashids::decode($year)[0]]);
-                })->with(['attendance' => function ($q) use ($numberOfMeeting) {
-                    $q->whereNumberOfMeetings($numberOfMeeting);
-                    $q->whereType('course');
-                }])->get()
+                'meetings' => $meetings,
+                'isMultiple' => $isMultiple,
+                'groupedData' => $groupedData
             ];
 
             return view('classroom.class_attendance.view-present', $data);
@@ -55,18 +73,37 @@ class ClassAttendanceController extends Controller
     {
         if (\Request::ajax()) {
             $classRoom = getClassroomInfo();
+
+            // Handle multiple meetings
+            $meetings = explode(',', $numberOfMeeting);
+            $isMultiple = count($meetings) > 1;
+            $groupedData = [];
+
+            foreach ($meetings as $meeting) {
+                $students = Student::whereHas('studentClass', function ($q) use ($year, $classRoom) {
+                    $q->where(['class_group_id' => $classRoom->class_group_id, 'study_year_id' => Hashids::decode($year)[0]]);
+                })->with(['attendance' => function ($q) use ($meeting) {
+                    $q->whereNumberOfMeetings($meeting);
+                    $q->whereType('course');
+                }])->where(function ($q) use ($filter) {
+                    $q->where('name', 'like', '%'.$filter.'%')
+                        ->orWhere('identity_number', 'like', '%'.$filter.'%');
+                })->get();
+
+                if ($students->isNotEmpty()) {
+                    $groupedData[] = [
+                        'meeting' => $meeting,
+                        'students' => $students
+                    ];
+                }
+            }
+
             $data = [
                 'studyYear' => StudyYear::find(Hashids::decode($year)[0]),
                 'numberOfMeeting' => $numberOfMeeting,
-                'students' => Student::whereHas('studentClass', function ($q) use ($year, $classRoom) {
-                    $q->where(['class_group_id' => $classRoom->class_group_id, 'study_year_id' => Hashids::decode($year)[0]]);
-                })->with(['attendance' => function ($q) use ($numberOfMeeting) {
-                    $q->whereNumberOfMeetings($numberOfMeeting);
-                    $q->whereType('course');
-                }])->where(function ($q) use ($filter) {
-                    $q->where('name', 'like', '%' . $filter . '%')
-                        ->orWhere('identity_number', 'like', '%' . $filter . '%');
-                })->get()
+                'meetings' => $meetings,
+                'isMultiple' => $isMultiple,
+                'groupedData' => $groupedData
             ];
 
             return view('classroom.class_attendance.view-present', $data);
@@ -95,7 +132,7 @@ class ClassAttendanceController extends Controller
         ];
         $studyYear = StudyYear::find(Hashids::decode($year)[0]);
 
-        $filename = 'Presensi Kelas (' . $classRoom->classGroup->degree->degree . ')  ' . $classRoom->classGroup->name . ' Tahun Ajaran ' . $studyYear->year . '-' . ($studyYear->year + 1) . ' Bulan ' . $monthArray[date('n')] . '.xlsx';
+        $filename = 'Presensi Kelas ('.$classRoom->classGroup->degree->degree.')  '.$classRoom->classGroup->name.' Tahun Ajaran '.$studyYear->year.'-'.($studyYear->year + 1).' Bulan '.$monthArray[date('n')].'.xlsx';
         return Excel::download(new ClassAttendanceExport($studyYear->hashid, $numberOfMeeting), $filename);
     }
 
@@ -118,7 +155,7 @@ class ClassAttendanceController extends Controller
         ];
         $studyYear = StudyYear::find(Hashids::decode($year)[0]);
 
-        $filename = 'Presensi Kelas (' . $classRoom->classGroup->degree->degree . ')  ' . $classRoom->classGroup->name . ' Tahun Ajaran ' . $studyYear->year . '-' . ($studyYear->year + 1) . ' Bulan ' . $monthArray[date('n')] . '.xlsx';
+        $filename = 'Presensi Kelas ('.$classRoom->classGroup->degree->degree.')  '.$classRoom->classGroup->name.' Tahun Ajaran '.$studyYear->year.'-'.($studyYear->year + 1).' Bulan '.$monthArray[date('n')].'.xlsx';
         return Excel::download(new ClassAttendanceExport($studyYear->hashid, $numberOfMeeting, $filter), $filename);
     }
 
@@ -126,20 +163,41 @@ class ClassAttendanceController extends Controller
     {
         $classRoom = getClassroomInfo();
 
-        // return dd(date('n'));
+        // Handle multiple meetings
+        $meetings = explode(',', $numberOfMeeting);
+        $isMultiple = count($meetings) > 1;
+        $groupedData = [];
+
+        foreach ($meetings as $meeting) {
+            $students = Student::whereHas('studentClass', function ($q) use ($year, $classRoom) {
+                $q->where(['class_group_id' => $classRoom->class_group_id, 'study_year_id' => Hashids::decode($year)[0]]);
+            })->with(['attendance' => function ($q) use ($meeting) {
+                $q->whereNumberOfMeetings($meeting);
+                $q->whereType('course');
+            }])->get();
+
+            if ($students->isNotEmpty()) {
+                $groupedData[] = [
+                    'meeting' => $meeting,
+                    'students' => $students
+                ];
+            }
+        }
+
+        // Check if there's any data to print
+        if (empty($groupedData)) {
+            abort(404, 'Tidak ada data untuk dicetak');
+        }
 
         $data = [
             'title' => 'Cetak Presensi Kelas',
-            'students' => Student::whereHas('studentClass', function ($q) use ($year, $classRoom) {
-                $q->where(['class_group_id' => $classRoom->class_group_id, 'study_year_id' => Hashids::decode($year)[0]]);
-            })->with(['attendance' => function ($q) use ($numberOfMeeting) {
-                $q->whereNumberOfMeetings($numberOfMeeting);
-                $q->whereType('course');
-            }])->get(),
             'studyYear' => StudyYear::find(Hashids::decode($year)[0]),
             'classGroup' => $classRoom,
             'course' => $classRoom,
-            'numberOfMeeting' => $numberOfMeeting
+            'numberOfMeeting' => $numberOfMeeting,
+            'meetings' => $meetings,
+            'isMultiple' => $isMultiple,
+            'groupedData' => $groupedData
         ];
 
         $customPaper = array(0, 0, 612.283, 790.866);
@@ -151,21 +209,44 @@ class ClassAttendanceController extends Controller
     {
         $classRoom = getClassroomInfo();
 
-        $data = [
-            'title' => 'Cetak Presensi Kelas',
-            'students' => Student::whereHas('studentClass', function ($q) use ($year, $classRoom) {
+        // Handle multiple meetings
+        $meetings = explode(',', $numberOfMeeting);
+        $isMultiple = count($meetings) > 1;
+        $groupedData = [];
+
+        foreach ($meetings as $meeting) {
+            $students = Student::whereHas('studentClass', function ($q) use ($year, $classRoom) {
                 $q->where(['class_group_id' => $classRoom->class_group_id, 'study_year_id' => Hashids::decode($year)[0]]);
-            })->with(['attendance' => function ($q) use ($numberOfMeeting) {
-                $q->whereNumberOfMeetings($numberOfMeeting);
+            })->with(['attendance' => function ($q) use ($meeting) {
+                $q->whereNumberOfMeetings($meeting);
                 $q->whereType('course');
             }])->where(function ($q) use ($filter) {
-                $q->where('name', 'like', '%' . $filter . '%')
-                    ->orWhere('identity_number', 'like', '%' . $filter . '%');
-            })->get(),
+                $q->where('name', 'like', '%'.$filter.'%')
+                    ->orWhere('identity_number', 'like', '%'.$filter.'%');
+            })->get();
+
+            if ($students->isNotEmpty()) {
+                $groupedData[] = [
+                    'meeting' => $meeting,
+                    'students' => $students
+                ];
+            }
+        }
+
+        // Check if there's any data to print
+        if (empty($groupedData)) {
+            abort(404, 'Tidak ada data untuk dicetak');
+        }
+
+        $data = [
+            'title' => 'Cetak Presensi Kelas',
             'studyYear' => StudyYear::find(Hashids::decode($year)[0]),
             'classGroup' => $classRoom,
             'course' => $classRoom,
-            'numberOfMeeting' => $numberOfMeeting
+            'numberOfMeeting' => $numberOfMeeting,
+            'meetings' => $meetings,
+            'isMultiple' => $isMultiple,
+            'groupedData' => $groupedData
         ];
 
         $customPaper = array(0, 0, 612.283, 790.866);
