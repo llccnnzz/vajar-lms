@@ -1,20 +1,21 @@
-if (typeof typeDictionary == "undefined") {
-    let typeDictionary = null;
+if (typeof typeDictionary === "undefined") {
+    var typeDictionary = null;
 }
 
-if (typeof table == "undefined") {
-    let table = null;
+if (typeof table === "undefined") {
+    var table = null;
 }
 
 typeDictionary = {
     file: ["file", "image", "video", "audio"],
     link: ["youtube", "article"],
-    video_course: ["video_course"]
+    video_course: ["video_course"],
 };
 
 table = initDataTable(
     "#dataTable",
-    [{
+    [
+        {
             name: "hashid",
             data: "hashid",
             sortable: false,
@@ -70,9 +71,9 @@ table = initDataTable(
                     icon = `<i class="bx bx-play-circle mr-2"></i>`;
                     link = `${window.location.href}/${data}/video-course-detail`;
                 }
-                return data ?
-                    `<a href="${link}" target="_blank">${icon} Buka File Lampiran</a>` :
-                    "-";
+                return data
+                    ? `<a href="${link}" target="_blank">${icon} Buka File Lampiran</a>`
+                    : "-";
             },
         },
         {
@@ -98,7 +99,10 @@ table = initDataTable(
                 var render = ``;
 
                 // Add video course detail button for video_course type
-                if (row.type === "video_course" && userPermissions.includes("read-teaching-materials")) {
+                if (
+                    row.type === "video_course" &&
+                    userPermissions.includes("read-teaching-materials")
+                ) {
                     render += `
                     <a href="${window.location.href}/${data}/video-course-detail" class="btn btn-sm btn-info waves-effect waves-light" data-toggle="ajax" title="Kelola Video Course">
                         <i class="bx bx-video"></i>
@@ -139,9 +143,7 @@ async function editBtnAction() {
     const res = await fetch(
         `${window.location.href}/${$(this).data("id")}/show`
     );
-    const {
-        data
-    } = await res.json();
+    const { data } = await res.json();
     $("#type").val(data.teaching_material.type).trigger("change");
     $("#name").val(data.teaching_material.name);
     $("#core-competence").val(data.teaching_material.core_competence_id);
@@ -152,6 +154,13 @@ async function editBtnAction() {
         // Clear attachment fields for video course
         $("#attachment-link").val("");
         $("#attachment-media").val("");
+    } else if (
+        typeDictionary.file.includes(data.teaching_material.type) &&
+        data.teaching_material.attachment
+    ) {
+        // Store existing file info for later use
+        window.existingFile = data.teaching_material.attachment;
+        window.existingFileSize = data.file_size || 0;
     }
     $("#description").html(data.teaching_material.description);
     $("#teaching-material-modal-title").html("Edit Bahan Ajar Baru");
@@ -173,9 +182,300 @@ $(".add-btn").on("click", function () {
     $("#description").html("");
     $("#type").trigger("change");
     $("#teaching-material-form").attr("action", `${window.location.href}`);
+    window.existingFile = null;
+    window.existingFileSize = null;
 });
 
-$("#attachment-media").dropify();
+// Initialize FilePond
+if (typeof pond === "undefined") {
+    var pond = null;
+}
+
+// Helper function to get base teaching materials URL
+function getTeachingMaterialsBaseUrl() {
+    const formAction = $("#teaching-material-form").attr("action");
+    // Remove /update or /{id}/update from the end
+    return formAction.replace(/\/[^\/]+\/update$/, "").replace(/\/$/, "");
+}
+
+function initFilePond() {
+    if (pond) {
+        try {
+            pond.destroy();
+        } catch (e) {
+            console.warn("FilePond destroy error:", e);
+        }
+        pond = null;
+    }
+
+    if (typeof FilePond === "undefined") {
+        console.error("FilePond not loaded");
+        return;
+    }
+
+    FilePond.registerPlugin(
+        FilePondPluginFileValidateType,
+        FilePondPluginFileValidateSize,
+        FilePondPluginImagePreview
+    );
+
+    const inputElement = document.querySelector("#attachment-media");
+    if (inputElement) {
+        pond = FilePond.create(inputElement, {
+            labelIdle:
+                'Drag & Drop atau <span class="filepond--label-action">Browse</span>',
+            labelFileProcessing: "Uploading",
+            labelFileProcessingComplete: "Upload selesai",
+            labelFileProcessingAborted: "Upload dibatalkan",
+            labelFileProcessingError: "Error saat upload",
+            labelTapToCancel: "tap untuk batal",
+            labelTapToRetry: "tap untuk coba lagi",
+            labelButtonRemoveItem: "Hapus",
+            labelButtonAbortItemProcessing: "Batalkan",
+            labelButtonRetryItemProcessing: "Coba lagi",
+            maxFileSize: "10MB",
+            credits: false,
+            allowMultiple: false,
+            instantUpload: true,
+            allowProcess: true,
+            server: {
+                process: (
+                    fieldName,
+                    file,
+                    metadata,
+                    load,
+                    error,
+                    progress,
+                    abort
+                ) => {
+                    const formData = new FormData();
+                    formData.append("file", file);
+                    formData.append("type", $("#type").val());
+
+                    const request = new XMLHttpRequest();
+                    const baseUrl = getTeachingMaterialsBaseUrl();
+                    request.open("POST", baseUrl + "/upload-temp");
+
+                    request.upload.onprogress = (e) => {
+                        if (e.lengthComputable) {
+                            progress(e.lengthComputable, e.loaded, e.total);
+                        }
+                    };
+
+                    request.onload = function () {
+                        if (request.status >= 200 && request.status < 300) {
+                            const response = JSON.parse(request.responseText);
+                            load(response.file_path);
+                            showToast("success", "File berhasil diupload");
+                        } else {
+                            let errorMsg = "Upload gagal";
+                            try {
+                                const errorResponse = JSON.parse(
+                                    request.responseText
+                                );
+                                errorMsg = errorResponse.message || errorMsg;
+                            } catch (e) {
+                                console.error(
+                                    "Parse error response failed:",
+                                    e
+                                );
+                            }
+                            error(errorMsg);
+                            showToast("danger", errorMsg);
+                        }
+                    };
+
+                    request.onerror = () => {
+                        const errorMsg = "Terjadi kesalahan saat upload";
+                        error(errorMsg);
+                        showToast("danger", errorMsg);
+                    };
+
+                    request.setRequestHeader(
+                        "X-Requested-With",
+                        "XMLHttpRequest"
+                    );
+                    request.setRequestHeader(
+                        "X-CSRF-TOKEN",
+                        $('meta[name="csrf-token"]').attr("content")
+                    );
+                    request.send(formData);
+
+                    return {
+                        abort: () => {
+                            request.abort();
+                            abort();
+                        },
+                    };
+                },
+                revert: (uniqueFileId, load, error) => {
+                    const baseUrl = getTeachingMaterialsBaseUrl();
+                    $.ajax({
+                        url: baseUrl + "/delete-temp",
+                        type: "POST",
+                        data: { file_path: uniqueFileId },
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest",
+                            "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr(
+                                "content"
+                            ),
+                        },
+                        success: function () {
+                            load();
+                            showToast("info", "File dihapus");
+                        },
+                        error: function () {
+                            error("Gagal menghapus file");
+                            showToast("warning", "Gagal menghapus file");
+                        },
+                    });
+                },
+            },
+        });
+    }
+}
+
+$("#myModal").on("shown.bs.modal", function () {
+    initFilePond();
+
+    // Load existing file if editing
+    if (window.existingFile && pond) {
+        const baseUrl = $("meta[name=base-url]").attr("content");
+        const fileUrl = `${baseUrl}/storages/teaching-materials/${window.existingFile}`;
+
+        pond.addFile(fileUrl, {
+            type: "local",
+            file: {
+                name: window.existingFile,
+                size: window.existingFileSize || 0,
+            },
+        })
+            .then(function (file) {
+                // Mark as already processed so it won't re-upload
+                file.setMetadata("isExisting", true);
+            })
+            .catch(function (error) {
+                console.warn("Could not load existing file:", error);
+            });
+    }
+});
+
+$("#myModal").on("hidden.bs.modal", function () {
+    if (pond) {
+        try {
+            pond.removeFiles();
+            pond.destroy();
+            pond = null;
+        } catch (e) {
+            console.warn("Error cleaning FilePond:", e);
+        }
+    }
+    window.existingFile = null;
+    window.existingFileSize = null;
+});
+
+// Custom form submit handler
+$("#teaching-material-form")
+    .off("submit")
+    .on("submit", function (e) {
+        e.preventDefault();
+
+        const hasFile = pond && pond.getFiles().length > 0;
+        const type = $("#type").val();
+        const isFileType = typeDictionary.file.includes(type);
+
+        if (isFileType && !hasFile) {
+            showToast("danger", "Mohon pilih file terlebih dahulu");
+            return false;
+        }
+
+        const formData = new FormData();
+        const $form = $(this);
+        const $submitBtn = $form.find('button[type="submit"]');
+        const originalBtnText = $submitBtn.html();
+
+        formData.append("type", $("#type").val());
+        formData.append("name", $("#name").val());
+        formData.append("core_competence_id", $("#core-competence").val());
+        formData.append("basic_competence_id", $("#basic-competence").val());
+        formData.append("description", $("#description").val());
+        formData.append(
+            "is_share",
+            $("#share-material").is(":checked") ? "on" : ""
+        );
+
+        if (hasFile) {
+            const fileItem = pond.getFiles()[0];
+            if (fileItem.status !== FilePond.FileStatus.PROCESSING_COMPLETE) {
+                showToast("danger", "Mohon tunggu upload file selesai");
+                return false;
+            }
+            formData.append("attachment_item", fileItem.serverId);
+        } else if (!isFileType) {
+            formData.append("attachment_item", $("#attachment-link").val());
+        }
+
+        $submitBtn
+            .prop("disabled", true)
+            .html('<i class="fa fa-spinner fa-spin"></i> Menyimpan...');
+
+        $.ajax({
+            url: $form.attr("action"),
+            type: "POST",
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                "X-Requested-With": "XMLHttpRequest",
+                "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
+            },
+            success: function (response) {
+                $submitBtn.html('<i class="fa fa-check"></i> Success!');
+                showToast(
+                    "success",
+                    response.message || "Berhasil menyimpan data"
+                );
+
+                setTimeout(function () {
+                    $("#myModal").modal("hide");
+                    $(".modal-backdrop").remove();
+                    $("body").removeClass("modal-open").removeAttr("style");
+                    $form[0].reset();
+                    if (pond) pond.removeFiles();
+
+                    // Reload DataTable
+                    console.log("Table object:", table);
+                    if (table) {
+                        console.log("Reloading table...");
+                        table.ajax.reload(function () {
+                            console.log("Table reloaded successfully");
+                        }, false);
+                    } else {
+                        console.error("Table object not found");
+                    }
+
+                    $submitBtn.prop("disabled", false).html(originalBtnText);
+                }, 500);
+            },
+            error: function (xhr) {
+                if (xhr.status === 422) {
+                    const errors = xhr.responseJSON.errors;
+                    for (let field in errors) {
+                        showToast("danger", errors[field][0]);
+                        break;
+                    }
+                } else {
+                    showToast(
+                        "danger",
+                        xhr.responseJSON?.message || "Terjadi kesalahan"
+                    );
+                }
+                $submitBtn.prop("disabled", false).html(originalBtnText);
+            },
+        });
+
+        return false;
+    });
 
 $("#type").on("change", function () {
     if (typeDictionary.file.includes($(this).val())) {
@@ -184,17 +484,16 @@ $("#type").on("change", function () {
         $("#attachment-link").val("");
     } else if (typeDictionary.link.includes($(this).val())) {
         $(".attachment-media").addClass("d-none");
-        $("#attachment-media").val("");
+        if (pond) pond.removeFiles();
         $(".attachment-link").removeClass("d-none");
     } else if ($(this).val() === "video_course") {
-        // Hide both attachment fields for video course
         $(".attachment-media").addClass("d-none");
         $(".attachment-link").addClass("d-none");
-        $("#attachment-media").val("");
+        if (pond) pond.removeFiles();
         $("#attachment-link").val("");
     } else {
         $(".attachment-media").addClass("d-none");
-        $("#attachment-media").val("");
+        if (pond) pond.removeFiles();
         $(".attachment-link").removeClass("d-none");
     }
 });

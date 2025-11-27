@@ -78,7 +78,7 @@ class StudentClassDetailController extends Controller
                 return route('students.knowledge-assignment.upload');
             })
             ->addColumn('time', function ($data) {
-                return Carbon::parse($data->start_time)->locale('id')->isoFormat('LLLL') . ' Sampai ' . Carbon::parse($data->end_time)->locale('id')->isoFormat('LLLL');
+                return Carbon::parse($data->start_time)->locale('id')->isoFormat('LLLL').' Sampai '.Carbon::parse($data->end_time)->locale('id')->isoFormat('LLLL');
             })
             ->addColumn('ext', function ($data) {
                 if (count($data->knowledge_assessment) > 0) {
@@ -162,7 +162,7 @@ class StudentClassDetailController extends Controller
                 return route('students.skill-assignment.upload');
             })
             ->addColumn('time', function ($data) {
-                return Carbon::parse($data->start_time)->locale('id')->isoFormat('LLLL') . ' Sampai ' . Carbon::parse($data->end_time)->locale('id')->isoFormat('LLLL');
+                return Carbon::parse($data->start_time)->locale('id')->isoFormat('LLLL').' Sampai '.Carbon::parse($data->end_time)->locale('id')->isoFormat('LLLL');
             })
             ->addColumn('ext', function ($data) {
                 if (count($data->knowledge_assessment) > 0) {
@@ -215,21 +215,36 @@ class StudentClassDetailController extends Controller
     public function trackVideoProgress(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
     {
         $studentId = Auth::user()->userable->id;
+        $timeWatchedSeconds = $request->input('time_watched_seconds', 0);
 
-        // Mark video as watched
-        $progress = VideoCourseProgress::markAsWatched(
-            $studentId,
-            $videoCourseDetail->id,
-            $teachingMaterial->id
-        );
+        // Get minimal minutes from video detail, default to 3 minutes if not set
+        $minimalMinutes = $videoCourseDetail->minimal_minutes ?? 3;
+        $minimalSeconds = $minimalMinutes * 60;
+        $canMarkAsWatched = $timeWatchedSeconds >= $minimalSeconds;
+
+        // Get or create progress record
+        $progress = VideoCourseProgress::where('student_id', $studentId)
+            ->where('video_course_detail_id', $videoCourseDetail->id)
+            ->first();
+
+        // Mark as watched if requirement met and not already watched
+        if ($canMarkAsWatched && (! $progress || ! $progress->is_watched)) {
+            $progress = VideoCourseProgress::markAsWatched(
+                $studentId,
+                $videoCourseDetail->id,
+                $teachingMaterial->id,
+            );
+        }
 
         // Get overall progress
         $overallProgress = VideoCourseProgress::getOverallProgress($studentId, $teachingMaterial->id);
 
         return response()->json([
             'success' => true,
-            'is_watched' => $progress->is_watched,
-            'overall_progress' => $overallProgress
+            'is_watched' => $progress ? $progress->is_watched : false,
+            'overall_progress' => $overallProgress,
+            'can_unlock_next' => $timeWatchedSeconds >= $minimalSeconds,
+            'minimal_seconds' => $minimalSeconds
         ]);
     }
 
@@ -334,7 +349,7 @@ class StudentClassDetailController extends Controller
             'video_course_detail_id' => $videoCourseDetail->id,
             'user_id' => Auth::id(),
             'parent_id' => $parentId,
-            'content' => $request->content
+            'content' => $request->input(key: 'content')
         ]);
 
         $discussion->load(['user.userable', 'replies.user.userable']);
@@ -352,7 +367,7 @@ class StudentClassDetailController extends Controller
     public function updateDiscussion(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail, VideoCourseDiscussion $discussion)
     {
         // Check if user can edit this discussion
-        if (!$discussion->canEdit(Auth::id())) {
+        if (! $discussion->canEdit(Auth::id())) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki izin untuk mengedit diskusi ini'
@@ -364,7 +379,7 @@ class StudentClassDetailController extends Controller
         ]);
 
         $discussion->update([
-            'content' => $request->content,
+            'content' => $request->input(key: 'content'),
             'is_edited' => true,
             'edited_at' => now()
         ]);
@@ -388,7 +403,7 @@ class StudentClassDetailController extends Controller
             (Auth::user()->userable instanceof \App\Models\Teacher ? 'Guru' : 'Siswa') :
             'User';
 
-        if (!$discussion->canDelete(Auth::id(), $userRole)) {
+        if (! $discussion->canDelete(Auth::id(), $userRole)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki izin untuk menghapus diskusi ini'
@@ -430,7 +445,7 @@ class StudentClassDetailController extends Controller
         $certificateService = new \App\Services\CertificateService();
 
         // Check if student is eligible
-        if (!$certificateService->checkIfEligible($student, $teachingMaterial)) {
+        if (! $certificateService->checkIfEligible($student, $teachingMaterial)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum menyelesaikan semua video course'
@@ -441,10 +456,10 @@ class StudentClassDetailController extends Controller
         $certificateImage = $certificateService->generateCertificate($student, $teachingMaterial);
 
         // Return as download
-        $filename = 'Certificate_' . $student->name . '_' . $teachingMaterial->name . '.pdf';
+        $filename = 'Certificate_'.$student->name.'_'.$teachingMaterial->name.'.pdf';
 
         return response($certificateImage)
             ->header('Content-Type', 'application/pdf')
-            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
     }
 }
