@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
             CourseSeeder::class,
             BasicCompetenceSeeder::class,
             SettingSeeder::class,
+            MenuLabelSeeder::class,
             AssignmentSeeder::class,
             AssignmentAttachmentSeeder::class,
             NotificationSeeder::class,

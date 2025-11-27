@@ -43,6 +43,12 @@
                     <span class="d-none d-sm-block">Plugin</span>
                 </a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#menulabels" role="tab" aria-selected="false">
+                    <span class="d-block"><i class="dripicons-menu"></i></span>
+                    <span class="d-none d-sm-block">Update Menu's Name</span>
+                </a>
+            </li>
         </ul>
 
         <!-- Tab panes -->
@@ -145,8 +151,78 @@
                     </div>
                 </div>
             </div>
+            <div class="tab-pane" id="menulabels" role="tabpanel">
+                <h5 class="mb-0 mt-3">Update Menu's Name</h5>
+                <p>Customize menu labels by editing their names. Leave custom name empty to use default name.</p>
+                
+                @if(session('success'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="mdi mdi-check-circle me-2"></i>
+                        {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+                
+                @if(session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="mdi mdi-alert-circle me-2"></i>
+                        {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+                
+                <div class="alert alert-info alert-dismissible fade show" role="alert">
+                    <i class="mdi mdi-information me-2"></i>
+                    <strong>Auto-Sync:</strong> When you change "Data Jabatan", "Data Jurusan", "Data Kelas", "Data Guru", or "Data Siswa", 
+                    the corresponding page titles ("Jabatan", "Jurusan", "Kelas", "Guru", "Siswa") will automatically update to match.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                
+                <form action="{{ route('settings.menu-labels.update') }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <div class="table-responsive mt-3">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="10%">ID</th>
+                                    <th width="40%">Default Name</th>
+                                    <th width="50%">Custom Name</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($menuLabels as $label)
+                                    <tr>
+                                        <td>{{ $label->id }}</td>
+                                        <td>{{ $label->default_name }}</td>
+                                        <td>
+                                            <input type="text" 
+                                                   class="form-control" 
+                                                   name="custom_name[{{ $label->id }}]" 
+                                                   value="{{ $label->custom_name }}" 
+                                                   placeholder="Enter custom name (optional)">
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted">
+                                            <i class="mdi mdi-alert-outline"></i> No menu labels found
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    @can('update-settings')
+                        <button type="submit" class="btn btn-primary waves-effect waves-light mt-3">
+                            <i class="dripicons-checkmark me-2"></i> Update Menu Labels
+                        </button>
+                    @endcan
+                </form>
+            </div>
         </div>
         {{-- </div>
         </div> --}}
     </div>
 @endsection
+

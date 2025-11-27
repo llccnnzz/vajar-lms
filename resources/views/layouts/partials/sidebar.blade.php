@@ -38,23 +38,23 @@
             <li>
                 <a href="javascript: void(0)" class="has-arrow">
                     <i data-feather="grid"></i>
-                    <span data-key="t-master-data">Master Data</span>
+                    <span data-key="t-master-data">{{ getMenuLabel('master-data') }}</span>
                 </a>
                 <ul class="submenu" aria-expanded="false">
                     @can('create-position')
-                        <li><a href="{{ route('position') }}" data-toggle="ajax">Data Jabatan</a></li>
+                        <li><a href="{{ route('position') }}" data-toggle="ajax">{{ getMenuLabel('data-jabatan') }}</a></li>
                     @endcan
                     @can('create-majors')
-                        <li><a href="{{ route('majors') }}" data-toggle="ajax">Data Jurusan</a></li>
+                        <li><a href="{{ route('majors') }}" data-toggle="ajax">{{ getMenuLabel('data-jurusan') }}</a></li>
                     @endcan
                     @can('read-class-groups')
-                        <li><a href="{{ route('class-groups') }}" data-toggle="ajax">Data Kelas</a></li>
+                        <li><a href="{{ route('class-groups') }}" data-toggle="ajax">{{ getMenuLabel('data-kelas') }}</a></li>
                     @endcan
                     @can('read-teacher')
-                        <li><a href="{{ route('teacher') }}" data-toggle="ajax">Data Guru</a></li>
+                        <li><a href="{{ route('teacher') }}" data-toggle="ajax">{{ getMenuLabel('data-guru') }}</a></li>
                     @endcan
                     @can('read-teacher')
-                        <li><a href="{{ route('student') }}" data-toggle="ajax">Data Siswa</a></li>
+                        <li><a href="{{ route('student') }}" data-toggle="ajax">{{ getMenuLabel('data-siswa') }}</a></li>
                     @endcan
                 </ul>
             </li>

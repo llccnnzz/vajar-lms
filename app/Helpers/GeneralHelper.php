@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Course;
+use App\Models\MenuLabel;
 use App\Models\Notification;
 use App\Models\Setting;
 use App\Models\Student;
@@ -178,4 +179,9 @@ if (!function_exists('generateRandomName')) {
     }
 }
 
-
+if (!function_exists('getMenuLabel')) {
+    function getMenuLabel($slug)
+    {
+        return MenuLabel::getLabel($slug);
+    }
+}

@@ -407,6 +407,9 @@ Route::middleware('maintenance')->group(function () {
             Route::post('{setting}/update', [SettingController::class, 'update'])->middleware('can:update-settings')->name('settings.update');
             Route::get('{setting}/updateStatus', [SettingController::class, 'updateStatus'])->middleware('can:update-settings')->name('settings.updateStatus');
 
+            // Menu Labels
+            Route::put('/menu-labels', [SettingController::class, 'updateMenuLabels'])->middleware('can:update-settings')->name('settings.menu-labels.update');
+
             // setting holiday
             Route::get('/holiday', [HolidaySettingController::class, 'index'])->middleware('can:read-holiday-settings')->name('settings.holiday.index');
             Route::post('/holiday/{holidaySetting}/update', [HolidaySettingController::class, 'update'])->middleware('can:update-holiday-settings')->name('settings.holiday.update');

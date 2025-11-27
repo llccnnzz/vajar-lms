@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Setting;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SettingRequest;
+use App\Models\MenuLabel;
 use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -22,6 +23,9 @@ class SettingController extends Controller
 
         foreach ($settings as $setting) $settingsGrouped[$setting->groups][] = $setting;
         $data['settingsGrouped'] = $settingsGrouped;
+        
+        // Load menu labels for settings page
+        $data['menuLabels'] = MenuLabel::orderBy('id')->get();
 
         return view($this->defaultLayout, $data);
     }
@@ -78,6 +82,49 @@ class SettingController extends Controller
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()
             ]);
+        }
+    }
+
+    public function updateMenuLabels(Request $request)
+    {
+        try {
+            $customNames = $request->input('custom_name', []);
+            
+            // Paired slugs mapping: when "data-*" is updated, also update "*"
+            $pairedSlugs = [
+                'data-jabatan' => 'jabatan',
+                'data-jurusan' => 'jurusan',
+                'data-kelas' => 'kelas',
+                'data-guru' => 'guru',
+                'data-siswa' => 'siswa',
+            ];
+            
+            foreach ($customNames as $id => $customName) {
+                $customName = !empty($customName) ? $customName : null;
+                
+                // Update the label
+                $menuLabel = MenuLabel::find($id);
+                if ($menuLabel) {
+                    $menuLabel->update(['custom_name' => $customName]);
+                    
+                    // Auto-sync paired label
+                    if (isset($pairedSlugs[$menuLabel->slug]) && $customName !== null) {
+                        $pairedSlug = $pairedSlugs[$menuLabel->slug];
+                        MenuLabel::where('slug', $pairedSlug)->update([
+                            'custom_name' => $customName
+                        ]);
+                    }
+                }
+            }
+
+            // Clear all caches
+            MenuLabel::clearCache();
+            \Artisan::call('cache:clear');
+            \Artisan::call('view:clear');
+
+            return redirect()->back()->with('success', 'Menu labels berhasil diupdate');
+        } catch (\Exception $e) {
+            return redirect()->route('settings')->with('error', 'Gagal update menu labels: ' . $e->getMessage());
         }
     }
 }

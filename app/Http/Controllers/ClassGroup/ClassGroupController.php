@@ -19,7 +19,7 @@ class ClassGroupController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Kelas',
+            'title' => getMenuLabel('kelas'),
             'mods' => 'class_group',
             'action' => route('class-groups.store'),
             'degrees' => Degree::all(),
