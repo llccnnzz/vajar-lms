@@ -1,0 +1,42 @@
+[mysqld]
+# ============================================
+# MySQL 8.0 Optimization for Laravel/Vajar LMS
+# ============================================
+
+# Character Set
+character-set-server=utf8mb4
+collation-server=utf8mb4_unicode_ci
+
+# InnoDB Settings
+innodb_buffer_pool_size=512M
+innodb_log_file_size=128M
+innodb_flush_log_at_trx_commit=2
+innodb_flush_method=O_DIRECT
+
+# Query Cache (disabled in MySQL 8.0, using buffer pool instead)
+# query_cache_type=0
+
+# Connection Settings
+max_connections=200
+max_allowed_packet=256M
+wait_timeout=600
+interactive_timeout=600
+
+# Logging
+slow_query_log=1
+slow_query_log_file=/var/log/mysql/slow.log
+long_query_time=2
+
+# Binary Logging (for replication/backup)
+log_bin=mysql-bin
+binlog_format=ROW
+expire_logs_days=7
+
+# Performance Schema
+performance_schema=ON
+
+# SQL Mode (Laravel compatible)
+sql_mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+
+[client]
+default-character-set=utf8mb4

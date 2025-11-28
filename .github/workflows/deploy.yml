@@ -1,0 +1,132 @@
+name: Deploy Vajar LMS
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+env:
+  DOCKER_IMAGE: llccnnzz/lms_deployment
+  
+jobs:
+  build-and-push:
+    name: Build and Push Docker Image
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.DOCKER_IMAGE }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix={{branch}}-
+            type=ref,event=branch
+      
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=registry,ref=${{ env.DOCKER_IMAGE }}:buildcache
+          cache-to: type=registry,ref=${{ env.DOCKER_IMAGE }}:buildcache,mode=max
+          platforms: linux/amd64
+  
+  deploy:
+    name: Deploy to Server
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup SSH Key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+      
+      - name: Deploy to Server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          DOCKER_IMAGE: ${{ env.DOCKER_IMAGE }}:latest
+        run: |
+          ssh ${{ env.SSH_USERNAME }}@${{ env.SSH_HOST }} << 'ENDSSH'
+          set -e
+          
+          echo "🚀 Starting deployment..."
+          
+          # Navigate to deployment directory
+          cd /opt/lms-app
+          
+          # Pull latest image
+          echo "📦 Pulling latest Docker image..."
+          docker pull ${DOCKER_IMAGE}
+          
+          # Stop and remove old containers
+          echo "🛑 Stopping old containers..."
+          docker compose down
+          
+          # Start new containers
+          echo "▶️  Starting new containers..."
+          docker compose up -d
+          
+          # Wait for containers to be healthy
+          echo "⏳ Waiting for containers to be healthy..."
+          sleep 10
+          
+          # Run migrations
+          echo "🔄 Running database migrations..."
+          docker compose exec -T app php artisan migrate --force
+          
+          # Clear and cache config
+          echo "🧹 Clearing and caching configuration..."
+          docker compose exec -T app php artisan config:cache
+          docker compose exec -T app php artisan route:cache
+          docker compose exec -T app php artisan view:cache
+          
+          # Fix permissions
+          echo "🔐 Fixing storage permissions..."
+          docker compose exec -T app chown -R www-data:www-data /var/www/html/storage
+          docker compose exec -T app chmod -R 2775 /var/www/html/storage
+          
+          # Check deployment status
+          echo "✅ Checking deployment status..."
+          docker compose ps
+          
+          echo "🎉 Deployment completed successfully!"
+          ENDSSH
+      
+      - name: Cleanup SSH Key
+        if: always()
+        run: rm -f ~/.ssh/id_rsa
+      
+      - name: Notify deployment status
+        if: always()
+        run: |
+          if [ ${{ job.status }} == 'success' ]; then
+            echo "✅ Deployment successful!"
+          else
+            echo "❌ Deployment failed!"
+            exit 1
+          fi
