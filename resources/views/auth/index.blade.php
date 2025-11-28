@@ -129,7 +129,7 @@
                                                                     class="avatar-md img-fluid rounded-circle" alt="...">
                                                             </div>
                                                             <div class="flex-grow-1 ms-3 mb-4">
-                                                                <h5 class="font-size-18 text-white">Richard Drews
+                                                                <h5 class="font-size-18 text-white">Sugiono
                                                                 </h5>
                                                                 <p class="mb-0 text-white-50">Kepala Sekolah</p>
                                                             </div>
