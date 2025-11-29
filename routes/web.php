@@ -299,6 +299,16 @@ Route::middleware('maintenance')->group(function () {
             Route::post('multipleDelete', [StudentController::class, 'multipleDelete'])->middleware('can:delete-student')->name('student.multiple-delete');
             Route::get('download-template', [StudentController::class, 'exportTemplate'])->middleware('can:create-student')->name('student.download-template');
             Route::post('import', [StudentController::class, 'import'])->middleware('can:create-student')->name('student.import');
+
+            Route::get('{student}/knowledge-assignment', [StudentController::class, 'getKnowledgeAssignment'])->name('admin.student.knowledge-assignment');
+            Route::get('{student}/knowledge-assignment/download/{filename}', [StudentController::class, 'downloadKnowledgeAssignment'])->name('admin.student.knowledge-assignment.download');
+            Route::get('{student}/knowledge-assignment/download/tugas/{filename}', [StudentController::class, 'downloadKnowledgeAssignmentTugas'])->name('admin.student.knowledge-assignment.download-tugas');
+            Route::get('{student}/skill-assignment', [StudentController::class, 'getSkillAssignment'])->name('admin.student.skill-assignment');
+            Route::get('{student}/skill-assignment/download/{filename}', [StudentController::class, 'downloadSkillAssignment'])->name('admin.student.skill-assignment.download');
+            Route::get('{student}/skill-assignment/download/tugas/{filename}', [StudentController::class, 'downloadSkillAssignmentTugas'])->name('admin.student.skill-assignment.download-tugas');
+            Route::get('{student}/quiz', [StudentController::class, 'getQuiz'])->name('admin.student.quiz');
+            Route::get('{student}/quiz/{quiz}/detail', [StudentController::class, 'showQuiz'])->name('admin.student.quiz.show');
+            Route::get('{student}/quiz/{quiz}/result', [StudentController::class, 'resultQuiz'])->name('admin.student.quiz.result');
         });
 
         // Semester Assessment
