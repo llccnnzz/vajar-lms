@@ -101,10 +101,11 @@ class SettingController extends Controller
                 }
             }
 
-            // Clear all caches
+            // Clear menu label caches
             MenuLabel::clearCache();
             \Artisan::call('cache:clear');
-            \Artisan::call('view:clear');
+            // NOTE: view:clear dihapus karena menyebabkan race condition
+            // Menu labels tidak memerlukan view cache clear, hanya data cache
 
             return redirect()->back()->with('success', 'Menu labels berhasil diupdate');
         } catch (\Exception $e) {
