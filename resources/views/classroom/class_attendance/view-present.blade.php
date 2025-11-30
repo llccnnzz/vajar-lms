@@ -20,6 +20,7 @@
                     <thead class="table-light">
                         <tr>
                             <th class="text-center first-col-no-header">NO</th>
+                            <th class="text-center first-col-header">NISN</th>
                             <th class="text-center first-col-header">NAMA SISWA</th>
                             <th class="text-center">Pertemuan</th>
                             <th class="text-center">Status Absensi</th>
@@ -29,6 +30,7 @@
                         @foreach($group['students'] as $student)
                         <tr>
                             <td class="first-col-no text-center">{{ $loop->iteration }}</td>
+                            <td class="first-col">{{ $student->identity_number }}</td>
                             <td class="first-col">{{ $student->name }}</td>
                             <td class="text-center">Pertemuan {{ $group['meeting'] }}</td>
                                 @if($student->attendance->count() > 0)
