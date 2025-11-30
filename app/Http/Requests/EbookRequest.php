@@ -34,11 +34,11 @@ class EbookRequest extends FormRequest
             'description' => 'nullable|string',
         ];
 
-        // Ebook file is required for create, optional for update
+        // Ebook file is required for create, optional for update (PDF only)
         if ($this->isMethod('POST')) {
-            $rules['ebook_file'] = 'required|file|mimes:pdf,epub,mobi|max:51200'; // 50MB
+            $rules['ebook_file'] = 'required|file|mimes:pdf|max:51200'; // 50MB
         } else {
-            $rules['ebook_file'] = 'nullable|file|mimes:pdf,epub,mobi|max:51200'; // 50MB
+            $rules['ebook_file'] = 'nullable|file|mimes:pdf|max:51200'; // 50MB
         }
 
         return $rules;
@@ -70,7 +70,7 @@ class EbookRequest extends FormRequest
             'cover_image.max' => 'Ukuran cover maksimal 5MB',
             'ebook_file.required' => 'File e-book harus diupload',
             'ebook_file.file' => 'File e-book tidak valid',
-            'ebook_file.mimes' => 'File e-book harus berformat: PDF, EPUB, atau MOBI',
+            'ebook_file.mimes' => 'File e-book harus berformat PDF',
             'ebook_file.max' => 'Ukuran file e-book maksimal 50MB'
         ];
     }

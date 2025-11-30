@@ -105,24 +105,15 @@
                                     <div class="mb-3">
                                         <label for="ebook_file" class="form-label">File E-Book <span class="text-danger">*</span></label>
                                         <input type="file" class="form-control @error('ebook_file') is-invalid @enderror"
-                                               id="ebook_file" name="ebook_file" accept=".pdf,.epub,.mobi">
+                                               id="ebook_file" name="ebook_file" accept=".pdf">
                                         @error('ebook_file')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                        <div class="form-text">Format: PDF, EPUB, MOBI. Maksimal 50MB.</div>
+                                        <div class="form-text">Format: PDF only. Maksimal 50MB. Jumlah halaman akan otomatis terhitung.</div>
                                     </div>
                                 </div>
-                                <div class="col-md-4">
-                                    <div class="mb-3">
-                                        <label for="total_pages" class="form-label">Total Halaman</label>
-                                        <input type="number" class="form-control @error('total_pages') is-invalid @enderror"
-                                               id="total_pages" name="total_pages" value="{{ old('total_pages') }}" min="1" placeholder="Contoh: 150">
-                                        @error('total_pages')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                        <div class="form-text">Opsional</div>
-                                    </div>
-                                </div>
+                                <!-- Total pages will be auto-calculated from PDF file -->
+                            </div>
                             </div>
                             <div class="row">
                                 <div class="col-12">

@@ -33,14 +33,14 @@ class EbookDashboardController extends Controller
         $recentAccess = EbookAccess::with(['ebook', 'student.user', 'teacher.user'])
             ->where('status', 'approved')
             ->orderBy('approved_at', 'desc')
-            ->limit(5)
+            ->limit(4)
             ->get();
 
         // Pending requests that need attention
         $pendingAccess = EbookAccess::with(['ebook', 'student.user', 'teacher.user'])
             ->where('status', 'pending')
             ->orderBy('created_at', 'desc')
-            ->limit(5)
+            ->limit(4)
             ->get();
 
         // Most requested ebooks
@@ -48,8 +48,7 @@ class EbookDashboardController extends Controller
                 $q->where('status', 'approved');
             }])
             ->orderBy('ebook_accesses_count', 'desc')
-            ->limit(5)
-            ->get();
+            ->paginate(10);
 
         $data = [
             'title' => getMenuLabel('ebook-dashboard'),

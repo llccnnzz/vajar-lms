@@ -112,7 +112,7 @@ class EbookController extends Controller
             $data['cover_image'] = 'ebooks/covers/' . $fileName;
         }
 
-        // Handle ebook file upload (PDF, EPUB, MOBI)
+        // Handle ebook file upload (PDF only)
         if ($request->hasFile('ebook_file')) {
             $file = $request->file('ebook_file');
             
@@ -128,11 +128,25 @@ class EbookController extends Controller
             
             // Store file in private storage
             $fileName = time() . '_' . Str::slug($request->title) . '.' . $file->getClientOriginalExtension();
-            $file->storeAs('ebooks', $fileName, 'local');
+            $filePath = $file->storeAs('ebooks', $fileName, 'local');
             
             $data['file_path'] = $fileName;
             $data['file_format'] = $file->getClientOriginalExtension();
             $data['file_size'] = round($file->getSize() / 1024 / 1024, 2); // Convert to MB
+            
+            // Auto-calculate total pages for PDF
+            if (strtolower($file->getClientOriginalExtension()) === 'pdf') {
+                try {
+                    $fullPath = storage_path('app/ebooks/' . $fileName);
+                    $imagick = new \Imagick();
+                    $imagick->pingImage($fullPath);
+                    $data['total_pages'] = $imagick->getNumberImages();
+                    $imagick->clear();
+                } catch (\Exception $e) {
+                    // If page count fails, leave it null
+                    $data['total_pages'] = null;
+                }
+            }
         }
 
         Ebook::create($data);
@@ -251,6 +265,19 @@ class EbookController extends Controller
             $data['file_path'] = $fileName;
             $data['file_format'] = $file->getClientOriginalExtension();
             $data['file_size'] = round($file->getSize() / 1024 / 1024, 2);
+            
+            // Auto-calculate total pages for PDF
+            if (strtolower($file->getClientOriginalExtension()) === 'pdf') {
+                try {
+                    $fullPath = storage_path('app/ebooks/' . $fileName);
+                    $imagick = new \Imagick();
+                    $imagick->pingImage($fullPath);
+                    $data['total_pages'] = $imagick->getNumberImages();
+                    $imagick->clear();
+                } catch (\Exception $e) {
+                    // If page count fails, keep existing value
+                }
+            }
         }
 
         $ebook->update($data);

@@ -162,7 +162,7 @@
                     </div>
                     <div class="card-body">
                         @if($pendingAccess->count() > 0)
-                            <div class="table-responsive">
+                            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
                                 <table class="table table-sm table-hover mb-0">
                                     <thead>
                                         <tr>
@@ -202,16 +202,11 @@
             <div class="col-md-6">
                 <div class="card">
                     <div class="card-header">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h4 class="card-title mb-0">Akses Disetujui Terakhir</h4>
-                            <a href="{{ route('ebook.access') }}" data-toggle="ajax" class="btn btn-sm btn-success waves-effect">
-                                Lihat Semua
-                            </a>
-                        </div>
+                        <h4 class="card-title mb-0">Akses Disetujui Terakhir</h4>
                     </div>
                     <div class="card-body">
                         @if($recentAccess->count() > 0)
-                            <div class="table-responsive">
+                            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
                                 <table class="table table-sm table-hover mb-0">
                                     <thead>
                                         <tr>
@@ -280,6 +275,9 @@
                                         @endforeach
                                     </tbody>
                                 </table>
+                            </div>
+                            <div class="mt-3 d-flex justify-content-end">
+                                {{ $popularEbooks->links() }}
                             </div>
                         @else
                             <div class="text-center py-3">
