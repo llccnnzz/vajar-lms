@@ -42,15 +42,12 @@
                 <div class="tab-pane active" id="class-attendance-recap" role="tabpanel">
                     <div class="mb-4">
                         <div class="text-end">
-                            <a href="" id="printExcel" target="_blank"
-                                class="btn btn-light btn-export-excel waves-effect mr-2 waves-light"><i
-                                    class="fa fa-file-excel"></i>
-                                Cetak
-                                Excel</a>
-                            <a href="" id="printPdf" target="_blank"
-                                class="btn btn-light btn-export-pdf waves-effect waves-light"><i class="fa fa-file-pdf"></i>
-                                Cetak
-                                PDF</a>
+                            <button type="button" class="btn btn-light btn-export-excel waves-effect mr-2 waves-light" id="btnExportExcel">
+                                <i class="fa fa-file-excel"></i> Cetak Excel
+                            </button>
+                            <button type="button" class="btn btn-light btn-export-pdf waves-effect waves-light" id="btnExportPdf">
+                                <i class="fa fa-file-pdf"></i> Cetak PDF
+                            </button>
                         </div>
                     </div>
                     <div class="row mb-4">
@@ -69,8 +66,8 @@
                             <div class="form-group">
                                 <label for="number-of-meeting-attendance-recap">Pertemuan</label>
                                 <select name="number_of_meeting_attendance_recap" class="form-control js-choices"
-                                    id="number-of-meeting-attendance-recap" multiple>
-                                    <option value="" disabled>Pilih Pertemuan</option>
+                                    id="number-of-meeting-attendance-recap">
+                                    <option value="">Pilih Pertemuan</option>
                                     @for ($i = 0; $i < $course->number_of_meetings; $i++)
                                         <option value="{{ $i + 1 }}">Pertemuan {{ $i + 1 }}</option>
                                     @endfor
@@ -130,5 +127,74 @@
                 </div>
             </div>
         </div><!-- end card-body -->
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal fade" id="exportModal" tabindex="-1" aria-labelledby="exportModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exportModalLabel">
+                        <i class="mdi mdi-file me-2" id="modal-icon"></i><span id="modal-title-text">Pilih Tahun dan Pertemuan untuk Export</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        <i class="mdi mdi-information me-2"></i>
+                        <span id="modal-info-text">Pilih tahun ajaran dan satu atau lebih pertemuan untuk export.</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="modal-year-select" class="form-label">Tahun Ajaran</label>
+                            <select class="form-select" id="modal-year-select">
+                                <option value="">Pilih Tahun Ajaran</option>
+                                @foreach ($studyYears as $item)
+                                    <option value="{{ $item->hashid }}">{{ $item->year . '/' . ($item->year + 1) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Meetings Selection -->
+                        <div class="col-md-12">
+                            <h6 class="mb-3">Pertemuan</h6>
+                            <div class="form-check mb-2 border-bottom pb-2">
+                                <input class="form-check-input" type="checkbox" id="selectAllMeetings">
+                                <label class="form-check-label fw-bold" for="selectAllMeetings">
+                                    Pilih Semua Pertemuan
+                                </label>
+                            </div>
+                            <div id="meetingListContainer" style="max-height: 300px; overflow-y: auto; overflow-x: hidden;">
+                                <div id="meetingList"
+                                    style="display: flex; flex-direction: column; flex-wrap: wrap; height: 250px;">
+
+                                    @for ($i = 1; $i <= $course->number_of_meetings; $i++)
+                                        <div class="form-check mb-2" style="break-inside: avoid; width: 200px;">
+                                            <input class="form-check-input meeting-checkbox" type="checkbox"
+                                                name="meetings[]" value="{{ $i }}" id="modal-meeting-{{ $i }}">
+                                            <label class="form-check-label" for="modal-meeting-{{ $i }}">
+                                                Pertemuan {{ $i }}
+                                            </label>
+                                        </div>
+                                    @endfor
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary waves-effect" data-bs-dismiss="modal">
+                        <i class="mdi mdi-close me-1"></i>Batal
+                    </button>
+                    <button type="button" class="btn btn-primary waves-effect waves-light" id="btnConfirmExport">
+                        <i class="mdi mdi-file me-1" id="btn-icon"></i><span id="btn-text">Export</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 @endsection
