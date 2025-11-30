@@ -1,6 +1,100 @@
 $(function () {
     // Store course data for validation
     window.courseData = [];
+    window.exportType = ""; // Store export type (excel or pdf)
+
+    // Handle modal export buttons
+    $("#btnExportExcel").click(function () {
+        openExportModal("excel");
+    });
+
+    $("#btnExportPdf").click(function () {
+        openExportModal("pdf");
+    });
+
+    // Handle Select All Classes
+    $("#selectAllClasses").change(function () {
+        $(".class-checkbox").prop("checked", this.checked);
+        // Load courses for selected classes
+        if (this.checked) {
+            loadModalCourses();
+        } else {
+            $("#courseList").html('<p class="text-muted">Pilih kelas terlebih dahulu</p>');
+        }
+    });
+
+    // Handle Select All Courses
+    $("#selectAllCourses").change(function () {
+        $(".course-checkbox").prop("checked", this.checked);
+    });
+
+    // Handle individual class checkbox changes
+    $(document).on("change", ".class-checkbox", function () {
+        // Update "Select All Classes" state
+        const allChecked = $(".class-checkbox").length === $(".class-checkbox:checked").length;
+        $("#selectAllClasses").prop("checked", allChecked);
+        
+        // Load courses when at least one class is selected
+        if ($(".class-checkbox:checked").length > 0) {
+            loadModalCourses();
+        } else {
+            $("#courseList").html('<p class="text-muted">Pilih kelas terlebih dahulu</p>');
+        }
+    });
+
+    // Handle individual course checkbox changes
+    $(document).on("change", ".course-checkbox", function () {
+        const allChecked = $(".course-checkbox").length === $(".course-checkbox:checked").length;
+        $("#selectAllCourses").prop("checked", allChecked);
+    });
+
+    // Handle confirm export
+    $("#btnConfirmExport").click(function () {
+        const selectedClasses = [];
+        $(".class-checkbox:checked").each(function () {
+            selectedClasses.push($(this).val());
+        });
+
+        const selectedCourses = [];
+        $(".course-checkbox:checked").each(function () {
+            selectedCourses.push($(this).val());
+        });
+
+        // Validation
+        if (selectedClasses.length === 0) {
+            Swal.fire({
+                icon: "warning",
+                title: "Peringatan",
+                text: "Pilih minimal 1 kelas",
+                confirmButtonText: "OK"
+            });
+            return;
+        }
+
+        if (selectedCourses.length === 0) {
+            Swal.fire({
+                icon: "warning",
+                title: "Peringatan",
+                text: "Pilih minimal 1 pelajaran",
+                confirmButtonText: "OK"
+            });
+            return;
+        }
+
+        // Get values from modal hidden fields
+        const year = $("#modal-year").val();
+        const semester = $("#modal-semester").val();
+        const classGroup = selectedClasses.join(",");
+        const course = selectedCourses.join(",");
+
+        // Build URL
+        const baseUrl = window.location.href.split("?")[0];
+        const exportUrl = `${baseUrl}/${classGroup}/${course}/${year}/${semester}/print-${window.exportType}`;
+
+        // Close modal and open export
+        $("#exportModal").modal("hide");
+        window.open(exportUrl, "_blank");
+    });
 
     // Handle Select All for class_group
     $(document).on("change", "#class_group", function () {
@@ -191,13 +285,18 @@ function validateAndFilterSelections(selectedClassGroups, selectedCourses) {
     if (!classGroupElement._choicesInstance || !courseElement._choicesInstance)
         return;
 
+    // Ensure selectedCourses is an array
+    if (!Array.isArray(selectedCourses)) {
+        return;
+    }
+
     // Flatten selected courses - they might contain comma-separated IDs
     const flatSelectedCourses = [];
     selectedCourses.forEach((courseValue) => {
-        if (courseValue.includes(",")) {
+        if (courseValue && courseValue.includes(",")) {
             // Split comma-separated values
             flatSelectedCourses.push(...courseValue.split(","));
-        } else {
+        } else if (courseValue) {
             flatSelectedCourses.push(courseValue);
         }
     });
@@ -302,13 +401,6 @@ function getCourse(classGroup, studyYear, semester) {
 
                 // Add Select All option only if there are more than 1 course
                 const choices = [];
-                if (filteredCourses.length > 1) {
-                    choices.push({
-                        value: "SELECT_ALL",
-                        label: "Pilih Semua",
-                        selected: false,
-                    });
-                }
 
                 // Set new choices - one entry per subject (not per class)
                 filteredCourses.forEach((data) => {
@@ -328,11 +420,6 @@ function getCourse(classGroup, studyYear, semester) {
             } else {
                 // Fallback: update HTML and reinitialize
                 let render = `<option value="">Pilih Pelajaran</option>`;
-
-                // Add Select All option only if there are more than 1 course
-                if (filteredCourses.length > 1) {
-                    render += `<option value="SELECT_ALL">Pilih Semua</option>`;
-                }
 
                 filteredCourses.forEach((data) => {
                     const subjectName = data.subject?.name || "Unknown Subject";
@@ -388,3 +475,141 @@ async function loadView(classGroup, course, studyYear, semester) {
         }
     }
 }
+
+function openExportModal(type) {
+    window.exportType = type;
+    
+    // Get current selections
+    const year = $("#year").val();
+    const semester = $("#semester").val();
+    
+    if (!year || year === "") {
+        Swal.fire({
+            icon: "warning",
+            title: "Peringatan",
+            text: "Pilih tahun ajaran terlebih dahulu",
+            confirmButtonText: "OK"
+        });
+        return;
+    }
+    
+    if (!semester || semester === "") {
+        Swal.fire({
+            icon: "warning",
+            title: "Peringatan",
+            text: "Pilih semester terlebih dahulu",
+            confirmButtonText: "OK"
+        });
+        return;
+    }
+    
+    // Store values in modal hidden fields
+    $("#modal-year").val(year);
+    $("#modal-semester").val(semester);
+    
+    // Reset checkboxes
+    $(".class-checkbox, .course-checkbox").prop("checked", false);
+    $("#selectAllClasses, #selectAllCourses").prop("checked", false);
+    $("#courseList").html('<p class="text-muted">Pilih kelas terlebih dahulu</p>');
+    
+    // Update modal title and button based on type
+    if (type === "excel") {
+        $("#modal-icon").removeClass().addClass("mdi mdi-file-excel me-2");
+        $("#btn-icon").removeClass().addClass("mdi mdi-file-excel me-1");
+        $("#modal-title-text").text("Pilih Kelas dan Pelajaran untuk Export Excel");
+        $("#btn-text").text("Export Excel");
+    } else {
+        $("#modal-icon").removeClass().addClass("mdi mdi-file-pdf me-2");
+        $("#btn-icon").removeClass().addClass("mdi mdi-file-pdf me-1");
+        $("#modal-title-text").text("Pilih Kelas dan Pelajaran untuk Export PDF");
+        $("#btn-text").text("Export PDF");
+    }
+    
+    // Show modal
+    $("#exportModal").modal("show");
+}
+
+function loadModalCourses() {
+    const selectedClasses = [];
+    $(".class-checkbox:checked").each(function () {
+        selectedClasses.push($(this).val());
+    });
+    
+    if (selectedClasses.length === 0) {
+        $("#courseList").html('<p class="text-muted">Pilih kelas terlebih dahulu</p>');
+        return;
+    }
+    
+    const classGroup = selectedClasses.join(",");
+    const studyYear = $("#modal-year").val();
+    const semester = $("#modal-semester").val();
+    
+    // Show loading
+    $("#courseList").html('<p class="text-muted"><i class="mdi mdi-loading mdi-spin"></i> Memuat pelajaran...</p>');
+    
+    fetch(
+        `${window.location.href}/getCourse?periode=${studyYear}&semester=${semester}&classGroup=${classGroup}`
+    )
+        .then((res) => res.json())
+        .then((res) => {
+            // Group courses by subject_id to find common courses
+            const coursesBySubject = {};
+            res.data.forEach((course) => {
+                const subjectId = course.subject?.id;
+                if (!coursesBySubject[subjectId]) {
+                    coursesBySubject[subjectId] = {
+                        courses: [],
+                        classGroups: new Set(),
+                        subjectName: course.subject?.name || "Unknown Subject",
+                    };
+                }
+                coursesBySubject[subjectId].courses.push(course);
+                coursesBySubject[subjectId].classGroups.add(
+                    course.class_group_hashid
+                );
+            });
+
+            // Filter to only show subjects available in ALL selected classes
+            const filteredCourses = [];
+            Object.values(coursesBySubject).forEach((subjectGroup) => {
+                if (
+                    subjectGroup.classGroups.size === selectedClasses.length
+                ) {
+                    // This subject exists in all selected classes
+                    const courseIds = subjectGroup.courses
+                        .map((c) => c.hashid)
+                        .join(",");
+
+                    const representativeCourse = subjectGroup.courses[0];
+                    filteredCourses.push({
+                        ...representativeCourse,
+                        allCourseIds: courseIds,
+                        subjectName: subjectGroup.subjectName,
+                    });
+                }
+            });
+            
+            let html = "";
+            if (filteredCourses.length === 0) {
+                html = '<p class="text-muted">Tidak ada pelajaran yang tersedia kelas yang dipilih</p>';
+            } else {
+                filteredCourses.forEach((data, index) => {
+                    html += `
+                        <div class="form-check mb-2">
+                            <input class="form-check-input course-checkbox" type="checkbox" name="courses[]" value="${data.allCourseIds}" id="modal-course-${index}">
+                            <label class="form-check-label" for="modal-course-${index}">
+                                ${data.subjectName}
+                            </label>
+                        </div>
+                    `;
+                });
+            }
+            
+            $("#courseList").html(html);
+        })
+        .catch((error) => {
+            console.error("Error loading courses:", error);
+            $("#courseList").html('<p class="text-danger">Gagal memuat pelajaran</p>');
+        });
+}
+
