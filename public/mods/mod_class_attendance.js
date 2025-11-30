@@ -1,4 +1,83 @@
 $(function () {
+    window.exportType = ""; // Store export type (excel or pdf)
+
+    // Handle modal export buttons
+    $("#btnExportExcel").click(function () {
+        openExportModal("excel");
+    });
+
+    $("#btnExportPdf").click(function () {
+        openExportModal("pdf");
+    });
+
+    // Handle modal hidden event to remove focus
+    $("#exportModal").on("hidden.bs.modal", function () {
+        if (document.activeElement) {
+            document.activeElement.blur();
+        }
+    });
+
+    // Handle Select All Meetings
+    $("#selectAllMeetings").change(function () {
+        $(".meeting-checkbox").prop("checked", this.checked);
+    });
+
+    // Handle individual meeting checkbox changes
+    $(document).on("change", ".meeting-checkbox", function () {
+        const allChecked = $(".meeting-checkbox").length === $(".meeting-checkbox:checked").length;
+        $("#selectAllMeetings").prop("checked", allChecked);
+    });
+
+    // Handle confirm export
+    $("#btnConfirmExport").click(function () {
+        const year = $("#modal-year-select").val();
+        const selectedMeetings = [];
+        
+        $(".meeting-checkbox:checked").each(function () {
+            selectedMeetings.push($(this).val());
+        });
+
+        // Validation
+        if (!year || year === "") {
+            Swal.fire({
+                icon: "warning",
+                title: "Peringatan",
+                text: "Pilih tahun ajaran terlebih dahulu",
+                confirmButtonText: "OK"
+            });
+            return;
+        }
+
+        if (selectedMeetings.length === 0) {
+            Swal.fire({
+                icon: "warning",
+                title: "Peringatan",
+                text: "Pilih minimal 1 pertemuan",
+                confirmButtonText: "OK"
+            });
+            return;
+        }
+
+        const numberOfMeeting = selectedMeetings.join(",");
+        const filter = $("#filter").val();
+
+        // Build URL
+        let exportUrl;
+        if (window.exportType === "excel") {
+            exportUrl = filter === "" || !filter
+                ? `${window.location.href}/${year}/${numberOfMeeting}/print-excel`
+                : `${window.location.href}/${year}/${numberOfMeeting}/${filter}/print-excel-by-name`;
+        } else {
+            exportUrl = filter === "" || !filter
+                ? `${window.location.href}/${year}/${numberOfMeeting}/print-pdf`
+                : `${window.location.href}/${year}/${numberOfMeeting}/${filter}/print-pdf-by-name`;
+        }
+
+        // Close modal and open export
+        $("#exportModal").modal("hide");
+        window.open(exportUrl, "_blank");
+    });
+
     $("#year")
         .unbind()
         .on("change", function (e) {
@@ -349,3 +428,36 @@ async function postAttendance(data) {
         }
     }
 }
+
+function openExportModal(type) {
+    window.exportType = type;
+    
+    // Get current year selection from main form if exists
+    const currentYear = $("#year").val();
+    if (currentYear) {
+        $("#modal-year-select").val(currentYear);
+    } else {
+        $("#modal-year-select").val("");
+    }
+    
+    // Reset meeting checkboxes
+    $(".meeting-checkbox").prop("checked", false);
+    $("#selectAllMeetings").prop("checked", false);
+    
+    // Update modal title and button based on type
+    if (type === "excel") {
+        $("#modal-icon").removeClass().addClass("mdi mdi-file-excel me-2");
+        $("#btn-icon").removeClass().addClass("mdi mdi-file-excel me-1");
+        $("#modal-title-text").text("Pilih Tahun dan Pertemuan untuk Export Excel");
+        $("#btn-text").text("Export Excel");
+    } else {
+        $("#modal-icon").removeClass().addClass("mdi mdi-file-pdf me-2");
+        $("#btn-icon").removeClass().addClass("mdi mdi-file-pdf me-1");
+        $("#modal-title-text").text("Pilih Tahun dan Pertemuan untuk Export PDF");
+        $("#btn-text").text("Export PDF");
+    }
+    
+    // Show modal
+    $("#exportModal").modal("show");
+}
+
