@@ -37,7 +37,7 @@ class LibrarianDashboardController extends Controller
             ->get();
 
         $data = [
-            'title' => 'Dashboard Pustakawan',
+            'title' => getMenuLabel('library-dashboard'),
             'mods' => 'librarian_dashboard',
             'totalBooks' => $totalBooks,
             'totalCategories' => $totalCategories,

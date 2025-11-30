@@ -22,7 +22,7 @@ class LibrarySettingController extends Controller
         }
 
         $data = [
-            'title' => 'Pengaturan Library',
+            'title' => getMenuLabel('pengaturan-library'),
             'librarySetting' => $librarySetting
         ];
 

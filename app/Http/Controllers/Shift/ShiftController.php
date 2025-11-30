@@ -15,7 +15,7 @@ class ShiftController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Data Shift',
+            'title' => getMenuLabel('shift'),
             'mods' => 'shift',
         ];
 
@@ -30,7 +30,7 @@ class ShiftController extends Controller
     public function create()
     {
         $data = [
-            'title' => 'Tambah Data Shift',
+            'title' => 'Tambah ' . getMenuLabel('shift'),
             'mods' => 'shift',
             'action' => route('shift.store')
         ];
@@ -115,7 +115,7 @@ class ShiftController extends Controller
     public function edit(Shift $shift)
     {
         $data = [
-            'title' => 'Edit Data Shift',
+            'title' => 'Edit ' . getMenuLabel('shift'),
             'mods' => 'shift',
             'values' => $shift,
             'action' => route('shift.update', $shift->hashid)

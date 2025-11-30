@@ -37,7 +37,7 @@ class StudentQuizController extends Controller
         });
 
         $data = [
-            'title' => 'Quiz Tersedia',
+            'title' => getMenuLabel('quiz'),
             'quizzes' => $quizzes,
         ];
 

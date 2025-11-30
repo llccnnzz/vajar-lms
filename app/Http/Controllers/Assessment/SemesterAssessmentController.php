@@ -22,7 +22,7 @@ class SemesterAssessmentController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Daftar Nilai Semester Siswa',
+            'title' => getMenuLabel('nilai-semester'),
             'mods' => 'student_assessment_semester',
             'studyYear' => StudyYear::all(),
             'classGroup' => ClassGroup::where('status', true)->with('degree')->get(),

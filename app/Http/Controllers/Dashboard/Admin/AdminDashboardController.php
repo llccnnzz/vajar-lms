@@ -19,7 +19,7 @@ class AdminDashboardController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Dashboard',
+            'title' => getMenuLabel('dashboard'),
             'mods' => 'admin_dashboard',
             'studentCount' => $this->getCount(Student::class, 'all'),
             'studentCountActive' => $this->getCount(Student::class, 'active'),

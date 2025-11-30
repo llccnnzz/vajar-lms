@@ -12,7 +12,7 @@ class HolidaySettingController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Pengaturan Hari Libur',
+            'title' => getMenuLabel('setup-hari-libur'),
             'mods' => 'holiday_setting',
             'holidaySetting' => HolidaySetting::all()
         ];

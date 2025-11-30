@@ -23,7 +23,7 @@ class StudentIncidentController extends Controller
     public function index(Course $course)
     {
         $data = [
-            'title' => 'Kejadian Siswa',
+            'title' => getMenuLabel('kejadian-siswa'),
             'mods' => 'student_incident',
             'action' => route('classroom.student-incidents.store', Hashids::encode($course->id)),
             'students' => StudentClass::with('student')->where(['class_group_id' => $course->class_group_id, 'study_year_id' => getStudyYear()->id])->get(),

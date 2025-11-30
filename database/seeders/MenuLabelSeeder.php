@@ -10,7 +10,7 @@ class MenuLabelSeeder extends Seeder
     public function run()
     {
         $menuLabels = [
-            // Home Section
+            // Dashboard (Home Section)
             [
                 'slug' => 'dashboard',
                 'default_name' => 'Dashboard',
@@ -144,16 +144,6 @@ class MenuLabelSeeder extends Seeder
             [
                 'slug' => 'pengaturan-ebook',
                 'default_name' => 'Pengaturan',
-                'custom_name' => null,
-            ],
-            [
-                'slug' => 'katalog-ebook',
-                'default_name' => 'Katalog E-Book',
-                'custom_name' => null,
-            ],
-            [
-                'slug' => 'akses-saya-ebook',
-                'default_name' => 'Akses Saya',
                 'custom_name' => null,
             ],
             

@@ -22,7 +22,7 @@ class EbookController extends Controller
         $this->authorize('read-ebooks');
 
         $data = [
-            'title' => 'E-Book',
+            'title' => getMenuLabel('ebook'),
             'mods' => 'ebook'
         ];
 
@@ -89,7 +89,7 @@ class EbookController extends Controller
         $this->authorize('create-ebooks');
 
         $data = [
-            'title' => 'Tambah E-Book',
+            'title' => 'Tambah ' . getMenuLabel('ebook'),
             'mods' => 'ebook',
             'action' => route('ebooks.store'),
             'ebookCategories' => EbookCategory::all()
@@ -197,7 +197,7 @@ class EbookController extends Controller
         $this->authorize('update-ebooks');
 
         $data = [
-            'title' => 'Edit E-Book',
+            'title' => 'Edit ' . getMenuLabel('ebook'),
             'ebook' => $ebook,
             'action' => route('ebooks.update', $ebook->hashid),
             'ebookCategories' => EbookCategory::all()

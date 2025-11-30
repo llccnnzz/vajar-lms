@@ -18,7 +18,7 @@ class WaGatewayController extends Controller
         // return dd($waStatus->json());
 
         $data = [
-            'title' => 'WhatsApp Gateway',
+            'title' => getMenuLabel('wa-gateway'),
             'mods' => 'wa_gateway',
             'waDevice' => $waDevice->json(),
             // 'action' => route('announcements.update'),

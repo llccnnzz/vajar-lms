@@ -21,7 +21,7 @@ class UserController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'User',
+            'title' => getMenuLabel('users'),
             'mods' => 'user'
         ];
 
@@ -43,7 +43,7 @@ class UserController extends Controller
     public function create()
     {
         $data = [
-            'title' => 'Tambah User',
+            'title' => 'Tambah ' . getMenuLabel('users'),
             'mods' => 'user',
             'action' => route('users.store'),
             'roles' => Role::where('name', '!=', 'Developer')->get(),
@@ -101,7 +101,7 @@ class UserController extends Controller
     public function edit(User $user)
     {
         $data = [
-            'title' => 'Edit User',
+            'title' => 'Edit ' . getMenuLabel('users'),
             'mods' => 'user',
             'action' => route('users.update', $user->hashid),
             'roles' => Role::where('name', '!=', 'Developer')->get(),

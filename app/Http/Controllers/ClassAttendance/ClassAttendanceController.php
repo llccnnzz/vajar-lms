@@ -18,7 +18,7 @@ class ClassAttendanceController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Absensi Kelas Ajar',
+            'title' => getMenuLabel('presensi-kelas-ajar'),
             'mods' => 'admin_class_attendance',
             'studyYear' => StudyYear::all(),
             'classGroup' => ClassGroup::whereStatus(true)->with('degree')->get()

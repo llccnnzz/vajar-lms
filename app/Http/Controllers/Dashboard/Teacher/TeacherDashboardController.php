@@ -25,7 +25,7 @@ class TeacherDashboardController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Dashboard',
+            'title' => getMenuLabel('dashboard'),
             'courses' => $this->getCourse(),
             'mods' =>    'teacher_dashboard',
             'announcements' => $this->getAnnouncements(),

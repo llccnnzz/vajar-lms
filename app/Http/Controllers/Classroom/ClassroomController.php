@@ -16,7 +16,7 @@ class ClassroomController extends Controller
     public function index(Course $course)
     {
         $data = [
-            'title' => 'Home',
+            'title' => getMenuLabel('home-classroom'),
             'classGroup' => $course->classGroup->major->short_name . ' ' . $course->classGroup->degree->degree . ' ' . $course->classGroup->name . '_' . $course->subject->name,
             'course' => $course,
             'mods' => 'classroom',

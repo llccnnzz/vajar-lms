@@ -52,7 +52,7 @@ class EbookDashboardController extends Controller
             ->get();
 
         $data = [
-            'title' => 'Dashboard E-Book',
+            'title' => getMenuLabel('ebook-dashboard'),
             'mods' => 'ebook_dashboard',
             'totalEbooks' => $totalEbooks,
             'totalCategories' => $totalCategories,

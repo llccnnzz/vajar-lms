@@ -31,7 +31,7 @@ class KnowledgeAssessmentController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Penilaian Pengetahuan',
+            'title' => getMenuLabel('penilaian-pengetahuan'),
             'mods' => 'knowledge_assessment'
         ];
 
@@ -61,7 +61,7 @@ class KnowledgeAssessmentController extends Controller
     {
         if (\Request::ajax()) {
             $data = [
-                'title' => 'Penilaian Pengetahuan',
+                'title' => getMenuLabel('penilaian-pengetahuan'),
                 'action' => route('classroom.knowledge-assessments.store', ['course' => $course->hashid]),
                 'basicCompetence' => BasicCompetence::whereHas('coreCompetence', function ($q) {
                     $q->where('key', 'pengetahuan');
@@ -165,7 +165,7 @@ class KnowledgeAssessmentController extends Controller
     {
         if (\Request::ajax()) {
             $data = [
-                'title' => 'Update Penilaian Pengetahuan',
+                'title' => 'Update ' . getMenuLabel('penilaian-pengetahuan'),
                 'action' => route('classroom.knowledge-assessments.update', ['course' => $course->hashid, 'assignment' => $assignment->hashid]),
                 'basicCompetence' => BasicCompetence::whereHas('coreCompetence', function ($q) {
                     $q->where('key', 'pengetahuan');

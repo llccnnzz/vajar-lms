@@ -16,7 +16,7 @@ class StudentListController extends Controller
     public function index(Course $course)
     {
         $data = [
-            'title' => 'Daftar Siswa',
+            'title' => getMenuLabel('daftar-siswa-kelas'),
             'mods' => 'student_list',
         ];
         return view($this->defaultLayout('classroom.student.index'), $data);

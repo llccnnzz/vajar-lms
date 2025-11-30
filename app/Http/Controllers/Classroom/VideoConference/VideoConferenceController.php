@@ -32,7 +32,7 @@ class VideoConferenceController extends Controller
         $unattendedMeets = $this->getUnattendedMeets($course);
 
         $data = [
-            'title' => 'Video Conference',
+            'title' => getMenuLabel('video-conference'),
             'mods' => 'video_conference',
             'action' => route('classroom.video-conference.store', hashId($course->id)),
             'unattendedMeets' => $unattendedMeets,

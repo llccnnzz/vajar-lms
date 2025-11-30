@@ -18,7 +18,7 @@ class StudentClassController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Kelas Siswa',
+            'title' => getMenuLabel('kelas-siswa'),
             'mods' => 'student_class',
         ];
 

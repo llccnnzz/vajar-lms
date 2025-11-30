@@ -18,7 +18,7 @@ class BookCategoryController extends Controller
         $this->authorize('read-book-categories');
 
         $data = [
-            'title' => 'Kategori Buku',
+            'title' => getMenuLabel('kategori-buku'),
             'mods' => 'book_category'
         ];
 
@@ -63,7 +63,7 @@ class BookCategoryController extends Controller
         $this->authorize('create-book-categories');
 
         $data = [
-            'title' => 'Tambah Kategori Buku',
+            'title' => 'Tambah ' . getMenuLabel('kategori-buku'),
             'mods' => 'book_category',
             'action' => route('book-categories.store')
         ];
@@ -97,7 +97,7 @@ class BookCategoryController extends Controller
         $this->authorize('update-book-categories');
 
         $data = [
-            'title' => 'Edit Kategori Buku',
+            'title' => 'Edit ' . getMenuLabel('kategori-buku'),
             'bookCategory' => $bookCategory,
             'action' => route('book-categories.update', $bookCategory->hashid)
         ];

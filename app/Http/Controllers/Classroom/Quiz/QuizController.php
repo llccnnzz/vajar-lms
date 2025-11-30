@@ -25,7 +25,7 @@ class QuizController extends Controller
         $this->authorize('read-quiz');
 
         $data = [
-            'title' => 'Quiz Management',
+            'title' => getMenuLabel('quiz'),
             'mods' => 'quiz',
             'course' => $course,
         ];

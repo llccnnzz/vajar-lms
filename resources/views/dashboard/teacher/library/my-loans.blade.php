@@ -3,7 +3,7 @@
 @section('breadcrumb')
     <ol class="breadcrumb">
         <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
-        <li class="breadcrumb-item"><a href="{{ route('teachers.dashboard') }}" data-toggle="ajax">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('teachers.dashboard') }}" data-toggle="ajax">{{ getMenuLabel('dashboard') }}</a></li>
         <li class="breadcrumb-item"><a href="{{ route('teacher.library.index') }}" data-toggle="ajax">Katalog Buku</a></li>
         <li class="breadcrumb-item active">Peminjaman Saya</li>
     </ol>

@@ -30,7 +30,7 @@ class SkillAssessmentController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Penilaian Keterampilan',
+            'title' => getMenuLabel('penilaian-keterampilan'),
             'mods' => 'skill_assessment'
         ];
 
@@ -58,7 +58,7 @@ class SkillAssessmentController extends Controller
     {
         if (\Request::ajax()) {
             $data = [
-                'title' => 'Penilaian Keterampilan',
+                'title' => getMenuLabel('penilaian-keterampilan'),
                 'action' => route('classroom.skill-assessments.store', ['course' => $course->hashid]),
                 'basicCompetence' => BasicCompetence::whereHas('coreCompetence', function ($q) {
                     $q->where('key', 'keterampilan');
@@ -159,7 +159,7 @@ class SkillAssessmentController extends Controller
     {
         if (\Request::ajax()) {
             $data = [
-                'title' => 'Update Penilaian Keterampilan',
+                'title' => 'Update ' . getMenuLabel('penilaian-keterampilan'),
                 'action' => route('classroom.skill-assessments.update', ['course' => $course->hashid, 'assignment' => $assignment->hashid]),
                 'basicCompetence' => BasicCompetence::whereHas('coreCompetence', function ($q) {
                     $q->where('key', 'keterampilan');

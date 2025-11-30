@@ -33,7 +33,7 @@ class StudentDashboardController extends Controller
         $totalAssignment = $assignmentCounts['total'];
 
         $data = [
-            'title' => 'Dashboard',
+            'title' => getMenuLabel('dashboard'),
             'courses' => $courses,
             'mods' => 'student_dashboard_index',
             'videoConferences' => $this->getVideoConferences($courses),
