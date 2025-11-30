@@ -35,10 +35,13 @@ class EbookRequest extends FormRequest
         ];
 
         // Ebook file is required for create, optional for update (PDF only)
-        if ($this->isMethod('POST')) {
-            $rules['ebook_file'] = 'required|file|mimes:pdf|max:51200'; // 50MB
-        } else {
+        // Check if this is update by checking route parameter 'ebook'
+        if ($this->route('ebook')) {
+            // Update mode - file is optional
             $rules['ebook_file'] = 'nullable|file|mimes:pdf|max:51200'; // 50MB
+        } else {
+            // Create mode - file is required
+            $rules['ebook_file'] = 'required|file|mimes:pdf|max:51200'; // 50MB
         }
 
         return $rules;

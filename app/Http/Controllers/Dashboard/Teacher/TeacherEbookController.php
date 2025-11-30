@@ -173,6 +173,69 @@ class TeacherEbookController extends Controller
         ]);
     }
 
+    public function showFromAccess(EbookAccess $ebookAccess)
+    {
+        $this->authorize('read-teacher-ebooks');
+
+        // Check if access belongs to current teacher
+        $teacher = Auth::user()->userable;
+        if (!$teacher || $ebookAccess->teacher_id !== $teacher->id) {
+            abort(403, 'Anda tidak memiliki akses ke e-book ini');
+        }
+
+        // Load ebook relation
+        if (!$ebookAccess->ebook) {
+            return redirect()->route('teacher.ebook.my-access')
+                ->with('error', 'E-book tidak ditemukan');
+        }
+
+        $ebookAccess->load('ebook.ebookCategory');
+
+        $data = [
+            'title' => 'Detail E-Book',
+            'mods' => 'teacher_ebook',
+            'ebook' => $ebookAccess->ebook,
+            'access' => $ebookAccess,
+            'fromMyAccess' => true
+        ];
+
+        return view($this->defaultLayout('dashboard.teacher.ebook.show-from-access'), $data);
+    }
+
+    public function viewerEmbedded(EbookAccess $ebookAccess)
+    {
+        $this->authorize('read-teacher-ebooks');
+
+        // Check if access belongs to current teacher
+        $teacher = Auth::user()->userable;
+        if (!$teacher || $ebookAccess->teacher_id !== $teacher->id) {
+            abort(403, 'Anda tidak memiliki akses ke e-book ini');
+        }
+
+        // Check if access is approved and active
+        if (!$ebookAccess->canAccess()) {
+            return redirect()->route('teacher.ebook.my-access')
+                ->with('error', 'Akses e-book Anda tidak aktif atau sudah berakhir');
+        }
+
+        // Load ebook relation
+        if (!$ebookAccess->ebook) {
+            return redirect()->route('teacher.ebook.my-access')
+                ->with('error', 'E-book tidak ditemukan');
+        }
+
+        $ebookAccess->load('ebook.ebookCategory');
+
+        $data = [
+            'title' => $ebookAccess->ebook->title,
+            'mods' => 'teacher_ebook',
+            'access' => $ebookAccess,
+            'ebook' => $ebookAccess->ebook
+        ];
+
+        return view($this->defaultLayout('dashboard.teacher.ebook.viewer-embedded'), $data);
+    }
+
     public function viewer(EbookAccess $ebookAccess)
     {
         $this->authorize('read-teacher-ebooks');

@@ -114,7 +114,6 @@
                                 </div>
                                 <!-- Total pages will be auto-calculated from PDF file -->
                             </div>
-                            </div>
                             <div class="row">
                                 <div class="col-12">
                                     <div class="mb-3">
@@ -130,7 +129,7 @@
                             <div class="mb-3 text-end">
                                 <button class="btn btn-danger" type="button" data-toggle="ajax"
                                         data-target="{{ route('ebooks.index') }}">Kembali</button>
-                                <button class="btn btn-primary" type="submit">
+                                <button class="btn btn-primary waves-effect waves-light" type="submit">
                                     <i class="fa fa-paper-plane"></i> Submit
                                 </button>
                             </div>

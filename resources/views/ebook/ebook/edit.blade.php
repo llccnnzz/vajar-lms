@@ -121,7 +121,6 @@
                                 </div>
                                 <!-- Total pages will be auto-calculated from PDF file -->
                             </div>
-                            </div>
                             <div class="row">
                                 <div class="col-12">
                                     <div class="mb-3">

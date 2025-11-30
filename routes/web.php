@@ -515,6 +515,8 @@ Route::middleware('maintenance')->group(function () {
             Route::get('my-access', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'myAccess'])->name('teacher.ebook.my-access');
             Route::get('{ebook}', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'show'])->name('teacher.ebook.show');
             Route::post('{ebook}/request-access', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'requestAccess'])->name('teacher.ebook.request-access');
+            Route::get('access/{ebookAccess}/detail', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'showFromAccess'])->name('teacher.ebook.show-from-access');
+            Route::get('access/{ebookAccess}/read', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'viewerEmbedded'])->name('teacher.ebook.read');
             Route::get('access/{ebookAccess}/viewer', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'viewer'])->name('teacher.ebook.viewer');
             Route::get('access/{ebookAccess}/stream', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'stream'])->name('teacher.ebook.stream');
             Route::get('access/{ebookAccess}/check', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'checkAccess'])->name('teacher.ebook.check-access');
@@ -813,6 +815,8 @@ Route::middleware('maintenance')->group(function () {
             Route::get('my-access', [StudentEbookController::class, 'myAccess'])->name('student.ebook.my-access');
             Route::get('{ebook}', [StudentEbookController::class, 'show'])->name('student.ebook.show');
             Route::post('{ebook}/request-access', [StudentEbookController::class, 'requestAccess'])->name('student.ebook.request-access');
+            Route::get('access/{ebookAccess}/detail', [StudentEbookController::class, 'showFromAccess'])->name('student.ebook.show-from-access');
+            Route::get('access/{ebookAccess}/read', [StudentEbookController::class, 'viewerEmbedded'])->name('student.ebook.read');
             Route::get('access/{ebookAccess}/viewer', [StudentEbookController::class, 'viewer'])->name('student.ebook.viewer');
             Route::get('access/{ebookAccess}/stream', [StudentEbookController::class, 'stream'])->name('student.ebook.stream');
             Route::get('access/{ebookAccess}/check', [StudentEbookController::class, 'checkAccess'])->name('student.ebook.check-access');

@@ -173,6 +173,69 @@ class StudentEbookController extends Controller
         ]);
     }
 
+    public function showFromAccess(EbookAccess $ebookAccess)
+    {
+        $this->authorize('read-student-ebooks');
+
+        // Check if access belongs to current student
+        $student = Auth::user()->userable;
+        if (!$student || $ebookAccess->student_id !== $student->id) {
+            abort(403, 'Anda tidak memiliki akses ke e-book ini');
+        }
+
+        // Load ebook relation
+        if (!$ebookAccess->ebook) {
+            return redirect()->route('student.ebook.my-access')
+                ->with('error', 'E-book tidak ditemukan');
+        }
+
+        $ebookAccess->load('ebook.ebookCategory');
+
+        $data = [
+            'title' => 'Detail E-Book',
+            'mods' => 'student_ebook',
+            'ebook' => $ebookAccess->ebook,
+            'access' => $ebookAccess,
+            'fromMyAccess' => true
+        ];
+
+        return view($this->defaultLayout('dashboard.student.ebook.show-from-access'), $data);
+    }
+
+    public function viewerEmbedded(EbookAccess $ebookAccess)
+    {
+        $this->authorize('read-student-ebooks');
+
+        // Check if access belongs to current student
+        $student = Auth::user()->userable;
+        if (!$student || $ebookAccess->student_id !== $student->id) {
+            abort(403, 'Anda tidak memiliki akses ke e-book ini');
+        }
+
+        // Check if access is approved and active
+        if (!$ebookAccess->canAccess()) {
+            return redirect()->route('student.ebook.my-access')
+                ->with('error', 'Akses e-book Anda tidak aktif atau sudah berakhir');
+        }
+
+        // Load ebook relation
+        if (!$ebookAccess->ebook) {
+            return redirect()->route('student.ebook.my-access')
+                ->with('error', 'E-book tidak ditemukan');
+        }
+
+        $ebookAccess->load('ebook.ebookCategory');
+
+        $data = [
+            'title' => $ebookAccess->ebook->title,
+            'mods' => 'student_ebook',
+            'access' => $ebookAccess,
+            'ebook' => $ebookAccess->ebook
+        ];
+
+        return view($this->defaultLayout('dashboard.student.ebook.viewer-embedded'), $data);
+    }
+
     public function viewer(EbookAccess $ebookAccess)
     {
         $this->authorize('read-student-ebooks');

@@ -65,6 +65,7 @@
             <div class="modal-content">
                 <form action="{{ route('ebooks.import') }}" method="post" data-request="ajax" enctype="multipart/form-data"
                       data-success-callback="{{ route('ebooks.index') }}">
+                    @csrf
                     <div class="modal-header">
                         <h5 class="modal-title"><i class="fa fa-upload"></i> Import Data E-Book</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -81,7 +82,7 @@
                     </div>
                     <div class="modal-footer">
                         <button class="btn btn-danger" type="button" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> Submit</button>
+                        <button type="submit" class="btn btn-primary waves-effect waves-light"><i class="fa fa-paper-plane"></i> Submit</button>
                     </div>
                 </form>
             </div>
