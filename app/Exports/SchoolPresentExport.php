@@ -5,14 +5,10 @@ namespace App\Exports;
 use App\Models\ClassGroup;
 use App\Models\Student;
 use App\Models\StudyYear;
-use Maatwebsite\Excel\Events\AfterSheet;
-use Maatwebsite\Excel\Concerns\FromView;
-use Illuminate\Contracts\View\View;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Vinkla\Hashids\Facades\Hashids;
 
-class SchoolPresentExport implements FromView, ShouldAutoSize, WithEvents
+class SchoolPresentExport implements WithMultipleSheets
 {
 
     private $yearId;
@@ -26,8 +22,10 @@ class SchoolPresentExport implements FromView, ShouldAutoSize, WithEvents
         $this->month = $month;
     }
 
-    public function view(): view
+    public function sheets(): array
     {
+        $sheets = [];
+        
         // Handle multiple months
         $months = explode(',', $this->month);
         $isMultipleMonths = count($months) > 1;
@@ -35,15 +33,22 @@ class SchoolPresentExport implements FromView, ShouldAutoSize, WithEvents
         // Handle multiple class groups
         $classGroupIds = explode(',', $this->classGroupId);
         $decodedClassGroupIds = array_map(function ($id) {
-            return Hashids::decode($id)[0];
+            $decoded = Hashids::decode($id);
+            return !empty($decoded) ? $decoded[0] : null;
         }, $classGroupIds);
+        $decodedClassGroupIds = array_filter($decodedClassGroupIds);
         $isMultipleClasses = count($classGroupIds) > 1;
 
         $studyYear = StudyYear::find(Hashids::decode($this->yearId)[0]);
         $isMultiple = $isMultipleClasses || $isMultipleMonths;
 
-        // If multiple, prepare grouped data
-        $groupedData = [];
+        $monthArray = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+        ];
+
+        // If multiple, create separate sheets
         if ($isMultiple) {
             foreach ($decodedClassGroupIds as $classGroupId) {
                 foreach ($months as $month) {
@@ -56,64 +61,52 @@ class SchoolPresentExport implements FromView, ShouldAutoSize, WithEvents
                         $q->where('type', 'school');
                     }])->get();
 
-                    // Only add to groupedData if students exist
-                    if ($students->isNotEmpty()) {
-                        $groupedData[] = [
-                            'classGroup' => $classGroup,
-                            'month' => $month,
-                            'students' => $students
-                        ];
+                    // Only add sheet if students exist
+                    if ($students->isNotEmpty() && $classGroup) {
+                        $sheetTitle = $classGroup->degree->degree . '-' . $classGroup->name . ' - ' . $monthArray[(int)$month];
+                        // Excel sheet names must be 31 characters or less
+                        if (strlen($sheetTitle) > 31) {
+                            $sheetTitle = substr($sheetTitle, 0, 31);
+                        }
+                        
+                        $sheets[] = new SchoolPresentSheetExport(
+                            $studyYear,
+                            $classGroup,
+                            $month,
+                            $students,
+                            $sheetTitle
+                        );
                     }
                 }
             }
-        }
-
-        $data = [
-            'studyYear' => $studyYear,
-            'classGroup' => $isMultiple ? null : ClassGroup::with('degree')->find($decodedClassGroupIds[0]),
-            'month' => $months[0],
-            'months' => $months,
-            'students' => $isMultiple ? collect() : Student::whereHas('studentClass', function ($q) use ($decodedClassGroupIds) {
+        } else {
+            // Single sheet for non-multiple selection
+            $classGroup = ClassGroup::with('degree')->find($decodedClassGroupIds[0]);
+            $students = Student::whereHas('studentClass', function ($q) use ($decodedClassGroupIds) {
                 $q->whereIn('class_group_id', $decodedClassGroupIds);
                 $q->where('study_year_id', Hashids::decode($this->yearId)[0]);
             })->with(['attendance' => function ($q) use ($months) {
                 $q->whereIn(\DB::raw('MONTH(date)'), $months);
                 $q->where('type', 'school');
-            }])->get(),
-            'isMultiple' => $isMultiple,
-            'groupedData' => $groupedData
-        ];
+            }])->get();
 
-        return view('school-present.print-excel', $data);
-    }
-
-    public function registerEvents(): array
-    {
-        return [
-            AfterSheet::class => function (AfterSheet $event) {
-                $event->sheet->getStyle('A5:Y5')->applyFromArray([
-                    'font' => [
-                        'bold' => true
-                    ],
-                    'fill' => [
-                        'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_GRADIENT_LINEAR,
-                        'rotation' => 90,
-                        'startColor' => [
-                            'argb' => 'FFA0A0A0',
-                        ],
-                        'endColor' => [
-                            'argb' => 'FFFFFFFF',
-                        ],
-                    ],
-                    'borders' => [
-                        'outline' => [
-                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
-                            'color' => ['argb' => '000000'],
-                        ],
-                    ]
-                ]);
+            if ($students->isNotEmpty() && $classGroup) {
+                $sheetTitle = '(' . $classGroup->degree->degree . ') ' . $classGroup->name . ' - ' . $monthArray[(int)$months[0]];
+                if (strlen($sheetTitle) > 31) {
+                    $sheetTitle = substr($sheetTitle, 0, 31);
+                }
+                
+                $sheets[] = new SchoolPresentSheetExport(
+                    $studyYear,
+                    $classGroup,
+                    $months[0],
+                    $students,
+                    $sheetTitle
+                );
             }
-        ];
+        }
+
+        return $sheets;
     }
 
 }
