@@ -38,7 +38,7 @@ class TeachingMaterialController extends Controller
     public function index(Course $course)
     {
         $data = [
-            'title' => 'Bahan Ajar',
+            'title' => getMenuLabel('materi-bahan-ajar'),
             'mods' => 'teaching_material',
             'action' => route('classroom.teaching-materials.store', $course->id),
             'coreCompetences' => CoreCompetence::all(),

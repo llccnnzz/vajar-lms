@@ -15,7 +15,7 @@ class SettingController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Pengaturan',
+            'title' => getMenuLabel('setup-aplikasi'),
             'mods' => 'setting',
         ];
         $settings = Setting::all();
@@ -24,8 +24,34 @@ class SettingController extends Controller
         foreach ($settings as $setting) $settingsGrouped[$setting->groups][] = $setting;
         $data['settingsGrouped'] = $settingsGrouped;
         
-        // Load menu labels for settings page
-        $data['menuLabels'] = MenuLabel::orderBy('id')->get();
+        // Load menu labels for settings page - grouped by admin and teacher
+        $allMenuLabels = MenuLabel::orderBy('id')->get();
+        
+        // Define teacher classroom menu slugs
+        $teacherSlugs = [
+            'home-classroom',
+            'video-conference',
+            'broadcast-wa',
+            'absensi-kelas',
+            'kompetensi-dasar',
+            'rpp',
+            'kejadian-siswa',
+            'materi-bahan-ajar',
+            'daftar-siswa-kelas',
+            'ujian-tugas',
+            'penilaian-pengetahuan',
+            'penilaian-keterampilan',
+            'penilaian-semester',
+            'penilaian-quiz',
+            'quiz',
+            'monitor-aktifitas',
+            'pengaturan-kelas',
+            'keluar-kelas',
+        ];
+        
+        // Split menu labels
+        $data['adminMenuLabels'] = $allMenuLabels->whereNotIn('slug', $teacherSlugs)->values();
+        $data['teacherMenuLabels'] = $allMenuLabels->whereIn('slug', $teacherSlugs)->values();
 
         return view($this->defaultLayout, $data);
     }
@@ -93,7 +119,8 @@ class SettingController extends Controller
             // Update menu labels
             // No need for paired slugs anymore since content titles use the same sidebar slugs
             foreach ($customNames as $id => $customName) {
-                $customName = !empty($customName) ? $customName : null;
+                // Convert empty string to null to use default name
+                $customName = (is_string($customName) && trim($customName) === '') ? null : $customName;
                 
                 $menuLabel = MenuLabel::find($id);
                 if ($menuLabel) {

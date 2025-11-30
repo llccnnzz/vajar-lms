@@ -15,7 +15,7 @@ class ActivityMonitoringController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Monitoring Aktivitas',
+            'title' => getMenuLabel('monitor-aktifitas'),
             'mods' => 'activity_monitoring',
         ];
         return view($this->defaultLayout('classroom.activity_monitoring.index'), $data);

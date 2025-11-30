@@ -14,7 +14,7 @@ class RoleController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Roles',
+            'title' => getMenuLabel('roles'),
             'mods' => 'role',
         ];
 

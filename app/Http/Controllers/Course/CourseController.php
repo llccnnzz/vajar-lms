@@ -27,7 +27,7 @@ class CourseController extends Controller
         $studyYears = StudyYear::where('status', true)->get();
 
         $data = [
-            'title' => 'Course',
+            'title' => getMenuLabel('course'),
             'mods' => 'course',
             'action' => route('course.store'),
             'studyYear' => StudyYear::all(),

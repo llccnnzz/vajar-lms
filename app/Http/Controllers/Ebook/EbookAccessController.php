@@ -14,7 +14,7 @@ class EbookAccessController extends Controller
         $this->authorize('manage-ebook-access');
 
         $data = [
-            'title' => 'Manajemen Akses E-Book',
+            'title' => getMenuLabel('manajemen-akses-ebook'),
             'mods' => 'ebook_access',
             'breadcrumbs' => [
                 ['name' => 'Dashboard', 'url' => route('admin.dashboard')],

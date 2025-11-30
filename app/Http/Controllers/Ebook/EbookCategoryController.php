@@ -18,7 +18,7 @@ class EbookCategoryController extends Controller
         $this->authorize('read-ebook-categories');
 
         $data = [
-            'title' => 'Kategori E-Book',
+            'title' => getMenuLabel('kategori-ebook'),
             'mods' => 'ebook_category'
         ];
 
@@ -63,7 +63,7 @@ class EbookCategoryController extends Controller
         $this->authorize('create-ebook-categories');
 
         $data = [
-            'title' => 'Tambah Kategori E-Book',
+            'title' => 'Tambah ' . getMenuLabel('kategori-ebook'),
             'mods' => 'ebook_category',
             'action' => route('ebook-categories.store')
         ];
@@ -97,7 +97,7 @@ class EbookCategoryController extends Controller
         $this->authorize('update-ebook-categories');
 
         $data = [
-            'title' => 'Edit Kategori E-Book',
+            'title' => 'Edit ' . getMenuLabel('kategori-ebook'),
             'ebookCategory' => $ebookCategory,
             'action' => route('ebook-categories.update', $ebookCategory->hashid)
         ];

@@ -20,7 +20,7 @@ class ClassAttendanceController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Absensi Kelas',
+            'title' => getMenuLabel('absensi-kelas'),
             'mods' => 'class_attendance',
             'studyYears' => StudyYear::get(),
             'course' => getClassroomInfo()

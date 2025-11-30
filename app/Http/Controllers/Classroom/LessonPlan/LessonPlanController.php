@@ -29,7 +29,7 @@ class LessonPlanController extends Controller
     public function index(Course $course)
     {
         $data = [
-            'title' => 'RPP',
+            'title' => getMenuLabel('rpp'),
             'mods' => 'lesson_plan',
             'action' => route('classroom.lesson-plan.store', hashId($course->id)),
             'coreCompetences' => CoreCompetence::all(),

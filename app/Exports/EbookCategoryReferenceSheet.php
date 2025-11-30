@@ -15,7 +15,7 @@ class EbookCategoryReferenceSheet implements FromCollection, ShouldAutoSize, Wit
 {
     public function collection()
     {
-        return EbookCategory::select('id', 'name')->orderBy('name')->get();
+        return EbookCategory::select('id', 'name')->orderBy('id')->get();
     }
 
     public function map($row): array

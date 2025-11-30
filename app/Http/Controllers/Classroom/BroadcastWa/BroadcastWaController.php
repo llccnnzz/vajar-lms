@@ -15,7 +15,7 @@ class BroadcastWaController extends Controller
     public function index(Course $course)
     {
         $data = [
-            'title' => 'Broadcast WA',
+            'title' => getMenuLabel('broadcast-wa'),
             'mods' => 'broadcast_wa',
             'logs' => BroadcastLog::orderBy('date', 'DESC')->get(),
             'action' => route('classroom.broadcast_wa.index', $course->hashid),

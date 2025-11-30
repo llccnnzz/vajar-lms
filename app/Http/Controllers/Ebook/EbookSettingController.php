@@ -23,7 +23,7 @@ class EbookSettingController extends Controller
         }
 
         $data = [
-            'title' => 'Pengaturan E-Book',
+            'title' => getMenuLabel('pengaturan-ebook'),
             'ebookSetting' => $ebookSetting
         ];
 

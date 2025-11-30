@@ -23,7 +23,7 @@ class BasicCompetenceController extends Controller
     public function index(Course $course)
     {
         $data = [
-            'title' => 'Kompetensi Dasar',
+            'title' => getMenuLabel('kompetensi-dasar'),
             'mods' => 'basic_competence',
             'coreCompetences' => CoreCompetence::all(),
             'action' => route('classroom.basic-competences.index', $course->id),

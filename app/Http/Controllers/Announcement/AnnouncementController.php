@@ -16,7 +16,7 @@ class AnnouncementController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Pengumuman',
+            'title' => getMenuLabel('pengumuman'),
             'mods' => 'announcement',
             'action' => route('announcements.store'),
         ];

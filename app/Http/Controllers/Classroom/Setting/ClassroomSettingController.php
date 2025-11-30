@@ -12,7 +12,7 @@ class ClassroomSettingController extends Controller
     public function index(Course $course)
     {
         $data = [
-            'title' => 'Setting Kelas',
+            'title' => getMenuLabel('pengaturan-kelas'),
             'mods' => 'classroom_setting',
             'action' => route('classroom.settings.update', Hashids::encode($course->id)),
         ];

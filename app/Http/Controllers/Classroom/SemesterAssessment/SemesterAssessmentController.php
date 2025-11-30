@@ -19,7 +19,7 @@ class SemesterAssessmentController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Penilaian Semester',
+            'title' => getMenuLabel('penilaian-semester'),
             'mods' => 'semester_assessment'
         ];
 

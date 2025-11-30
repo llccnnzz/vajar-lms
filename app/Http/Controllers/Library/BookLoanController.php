@@ -30,7 +30,7 @@ class BookLoanController extends Controller
         ];
 
         $data = [
-            'title' => 'Peminjaman Buku',
+            'title' => getMenuLabel('peminjaman-buku'),
             'mods' => 'book_loan',
             'students' => $students,
             'teachers' => $teachers,

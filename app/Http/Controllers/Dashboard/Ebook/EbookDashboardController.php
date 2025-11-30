@@ -29,18 +29,20 @@ class EbookDashboardController extends Controller
         $totalFileSize = Ebook::sum('file_size');
         $totalFileSizeMB = round($totalFileSize, 2);
 
-        // Recent approved access
+        // Recent approved access (only for active ebooks)
         $recentAccess = EbookAccess::with(['ebook', 'student.user', 'teacher.user'])
+            ->whereHas('ebook') // Only access with active (not deleted) ebooks
             ->where('status', 'approved')
             ->orderBy('approved_at', 'desc')
-            ->limit(5)
+            ->limit(10)
             ->get();
 
-        // Pending requests that need attention
+        // Pending requests that need attention (only for active ebooks)
         $pendingAccess = EbookAccess::with(['ebook', 'student.user', 'teacher.user'])
+            ->whereHas('ebook') // Only access with active (not deleted) ebooks
             ->where('status', 'pending')
             ->orderBy('created_at', 'desc')
-            ->limit(5)
+            ->limit(10)
             ->get();
 
         // Most requested ebooks
@@ -48,11 +50,10 @@ class EbookDashboardController extends Controller
                 $q->where('status', 'approved');
             }])
             ->orderBy('ebook_accesses_count', 'desc')
-            ->limit(5)
-            ->get();
+            ->paginate(10);
 
         $data = [
-            'title' => 'Dashboard E-Book',
+            'title' => getMenuLabel('ebook-dashboard'),
             'mods' => 'ebook_dashboard',
             'totalEbooks' => $totalEbooks,
             'totalCategories' => $totalCategories,

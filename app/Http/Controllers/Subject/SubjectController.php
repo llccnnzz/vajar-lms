@@ -19,7 +19,7 @@ class SubjectController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Mata Pelajaran',
+            'title' => getMenuLabel('mata-pelajaran'),
             'mods' => 'subject',
             'action' => route('subjects.store'),
             'majors' => Major::all(),

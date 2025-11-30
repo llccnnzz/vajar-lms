@@ -20,7 +20,7 @@ class BookController extends Controller
         $this->authorize('read-books');
 
         $data = [
-            'title' => 'Buku',
+            'title' => getMenuLabel('buku'),
             'mods' => 'book'
         ];
 
@@ -86,7 +86,7 @@ class BookController extends Controller
         $this->authorize('create-books');
 
         $data = [
-            'title' => 'Tambah Buku',
+            'title' => 'Tambah ' . getMenuLabel('buku'),
             'mods' => 'book',
             'action' => route('books.store'),
             'bookCategories' => BookCategory::all()
@@ -136,7 +136,7 @@ class BookController extends Controller
         $this->authorize('update-books');
 
         $data = [
-            'title' => 'Edit Buku',
+            'title' => 'Edit ' . getMenuLabel('buku'),
             'book' => $book,
             'action' => route('books.update', $book->hashid),
             'bookCategories' => BookCategory::all()

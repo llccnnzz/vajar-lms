@@ -19,7 +19,7 @@ class QuizAssessmentController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Penilaian Quiz',
+            'title' => getMenuLabel('penilaian-quiz'),
             'mods' => 'quiz_assessment'
         ];
 

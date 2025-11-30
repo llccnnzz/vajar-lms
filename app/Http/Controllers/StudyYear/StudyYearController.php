@@ -15,7 +15,7 @@ class StudyYearController extends Controller
     public function index()
     {
         $data = [
-            'title' => 'Tahun Ajaran',
+            'title' => getMenuLabel('tahun-ajaran'),
             'mods' => 'study_year',
             'action' => route('study-years.store')
         ];

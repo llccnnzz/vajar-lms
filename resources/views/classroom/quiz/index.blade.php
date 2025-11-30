@@ -3,8 +3,8 @@
 @section('breadcrumb')
 <ol class="breadcrumb">
     <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
-    <li class="breadcrumb-item"><a href="{{ route('classroom.home', $course) }}" data-toggle="ajax">Classroom</a></li>
-    <li class="breadcrumb-item active">Quiz</li>
+    <li class="breadcrumb-item"><a href="{{ route('classroom.home', $course) }}" data-toggle="ajax">{{ $course->classGroup->degree->degree .' ' .$course->classGroup->name .'_' .$course->subject->name }}</a></li>
+    <li class="breadcrumb-item active">{{ getMenuLabel('quiz') }}</li>
 </ol>
 @endsection
 

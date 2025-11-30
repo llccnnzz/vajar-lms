@@ -3,7 +3,7 @@
 @section('breadcrumb')
     <ol class="breadcrumb">
         <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
-        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}" data-toggle="ajax">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}" data-toggle="ajax">{{ getMenuLabel('dashboard') }}</a></li>
         <li class="breadcrumb-item active">{{ $title }}</li>
     </ol>
 @endsection
@@ -160,11 +160,11 @@
                             </a>
                         </div>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body" style="padding: 0;">
                         @if($pendingAccess->count() > 0)
-                            <div class="table-responsive">
+                            <div style="max-height: 200px; overflow-y: auto; overflow-x: hidden;">
                                 <table class="table table-sm table-hover mb-0">
-                                    <thead>
+                                    <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
                                         <tr>
                                             <th>E-Book</th>
                                             <th>Pemohon</th>
@@ -173,6 +173,7 @@
                                     </thead>
                                     <tbody>
                                         @foreach($pendingAccess as $access)
+                                            @if($access->ebook)
                                             <tr>
                                                 <td>{{ $access->ebook->title }}</td>
                                                 <td>
@@ -184,6 +185,7 @@
                                                 </td>
                                                 <td>{{ $access->created_at->format('d M Y H:i') }}</td>
                                             </tr>
+                                            @endif
                                         @endforeach
                                     </tbody>
                                 </table>
@@ -202,18 +204,13 @@
             <div class="col-md-6">
                 <div class="card">
                     <div class="card-header">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h4 class="card-title mb-0">Akses Disetujui Terakhir</h4>
-                            <a href="{{ route('ebook.access') }}" data-toggle="ajax" class="btn btn-sm btn-success waves-effect">
-                                Lihat Semua
-                            </a>
-                        </div>
+                        <h4 class="card-title mb-0">Akses Disetujui Terakhir</h4>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body" style="padding: 0;">
                         @if($recentAccess->count() > 0)
-                            <div class="table-responsive">
+                            <div style="max-height: 200px; overflow-y: auto; overflow-x: hidden;">
                                 <table class="table table-sm table-hover mb-0">
-                                    <thead>
+                                    <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
                                         <tr>
                                             <th>E-Book</th>
                                             <th>Pengguna</th>
@@ -222,6 +219,7 @@
                                     </thead>
                                     <tbody>
                                         @foreach($recentAccess as $access)
+                                            @if($access->ebook)
                                             <tr>
                                                 <td>{{ $access->ebook->title }}</td>
                                                 <td>
@@ -233,6 +231,7 @@
                                                 </td>
                                                 <td>{{ $access->approved_at ? $access->approved_at->format('d M Y H:i') : '-' }}</td>
                                             </tr>
+                                            @endif
                                         @endforeach
                                     </tbody>
                                 </table>
@@ -280,6 +279,9 @@
                                         @endforeach
                                     </tbody>
                                 </table>
+                            </div>
+                            <div class="mt-3 d-flex justify-content-end">
+                                {{ $popularEbooks->links() }}
                             </div>
                         @else
                             <div class="text-center py-3">
