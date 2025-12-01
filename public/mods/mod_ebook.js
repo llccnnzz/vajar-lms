@@ -41,6 +41,92 @@ $(document).ready(function() {
         }
     });
 
+    // Handle upload file button
+    $(document).on('click', '.btn-upload-file', function() {
+        var ebookId = $(this).data('id');
+        var ebookTitle = $(this).data('title');
+        
+        // Set modal data
+        $('#ebookTitle').text(ebookTitle);
+        $('#uploadEbookFileForm').attr('action', '/administrator/ebook/ebooks/' + ebookId + '/upload-file');
+        
+        // Reset form
+        $('#ebookFile').val('');
+        $('#uploadProgress').hide();
+        $('.progress-bar').css('width', '0%');
+    });
+
+    // Handle upload file form submission
+    $('#uploadEbookFileForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        var form = $(this);
+        var formData = new FormData(this);
+        var url = form.attr('action');
+        
+        // Show progress bar
+        $('#uploadProgress').show();
+        $('.progress-bar').css('width', '0%');
+        
+        // Disable submit button
+        form.find('button[type="submit"]').prop('disabled', true);
+        
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            xhr: function() {
+                var xhr = new window.XMLHttpRequest();
+                xhr.upload.addEventListener("progress", function(evt) {
+                    if (evt.lengthComputable) {
+                        var percentComplete = (evt.loaded / evt.total) * 100;
+                        $('.progress-bar').css('width', percentComplete + '%');
+                    }
+                }, false);
+                return xhr;
+            },
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire(
+                        'Berhasil!',
+                        response.message,
+                        'success'
+                    );
+                    $('#uploadEbookFileModal').modal('hide');
+                    table.ajax.reload();
+                } else {
+                    Swal.fire(
+                        'Error!',
+                        response.message,
+                        'error'
+                    );
+                }
+            },
+            error: function(xhr) {
+                var message = 'Terjadi kesalahan saat upload file';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    message = xhr.responseJSON.message;
+                }
+                Swal.fire(
+                    'Error!',
+                    message,
+                    'error'
+                );
+            },
+            complete: function() {
+                // Enable submit button
+                form.find('button[type="submit"]').prop('disabled', false);
+                $('#uploadProgress').hide();
+                $('.progress-bar').css('width', '0%');
+            }
+        });
+    });
+
     // Handle delete button
     $(document).on('click', '.btn-delete', function(e) {
         e.preventDefault();

@@ -392,13 +392,18 @@ Route::middleware('maintenance')->group(function () {
                 Route::get('create', [EbookController::class, 'create'])->middleware('can:create-ebooks')->name('ebooks.create');
                 Route::post('import', [EbookController::class, 'import'])->middleware('can:create-ebooks')->name('ebooks.import');
                 Route::post('store', [EbookController::class, 'store'])->middleware('can:create-ebooks')->name('ebooks.store');
+                
+                // Specific routes must come BEFORE generic {ebook} route
                 Route::get('{ebook}/view', [EbookController::class, 'view'])->name('ebooks.view');
-                Route::post('{ebook}/update-pages', [EbookController::class, 'updatePages'])->middleware('can:update-ebooks')->name('ebooks.update-pages');
-                Route::get('{ebook}', [EbookController::class, 'show'])->name('ebooks.show');
                 Route::get('{ebook}/download', [EbookController::class, 'download'])->middleware('can:download-ebooks')->name('ebooks.download');
                 Route::get('{ebook}/edit', [EbookController::class, 'edit'])->middleware('can:update-ebooks')->name('ebooks.edit');
+                Route::post('{ebook}/update-pages', [EbookController::class, 'updatePages'])->middleware('can:update-ebooks')->name('ebooks.update-pages');
+                Route::post('{ebook}/upload-file', [EbookController::class, 'uploadFile'])->middleware('can:update-ebooks')->name('ebooks.upload-file');
                 Route::post('{ebook}/update', [EbookController::class, 'update'])->middleware('can:update-ebooks')->name('ebooks.update');
                 Route::delete('{ebook}/delete', [EbookController::class, 'destroy'])->middleware('can:delete-ebooks')->name('ebooks.delete');
+                
+                // Generic route must be LAST to avoid conflicts
+                Route::get('{ebook}', [EbookController::class, 'show'])->name('ebooks.show');
             });
 
             // Ebook Access Management

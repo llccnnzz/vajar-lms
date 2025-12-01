@@ -70,6 +70,12 @@ class EbookController extends Controller
                     $actions .= '<a href="' . route('ebooks.edit', $data->hashid) . '" class="btn btn-sm btn-warning" data-toggle="ajax">
                         <i class="mdi mdi-pencil"></i> Edit
                     </a> ';
+                    
+                    $actions .= '<button type="button" class="btn btn-sm btn-success btn-upload-file" 
+                        data-ebook-id="' . $data->hashid . '" 
+                        data-ebook-title="' . htmlspecialchars($data->title, ENT_QUOTES) . '">
+                        <i class="mdi mdi-file-upload"></i> Upload File
+                    </button> ';
                 }
 
                 if (auth()->user()->can('delete-ebooks')) {
@@ -467,6 +473,145 @@ class EbookController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Import gagal: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function uploadFile(Request $request, Ebook $ebook)
+    {
+        \Log::info('=== UPLOAD FILE METHOD CALLED ===');
+        \Log::info('Ebook ID: ' . $ebook->id);
+        \Log::info('Ebook Title: ' . $ebook->title);
+        \Log::info('Request has file: ' . ($request->hasFile('ebook_file') ? 'YES' : 'NO'));
+        
+        $this->authorize('update-ebooks');
+
+        $request->validate([
+            'ebook_file' => 'required|file|mimes:pdf|max:51200' // Max 50MB
+        ]);
+        
+        \Log::info('Validation passed');
+
+        try {
+            if ($request->hasFile('ebook_file')) {
+                $file = $request->file('ebook_file');
+                
+                // Validate file size against settings
+                $settings = EbookSetting::first();
+                $maxSize = $settings ? $settings->max_file_size_mb : 50;
+                if ($file->getSize() / 1024 / 1024 > $maxSize) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Ukuran file melebihi batas maksimal {$maxSize}MB"
+                    ], 422);
+                }
+                
+                // Delete old file if exists
+                if ($ebook->file_path && Storage::disk('local')->exists('ebooks/' . $ebook->file_path)) {
+                    Storage::disk('local')->delete('ebooks/' . $ebook->file_path);
+                }
+                
+                // Store new file
+                $fileName = time() . '_' . Str::slug($ebook->title) . '.' . $file->getClientOriginalExtension();
+                $file->storeAs('ebooks', $fileName, 'local');
+                
+                // Update ebook data
+                $ebook->file_path = $fileName;
+                $ebook->file_format = $file->getClientOriginalExtension();
+                $ebook->file_size = round($file->getSize() / 1024 / 1024, 2);
+                
+                // Auto-calculate total pages
+                try {
+                    $fullPath = storage_path('app/ebooks/' . $fileName);
+                    $imagick = new \Imagick();
+                    $imagick->pingImage($fullPath);
+                    $ebook->total_pages = $imagick->getNumberImages();
+                    $imagick->clear();
+                } catch (\Exception $e) {
+                    // If page count fails, keep old value or set null
+                }
+                
+                // Auto-generate cover from new PDF (COPIED FROM STORE METHOD - TESTED & WORKING)
+                $coverGenerated = false;
+                $coverError = null;
+                
+                try {
+                    // Delete old cover if exists
+                    if ($ebook->cover_image && Storage::exists('public/' . $ebook->cover_image)) {
+                        Storage::delete('public/' . $ebook->cover_image);
+                    }
+                    
+                    $pdfPath = storage_path('app/ebooks/' . $fileName);
+                    $coverFileName = 'ebook_cover_' . time() . '_' . rand(0, 999999999) . '.jpg';
+                    $coverPath = storage_path('app/public/ebooks/covers/' . $coverFileName);
+                    
+                    // Ensure directory exists
+                    if (!file_exists(dirname($coverPath))) {
+                        mkdir(dirname($coverPath), 0755, true);
+                    }
+                    
+                    // Generate cover from first page with better color handling
+                    $imagick = new \Imagick();
+                    $imagick->setResolution(150, 150);
+                    $imagick->readImage($pdfPath . '[0]'); // First page only
+                    
+                    // Flatten alpha channel (fix transparency/black background)
+                    $imagick->setImageAlphaChannel(\Imagick::ALPHACHANNEL_REMOVE);
+                    
+                    // Set white background for transparent areas
+                    $imagick->setImageBackgroundColor('white');
+                    $imagick = $imagick->mergeImageLayers(\Imagick::LAYERMETHOD_FLATTEN);
+                    
+                    // Force RGB color space
+                    $imagick->transformImageColorspace(\Imagick::COLORSPACE_SRGB);
+                    
+                    // Set format and compression
+                    $imagick->setImageFormat('jpg');
+                    $imagick->setImageCompression(\Imagick::COMPRESSION_JPEG);
+                    $imagick->setImageCompressionQuality(85);
+                    
+                    // Resize to reasonable cover size
+                    $imagick->thumbnailImage(600, 0); // Width 600px, auto height
+                    
+                    $imagick->writeImage($coverPath);
+                    $imagick->clear();
+                    
+                    $ebook->cover_image = 'ebooks/covers/' . $coverFileName;
+                    $coverGenerated = true;
+                } catch (\Exception $e) {
+                    // If cover generation fails, keep old cover
+                    $coverError = $e->getMessage();
+                    \Log::warning('Failed to generate cover from PDF during upload', ['error' => $e->getMessage(), 'ebook_id' => $ebook->id]);
+                }
+                
+                $ebook->save();
+                
+                $message = 'File e-book berhasil di-upload';
+                if ($coverGenerated) {
+                    $message .= ' dan cover otomatis ter-generate';
+                } elseif ($coverError) {
+                    $message .= ' (cover gagal: ' . $coverError . ')';
+                }
+                
+                return response()->json([
+                    'success' => true,
+                    'message' => $message,
+                    'cover_generated' => $coverGenerated,
+                    'cover_error' => $coverError
+                ]);
+            }
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'File tidak ditemukan'
+            ], 422);
+            
+        } catch (\Exception $e) {
+            \Log::error('Upload file error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat upload file: ' . $e->getMessage()
             ], 500);
         }
     }
