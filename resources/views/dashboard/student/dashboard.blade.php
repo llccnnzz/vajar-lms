@@ -384,7 +384,7 @@
                             <div class="row align-items-center">
                                 <div class="col">
                                     <a href="{{ route('student.ebook.catalog') }}" data-toggle="ajax">
-                                        <strong class="mb-2">Katalog E-Book</strong>
+                                        <strong class="mb-2">Katalog E-Book <span class="badge bg-primary ms-1">{{ $catalogEbookCount ?? 0 }}</span></strong>
                                         <p class="text-muted mb-0">
                                             Lihat semua e-book digital</p>
                                     </a>
@@ -401,7 +401,7 @@
                             <div class="row align-items-center">
                                 <div class="col">
                                     <a href="{{ route('student.ebook.my-access') }}" data-toggle="ajax">
-                                        <strong class="mb-2">Akses Saya</strong>
+                                        <strong class="mb-2">Akses Saya <span class="badge bg-warning ms-1">{{ $myEbookAccessCount ?? 0 }}</span></strong>
                                         <p class="text-muted mb-0">
                                             Lihat daftar akses e-book</p>
                                     </a>

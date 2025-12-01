@@ -41,6 +41,8 @@ class DatabaseSeeder extends Seeder
             SemesterAssessmentSeeder::class,
             AssignmentDetailSeeder::class,
             AttendanceSeeder::class,
+            EbookSettingSeeder::class,
+            AddEbookAccessPermissionsSeeder::class,
         ]);
     }
 }

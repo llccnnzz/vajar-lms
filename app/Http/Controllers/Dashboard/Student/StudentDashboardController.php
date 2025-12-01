@@ -9,6 +9,8 @@ use App\Models\Assignment;
 use App\Models\Book;
 use App\Models\BookLoan;
 use App\Models\Course;
+use App\Models\Ebook;
+use App\Models\EbookAccess;
 use App\Models\StudentClass;
 use App\Models\VideoConference;
 use App\Models\Quiz;
@@ -45,7 +47,9 @@ class StudentDashboardController extends Controller
             'totalQuiz' => $this->getTotalQuiz($courses),
             'totalBooks' => $this->getTotalBooks(),
             'availableBooks' => $this->getAvailableBooks(),
-            'myLoans' => $this->getMyLoans()
+            'myLoans' => $this->getMyLoans(),
+            'catalogEbookCount' => $this->getCatalogEbookCount(),
+            'myEbookAccessCount' => $this->getMyEbookAccessCount()
         ];
 
         return view($this->defaultLayout('dashboard.index'), $data);
@@ -251,5 +255,29 @@ class StudentDashboardController extends Controller
             'skill' => $skillAssignment,
             'total' => $knowledgeAssignment + $skillAssignment
         ];
+    }
+
+    protected function getCatalogEbookCount()
+    {
+        $student = \getStudentInfo();
+        $ebookIdsWithAccess = EbookAccess::where('student_id', $student->id)
+            ->whereIn('status', ['pending', 'approved'])
+            ->pluck('ebook_id')
+            ->toArray();
+        
+        $catalogQuery = Ebook::query();
+        if (!empty($ebookIdsWithAccess)) {
+            $catalogQuery->whereNotIn('id', $ebookIdsWithAccess);
+        }
+        
+        return $catalogQuery->count();
+    }
+
+    protected function getMyEbookAccessCount()
+    {
+        $student = \getStudentInfo();
+        return EbookAccess::where('student_id', $student->id)
+            ->whereIn('status', ['pending', 'approved'])
+            ->count();
     }
 }

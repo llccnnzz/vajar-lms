@@ -18,7 +18,24 @@ class TeacherEbookController extends Controller
     {
         $this->authorize('read-teacher-ebooks');
 
+        // Get current teacher
+        $teacher = Auth::user()->userable;
+        
+        // Get ebook IDs yang sudah ada pengajuan pending atau approved
+        $ebookIdsWithAccess = [];
+        if ($teacher && $teacher instanceof Teacher) {
+            $ebookIdsWithAccess = EbookAccess::where('teacher_id', $teacher->id)
+                ->whereIn('status', ['pending', 'approved'])
+                ->pluck('ebook_id')
+                ->toArray();
+        }
+
+        // Query ebook yang belum ada pengajuan (exclude pending & approved)
         $query = Ebook::with('ebookCategory');
+        
+        if (!empty($ebookIdsWithAccess)) {
+            $query->whereNotIn('id', $ebookIdsWithAccess);
+        }
 
         // Filter by category if provided
         if ($request->has('category') && $request->category != 'all') {
@@ -38,16 +55,8 @@ class TeacherEbookController extends Controller
         $ebooks = $query->orderBy('created_at', 'DESC')->paginate(12);
         $categories = EbookCategory::all();
 
-        // Get existing access for current teacher
-        $teacher = Auth::user()->userable;
-        $existingAccess = collect();
-
-        if ($teacher && $teacher instanceof Teacher) {
-            $existingAccess = EbookAccess::where('teacher_id', $teacher->id)
-                ->whereIn('status', ['pending', 'approved'])
-                ->pluck('ebook_id')
-                ->toArray();
-        }
+        // Keep for backward compatibility (tapi tidak dipakai lagi karena sudah di-filter di query)
+        $existingAccess = $ebookIdsWithAccess;
 
         $data = [
             'title' => 'Katalog E-Book',
@@ -93,10 +102,11 @@ class TeacherEbookController extends Controller
         $teacher = Auth::user()->userable;
         $accesses = collect();
 
-        // Only get accesses if user is a teacher
+        // Only get accesses if user is a teacher (only pending + approved)
         if ($teacher && $teacher instanceof Teacher) {
             $accesses = EbookAccess::with(['ebook', 'ebook.ebookCategory'])
                 ->where('teacher_id', $teacher->id)
+                ->whereIn('status', ['pending', 'approved'])
                 ->orderBy('created_at', 'DESC')
                 ->get();
         }
@@ -121,16 +131,15 @@ class TeacherEbookController extends Controller
         $maxEbooksPerTeacher = $ebookSetting ? $ebookSetting->max_ebooks_per_teacher : 10;
         $accessDurationDays = $ebookSetting ? $ebookSetting->teacher_access_duration_days : 14;
 
-        // Check max ebooks limit (only count approved and not expired)
+        // Check max ebooks limit (count pending + approved only)
         $currentAccesses = EbookAccess::where('teacher_id', $teacher->id)
-            ->where('status', 'approved')
-            ->where('expiry_date', '>', now())
+            ->whereIn('status', ['pending', 'approved'])
             ->count();
 
         if ($currentAccesses >= $maxEbooksPerTeacher) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anda telah mencapai batas maksimal akses e-book'
+                'message' => "Anda telah mencapai batas maksimal pengajuan e-book ({$maxEbooksPerTeacher} e-book)"
             ], 400);
         }
 
