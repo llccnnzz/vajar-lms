@@ -34,6 +34,8 @@ self.addEventListener('install', (evt) => {
 })
 
 self.addEventListener('fetch', (evt) => {
+    if (evt.request.method === "POST") return;
+
     evt.respondWith(
         caches.open(staticCachesName).then(cache => {
             return cache.match(evt.request).then(cacheRes => {
