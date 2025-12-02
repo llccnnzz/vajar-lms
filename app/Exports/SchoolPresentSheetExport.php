@@ -8,6 +8,8 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 class SchoolPresentSheetExport implements FromView, ShouldAutoSize, WithTitle, WithEvents
 {
@@ -58,7 +60,7 @@ class SchoolPresentSheetExport implements FromView, ShouldAutoSize, WithTitle, W
                         'bold' => true
                     ],
                     'fill' => [
-                        'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_GRADIENT_LINEAR,
+                        'fillType' => Fill::FILL_GRADIENT_LINEAR,
                         'rotation' => 90,
                         'startColor' => [
                             'argb' => 'FFA0A0A0',
@@ -69,7 +71,7 @@ class SchoolPresentSheetExport implements FromView, ShouldAutoSize, WithTitle, W
                     ],
                     'borders' => [
                         'outline' => [
-                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                            'borderStyle' => Border::BORDER_THIN,
                             'color' => ['argb' => '000000'],
                         ],
                     ]

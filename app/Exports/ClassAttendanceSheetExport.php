@@ -8,6 +8,8 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
 
 class ClassAttendanceSheetExport implements FromView, ShouldAutoSize, WithTitle, WithEvents
 {
@@ -44,13 +46,10 @@ class ClassAttendanceSheetExport implements FromView, ShouldAutoSize, WithTitle,
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
-                // Calculate dynamic column range based on number of meetings
-                // Columns: A (No), B (Nama), then C onwards for each meeting
                 $numberOfMeetings = $this->course->number_of_meetings ?? 0;
-                $lastColumnIndex = 2 + $numberOfMeetings; // A=1, B=2, then meetings
+                $lastColumnIndex = 2 + $numberOfMeetings;
                 $lastColumn = $this->getColumnLetter($lastColumnIndex);
                 
-                // Style for header row (Pertemuan) - Row 6
                 $event->sheet->getStyle('A6:' . $lastColumn . '6')->applyFromArray([
                     'font' => [
                         'bold' => true
@@ -67,14 +66,12 @@ class ClassAttendanceSheetExport implements FromView, ShouldAutoSize, WithTitle,
                     ],
                     'borders' => [
                         'outline' => [
-                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                            'borderStyle' => Border::BORDER_THIN,
                             'color' => ['argb' => '000000'],
                         ],
                     ]
                 ]);
 
-                // Style for date row (tanggal di bawah header pertemuan) - Row 7
-                // Only apply to meeting columns (C onwards)
                 if ($numberOfMeetings > 0) {
                     $event->sheet->getStyle('C7:' . $lastColumn . '7')->applyFromArray([
                         'font' => [
@@ -82,7 +79,7 @@ class ClassAttendanceSheetExport implements FromView, ShouldAutoSize, WithTitle,
                             'bold' => false
                         ],
                         'alignment' => [
-                            'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                            'horizontal' => Alignment::HORIZONTAL_CENTER,
                         ],
                     ]);
                 }
@@ -90,9 +87,6 @@ class ClassAttendanceSheetExport implements FromView, ShouldAutoSize, WithTitle,
         ];
     }
     
-    /**
-     * Convert column index to Excel column letter (A, B, C, ..., Z, AA, AB, ...)
-     */
     private function getColumnLetter($columnIndex)
     {
         $letter = '';

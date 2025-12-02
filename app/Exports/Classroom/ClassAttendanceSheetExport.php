@@ -8,6 +8,8 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 class ClassAttendanceSheetExport implements FromView, ShouldAutoSize, WithTitle, WithEvents
 {
@@ -56,7 +58,7 @@ class ClassAttendanceSheetExport implements FromView, ShouldAutoSize, WithTitle,
                         'bold' => true
                     ],
                     'fill' => [
-                        'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_GRADIENT_LINEAR,
+                        'fillType' => Fill::FILL_GRADIENT_LINEAR,
                         'rotation' => 90,
                         'startColor' => [
                             'argb' => 'FFA0A0A0',
@@ -67,7 +69,7 @@ class ClassAttendanceSheetExport implements FromView, ShouldAutoSize, WithTitle,
                     ],
                     'borders' => [
                         'outline' => [
-                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                            'borderStyle' => Border::BORDER_THIN,
                             'color' => ['argb' => '000000'],
                         ],
                     ]
