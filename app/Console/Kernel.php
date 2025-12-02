@@ -33,6 +33,13 @@ class Kernel extends ConsoleKernel
                  ->timezone('Asia/Jakarta')
                  ->withoutOverlapping()
                  ->runInBackground();
+
+        // Cleanup old expired and rejected ebook access daily at 02:00 AM
+        $schedule->command('ebooks:cleanup --days=30')
+                 ->dailyAt('02:00')
+                 ->timezone('Asia/Jakarta')
+                 ->withoutOverlapping()
+                 ->runInBackground();
     }
 
     /**
