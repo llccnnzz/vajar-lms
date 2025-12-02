@@ -453,20 +453,178 @@ class EbookController extends Controller
         $this->authorize('create-ebooks');
 
         $request->validate([
-            'file' => 'required|mimes:csv,xls,xlsx'
+            'excel_file' => 'required|mimes:csv,xls,xlsx|max:10240', // 10MB
+            'pdf_files.*' => 'nullable|mimes:pdf|max:51200' // 50MB per file
         ]);
 
         try {
-            \Log::info('Import started', ['file' => $request->file('file')->getClientOriginalName()]);
-            
-            Excel::import(new EbookImport, $request->file('file'));
+            \Log::info('Import started', [
+                'excel_file' => $request->file('excel_file')->getClientOriginalName(),
+                'pdf_files_count' => $request->hasFile('pdf_files') ? count($request->file('pdf_files')) : 0
+            ]);
 
-            \Log::info('Import completed successfully');
+            // 1. Create array of uploaded PDF files (filename => UploadedFile object)
+            $uploadedPdfFiles = [];
+            if ($request->hasFile('pdf_files')) {
+                foreach ($request->file('pdf_files') as $pdfFile) {
+                    $uploadedPdfFiles[$pdfFile->getClientOriginalName()] = $pdfFile;
+                }
+            }
             
+            \Log::info('PDF files uploaded', ['files' => array_keys($uploadedPdfFiles)]);
+
+            // 2. Read Excel data
+            $excelData = Excel::toArray(new EbookImport, $request->file('excel_file'));
+            
+            $results = [
+                'success' => 0,
+                'failed' => 0,
+                'errors' => []
+            ];
+
+            // Get settings for validation
+            $settings = EbookSetting::first();
+            $maxSize = $settings ? $settings->max_file_size_mb : 50;
+
+            // 3. Process each row
+            foreach ($excelData[0] as $index => $row) {
+                try {
+                    // Debug log every row
+                    \Log::info("Processing row $index", [
+                        'title' => $row['title'] ?? 'NULL',
+                        'category_id' => $row['ebook_category_id'] ?? 'NULL'
+                    ]);
+                    
+                    // Note: No need to skip header row because WithHeadingRow already handles it
+                    // Row 0 is already the first data row, not header
+                    
+                    // Skip rows without required data
+                    if (empty($row['ebook_category_id']) || empty($row['title'])) {
+                        \Log::info("Skipping row $index: missing required data", [
+                            'category_id' => $row['ebook_category_id'] ?? 'EMPTY',
+                            'title' => $row['title'] ?? 'EMPTY'
+                        ]);
+                        continue;
+                    }
+                    
+                    // Skip instruction rows
+                    $title = trim($row['title']);
+                    if (preg_match('/^(Instruksi|[0-9]+\.|Gunakan|ISBN|File)/i', $title)) {
+                        \Log::info("Skipping row $index: instruction row", ['title' => $title]);
+                        continue;
+                    }
+                    
+                    // Prepare ebook data
+                    $ebookData = [
+                        'ebook_category_id' => $row['ebook_category_id'],
+                        'isbn' => $row['isbn'] ?? null,
+                        'title' => $row['title'],
+                        'author' => $row['author'] ?? null,
+                        'publisher' => $row['publisher'] ?? null,
+                        'publication_year' => $row['publication_year'] ?? null,
+                        'description' => $row['description'] ?? null,
+                    ];
+
+                    // 4. Handle PDF file if specified and uploaded
+                    $pdfFilename = $row['pdf_filename'] ?? null;
+                    
+                    if (!empty($pdfFilename) && isset($uploadedPdfFiles[$pdfFilename])) {
+                        $pdfFile = $uploadedPdfFiles[$pdfFilename];
+                        
+                        \Log::info("Processing PDF for row $index", ['pdf' => $pdfFilename]);
+                        
+                        // Validate file size
+                        $fileSizeMB = $pdfFile->getSize() / 1024 / 1024;
+                        if ($fileSizeMB > $maxSize) {
+                            throw new \Exception("File PDF '$pdfFilename' terlalu besar: " . round($fileSizeMB, 2) . "MB (max: {$maxSize}MB)");
+                        }
+                        
+                        // Store PDF file
+                        $fileName = time() . '_' . Str::slug($row['title']) . '_' . uniqid() . '.pdf';
+                        $pdfFile->storeAs('ebooks', $fileName, 'local');
+                        
+                        $ebookData['file_path'] = $fileName;
+                        $ebookData['file_format'] = 'pdf';
+                        $ebookData['file_size'] = round($fileSizeMB, 2);
+                        
+                        $fullPath = storage_path('app/ebooks/' . $fileName);
+                        
+                        // Auto-calculate total pages
+                        try {
+                            $imagick = new \Imagick();
+                            $imagick->pingImage($fullPath);
+                            $ebookData['total_pages'] = $imagick->getNumberImages();
+                            $imagick->clear();
+                            \Log::info("Total pages calculated", ['pages' => $ebookData['total_pages']]);
+                        } catch (\Exception $e) {
+                            \Log::warning("Failed to calculate pages for row $index", ['error' => $e->getMessage()]);
+                        }
+                        
+                        // Auto-generate cover from PDF first page
+                        try {
+                            $coverFileName = 'ebook_cover_' . time() . '_' . rand(0, 999999999) . '.jpg';
+                            $coverPath = storage_path('app/public/ebooks/covers/' . $coverFileName);
+                            
+                            // Ensure directory exists
+                            if (!file_exists(dirname($coverPath))) {
+                                mkdir(dirname($coverPath), 0755, true);
+                            }
+                            
+                            // Generate cover with Imagick
+                            $imagick = new \Imagick();
+                            $imagick->setResolution(150, 150);
+                            $imagick->readImage($fullPath . '[0]'); // First page only
+                            
+                            // Fix transparency/black background
+                            $imagick->setImageAlphaChannel(\Imagick::ALPHACHANNEL_REMOVE);
+                            $imagick->setImageBackgroundColor('white');
+                            $imagick = $imagick->mergeImageLayers(\Imagick::LAYERMETHOD_FLATTEN);
+                            $imagick->transformImageColorspace(\Imagick::COLORSPACE_SRGB);
+                            
+                            // Set format and compression
+                            $imagick->setImageFormat('jpg');
+                            $imagick->setImageCompression(\Imagick::COMPRESSION_JPEG);
+                            $imagick->setImageCompressionQuality(85);
+                            $imagick->thumbnailImage(600, 0); // Width 600px
+                            
+                            $imagick->writeImage($coverPath);
+                            $imagick->clear();
+                            
+                            $ebookData['cover_image'] = 'ebooks/covers/' . $coverFileName;
+                            \Log::info("Cover generated for row $index", ['cover' => $coverFileName]);
+                        } catch (\Exception $e) {
+                            \Log::warning("Failed to generate cover for row $index", ['error' => $e->getMessage()]);
+                            // Continue without cover
+                        }
+                        
+                    } elseif (!empty($pdfFilename)) {
+                        // PDF filename specified but file not uploaded
+                        \Log::warning("PDF file not found for row $index", ['expected' => $pdfFilename]);
+                        $results['errors'][] = "Row " . ($index + 1) . " - {$row['title']}: PDF file '$pdfFilename' tidak ditemukan dalam upload";
+                    }
+
+                    // Create Ebook record
+                    Ebook::create($ebookData);
+                    $results['success']++;
+                    
+                    \Log::info("Ebook created successfully", ['title' => $row['title'], 'row' => $index + 1]);
+                    
+                } catch (\Exception $e) {
+                    $results['failed']++;
+                    $errorMsg = "Row " . ($index + 1) . " - " . ($row['title'] ?? 'Unknown') . ": " . $e->getMessage();
+                    $results['errors'][] = $errorMsg;
+                    \Log::error("Import row failed", ['row' => $index + 1, 'error' => $e->getMessage()]);
+                }
+            }
+
+            \Log::info('Import completed', $results);
+
             return response()->json([
                 'success' => true,
-                'message' => 'Import data berhasil. Row dengan data tidak valid otomatis di-skip.'
+                'message' => "Import selesai. Sukses: {$results['success']}, Gagal: {$results['failed']}",
+                'details' => $results
             ]);
+            
         } catch (\Exception $e) {
             \Log::error('Import exception', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
             
