@@ -280,9 +280,6 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="mt-3 d-flex justify-content-end">
-                                {{ $popularEbooks->links() }}
-                            </div>
                         @else
                             <div class="text-center py-3">
                                 <i class="mdi mdi-book-outline text-muted" style="font-size: 48px;"></i>
