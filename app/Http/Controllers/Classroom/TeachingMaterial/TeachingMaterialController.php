@@ -48,57 +48,6 @@ class TeachingMaterialController extends Controller
         return view($this->defaultLayout('classroom.teaching_material.index'), $data);
     }
 
-    public function uploadTemp(Request $request, Course $course)
-    {
-        try {
-            if (! $request->hasFile('file')) {
-                return response()->json(['message' => 'No file uploaded'], 400);
-            }
-
-            $file = $request->file('file');
-            $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-            $extension = $file->getClientOriginalExtension();
-            $fileName = $originalName.'.'.$extension;
-            $filePath = public_path(self::FILE_PATH.'/'.$fileName);
-
-            // Check if file exists, add random suffix if duplicate
-            while (file_exists($filePath)) {
-                $randomSuffix = '_'.Str::random(6);
-                $fileName = $originalName.$randomSuffix.'.'.$extension;
-                $filePath = public_path(self::FILE_PATH.'/'.$fileName);
-            }
-
-            $file->move(public_path(self::FILE_PATH), $fileName);
-
-            return response()->json([
-                'status' => 'success',
-                'file_path' => $fileName,
-                'message' => 'File berhasil diupload'
-            ]);
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'Upload gagal: '.$e->getMessage()], 500);
-        }
-    }
-
-    public function deleteTemp(Request $request, Course $course)
-    {
-        try {
-            $filePath = $request->file_path;
-            $fullPath = public_path(self::FILE_PATH.'/'.$filePath);
-
-            if (file_exists($fullPath)) {
-                unlink($fullPath);
-                return response()->json([
-                    'status' => 'success',
-                    'message' => 'File berhasil dihapus'
-                ]);
-            }
-
-            return response()->json(['message' => 'File tidak ditemukan'], 404);
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'Gagal menghapus file'], 500);
-        }
-    }
 
     public function store(TeachingMaterialRequest $request)
     {
@@ -113,9 +62,6 @@ class TeachingMaterialController extends Controller
             if ($request->hasFile('attachment_item')) {
                 $fileName = $this->uploadTeachingMaterial($request);
                 $request->merge(['attachment' => $fileName]);
-            } elseif (! empty($request->attachment_item)) {
-                // File already uploaded, use as is
-                $request->merge(['attachment' => $request->attachment_item]);
             } else {
                 $request->merge(['attachment' => $request->attachment_item]);
             }
@@ -183,20 +129,10 @@ class TeachingMaterialController extends Controller
 
     public function show(Course $course, TeachingMaterial $teachingMaterial)
     {
-        $data = [
-            'teaching_material' => $teachingMaterial,
-        ];
-
-        // Add file size if attachment exists
-        if ($teachingMaterial->attachment && in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['file'])) {
-            $filePath = public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment);
-            if (file_exists($filePath)) {
-                $data['file_size'] = filesize($filePath);
-            }
-        }
-
         return response()->json([
-            'data' => $data
+            'data' => [
+                'teaching_material' => $teachingMaterial,
+            ]
         ]);
     }
 
@@ -275,21 +211,10 @@ class TeachingMaterialController extends Controller
 
     private function uploadTeachingMaterial(Request $request)
     {
-        $file = $request->file('attachment_item');
-        $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-        $extension = $file->getClientOriginalExtension();
-        $fileName = $originalName.'.'.$extension;
-        $filePath = public_path(self::FILE_PATH.'/'.$fileName);
-
-        // Check if file exists, add random suffix if duplicate
-        while (file_exists($filePath)) {
-            $randomSuffix = '_'.Str::random(6);
-            $fileName = $originalName.$randomSuffix.'.'.$extension;
-            $filePath = public_path(self::FILE_PATH.'/'.$fileName);
-        }
-
-        $file->move(public_path(self::FILE_PATH), $fileName);
-        return $fileName;
+        $randomName = 'bahan_ajar_' . Str::random(15) . '.' . $request->file('attachment_item')->getClientOriginalExtension();
+        $request->file('attachment_item')->move(public_path(self::FILE_PATH), $randomName);
+        
+        return $randomName;
     }
 
     public function videoCourseDetail(Course $course, TeachingMaterial $teachingMaterial)
