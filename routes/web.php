@@ -562,8 +562,6 @@ Route::middleware('maintenance')->group(function () {
                     Route::get('', [TeachingMaterialController::class, 'index'])->name('classroom.teaching-materials');
                     Route::get('getData', [TeachingMaterialController::class, 'getData'])->name('classroom.teaching-materials.getData');
                     Route::post('', [TeachingMaterialController::class, 'store'])->middleware('can:create-teaching-materials')->name('classroom.teaching-materials.store');
-                    Route::post('upload-temp', [TeachingMaterialController::class, 'uploadTemp'])->middleware('can:create-teaching-materials')->name('classroom.teaching-materials.upload-temp');
-                    Route::post('delete-temp', [TeachingMaterialController::class, 'deleteTemp'])->middleware('can:create-teaching-materials')->name('classroom.teaching-materials.delete-temp');
                     Route::get('{teachingMaterial}/show', [TeachingMaterialController::class, 'show'])->name('classroom.teaching-materials.show');
                     Route::post('{teachingMaterial}/update', [TeachingMaterialController::class, 'update'])->middleware('can:update-teaching-materials')->name('classroom.teaching-materials.update');
                     Route::delete('{teachingMaterial}/delete', [TeachingMaterialController::class, 'destroy'])->middleware('can:delete-teaching-materials')->name('classroom.teaching-materials.delete');
