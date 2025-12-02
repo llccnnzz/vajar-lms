@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
-use App\Models\Teacher;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
@@ -44,27 +43,8 @@ class CreateAdminUser extends Command
                 return $this->outputError('Username already exists');
             }
 
-            // Get position_id (default to 1, or you can make it dynamic)
-            $positionId = DB::table('positions')->first()->id ?? 1;
-
-            // Create teacher record FIRST (polymorphic relation)
-            $teacher = Teacher::create([
-                'position_id' => $positionId,
-                'identity_number' => $this->argument('username'),
-                'name' => $this->argument('name'),
-                'gender' => 'other', // Default, can be updated by user later
-                'phone_number' => '-', // Default empty
-                'email' => $this->argument('email'),
-                'address' => '-', // Default empty
-                'year_of_entry' => date('Y'), // Current year
-                'picture' => 'default.png',
-                'status' => 1, // Active
-            ]);
-
-            // Create user with polymorphic relation
+            // Create user WITHOUT polymorphic relation (pure admin, like seeder)
             $user = User::create([
-                'userable_type' => Teacher::class,
-                'userable_id' => $teacher->id,
                 'name' => $this->argument('name'),
                 'email' => $this->argument('email'),
                 'username' => $this->argument('username'),
