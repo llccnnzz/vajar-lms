@@ -16,12 +16,7 @@ class CreateAdminUser extends Command
      *
      * @var string
      */
-    protected $signature = 'user:create-admin 
-                            {name : Full name of the user} 
-                            {email : Email address} 
-                            {username : Username} 
-                            {password : Password}
-                            {--json : Output as JSON}';
+    protected $signature = 'user:create-admin {name} {email} {username} {password} {--json}';
 
     /**
      * The console command description.
@@ -49,30 +44,32 @@ class CreateAdminUser extends Command
                 return $this->outputError('Username already exists');
             }
 
-            // Create user
+            // Get position_id (default to 1, or you can make it dynamic)
+            $positionId = DB::table('positions')->first()->id ?? 1;
+
+            // Create teacher record FIRST (polymorphic relation)
+            $teacher = Teacher::create([
+                'position_id' => $positionId,
+                'identity_number' => $this->argument('username'),
+                'name' => $this->argument('name'),
+                'gender' => 'other', // Default, can be updated by user later
+                'phone_number' => '-', // Default empty
+                'email' => $this->argument('email'),
+                'address' => '-', // Default empty
+                'year_of_entry' => date('Y'), // Current year
+                'picture' => 'default.png',
+                'status' => 1, // Active
+            ]);
+
+            // Create user with polymorphic relation
             $user = User::create([
+                'userable_type' => Teacher::class,
+                'userable_id' => $teacher->id,
                 'name' => $this->argument('name'),
                 'email' => $this->argument('email'),
                 'username' => $this->argument('username'),
                 'password' => Hash::make($this->argument('password')),
                 'is_active' => true,
-            ]);
-
-            // Create teacher record (required for admin)
-            $teacher = Teacher::create([
-                'user_id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'phone' => '', // Empty, user can fill later
-                'nip' => '', // Empty
-                'identity_number' => $this->argument('username'), // Use username as identity
-                'address' => '', // Empty
-            ]);
-
-            // Update user with teacher relation
-            $user->update([
-                'userable_type' => Teacher::class,
-                'userable_id' => $teacher->id,
             ]);
 
             // Assign Administrator role
