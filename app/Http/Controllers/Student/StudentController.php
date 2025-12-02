@@ -84,7 +84,7 @@ class StudentController extends Controller
             'type' => 'skill'
         ];
 
-        return view('student.skill_assignment.index', $data);
+        return view($this->defaultLayout('student.skill_assignment.index'), $data);
     }
 
     /**
@@ -123,7 +123,7 @@ class StudentController extends Controller
             'type' => 'knowledge'
         ];
 
-        return view('student.knowledge_assignment.index', $data);
+        return view($this->defaultLayout('student.knowledge_assignment.index'), $data);
     }
 
     /**
@@ -160,7 +160,7 @@ class StudentController extends Controller
             'quizzes' => $quizzes
         ];
 
-        return view('student.quiz.index', $data);
+        return view($this->defaultLayout('student.quiz.index'), $data);
     }
 
     public function showQuiz(Student $student, Quiz $quiz)
@@ -173,7 +173,7 @@ class StudentController extends Controller
             'attempts' => $attempts
         ];
 
-        return view('student.quiz.show', $data);
+        return view($this->defaultLayout('student.quiz.show'), $data);
     }
 
     public function resultQuiz(Student $student, Quiz $quiz)
@@ -184,7 +184,7 @@ class StudentController extends Controller
             'quiz' => $quiz
         ];
 
-        return view('student.quiz.result', $data);
+        return view($this->defaultLayout('student.quiz.result'), $data);
     }
 
     public function downloadKnowledgeAssignment(Student $student, $filename)
