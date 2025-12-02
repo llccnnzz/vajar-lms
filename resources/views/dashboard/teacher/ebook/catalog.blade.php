@@ -94,10 +94,17 @@
 
         <!-- Pagination -->
         @if($ebooks->hasPages())
-            <div class="row">
+            <div class="row mt-4">
                 <div class="col-12">
-                    <div class="d-flex justify-content-center">
-                        {{ $ebooks->links() }}
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div class="mb-2">
+                            <p class="text-muted mb-0">
+                                Showing {{ $ebooks->firstItem() ?? 0 }} to {{ $ebooks->lastItem() ?? 0 }} of {{ $ebooks->total() }} results
+                            </p>
+                        </div>
+                        <div class="mb-2">
+                            {{ $ebooks->links('pagination::bootstrap-4') }}
+                        </div>
                     </div>
                 </div>
             </div>

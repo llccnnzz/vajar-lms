@@ -47,12 +47,13 @@ class EbookDashboardController extends Controller
             ->limit(10)
             ->get();
 
-        // Most requested ebooks
+        // Most requested ebooks (Top 10 only, no pagination)
         $popularEbooks = Ebook::withCount(['ebookAccesses' => function($q) {
                 $q->where('status', 'approved');
             }])
             ->orderBy('ebook_accesses_count', 'desc')
-            ->paginate(10);
+            ->limit(10)
+            ->get();
 
         $data = [
             'title' => getMenuLabel('ebook-dashboard'),
