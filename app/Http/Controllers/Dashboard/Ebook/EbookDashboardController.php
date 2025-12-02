@@ -17,6 +17,7 @@ class EbookDashboardController extends Controller
         // Statistics
         $totalEbooks = Ebook::count();
         $totalCategories = EbookCategory::count();
+        // Active access = approved AND not yet expired (real-time check)
         $activeAccess = EbookAccess::where('status', 'approved')
             ->where('expiry_date', '>', now())
             ->count();
@@ -29,10 +30,11 @@ class EbookDashboardController extends Controller
         $totalFileSize = Ebook::sum('file_size');
         $totalFileSizeMB = round($totalFileSize, 2);
 
-        // Recent approved access (only for active ebooks)
+        // Recent approved access (only for active ebooks and not expired)
         $recentAccess = EbookAccess::with(['ebook', 'student.user', 'teacher.user'])
             ->whereHas('ebook') // Only access with active (not deleted) ebooks
             ->where('status', 'approved')
+            ->where('expiry_date', '>', now()) // Only show non-expired access
             ->orderBy('approved_at', 'desc')
             ->limit(10)
             ->get();

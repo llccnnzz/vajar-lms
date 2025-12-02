@@ -65,6 +65,7 @@ class EbookImport implements ToModel, WithHeadingRow, WithValidation, SkipsEmpty
             'publisher' => 'nullable|string|max:255',
             'publication_year' => 'nullable|integer|min:1900|max:' . (date('Y') + 1),
             'description' => 'nullable|string',
+            'pdf_filename' => 'nullable|string|max:255',
         ];
     }
 

@@ -40,8 +40,16 @@
                     <span data-key="t-student-ebook">{{ getMenuLabel('e-book') }}</span>
                 </a>
                 <ul class="submenu" aria-expanded="false">
-                    <li><a href="{{ route('student.ebook.catalog') }}" data-toggle="ajax">Katalog E-Book</a></li>
-                    <li><a href="{{ route('student.ebook.my-access') }}" data-toggle="ajax">Akses Saya</a></li>
+                    <li>
+                        <a href="{{ route('student.ebook.catalog') }}" data-toggle="ajax">
+                            Katalog E-Book
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('student.ebook.my-access') }}" data-toggle="ajax">
+                            Akses Saya
+                        </a>
+                    </li>
                 </ul>
             </li>
         @endrole
@@ -402,8 +410,16 @@
                         <span data-key="t-teacher-ebook">{{ getMenuLabel('e-book') }}</span>
                     </a>
                     <ul class="submenu" aria-expanded="false">
-                        <li><a href="{{ route('teacher.ebook.catalog') }}" data-toggle="ajax">Katalog E-Book</a></li>
-                        <li><a href="{{ route('teacher.ebook.my-access') }}" data-toggle="ajax">Akses Saya</a></li>
+                        <li>
+                            <a href="{{ route('teacher.ebook.catalog') }}" data-toggle="ajax">
+                                Katalog E-Book
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('teacher.ebook.my-access') }}" data-toggle="ajax">
+                                Akses Saya
+                            </a>
+                        </li>
                     </ul>
                 </li>
             @endcan

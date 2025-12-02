@@ -8,6 +8,8 @@ use App\Models\Announcement;
 use App\Models\Book;
 use App\Models\BookLoan;
 use App\Models\Course;
+use App\Models\Ebook;
+use App\Models\EbookAccess;
 use App\Models\Major;
 use App\Models\Subject;
 use App\Models\ClassGroup;
@@ -36,7 +38,9 @@ class TeacherDashboardController extends Controller
             'majors' => Major::all(),
             'totalBooks' => $this->getTotalBooks(),
             'availableBooks' => $this->getAvailableBooks(),
-            'myLoans' => $this->getMyLoans()
+            'myLoans' => $this->getMyLoans(),
+            'catalogEbookCount' => $this->getCatalogEbookCount(),
+            'myEbookAccessCount' => $this->getMyEbookAccessCount()
         ];
 
         return view($this->defaultLayout('dashboard.index'), $data);
@@ -302,6 +306,30 @@ class TeacherDashboardController extends Controller
         $teacher = getInfoLogin()->userable;
         return BookLoan::where('teacher_id', $teacher->id)
             ->whereIn('status', ['borrowed', 'pending'])
+            ->count();
+    }
+
+    protected function getCatalogEbookCount()
+    {
+        $teacher = getInfoLogin()->userable;
+        $ebookIdsWithAccess = EbookAccess::where('teacher_id', $teacher->id)
+            ->whereIn('status', ['pending', 'approved'])
+            ->pluck('ebook_id')
+            ->toArray();
+        
+        $catalogQuery = Ebook::query();
+        if (!empty($ebookIdsWithAccess)) {
+            $catalogQuery->whereNotIn('id', $ebookIdsWithAccess);
+        }
+        
+        return $catalogQuery->count();
+    }
+
+    protected function getMyEbookAccessCount()
+    {
+        $teacher = getInfoLogin()->userable;
+        return EbookAccess::where('teacher_id', $teacher->id)
+            ->whereIn('status', ['pending', 'approved'])
             ->count();
     }
 }

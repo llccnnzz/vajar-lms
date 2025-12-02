@@ -104,6 +104,45 @@ services:
       mysql:
         condition: service_healthy
 
+  # Laravel Scheduler Service
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${SCHEDULER_CONTAINER_NAME:-vajar-scheduler}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    command: sh /var/www/html/docker/run-scheduler.sh
+    volumes:
+      # Same volumes as app
+      - ./storage:/var/www/html/storage
+      - ./app:/var/www/html/app
+      - ./config:/var/www/html/config
+      - ./database:/var/www/html/database
+      - ./routes:/var/www/html/routes
+      - ./docker:/var/www/html/docker
+      - ./.env:/var/www/html/.env
+    environment:
+      # Same environment as app (copy from app service)
+      - APP_NAME=${APP_NAME}
+      - APP_ENV=${APP_ENV:-local}
+      - APP_KEY=${APP_KEY}
+      - APP_DEBUG=${APP_DEBUG:-false}
+      - APP_URL=${APP_URL}
+      - DB_CONNECTION=${DB_CONNECTION:-mysql}
+      - DB_HOST=${DB_HOST:-mysql}
+      - DB_PORT=${DB_PORT:-3306}
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - CACHE_DRIVER=${CACHE_DRIVER:-file}
+      - QUEUE_CONNECTION=${QUEUE_CONNECTION:-sync}
+      - LOG_CHANNEL=${LOG_CHANNEL:-stack}
+    networks:
+      - vajar-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+
   # PHPMyAdmin (Optional - untuk manage database via web)
   phpmyadmin:
     image: ${PHPMYADMIN_IMAGE:-phpmyadmin/phpmyadmin:latest}

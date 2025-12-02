@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use App\Models\EbookLoan;
+use App\Models\EbookAccess;
 use Carbon\Carbon;
 
 class ExpireEbooks extends Command
@@ -39,26 +39,26 @@ class ExpireEbooks extends Command
      */
     public function handle()
     {
-        $this->info('Checking for expired ebook loans...');
+        $this->info('Checking for expired ebook accesses...');
 
-        // Find all active loans that have expired
-        $expiredLoans = EbookLoan::where('status', 'active')
-            ->where('expired_at', '<=', Carbon::now())
+        // Find all approved accesses that have expired
+        $expiredAccesses = EbookAccess::where('status', 'approved')
+            ->where('expiry_date', '<=', Carbon::now())
             ->get();
 
-        $count = $expiredLoans->count();
+        $count = $expiredAccesses->count();
 
         if ($count === 0) {
-            $this->info('No expired ebook loans found.');
+            $this->info('No expired ebook accesses found.');
             return 0;
         }
 
         // Update status to expired
-        foreach ($expiredLoans as $loan) {
-            $loan->status = 'expired';
-            $loan->save();
+        foreach ($expiredAccesses as $access) {
+            $access->status = 'expired';
+            $access->save();
 
-            $this->line("Expired: {$loan->ebook->title} - Borrower: {$loan->getBorrowerName()}");
+            $this->line("Expired: {$access->ebook->title} - Borrower: {$access->getBorrowerName()}");
 
             // Optional: Send notification to user
             // Uncomment if you want to notify users
