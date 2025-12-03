@@ -189,7 +189,7 @@ class StudentController extends Controller
 
     public function downloadKnowledgeAssignment(Student $student, $filename)
     {
-        $filePath = public_path('storages/assignment_attachment/' . $filename);
+        $filePath = storage_path('app/assignment_attachment/' . $filename);
 
         if (file_exists($filePath)) {
             return response()->download($filePath);
@@ -200,7 +200,7 @@ class StudentController extends Controller
 
     public function downloadSkillAssignment(Student $student, $filename)
     {
-        $filePath = public_path('storages/skill_attachment/' . $filename);
+        $filePath = storage_path('app/skill_attachment/' . $filename);
 
         if (file_exists($filePath)) {
             return response()->download($filePath);
@@ -211,7 +211,7 @@ class StudentController extends Controller
 
     public function downloadKnowledgeAssignmentTugas(Student $student, $filename)
     {
-        $filePath = public_path('storages/knowledge-assessments/' . $filename);
+        $filePath = storage_path('app/knowledge-assessments/' . $filename);
         if (file_exists($filePath)) {
             return response()->download($filePath);
         } else {
@@ -221,7 +221,7 @@ class StudentController extends Controller
 
     public function downloadSkillAssignmentTugas(Student $student, $filename)
     {
-        $filePath = public_path('storages/skill-assessments/' . $filename);
+        $filePath = storage_path('app/skill-assessments/' . $filename);
         if (file_exists($filePath)) {
             return response()->download($filePath);
         } else {
@@ -348,13 +348,11 @@ class StudentController extends Controller
             $user = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first();
             if ($request->hasFile('file')) {
 
-                $pathUser = public_path('assets/images/users');
-                if (file_exists($pathUser.'/'.$user->picture) && $user->picture != 'default.png') {
-                    File::delete($pathUser.'/'.$user->picture);
+                if ($user->picture != 'default.png' && Storage::disk('public')->exists('assets/images/users/'.$user->picture)) {
+                    Storage::disk('public')->delete('assets/images/users/'.$user->picture);
                 }
-                $pathStudent = public_path('assets/images/students');
-                if (file_exists($pathStudent.'/'.$student->picture) && $student->picture != 'default.png') {
-                    File::delete($pathStudent.'/'.$student->picture);
+                if ($student->picture != 'default.png' && Storage::disk('public')->exists('assets/images/students/'.$student->picture)) {
+                    Storage::disk('public')->delete('assets/images/students/'.$student->picture);
                 }
 
                 $filePicture = $request->file('file');
@@ -372,7 +370,7 @@ class StudentController extends Controller
 
             $request->merge(['major_id' => Hashids::decode($request->major_id)[0], 'picture' => $fileNameStudent]);
 
-            $student->update($request->only(['identity_number', 'name', 'major_id', 'gender', 'birthlplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'address', 'picture']));
+            $student->update($request->only(['identity_number', 'name', 'major_id', 'gender', 'birthplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'address', 'picture']));
 
             $user->update([
                 'picture' => $fileNameUser,
@@ -418,14 +416,12 @@ class StudentController extends Controller
             DB::beginTransaction();
             $user = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first();
 
-            $path = public_path('assets/images/students');
-            if (file_exists($path.'/'.$student->picture) && $student->picture != 'default.png') {
-                File::delete($path.'/'.$student->picture);
+            if ($student->picture != 'default.png' && Storage::disk('public')->exists('assets/images/students/'.$student->picture)) {
+                Storage::disk('public')->delete('assets/images/students/'.$student->picture);
             }
 
-            $pathUser = public_path('assets/images/users');
-            if ($user && file_exists($pathUser.'/'.$user->picture) && $user->picture != 'default.png') {
-                File::delete($pathUser.'/'.$user->picture);
+            if ($user && $user->picture != 'default.png' && Storage::disk('public')->exists('assets/images/users/'.$user->picture)) {
+                Storage::disk('public')->delete('assets/images/users/'.$user->picture);
             }
 
             if ($user) {
@@ -462,16 +458,15 @@ class StudentController extends Controller
             }
             $student = Student::whereIn('id', $id)->get();
 
-            $pathUser = public_path('assets/images/users');
             foreach ($student as $t) {
-                if (file_exists(public_path('assets/images/students/'.$t->picture)) && $t->picture != 'default.png') {
-                    File::delete(public_path('assets/images/students/'.$t->picture));
+                if ($t->picture != 'default.png' && Storage::disk('public')->exists('assets/images/students/'.$t->picture)) {
+                    Storage::disk('public')->delete('assets/images/students/'.$t->picture);
                 }
 
                 $user = User::where(['userable_type' => Student::class, 'userable_id' => $t->id])->first();
                 if ($user) {
-                    if (file_exists($pathUser.'/'.$user->picture) && $user->picture != 'default.png') {
-                        File::delete($pathUser.'/'.$user->picture);
+                    if ($user->picture != 'default.png' && Storage::disk('public')->exists('assets/images/users/'.$user->picture)) {
+                        Storage::disk('public')->delete('assets/images/users/'.$user->picture);
                     }
                     $user->delete();
                 }
