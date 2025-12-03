@@ -20,8 +20,8 @@
                         <a href="{{ route('student.export') }}" class="btn btn-success waves-effect waves-light"><i class="fa fa-download"></i> Export Excel</a>
                     @endcan
                     @can('create-student')
-                        <button class="btn btn-dark add waves-effect waves-light" data-bs-toggle="modal" data-bs-target="#myModal"><i class="fa fa-upload"></i> Import Siswa</button>
-                        <button class="btn btn-primary add waves-effect waves-light" data-toggle="ajax" data-target="{{ route('student.create') }}"><i class="fa fa-plus"></i> Tambah Siswa
+                        <button class="btn btn-light add waves-effect waves-light" data-bs-toggle="modal" data-bs-target="#myModal"><i class="fa fa-upload"></i> Import Siswa</button>
+                        <button class="btn btn-light add waves-effect waves-light" data-toggle="ajax" data-target="{{ route('student.create') }}"><i class="fa fa-plus"></i> Tambah Siswa
                             Baru</button>
                     @endcan
                 </div>
@@ -53,6 +53,16 @@
                         <h5 class="modal-title"><i class="fa fa-upload"></i> Import Data Siswa</h5>
                     </div>
                     <div class="modal-body">
+                        {{-- Info Box --}}
+                        <div class="alert alert-info">
+                            <strong><i class="mdi mdi-information-outline"></i> Cara Import:</strong>
+                            <ol class="mb-0 mt-2">
+                                <li>Download dan isi template Excel</li>
+                                <li>Isi kolom <code>ID Jurusan</code> sesuai dengan daftar pada sheet <code>Jurusan</code></li>
+                                <li>Upload Excel file di bawah</li>
+                                <li>Klik Import</li>
+                            </ol>
+                        </div>
                         <div class="mb-3">
                             <a href="{{ route('student.download-template') }}" target="_blank" class="btn btn-rounded shadow btn-outline-success btn-sm"><i class="fa fa-download"></i> Download Template</a>
                         </div>
@@ -64,7 +74,7 @@
                     </div>
                     <div class="modal-footer">
                         <button class="btn btn-danger" type="button" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> Submit</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-upload"></i> Import</button>
                     </div>
                 </form>
             </div>
