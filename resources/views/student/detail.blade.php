@@ -64,10 +64,6 @@
                         <div class="col-md-6">
                             <table class="table table-sm table-borderless">
                                 <tr>
-                                    <th style="width: 40%">UID</th>
-                                    <td>{{ $student->uid }}</td>
-                                </tr>
-                                <tr>
                                     <th>Nomor Identitas</th>
                                     <td>{{ $student->identity_number }}</td>
                                 </tr>
@@ -234,20 +230,27 @@
                                                     class="card-img-top img-fluid">
                                                 <div class="p-3">
                                                     <div class="d-flex align-items-start">
-                                                        <div class="flex-grow-1 overflow-hidden">
+                                                        <div class="grow overflow-hidden">
                                                             <h5 class="font-size-15 text-truncate"><a href="#" class="text-dark">
                                                                     {{ $item->classGroup->major->short_name.' '.$item->classGroup->degree->degree.' '.$item->classGroup->name.'_'.$item->subject->name }}</a>
                                                             </h5>
-                                                            <p class="font-size-13 text-muted mb-0">Mata Pelajaran
-                                                                {{ $item->subject->name }}
-                                                                Kelas
-                                                                {{ $item->classGroup->degree->degree.' '.$item->classGroup->name }}
+                                                            <p class="font-size-13 text-muted mb-0">
+                                                                Mata Pelajaran {{ $item->subject->name }}
+                                                            </p>
+                                                            <p class="font-size-13 text-muted mb-0">
+                                                                Kelas {{ $item->classGroup->degree->degree.' '.$item->classGroup->name }}
                                                             </p>
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div class="p-3 pt-0">
                                                     <ul class="list-inline">
+                                                        <li class="list-inline-item me-3">
+                                                            <a href="{{ route('teacher.show', hashId($item->teacher->id)) }}" data-toggle="ajax">
+                                                                {{ $item->teacher->name }}
+                                                            </a>
+                                                        </li>
+
                                                         <li class="list-inline-item me-3">
                                                             <a href="javascript: void(0);" class="text-muted">
                                                                 <i class="bx bx-package align-middle text-muted me-1"></i>
@@ -366,18 +369,38 @@
                         <div class="list-group-item">
                             <div class="row align-items-center">
                                 <div class="col">
-                                    <strong class="mb-2">Tugas Pengetahuan <span
-                                            class="badge bg-danger ms-1">{{ $knowledgeAssignmentCount }}</span></strong>
-                                    <p class="text-muted mb-0 small">Total tugas pengetahuan</p>
+                                    <a href="{{ route('admin.student.knowledge-assignment', $student->hashid) }}" data-toggle="ajax">
+                                        <strong class="mb-2">
+                                            Tugas Pengetahuan
+                                            <span class="badge bg-danger ms-1">{{ $knowledgeAssignmentCount }}</span>
+                                        </strong>
+                                        <p class="text-muted mb-0 small">Lihat semua tugas</p>
+                                    </a>
+                                </div>
+                                <div class="col-auto">
+                                    <a href="{{ route('admin.student.knowledge-assignment', $student->hashid) }}" class="setting-next-link"
+                                        data-toggle="ajax">
+                                        <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
+                                    </a>
                                 </div>
                             </div>
                         </div>
                         <div class="list-group-item">
                             <div class="row align-items-center">
                                 <div class="col">
-                                    <strong class="mb-2">Tugas Keterampilan <span
-                                            class="badge bg-danger ms-1">{{ $skillAssignmentCount }}</span></strong>
-                                    <p class="text-muted mb-0 small">Total tugas keterampilan</p>
+                                    <a href="{{ route('admin.student.skill-assignment', $student->hashid) }}" data-toggle="ajax">
+                                        <strong class="mb-2">
+                                            Tugas Keterampilan 
+                                            <span class="badge bg-danger ms-1">{{ $skillAssignmentCount }}</span>
+                                        </strong>
+                                        <p class="text-muted mb-0 small">Lihat semua tugas</p>
+                                    </a>
+                                </div>
+                                <div class="col-auto">
+                                    <a href="{{ route('admin.student.skill-assignment', $student->hashid) }}" class="setting-next-link"
+                                        data-toggle="ajax">
+                                        <i class="dripicons-chevron-right setting-next-arrow text-secondary"></i>
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -397,7 +420,7 @@
                             <div class="list-group-item">
                                 <div class="row align-items-center">
                                     <div class="col">
-                                        <strong class="mb-2">{{ $quiz->name }}</strong>
+                                        <strong class="mb-2">{{ $quiz->title }}</strong>
                                         <p class="text-muted mb-0 mt-2 small">
                                             <i class='bx bx-book'></i> {{ $quiz->course->subject->name ?? 'Mata Pelajaran' }}
                                         </p>
@@ -414,6 +437,15 @@
                                 <h6 class="text-muted mt-2">Tidak Ada Quiz</h6>
                             </div>
                         @endforelse
+
+                        @if(isset($recentQuizzes) && count($recentQuizzes) > 0)
+                            <div class="list-group-item text-center">
+                                <a href="{{ route('admin.student.quiz', $student->hashid) }}" class="btn btn-outline-primary waves-effect" data-toggle="ajax">
+                                    <i class='bx bx-list-ul me-1'></i>
+                                    Lihat Semua Quiz
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>

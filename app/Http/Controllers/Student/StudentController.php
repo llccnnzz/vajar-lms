@@ -50,6 +50,184 @@ class StudentController extends Controller
             })
             ->make();
     }
+    
+    public function getSkillAssignment(Student $student)
+    {
+        $studyYearId = getStudyYear()?->id;
+        $activeClass = $student->studentClass->first();
+        
+        if (! $activeClass || ! $studyYearId) {
+            $assignments = collect([]);
+        } else {
+            $courseIds = Course::where('study_year_id', $studyYearId)
+                ->where('class_group_id', $activeClass->class_group_id)
+                ->where('status', 'open')
+                ->pluck('id');
+
+            $assignments = Assignment::with([
+                'course.subject',
+                'assignmentAttachment',
+                'skill_assessment' => function ($q) use ($student) {
+                    $q->where('student_id', $student->id);
+                }
+            ])
+            ->whereIn('course_id', $courseIds)
+            ->where('type', 'skill')
+            ->orderBy('created_at', 'desc')
+            ->get();
+        }
+
+        $data = [
+            'title' => 'Detail Tugas Keterampilan - ' . $student->name,
+            'student' => $student,
+            'assignments' => $assignments,
+            'type' => 'skill'
+        ];
+
+        return view($this->defaultLayout('student.skill_assignment.index'), $data);
+    }
+
+    /**
+     * Display a listing of knowledge assignments for the student.
+     */
+    public function getKnowledgeAssignment(Student $student)
+    {
+        $studyYearId = \getStudyYear() ? \getStudyYear()->id : null;
+        $activeClass = $student->studentClass->first();
+        
+        if (! $activeClass || ! $studyYearId) {
+            $assignments = collect([]);
+        } else {
+            $courseIds = Course::where('study_year_id', $studyYearId)
+                ->where('class_group_id', $activeClass->class_group_id)
+                ->where('status', 'open')
+                ->pluck('id');
+
+            $assignments = Assignment::with([
+                'course.subject',
+                'assignmentAttachment',
+                'knowledge_assessment' => function ($q) use ($student) {
+                    $q->where('student_id', $student->id);
+                }
+            ])
+            ->whereIn('course_id', $courseIds)
+            ->where('type', 'knowledge')
+            ->orderBy('created_at', 'desc')
+            ->get();
+        }
+
+        $data = [
+            'title' => 'Detail Tugas Pengetahuan - ' . $student->name,
+            'student' => $student,
+            'assignments' => $assignments,
+            'type' => 'knowledge'
+        ];
+
+        return view($this->defaultLayout('student.knowledge_assignment.index'), $data);
+    }
+
+    /**
+     * Display a listing of quizzes for the student.
+     */
+    public function getQuiz(Student $student)
+    {
+        $studyYearId = \getStudyYear() ? \getStudyYear()->id : null;
+        $activeClass = $student->studentClass->first();
+        
+        if (! $activeClass || ! $studyYearId) {
+            $quizzes = collect([]);
+        } else {
+            $courseIds = Course::where('study_year_id', $studyYearId)
+                ->where('class_group_id', $activeClass->class_group_id)
+                ->where('status', 'open')
+                ->pluck('id');
+
+            $quizzes = Quiz::with([
+                'course.subject',
+                'attempts' => function ($q) use ($student) {
+                    $q->where('student_id', $student->id)
+                      ->orderBy('created_at', 'desc');
+                }
+            ])
+            ->whereIn('course_id', $courseIds)
+            ->orderBy('created_at', 'desc')
+            ->get();
+        }
+
+        $data = [
+            'title' => 'Detail Quiz - ' . $student->name,
+            'student' => $student,
+            'quizzes' => $quizzes
+        ];
+
+        return view($this->defaultLayout('student.quiz.index'), $data);
+    }
+
+    public function showQuiz(Student $student, Quiz $quiz)
+    {
+        $attempts = $quiz->attempts()->where('student_id', $student->id)->orderBy('created_at', 'desc')->get();
+        $data = [
+            'title' => 'Detail Quiz - ' . $quiz->title,
+            'student' => $student,
+            'quiz' => $quiz,
+            'attempts' => $attempts
+        ];
+
+        return view($this->defaultLayout('student.quiz.show'), $data);
+    }
+
+    public function resultQuiz(Student $student, Quiz $quiz)
+    {
+        $data = [
+            'title' => 'Hasil Quiz - ' . $quiz->title,
+            'student' => $student,
+            'quiz' => $quiz
+        ];
+
+        return view($this->defaultLayout('student.quiz.result'), $data);
+    }
+
+    public function downloadKnowledgeAssignment(Student $student, $filename)
+    {
+        $filePath = storage_path('app/assignment_attachment/' . $filename);
+
+        if (file_exists($filePath)) {
+            return response()->download($filePath);
+        } else {
+            return redirect()->back()->with('error', 'File not found.');
+        }
+    }
+
+    public function downloadSkillAssignment(Student $student, $filename)
+    {
+        $filePath = storage_path('app/skill_attachment/' . $filename);
+
+        if (file_exists($filePath)) {
+            return response()->download($filePath);
+        } else {
+            return redirect()->back()->with('error', 'File not found.');
+        }
+    }
+
+    public function downloadKnowledgeAssignmentTugas(Student $student, $filename)
+    {
+        $filePath = storage_path('app/knowledge-assessments/' . $filename);
+        if (file_exists($filePath)) {
+            return response()->download($filePath);
+        } else {
+            return redirect()->back()->with('error', 'File not found.');
+        }
+    }
+
+    public function downloadSkillAssignmentTugas(Student $student, $filename)
+    {
+        $filePath = storage_path('app/skill-assessments/' . $filename);
+        if (file_exists($filePath)) {
+            return response()->download($filePath);
+        } else {
+            return redirect()->back()->with('error', 'File not found.');
+        }
+    }
 
     public function create()
     {
@@ -170,13 +348,11 @@ class StudentController extends Controller
             $user = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first();
             if ($request->hasFile('file')) {
 
-                $pathUser = public_path('assets/images/users');
-                if (file_exists($pathUser.'/'.$user->picture) && $user->picture != 'default.png') {
-                    File::delete($pathUser.'/'.$user->picture);
+                if ($user->picture != 'default.png' && Storage::disk('public')->exists('assets/images/users/'.$user->picture)) {
+                    Storage::disk('public')->delete('assets/images/users/'.$user->picture);
                 }
-                $pathStudent = public_path('assets/images/students');
-                if (file_exists($pathStudent.'/'.$student->picture) && $student->picture != 'default.png') {
-                    File::delete($pathStudent.'/'.$student->picture);
+                if ($student->picture != 'default.png' && Storage::disk('public')->exists('assets/images/students/'.$student->picture)) {
+                    Storage::disk('public')->delete('assets/images/students/'.$student->picture);
                 }
 
                 $filePicture = $request->file('file');
@@ -194,7 +370,7 @@ class StudentController extends Controller
 
             $request->merge(['major_id' => Hashids::decode($request->major_id)[0], 'picture' => $fileNameStudent]);
 
-            $student->update($request->only(['identity_number', 'name', 'major_id', 'gender', 'birthlplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'address', 'picture']));
+            $student->update($request->only(['identity_number', 'name', 'major_id', 'gender', 'birthplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'address', 'picture']));
 
             $user->update([
                 'picture' => $fileNameUser,
@@ -240,14 +416,12 @@ class StudentController extends Controller
             DB::beginTransaction();
             $user = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first();
 
-            $path = public_path('assets/images/students');
-            if (file_exists($path.'/'.$student->picture) && $student->picture != 'default.png') {
-                File::delete($path.'/'.$student->picture);
+            if ($student->picture != 'default.png' && Storage::disk('public')->exists('assets/images/students/'.$student->picture)) {
+                Storage::disk('public')->delete('assets/images/students/'.$student->picture);
             }
 
-            $pathUser = public_path('assets/images/users');
-            if ($user && file_exists($pathUser.'/'.$user->picture) && $user->picture != 'default.png') {
-                File::delete($pathUser.'/'.$user->picture);
+            if ($user && $user->picture != 'default.png' && Storage::disk('public')->exists('assets/images/users/'.$user->picture)) {
+                Storage::disk('public')->delete('assets/images/users/'.$user->picture);
             }
 
             if ($user) {
@@ -284,16 +458,15 @@ class StudentController extends Controller
             }
             $student = Student::whereIn('id', $id)->get();
 
-            $pathUser = public_path('assets/images/users');
             foreach ($student as $t) {
-                if (file_exists(public_path('assets/images/students/'.$t->picture)) && $t->picture != 'default.png') {
-                    File::delete(public_path('assets/images/students/'.$t->picture));
+                if ($t->picture != 'default.png' && Storage::disk('public')->exists('assets/images/students/'.$t->picture)) {
+                    Storage::disk('public')->delete('assets/images/students/'.$t->picture);
                 }
 
                 $user = User::where(['userable_type' => Student::class, 'userable_id' => $t->id])->first();
                 if ($user) {
-                    if (file_exists($pathUser.'/'.$user->picture) && $user->picture != 'default.png') {
-                        File::delete($pathUser.'/'.$user->picture);
+                    if ($user->picture != 'default.png' && Storage::disk('public')->exists('assets/images/users/'.$user->picture)) {
+                        Storage::disk('public')->delete('assets/images/users/'.$user->picture);
                     }
                     $user->delete();
                 }
@@ -422,8 +595,9 @@ class StudentController extends Controller
     private function getProgressData(Student $student, $courses)
     {
         // Calculate attendance rate
-        $totalAttendance = $student->attendance->count();
-        $presentAttendance = $student->attendance->where('status', 'present')->count();
+        $attendance = $student->attendance->where('type', 'school');
+        $totalAttendance = $attendance->count();
+        $presentAttendance = $attendance->where('status', 'present')->count();
         $attendanceRate = $totalAttendance > 0 ? ($presentAttendance / $totalAttendance) * 100 : 0;
 
         // Calculate video progress
