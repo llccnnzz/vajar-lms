@@ -45,11 +45,3 @@
         @include('classroom.teaching_material.partials.form')
     @endcanany
 @endsection
-
-@push('styles')
-    <link href="{{ asset('css/filepond.css') }}" rel="stylesheet" />
-@endpush
-
-@push('scripts')
-    <script src="{{ asset('js/filepond.js') }}"></script>
-@endpush
