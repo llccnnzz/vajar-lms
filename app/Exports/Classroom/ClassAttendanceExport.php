@@ -8,9 +8,10 @@ use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Vinkla\Hashids\Facades\Hashids;
 
-class ClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
+class ClassAttendanceExport implements WithMultipleSheets
 {
     private $yearId;
     private $numberOfMeeting;
@@ -25,12 +26,11 @@ class ClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
         $this->filter = $filter;
     }
 
-    public function view(): View
+    public function sheets(): array
     {
-        // Handle multiple meetings
+        $studyYear = StudyYear::find(Hashids::decode($this->yearId)[0]);
         $meetings = explode(',', $this->numberOfMeeting);
-        $isMultiple = count($meetings) > 1;
-        $groupedData = [];
+        $sheets = [];
 
         foreach ($meetings as $meeting) {
             $students = Student::whereHas('studentClass', function ($q) {
@@ -43,53 +43,13 @@ class ClassAttendanceExport implements FromView, ShouldAutoSize, WithEvents
                     ->orWhere('identity_number', 'like', '%'.($this->filter != null ? $this->filter : '').'%');
             })->get();
 
+            // Only add sheet if students exist
             if ($students->isNotEmpty()) {
-                $groupedData[] = [
-                    'meeting' => $meeting,
-                    'students' => $students
-                ];
+                $sheetTitle = 'Pertemuan ' . $meeting;
+                $sheets[] = new ClassAttendanceSheetExport($studyYear, $this->classGroup, $meeting, $students, $sheetTitle);
             }
         }
 
-        $data = [
-            'classGroup' => $this->classGroup,
-            'course' => $this->classGroup,
-            'studyYear' => StudyYear::find(Hashids::decode($this->yearId)[0]),
-            'numberOfMeeting' => $this->numberOfMeeting,
-            'meetings' => $meetings,
-            'isMultiple' => $isMultiple,
-            'groupedData' => $groupedData
-        ];
-
-        return view('classroom.class_attendance.print-excel', $data);
-    }
-
-    public function registerEvents(): array
-    {
-        return [
-            AfterSheet::class => function (AfterSheet $event) {
-                $event->sheet->getStyle('A5:E5')->applyFromArray([
-                    'font' => [
-                        'bold' => true
-                    ],
-                    'fill' => [
-                        'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_GRADIENT_LINEAR,
-                        'rotation' => 90,
-                        'startColor' => [
-                            'argb' => 'FFA0A0A0',
-                        ],
-                        'endColor' => [
-                            'argb' => 'FFFFFFFF',
-                        ],
-                    ],
-                    'borders' => [
-                        'outline' => [
-                            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
-                            'color' => ['argb' => '000000'],
-                        ],
-                    ]
-                ]);
-            }
-        ];
+        return $sheets;
     }
 }

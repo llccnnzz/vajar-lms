@@ -1,68 +1,173 @@
 $(function () {
-    // Handle Select All for month
-    $(document).on("change", "#month", function () {
-        const element = document.getElementById("month");
-        if (!element || !element._choicesInstance) return;
+    // Handle export Excel button
+    $("#btnExportExcel").on("click", function (e) {
+        e.preventDefault();
+        var year = $("#year").val();
 
-        const selectedValues = $(this).val();
-        if (selectedValues && selectedValues.includes("SELECT_ALL")) {
-            // Get all options except SELECT_ALL
-            const allValues = [];
-            element._choicesInstance._currentState.choices.forEach((choice) => {
-                if (
-                    choice.value !== "SELECT_ALL" &&
-                    choice.value !== "" &&
-                    !choice.disabled
-                ) {
-                    allValues.push(choice.value);
-                }
+        if (!year) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Perhatian',
+                text: 'Silakan pilih Tahun Ajaran terlebih dahulu!'
             });
-
-            // Remove all selections including SELECT_ALL
-            element._choicesInstance.removeActiveItems();
-
-            // Select all options except SELECT_ALL
-            allValues.forEach((value) => {
-                element._choicesInstance.setChoiceByValue(value);
-            });
-
-            // Trigger change event
-            $(element).trigger("change");
             return;
         }
+
+        // Set year value
+        $("#modal-year").val(year);
+        
+        // Store export type
+        $("#exportModal").data("export-type", "excel");
+        
+        // Update modal styling for Excel
+        $("#modal-icon").removeClass("mdi-file-pdf").addClass("mdi-file-excel");
+        $("#btn-icon").removeClass("mdi-file-pdf").addClass("mdi-file-excel");
+        $("#modal-title-text").text("Pilih Bulan dan Kelas untuk Export Excel");
+        $("#modal-info-text").text("Pilih satu atau lebih bulan dan kelas untuk export Excel.");
+        $("#btn-text").text("Export Excel");
+
+        // Reset all checkboxes
+        $(".month-checkbox, .class-checkbox").prop("checked", false);
+        $("#selectAllMonths, #selectAllClasses").prop("checked", false);
+
+        // Show modal
+        $("#exportModal").modal("show");
     });
 
-    // Handle Select All for class_group
-    $(document).on("change", "#class_group", function () {
-        const element = document.getElementById("class_group");
-        if (!element || !element._choicesInstance) return;
+    // Handle export PDF button
+    $("#btnExportPdf").on("click", function (e) {
+        e.preventDefault();
+        var year = $("#year").val();
 
-        const selectedValues = $(this).val();
-        if (selectedValues && selectedValues.includes("SELECT_ALL")) {
-            // Get all options except SELECT_ALL
-            const allValues = [];
-            element._choicesInstance._currentState.choices.forEach((choice) => {
-                if (
-                    choice.value !== "SELECT_ALL" &&
-                    choice.value !== "" &&
-                    !choice.disabled
-                ) {
-                    allValues.push(choice.value);
-                }
+        if (!year) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Perhatian',
+                text: 'Silakan pilih Tahun Ajaran terlebih dahulu!'
             });
-
-            // Remove all selections including SELECT_ALL
-            element._choicesInstance.removeActiveItems();
-
-            // Select all options except SELECT_ALL
-            allValues.forEach((value) => {
-                element._choicesInstance.setChoiceByValue(value);
-            });
-
-            // Trigger change event
-            $(element).trigger("change");
             return;
         }
+
+        // Set year value
+        $("#modal-year").val(year);
+        
+        // Store export type
+        $("#exportModal").data("export-type", "pdf");
+        
+        // Update modal styling for PDF
+        $("#modal-icon").removeClass("mdi-file-excel").addClass("mdi-file-pdf");
+        $("#btn-icon").removeClass("mdi-file-excel").addClass("mdi-file-pdf");
+        $("#modal-title-text").text("Pilih Bulan dan Kelas untuk Export PDF");
+        $("#modal-info-text").text("Pilih satu atau lebih bulan dan kelas untuk export PDF.");
+        $("#btn-text").text("Export PDF");
+
+        // Reset all checkboxes
+        $(".month-checkbox, .class-checkbox").prop("checked", false);
+        $("#selectAllMonths, #selectAllClasses").prop("checked", false);
+
+        // Show modal
+        $("#exportModal").modal("show");
+    });
+
+    // Handle confirm export button
+    $("#btnConfirmExport").on("click", function(e) {
+        e.preventDefault();
+        
+        var year = $("#modal-year").val();
+        var selectedMonths = [];
+        var selectedClasses = [];
+
+        // Get selected months
+        $(".month-checkbox:checked").each(function() {
+            selectedMonths.push($(this).val());
+        });
+
+        // Get selected classes
+        $(".class-checkbox:checked").each(function() {
+            selectedClasses.push($(this).val());
+        });
+
+        // Validation
+        if (selectedMonths.length === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Belum Ada yang Dipilih',
+                text: 'Silakan pilih minimal 1 bulan!',
+                confirmButtonText: 'OK'
+            });
+            return false;
+        }
+
+        if (selectedClasses.length === 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Belum Ada yang Dipilih',
+                text: 'Silakan pilih minimal 1 kelas!',
+                confirmButtonText: 'OK'
+            });
+            return false;
+        }
+
+        // Build URL using existing route with comma-separated values
+        var months = selectedMonths.join(',');
+        var classes = selectedClasses.join(',');
+        var exportType = $("#exportModal").data("export-type");
+        var protocol = window.location.protocol;
+        var host = window.location.host;
+        var url = protocol + '//' + host + '/administrator/school-present/' + year + '/' + months + '/' + classes + '/print-' + exportType;
+
+        // Close modal
+        $("#exportModal").modal("hide");
+
+        // Download or open file
+        fetch(url, { method: "HEAD" })
+            .then(res => {
+                if (res.status === 404) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Data Tidak Ditemukan',
+                        text: 'Tidak ada data dalam pilihan tersebut.'
+                    });
+                } else {
+                    // Continue export
+                    if (exportType === 'excel') {
+                        window.location.href = url;
+                    } else {
+                        window.open(url, '_blank');
+                    }
+                }
+            })
+            .catch(err => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Terjadi Kesalahan',
+                    text: 'Gagal memproses export.'
+                });
+            });
+    });
+
+    // Select All Months
+    $("#selectAllMonths").on("change", function() {
+        $(".month-checkbox").prop("checked", $(this).is(":checked"));
+    });
+
+    // Update "Select All Months" when individual checkbox changes
+    $(document).on("change", ".month-checkbox", function() {
+        var total = $(".month-checkbox").length;
+        var checked = $(".month-checkbox:checked").length;
+        $("#selectAllMonths").prop("checked", total === checked);
+    });
+
+    // Select All Classes
+    $("#selectAllClasses").on("change", function() {
+        $(".class-checkbox").prop("checked", $(this).is(":checked"));
+    });
+
+    // Update "Select All Classes" when individual checkbox changes
+    $(document).on("change", ".class-checkbox", function() {
+        var total = $(".class-checkbox").length;
+        var checked = $(".class-checkbox:checked").length;
+        $("#selectAllClasses").prop("checked", total === checked);
     });
 
     $("#year")
@@ -70,20 +175,11 @@ $(function () {
         .on("change", function (e) {
             var year = $("#year").val(),
                 monthValues = $("#month").val(),
-                month = Array.isArray(monthValues)
-                    ? monthValues.join(",")
-                    : monthValues,
+                month = monthValues || "",
                 classGroupValues = $("#class_group").val(),
-                classGroup = Array.isArray(classGroupValues)
-                    ? classGroupValues.join(",")
-                    : classGroupValues;
+                classGroup = classGroupValues || "";
 
             if (year != "" && month != "" && classGroup != "") {
-                var excelUrl = `${window.location.href}/${year}/${month}/${classGroup}/print-excel`,
-                    pdfUrl = `${window.location.href}/${year}/${month}/${classGroup}/print-pdf`;
-
-                $("#printExcel").attr("href", excelUrl);
-                $("#printPdf").attr("href", pdfUrl);
                 loadView(year, month, classGroup);
             }
         });
@@ -93,20 +189,11 @@ $(function () {
         .on("change", function (e) {
             var year = $("#year").val(),
                 monthValues = $("#month").val(),
-                month = Array.isArray(monthValues)
-                    ? monthValues.join(",")
-                    : monthValues,
+                month = monthValues || "",
                 classGroupValues = $("#class_group").val(),
-                classGroup = Array.isArray(classGroupValues)
-                    ? classGroupValues.join(",")
-                    : classGroupValues;
+                classGroup = classGroupValues || "";
 
             if (year != "" && month != "" && classGroup != "") {
-                var excelUrl = `${window.location.href}/${year}/${month}/${classGroup}/print-excel`,
-                    pdfUrl = `${window.location.href}/${year}/${month}/${classGroup}/print-pdf`;
-
-                $("#printExcel").attr("href", excelUrl);
-                $("#printPdf").attr("href", pdfUrl);
                 loadView(year, month, classGroup);
             }
         });
@@ -116,20 +203,11 @@ $(function () {
         .on("change", function (e) {
             var year = $("#year").val(),
                 monthValues = $("#month").val(),
-                month = Array.isArray(monthValues)
-                    ? monthValues.join(",")
-                    : monthValues,
+                month = monthValues || "",
                 classGroupValues = $("#class_group").val(),
-                classGroup = Array.isArray(classGroupValues)
-                    ? classGroupValues.join(",")
-                    : classGroupValues;
+                classGroup = classGroupValues || "";
 
             if (year != "" && month != "" && classGroup != "") {
-                var excelUrl = `${window.location.href}/${year}/${month}/${classGroup}/print-excel`,
-                    pdfUrl = `${window.location.href}/${year}/${month}/${classGroup}/print-pdf`;
-
-                $("#printExcel").attr("href", excelUrl);
-                $("#printPdf").attr("href", pdfUrl);
                 loadView(year, month, classGroup);
             }
         });

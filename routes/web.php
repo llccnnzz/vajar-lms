@@ -469,9 +469,9 @@ Route::middleware('maintenance')->group(function () {
 
         Route::prefix('school-present')->middleware('can:read-school-present')->group(function () {
             Route::get('', [SchoolPresentController::class, 'index'])->name('school-presents');
-            Route::get('{year}/{month}/{classGrouop}/getData', [SchoolPresentController::class, 'getData'])->name('school-presents.getData');
-            Route::get('{year}/{month}/{classGrouop}/print-pdf', [SchoolPresentController::class, 'printPdf'])->name('school-presents.printPdf');
-            Route::get('{year}/{month}/{classGrouop}/print-excel', [SchoolPresentController::class, 'printExcel'])->name('school-presents.printExcel');
+            Route::get('{year}/{month}/{classGroup}/getData', [SchoolPresentController::class, 'getData'])->name('school-presents.getData');
+            Route::get('{year}/{month}/{classGroup}/print-pdf', [SchoolPresentController::class, 'printPdf'])->name('school-presents.printPdf');
+            Route::get('{year}/{month}/{classGroup}/print-excel', [SchoolPresentController::class, 'printExcel'])->name('school-presents.printExcel');
         });
 
         // Settings
