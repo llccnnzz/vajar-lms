@@ -15,9 +15,266 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
   var videoStartTime = null;
   var watchTimeInterval = null;
   var totalWatchedSeconds = 0;
+  var isTabVisible = true;
+  var isVideoPlaying = false;
+  var youtubePlayer = null;
+  var timerPausedAt = null;
+  var accumulatedPauseTime = 0;
+
+  function showModal(title, message, type = 'info') {
+    Swal.fire({
+      title: title,
+      text: message,
+      icon: type,
+      confirmButtonText: 'Tutup',
+      confirmButtonColor: '#556ee6'
+    });
+  }
+
+  function showConfirmModal(title, message, onConfirm) {
+    Swal.fire({
+      title: title,
+      text: message,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Ya, Hapus',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (result.isConfirmed && typeof onConfirm === 'function') {
+        onConfirm();
+      }
+    });
+  }
+
+  function initVisibilityTracking() {
+    document.addEventListener('visibilitychange', function() {
+      isTabVisible = !document.hidden;
+      
+      if (!isTabVisible) {
+        let videoPaused = false;
+        
+        if (youtubePlayer && typeof youtubePlayer.pauseVideo === 'function') {
+          try {
+            const playerState = youtubePlayer.getPlayerState();
+
+            if (playerState === 1) {
+              youtubePlayer.pauseVideo();
+              videoPaused = true;
+            }
+          } catch (error) {
+            // Silent error handling
+          }
+        }
+        
+        if (!videoPaused) {
+          const videoElements = document.querySelectorAll('.video-content-wrapper video');
+          videoElements.forEach(video => {
+            if (!video.paused) {
+              video.pause();
+              videoPaused = true;
+            }
+          });
+        }
+        
+        if (!timerPausedAt && isVideoPlaying) {
+          timerPausedAt = Date.now();
+        }
+        
+        isVideoPlaying = false;
+        
+      } else {
+        if (timerPausedAt) {
+          const pauseDuration = Math.floor((Date.now() - timerPausedAt) / 1000);
+          accumulatedPauseTime += pauseDuration;
+          timerPausedAt = null;
+        }
+      }
+    });
+  }
+
+  function loadYouTubeAPI() {
+    if (typeof YT !== 'undefined' && YT.loaded) {
+      return; // Already loaded
+    }
+    
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    const firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+  }
+
+  
+  function initYouTubePlayer() {
+    const checkYTReady = setInterval(() => {
+      if (typeof YT !== 'undefined' && YT.Player) {
+        clearInterval(checkYTReady);
+        
+        const videoWrapper = document.querySelector('.video-content-wrapper');
+        const iframe = videoWrapper ? videoWrapper.querySelector('iframe[src*=\"youtube.com\"]') : null;
+        
+        if (iframe && iframe.src.includes('youtube.com')) {
+          // Ensure iframe has an ID
+          if (!iframe.id) {
+            iframe.id = 'youtube-player-' + Date.now();
+          }
+          
+          setupIframeErrorHandling(iframe);
+          
+          try {
+            youtubePlayer = new YT.Player(iframe.id, {
+              events: {
+                'onStateChange': onYouTubePlayerStateChange,
+                'onError': onYouTubePlayerError
+              }
+            });
+          } catch (error) {
+            setTimeout(() => {
+              isVideoPlaying = true;
+            }, 2000);
+          }
+        } else {
+          setTimeout(() => {
+            isVideoPlaying = true;
+          }, 2000);
+        }
+      }
+    }, 100);
+    
+    // Timeout after 5 seconds if YouTube API doesn't load
+    setTimeout(() => {
+      clearInterval(checkYTReady);
+      if (!youtubePlayer) {
+        setTimeout(() => {
+          isVideoPlaying = true;
+        }, 2000);
+      }
+    }, 5000);
+  }
+
+  function setupIframeErrorHandling(iframe) {
+    iframe.addEventListener('error', function() {
+      refreshIframe(iframe);
+    });
+  }
+
+  function refreshIframe(iframe) {
+    if (!iframe) return;
+    
+    const src = iframe.src;
+    const parent = iframe.parentNode;
+    
+    // Add timestamp to force refresh (prevents caching)
+    const separator = src.includes('?') ? '&' : '?';
+    const newSrc = src + separator + '_t=' + Date.now();
+    
+    // Clone iframe with new src
+    const newIframe = iframe.cloneNode();
+    newIframe.src = newSrc;
+    
+    // Replace old iframe with new one
+    parent.replaceChild(newIframe, iframe);
+    
+    // Reinitialize YouTube player
+    setTimeout(() => {
+      initYouTubePlayer();
+    }, 100);
+  }
+
+  function onYouTubePlayerError(event) {
+    
+    if (event.data === 5 || event.data === 100) {
+      // Try to refresh the iframe
+      const iframe = document.querySelector('.video-content-wrapper iframe');
+      if (iframe) {
+        setTimeout(() => {
+          refreshIframe(iframe);
+        }, 1000);
+      }
+    }
+  }
+
+  function processEmbeddedVideo(embeddedVideo) {
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = embeddedVideo;
+    
+    const iframe = tempDiv.querySelector('iframe');
+    if (iframe && iframe.src) {
+      let src = iframe.src;
+      
+      // Check if it's a YouTube video
+      if (src.includes('youtube.com/embed/')) {
+        // Parse URL
+        const url = new URL(src);
+        
+        // Add/update parameters to prevent ad-blocker issues
+        url.searchParams.set('enablejsapi', '1');
+        url.searchParams.set('origin', window.location.origin);
+        url.searchParams.set('rel', '0');
+        url.searchParams.set('modestbranding', '1');
+        url.searchParams.set('iv_load_policy', '3');
+        url.searchParams.set('playsinline', '1');
+        
+        // Update iframe src
+        iframe.src = url.toString();
+        
+        // Ensure proper attributes
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        iframe.setAttribute('allowfullscreen', '');
+        
+        // Set proper styling
+        if (!iframe.style.width) iframe.style.width = '100%';
+        if (!iframe.style.height) iframe.style.height = '100%';
+        if (!iframe.style.position) iframe.style.position = 'absolute';
+        if (!iframe.style.top) iframe.style.top = '0';
+        if (!iframe.style.left) iframe.style.left = '0';
+      }
+    }
+    
+    return tempDiv.innerHTML;
+  }
+
+  function processInitialVideo() {
+    const videoWrapper = document.querySelector('.video-content-wrapper');
+    if (videoWrapper) {
+      const currentHTML = videoWrapper.innerHTML;
+      if (currentHTML && currentHTML.includes('iframe')) {
+        videoWrapper.innerHTML = processEmbeddedVideo(currentHTML);
+      }
+    }
+  }
+
+  function onYouTubePlayerStateChange(event) {
+    
+    if (event.data === YT.PlayerState.PLAYING) {
+      isVideoPlaying = true;
+      
+      // If timer was paused, calculate pause duration
+      if (timerPausedAt) {
+        const pauseDuration = Math.floor((Date.now() - timerPausedAt) / 1000);
+        accumulatedPauseTime += pauseDuration;
+        timerPausedAt = null;
+      }
+    } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+      isVideoPlaying = false;
+      
+      // Start tracking pause time
+      if (!timerPausedAt) {
+        timerPausedAt = Date.now();
+      }
+    }
+  }
 
   // Simple initialization without class
   function initStudentVideoCourse() {
+    initVisibilityTracking();
+    
+    processInitialVideo();
+    
+    loadYouTubeAPI();
+    
     // Check and unlock videos that should be unlocked on page load
     checkAndUnlockVideosOnLoad();
 
@@ -39,9 +296,7 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
               videoItem.classList.contains('locked') ||
               videoItem.dataset.locked === 'true'
             ) {
-              alert(
-                'Video ini masih terkunci. Tonton video sebelumnya terlebih dahulu!'
-              );
+              showModal('Video Terkunci', 'Video ini masih terkunci. Tonton video sebelumnya terlebih dahulu!', 'warning');
               return false;
             }
 
@@ -136,15 +391,15 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
     if (videoPlayer && videoWrapper) {
       // Clear existing content first
       videoWrapper.innerHTML = '';
+            videoWrapper.innerHTML = '<div style="display: flex; justify-content: center; align-items: center; height: 400px;"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>';
 
-      // Add the new embedded video content directly
-      videoWrapper.innerHTML = embeddedVideo;
-
-      // Force re-render by temporarily hiding and showing
-      videoPlayer.style.display = 'none';
       setTimeout(() => {
-        videoPlayer.style.display = 'block';
-      }, 10);
+        videoWrapper.innerHTML = processEmbeddedVideo(embeddedVideo);
+
+        setTimeout(() => {
+          initYouTubePlayer();
+        }, 500);
+      }, 100);
     }
 
     // Update video info
@@ -168,6 +423,9 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
 
     // Set current video ID
     currentVideoId = videoItem.dataset.videoId;
+    
+    youtubePlayer = null;
+    isVideoPlaying = false;
 
     // Reset and start watch time tracking
     startWatchTimeTracking(videoItem);
@@ -185,16 +443,29 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
     // Reset watch time
     videoStartTime = Date.now();
     totalWatchedSeconds = 0;
-
-    // Update watch time every 5 seconds
+    accumulatedPauseTime = 0;
+    timerPausedAt = null;
+    isVideoPlaying = false;
+    
+    initYouTubePlayer();
+    
     watchTimeInterval = setInterval(() => {
-      const currentTime = Date.now();
-      const elapsedSeconds = Math.floor((currentTime - videoStartTime) / 1000);
-      totalWatchedSeconds = elapsedSeconds;
+    
+      if (isTabVisible && isVideoPlaying) {
+        const currentTime = Date.now();
+        const totalElapsed = Math.floor((currentTime - videoStartTime) / 1000);
+        totalWatchedSeconds = totalElapsed - accumulatedPauseTime;
 
-      // Send update to server
-      trackVideoWatch(videoItem, totalWatchedSeconds);
-    }, 5000); // Update every 5 seconds
+        if (totalWatchedSeconds > 0 && totalWatchedSeconds % 5 === 0) {
+          trackVideoWatch(videoItem, totalWatchedSeconds);
+        }
+      } else {
+
+        if (!timerPausedAt) {
+          timerPausedAt = Date.now();
+        }
+      }
+    }, 1000);
   }
 
   function trackVideoWatch(videoItem, timeWatchedSeconds = 0) {
@@ -231,7 +502,6 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
           // Check certificate eligibility after video progress update
           setTimeout(() => {
             checkCertificateEligibility();
-            console.log('checkCertificateEligibility');
           }, 500);
         }
       })
@@ -397,7 +667,6 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
     const teachingMaterialId = getTeachingMaterialId();
 
     if (!courseId || !teachingMaterialId) {
-      console.error('Missing course or teaching material ID for discussions');
       return;
     }
 
@@ -555,7 +824,6 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
     const teachingMaterialId = getTeachingMaterialId();
 
     if (!courseId || !teachingMaterialId || !currentVideoId) {
-      console.error('Missing IDs for discussion submission');
       return;
     }
 
@@ -587,12 +855,11 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
           document.getElementById('charCount').textContent = '0';
           loadDiscussions(); // Reload discussions
         } else {
-          alert('Error: ' + (data.message || 'Gagal mengirim komentar'));
+          showModal('Error', data.message || 'Gagal mengirim komentar', 'error');
         }
       })
       .catch((error) => {
-        console.error('Error submitting discussion:', error);
-        alert('Error: Gagal mengirim komentar');
+        showModal('Error', 'Gagal mengirim komentar', 'error');
       })
       .finally(() => {
         if (submitBtn) {
@@ -690,7 +957,7 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
 
   function submitReply(parentDiscussionId, content) {
     if (!content) {
-      alert('Konten balasan tidak boleh kosong');
+      showModal('Perhatian', 'Konten balasan tidak boleh kosong', 'warning');
       return;
     }
 
@@ -698,7 +965,6 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
     const teachingMaterialId = getTeachingMaterialId();
 
     if (!courseId || !teachingMaterialId || !currentVideoId) {
-      console.error('Missing IDs for reply submission');
       return;
     }
 
@@ -740,12 +1006,11 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
           // Reload discussions to show the new reply
           loadDiscussions();
         } else {
-          alert('Error: ' + (data.message || 'Gagal mengirim balasan'));
+          showModal('Error', data.message || 'Gagal mengirim balasan', 'error');
         }
       })
       .catch((error) => {
-        console.error('Error submitting reply:', error);
-        alert('Error: Gagal mengirim balasan');
+        showModal('Error', 'Gagal mengirim balasan', 'error');
       })
       .finally(() => {
         if (submitBtn) {
@@ -757,15 +1022,18 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
   }
 
   function deleteDiscussion(discussionId) {
-    if (!confirm('Apakah Anda yakin ingin menghapus diskusi ini?')) {
-      return;
-    }
+    showConfirmModal(
+      'Konfirmasi Hapus',
+      'Apakah Anda yakin ingin menghapus diskusi ini?',
+      () => executeDeleteDiscussion(discussionId)
+    );
+  }
 
+  function executeDeleteDiscussion(discussionId) {
     const courseId = getCourseId();
     const teachingMaterialId = getTeachingMaterialId();
 
     if (!courseId || !teachingMaterialId || !currentVideoId) {
-      console.error('Missing IDs for discussion deletion');
       return;
     }
 
@@ -798,14 +1066,13 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
           updateDiscussionCount(remainingDiscussions);
 
           // Show success message
-          alert('Diskusi berhasil dihapus');
+          showModal('Sukses', 'Diskusi berhasil dihapus', 'success');
         } else {
-          alert('Error: ' + (data.message || 'Gagal menghapus diskusi'));
+          showModal('Error', data.message || 'Gagal menghapus diskusi', 'error');
         }
       })
       .catch((error) => {
-        console.error('Error deleting discussion:', error);
-        alert('Error: Gagal menghapus diskusi');
+        showModal('Error', 'Gagal menghapus diskusi', 'error');
       });
   }
 
@@ -834,9 +1101,6 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
         if (data.success && data.is_eligible) {
           showCertificateAlert();
         }
-      })
-      .catch((error) => {
-        console.error('Error checking certificate eligibility:', error);
       });
   }
 
