@@ -32,7 +32,7 @@ class StudentPresenceController extends Controller
         if ($data[0] == 'a') {
 
             $attendanceStatus = $this->getAttendancePresenceStatus();
-            $todaysAttendance = Attendance::whereDate('date', Carbon::today())->where('type', 'school')->where('checkin', '!=', null)->first();
+            $todaysAttendance = Attendance::whereDate('date', Carbon::today())->where('type', 'school')->where('student_id', Auth::user()->userable->id)->where('checkin', '!=', null)->first();
 
             if (!$attendanceStatus) return response()->json([
                 'message' => 'Anda belum bisa absen masuk sebelum jam yang telah ditentukan !'
