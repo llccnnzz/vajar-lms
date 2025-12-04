@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers\Classroom\SemesterAssessment;
 
+use App\Exports\SemesterAssessmentExport;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Student;
 use App\Models\Course;
 use App\Models\SemesterAssessment;
-use DataTables;
+use App\Models\Student;
 use Carbon\Carbon;
-use Vinkla\Hashids\Facades\Hashids;
-use App\Exports\SemesterAssessmentExport;
 use Excel;
+use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
+use Vinkla\Hashids\Facades\Hashids;
 
 class SemesterAssessmentController extends Controller
 {

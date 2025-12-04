@@ -28,6 +28,20 @@
                             </div>
 
                             <div class="mb-3">
+                                <label for="quiz_type" class="form-label">Tipe Quiz <span class="text-danger">*</span></label>
+                                <select class="form-select @error('quiz_type') is-invalid @enderror" id="quiz_type" name="quiz_type" required>
+                                    <option value="regular" {{ old('quiz_type', 'regular') == 'regular' ? 'selected' : '' }}>Quiz Reguler</option>
+                                    <option value="semester" {{ old('quiz_type') == 'semester' ? 'selected' : '' }}>Penilaian Semester</option>
+                                </select>
+                                <small class="form-text text-muted">
+                                    <i class="bx bx-info-circle"></i> <strong>Penilaian Semester:</strong> Nilai akan otomatis masuk ke Nilai Semester
+                                </small>
+                                @error('quiz_type')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="mb-3">
                                 <label for="description" class="form-label">Deskripsi</label>
                                 <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description"
                                     rows="4">{{ old('description') }}</textarea>

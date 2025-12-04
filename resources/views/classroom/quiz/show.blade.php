@@ -152,6 +152,17 @@
                             <div class="row mt-3">
                                 <div class="col-md-6">
                                     <div class="mb-2">
+                                        <strong>Tipe Quiz:</strong>
+                                        <span class="badge bg-{{ $quiz->quiz_type === 'semester' ? 'info' : 'secondary' }}">
+                                            {{ $quiz->getQuizTypeLabel() }}
+                                        </span>
+                                        @if($quiz->quiz_type === 'semester')
+                                            <small class="text-muted d-block mt-1">
+                                                <i class="bx bx-info-circle"></i> Nilai otomatis masuk ke Nilai Semester
+                                            </small>
+                                        @endif
+                                    </div>
+                                    <div class="mb-2">
                                         <strong>Batas Waktu:</strong>
                                         {{ $quiz->time_limit ? $quiz->time_limit . ' menit' : 'Tidak ada batas waktu' }}
                                     </div>

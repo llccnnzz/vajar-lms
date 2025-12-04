@@ -1,14 +1,25 @@
 // Get course ID from window variable or URL (avoid redeclaration)
 var courseId = window.courseId || window.location.pathname.match(/\/classroom\/([^\/]+)/)[1];
 
-if (typeof table == "undefined") {
-    let table = null;
+// Check if DataTable is already initialized
+if ($.fn.DataTable.isDataTable('#quizTable')) {
+    $('#quizTable').DataTable().destroy();
 }
 
-table = initDataTable('#quizTable', [
+var table = initDataTable('#quizTable', [
     {
         name: 'title',
         data: 'title',
+    },
+    {
+        name: 'quiz_type',
+        data: 'quiz_type',
+        mRender: function (data, type, row) {
+            if (data === 'semester') {
+                return '<span class="badge bg-info">Penilaian Semester</span>';
+            }
+            return '<span class="badge bg-secondary">Quiz Reguler</span>';
+        }
     },
     {
         name: 'description',

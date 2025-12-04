@@ -32,6 +32,7 @@
                             <thead class="table-light">
                                 <tr>
                                     <th>Judul Quiz</th>
+                                    <th>Tipe</th>
                                     <th>Deskripsi</th>
                                     <th>Batas Waktu</th>
                                     <th>Maksimal Percobaan</th>

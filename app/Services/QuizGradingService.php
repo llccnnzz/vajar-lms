@@ -7,6 +7,7 @@ use App\Models\QuizAttempt;
 use App\Models\QuizAnswer;
 use App\Models\QuizQuestion;
 use App\Models\QuizQuestionOption;
+use App\Services\QuizSemesterSyncService;
 use Illuminate\Support\Facades\DB;
 
 class QuizGradingService
@@ -88,7 +89,15 @@ class QuizGradingService
             ]);
         });
 
-        return $attempt->fresh();
+        $attempt = $attempt->fresh();
+
+        // Sync to semester assessment if quiz is semester type (automatic)
+        if ($attempt->quiz->isSemesterExam() && $attempt->status === 'completed') {
+            $syncService = app(QuizSemesterSyncService::class);
+            $syncService->syncQuizToSemesterAssessment($attempt);
+        }
+
+        return $attempt;
     }
 
     /**
