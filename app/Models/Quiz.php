@@ -22,6 +22,21 @@ class Quiz extends Model
         'show_result' => 'boolean',
     ];
 
+    public function getQuizTypeLabel()
+    {
+        $labels = [
+            'regular' => 'Quiz Reguler',
+            'semester' => 'Penilaian Semester',
+        ];
+
+        return $labels[$this->quiz_type] ?? 'Quiz Reguler';
+    }
+
+    public function isSemesterExam()
+    {
+        return $this->quiz_type === 'semester';
+    }
+
     public function course()
     {
         return $this->belongsTo(Course::class);
