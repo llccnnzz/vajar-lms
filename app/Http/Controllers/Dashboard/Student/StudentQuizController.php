@@ -7,16 +7,21 @@ use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Http\Requests\QuizSubmissionRequest;
 use App\Services\QuizGradingService;
+use App\Services\QuizSemesterSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class StudentQuizController extends Controller
 {
     protected $gradingService;
+    protected $syncService;
 
-    public function __construct(QuizGradingService $gradingService)
-    {
+    public function __construct(
+        QuizGradingService $gradingService,
+        QuizSemesterSyncService $syncService
+    ) {
         $this->gradingService = $gradingService;
+        $this->syncService = $syncService;
     }
     public function index()
     {
@@ -140,6 +145,10 @@ class StudentQuizController extends Controller
 
         // Use centralized grading service to calculate all scores
         $gradedAttempt = $this->gradingService->gradeQuizAttempt($attempt);
+        
+        if ($attempt->quiz->isSemesterExam()) {
+            $this->syncService->syncQuizToSemesterAssessment($gradedAttempt);
+        }
 
         return response()->json([
             'message' => 'Quiz berhasil disubmit',
@@ -287,6 +296,10 @@ class StudentQuizController extends Controller
 
         // Recalculate all points for this attempt using centralized grading
         $gradedAttempt = $this->gradingService->gradeQuizAttempt($attempt);
+
+        if ($attempt->quiz->isSemesterExam()) {
+            $this->syncService->syncQuizToSemesterAssessment($gradedAttempt);
+        }
 
         return response()->json([
             'success' => true,

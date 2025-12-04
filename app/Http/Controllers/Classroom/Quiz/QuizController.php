@@ -8,6 +8,7 @@ use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Http\Requests\QuizRequest;
 use App\Services\QuizGradingService;
+use App\Services\QuizSemesterSyncService;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\Facades\DataTables;
@@ -15,10 +16,14 @@ use Yajra\DataTables\Facades\DataTables;
 class QuizController extends Controller
 {
     protected $gradingService;
+    protected $syncService;
 
-    public function __construct(QuizGradingService $gradingService)
-    {
+    public function __construct(
+        QuizGradingService $gradingService,
+        QuizSemesterSyncService $syncService
+    ) {
         $this->gradingService = $gradingService;
+        $this->syncService = $syncService;
     }
     public function index(Course $course)
     {
@@ -40,6 +45,9 @@ class QuizController extends Controller
         $quizzes = $course->quizzes()->with(['questions', 'attempts'])->get();
 
         return DataTables::of($quizzes)
+            ->addColumn('quiz_type', function ($quiz) {
+                return $quiz->quiz_type;
+            })
             ->addColumn('questions_count', function ($quiz) {
                 return $quiz->questions->count();
             })
@@ -153,7 +161,12 @@ class QuizController extends Controller
     {
         $this->authorize('update-quiz');
 
+        $oldQuizType = $quiz->quiz_type;
         $quiz->update($request->validated());
+
+        if ($oldQuizType !== $quiz->quiz_type && $quiz->isSemesterExam()) {
+            $this->syncService->syncQuizForAllStudents($quiz);
+        }
 
         return response()->json([
             'message' => 'Data telah diperbarui'
@@ -212,6 +225,10 @@ class QuizController extends Controller
 
         // Use centralized grading service to recalculate all scores
         $gradedAttempt = $this->gradingService->gradeQuizAttempt($attempt);
+
+        if ($attempt->quiz->isSemesterExam()) {
+            $this->syncService->syncQuizToSemesterAssessment($gradedAttempt);
+        }
 
         return response()->json([
             'message' => 'Nilai berhasil diperbarui',
