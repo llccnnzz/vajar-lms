@@ -32,6 +32,7 @@ class QuizRequest extends FormRequest
     {
         return [
             'title' => 'required|string|max:255',
+            'quiz_type' => 'required|in:regular,semester',
             'description' => 'nullable|string',
             'time_limit' => 'nullable|integer|min:1',
             'max_attempts' => 'required|integer|min:1',
@@ -53,6 +54,8 @@ class QuizRequest extends FormRequest
         return [
             'title.required' => 'Judul quiz harus diisi',
             'title.max' => 'Judul quiz maksimal 255 karakter',
+            'quiz_type.required' => 'Tipe quiz harus dipilih',
+            'quiz_type.in' => 'Tipe quiz tidak valid',
             'time_limit.integer' => 'Batas waktu harus berupa angka',
             'time_limit.min' => 'Batas waktu minimal 1 menit',
             'max_attempts.required' => 'Maksimal percobaan harus diisi',
