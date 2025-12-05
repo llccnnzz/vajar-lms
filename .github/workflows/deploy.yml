@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  DOCKER_IMAGE: llccnnzz/lms_deployment
+  DOCKER_IMAGE: bariqid/vajar_lms_image
   
 jobs:
   build-and-push:
@@ -84,7 +84,7 @@ jobs:
           
           # Pull latest image
           echo "📦 Pulling latest Docker image..."
-          docker pull llccnnzz/lms_deployment:latest
+          docker pull bariqid/vajar_lms_image:latest
           
           # Stop and remove old containers
           echo "🛑 Stopping old containers..."
