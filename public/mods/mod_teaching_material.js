@@ -193,6 +193,8 @@ $(".add-btn").on("click", function () {
     $(".form-control").removeClass("is-invalid");
 });
 
+let isLoading = false
+
 $("#myModal").on("hidden.bs.modal", function () {
     // Clear file input
     $(".error-message").text("");
@@ -202,7 +204,7 @@ $("#myModal").on("hidden.bs.modal", function () {
     attachmentMedia.clearElement();
 
     const xhr = $(this).data("xhrInstance");
-    if (xhr && xhr.readyState !== 4) {
+    if (xhr && isLoading) {
         xhr.abort();
         $(this).removeData("xhrInstance");
         showToast("danger", "Upload dibatalkan.");
@@ -264,10 +266,12 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
             var xhr = new window.XMLHttpRequest();
 
             xhr.upload.addEventListener("loadstart", function (e) {
+                isLoading = true
                 $('#upload-status').text('Waiting...');
             }, false);
-
+            
             xhr.upload.addEventListener("progress", function (e) {
+                isLoading = true
                 if (e.lengthComputable) {
                     var percentComplete = (e.loaded / e.total) * 100;
                     var loadedMB = (e.loaded / (1024 * 1024)).toFixed(2);
@@ -279,6 +283,7 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
             }, false);
             
             xhr.upload.addEventListener("loadend", function(e) {
+                isLoading = false
                 $('#upload-status').text('Processing...');
                 $('#upload-percentage').text('100%');
             }, false);
@@ -288,6 +293,7 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
 
         },
         success: function (response) {
+            isLoading = false
             $submitBtn.html('<i class="fa fa-check"></i> Success!');
             showToast(
                 "success",
@@ -296,16 +302,16 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
 
             $form[0].reset();
             $('#upload-progress-info').addClass('opacity-0');
-            $submitBtn.prop("disabled", false).html(originalBtnText);
             $("#myModal").modal("hide");
-
+            $submitBtn.prop("disabled", false).html(originalBtnText);
+            
             table.ajax.reload()
         },
         error: function (xhr) {
+            isLoading = false
             const response = xhr.responseJSON;
-
+            
             $('#upload-progress-info').addClass('opacity-0');
-
             $(".error-message").text("");
             $(".form-control").removeClass("is-invalid");
 
