@@ -23,9 +23,10 @@ services:
 
   # Laravel Application Service
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ${APP_IMAGE:-llccnnzz/lms_deployment:latest}
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
     container_name: ${APP_CONTAINER_NAME:-vajar-app}
     restart: ${RESTART_POLICY:-unless-stopped}
     ports:
