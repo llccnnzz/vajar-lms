@@ -18,7 +18,7 @@ class StudentSeeder extends Seeder
         Student::insert([
             [
                 'major_id' => 1,
-                'uid' => 'a1b2c3d4',
+                'uid' => null,
                 'identity_number' => '1710110001',
                 'name' => 'Ridho Pijak Imana',
                 'gender' => 'male',
@@ -34,7 +34,7 @@ class StudentSeeder extends Seeder
             ],
             [
                 'major_id' => 1,
-                'uid' => 'b2c3d4e5',
+                'uid' => null,
                 'identity_number' => '1710110002',
                 'name' => 'Sindy Rahayu',
                 'gender' => 'female',
@@ -50,7 +50,7 @@ class StudentSeeder extends Seeder
             ],
             [
                 'major_id' => 1,
-                'uid' => 'c3d4e5f6',
+                'uid' => null,
                 'identity_number' => '1710110003',
                 'name' => 'Dimas Anggara',
                 'gender' => 'male',
@@ -66,7 +66,7 @@ class StudentSeeder extends Seeder
             ],
             [
                 'major_id' => 2,
-                'uid' => 'd4e5f6g7',
+                'uid' => null,
                 'identity_number' => '1710110004',
                 'name' => 'Edy Saputra',
                 'gender' => 'male',
@@ -82,7 +82,7 @@ class StudentSeeder extends Seeder
             ],
             [
                 'major_id' => 2,
-                'uid' => 'e5f6g7h8',
+                'uid' => null,
                 'identity_number' => '1710110005',
                 'name' => 'Niki Lestari',
                 'gender' => 'female',
@@ -98,7 +98,7 @@ class StudentSeeder extends Seeder
             ],
             [
                 'major_id' => 3,
-                'uid' => 'bc3d4e5f6',
+                'uid' => null,
                 'identity_number' => '1710110006',
                 'name' => 'Riko Darmawan',
                 'gender' => 'male',
