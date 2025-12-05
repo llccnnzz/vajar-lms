@@ -20,7 +20,7 @@
                             <div class="form-group mb-3">
                                 <label for="">NUPTK / NIK <span class="text-danger">* Username</span></label>
                                 <input type="text" name="identity_number" class="form-control" placeholder="NUPTK / NIK"
-                                    autocomplete="off" value="{{ isset($teacher) ? $teacher->identity_number : '' }}">
+                                    autocomplete="off" value="{{ isset($teacher) ? $teacher->identity_number : '' }}" {{ isset($teacher) ? 'readonly' : '' }}>
                             </div>
                         </div>
                         <div class="col-md-6">
