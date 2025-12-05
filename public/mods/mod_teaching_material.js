@@ -202,13 +202,11 @@ $("#myModal").on("hidden.bs.modal", function () {
     attachmentMedia.clearElement();
 
     const xhr = $(this).data("xhrInstance");
-    if (xhr) {
+    if (xhr && xhr.readyState !== 4) {
         xhr.abort();
         $(this).removeData("xhrInstance");
         showToast("danger", "Upload dibatalkan.");
     }
-
-    console.log('Modal closed, any ongoing upload aborted if present.');
 });
 
 // Custom form submit handler
@@ -233,11 +231,6 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
     formData.append("is_share", $("#share-material").is(":checked") ? "on" : "");
 
     if (fileInput.files.length > 0) {
-        console.log('File selected:', {
-            name: fileInput.files[0].name,
-            size: fileInput.files[0].size,
-            type: fileInput.files[0].type
-        });
         formData.append("attachment_item", fileInput.files[0], fileInput.files[0].name);
     } else if (!isFileType) {
         const linkValue = $("#attachment-link").val();
@@ -270,10 +263,7 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
         xhr: function () {
             var xhr = new window.XMLHttpRequest();
 
-            $("#myModal").data("xhrInstance", xhr);
-
             xhr.upload.addEventListener("loadstart", function (e) {
-                console.log('=== UPLOAD STARTED ===', e);
                 $('#upload-status').text('Waiting...');
             }, false);
 
@@ -289,14 +279,11 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
             }, false);
             
             xhr.upload.addEventListener("loadend", function(e) {
-                console.log('=== UPLOAD ENDED ===', e);
                 $('#upload-status').text('Processing...');
                 $('#upload-percentage').text('100%');
             }, false);
-
-            xhr.onabort = function() {
-                console.log("Request canceled");
-            };
+            
+            $("#myModal").data("xhrInstance", xhr);
             return xhr;
 
         },
@@ -314,10 +301,7 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
 
             table.ajax.reload()
         },
-        onabort: function () {
-            console.log("Request aborted by the user.");
-        },
-        error: function (xhr, status, error) {
+        error: function (xhr) {
             const response = xhr.responseJSON;
 
             $('#upload-progress-info').addClass('opacity-0');
@@ -325,7 +309,7 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
             $(".error-message").text("");
             $(".form-control").removeClass("is-invalid");
 
-            if (status === 422) {
+            if (xhr.status === 422) {
                 const errors = response.errors;
 
                 Object.keys(errors).forEach(function (field) {
