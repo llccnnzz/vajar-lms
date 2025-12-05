@@ -46,6 +46,12 @@
                     <td class="text-center">{{ $loop->iteration }}</td>
                     <td>{{ $student->name }}</td>
                     @for($i = 1;$i <= date('t', strtotime($studyYear->year .'-'. str_pad($group['month'], 2, 0, STR_PAD_LEFT) .'-01'));$i++)
+
+                    @if(checkHoliday($studyYear->year .'-'. str_pad($group['month'], 2, 0, STR_PAD_LEFT) .'-'. str_pad($i, 2, 0, STR_PAD_LEFT)))
+                        <td class="text-center">L</td>
+                        @continue
+                    @endif
+
                         @if($student->attendance->count() > 0)
                             @php $rowStatus = true; @endphp
                             @foreach($student->attendance as $item)
