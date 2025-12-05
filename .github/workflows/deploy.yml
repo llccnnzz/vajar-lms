@@ -123,7 +123,7 @@ jobs:
           echo "✅ Checking deployment status..."
           docker compose ps
           
-          echo "🎉 Deployment completed successfully!"
+          echo "🎉 Deployment completed successfully!!"
           ENDSSH
       
       - name: Cleanup SSH Key
