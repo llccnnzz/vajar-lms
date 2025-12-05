@@ -8,6 +8,7 @@ $(document).ready(function() {
             type: "GET",
             data: function(d) {
                 d.status = $('#statusFilter').val();
+                d.type = $('#typeFilter').val();
             }
         },
         columns: [
@@ -42,6 +43,11 @@ $(document).ready(function() {
 
     // Reload table on status filter change
     $('#statusFilter').on('change', function() {
+        table.ajax.reload();
+    });
+
+    // Reload table on type filter change
+    $('#typeFilter').on('change', function() {
         table.ajax.reload();
     });
 
