@@ -48,6 +48,9 @@ class StudentController extends Controller
             ->addColumn('hashid', function ($data) {
                 return Hashids::encode($data->id);
             })
+            ->addColumn('uid', function ($data) {
+                return $data->uid;
+            })
             ->make();
     }
     
@@ -258,8 +261,8 @@ class StudentController extends Controller
                 $fileNameStudent = 'default.png';
             }
 
-            $request->merge(['uid' => Str::random(30), 'major_id' => Hashids::decode($request->major_id)[0], 'picture' => $fileNameStudent]);
-            $student = Student::create($request->only('major_id', 'uid', 'identity_number', 'name', 'gender', 'birthplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'picture', 'address'));
+            $request->merge(['major_id' => Hashids::decode($request->major_id)[0], 'picture' => $fileNameStudent]);
+            $student = Student::create($request->only('major_id', 'identity_number', 'name', 'gender', 'birthplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'picture', 'address'));
 
             $user = User::create([
                 'userable_type' => Student::class,
@@ -370,7 +373,7 @@ class StudentController extends Controller
 
             $request->merge(['major_id' => Hashids::decode($request->major_id)[0], 'picture' => $fileNameStudent]);
 
-            $student->update($request->only(['identity_number', 'name', 'major_id', 'gender', 'birthplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'address', 'picture']));
+            $student->update($request->only(['identity_number', 'name', 'major_id', 'gender', 'birthplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'address', 'picture', 'uid']));
 
             $user->update([
                 'picture' => $fileNameUser,
@@ -388,6 +391,23 @@ class StudentController extends Controller
             ]);
         }
     }
+
+    public function updateUid(Student $student, StudentRequest $request)
+    {
+        try {
+            $student->update(['uid' => $request->uid]);
+
+            return response()->json([
+                'message' => 'Kartu siswa berhasil ditambahkan'
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
+                'trace' => $e->getTrace()
+            ]);
+        }
+    }
+
 
     public function updateStatus(Student $Student)
     {
