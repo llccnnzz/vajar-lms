@@ -294,6 +294,7 @@ Route::middleware('maintenance')->group(function () {
             Route::get('{student}/detail', [StudentController::class, 'show'])->name('student.detail');
             Route::get('{student}/edit', [StudentController::class, 'edit'])->middleware('can:update-student')->name('student.edit');
             Route::post('{student}/update', [StudentController::class, 'update'])->middleware('can:update-student')->name('student.update');
+            Route::post('{student}/update-uid', [StudentController::class, 'updateUid'])->middleware('can:update-student')->name('student.update-uid');
             Route::get('{student}/updateStatus', [StudentController::class, 'updateStatus'])->middleware('can:update-student')->name('student.updateStatus');
             Route::delete('{student}/delete', [StudentController::class, 'destroy'])->middleware('can:delete-student')->name('student.delete');
             Route::post('multipleDelete', [StudentController::class, 'multipleDelete'])->middleware('can:delete-student')->name('student.multiple-delete');
