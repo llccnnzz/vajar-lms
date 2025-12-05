@@ -29,9 +29,16 @@ class StudentRequest extends FormRequest
      */
     public function rules()
     {
+        if ($this->routeName === 'student.update-uid') {
+            return [
+                'uid' => 'required|string|unique:students,uid,' . $this->student?->id
+            ];
+        }
+
         return [
             'major_id' => $this->routeName == 'students.profile.update-profile' ? 'nullable' : 'required',
             'name' => 'required',
+            'uid' => 'nullable|unique:students,uid,' . $this->student?->id,
             // 'identity_number' => 'required',
             'gender' => 'required',
             'email' => 'required',
@@ -41,6 +48,13 @@ class StudentRequest extends FormRequest
             'address' => 'required',
             'birthplace' => 'required',
             'birthdate' => 'required',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'uid.unique' => 'UID sudah terdaftar pada siswa lain.',
         ];
     }
 }
