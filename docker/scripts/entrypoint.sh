@@ -70,6 +70,11 @@ chown -R www-data:www-data /var/www/html/bootstrap/cache
 chmod -R 2775 /var/www/html/storage
 chmod -R 2775 /var/www/html/bootstrap/cache
 
+# Fix public/assets/images permissions for logo upload
+mkdir -p /var/www/html/public/assets/images
+chown -R www-data:www-data /var/www/html/public/assets/images
+chmod -R 755 /var/www/html/public/assets/images
+
 # CRITICAL: Fix any existing subdirectories that may have wrong permissions
 # This ensures subdirectories created by PHP-FPM also have correct permissions
 find /var/www/html/storage -type d -exec chmod 2775 {} \; 2>/dev/null || true

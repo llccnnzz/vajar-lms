@@ -183,7 +183,11 @@ RUN chmod 0644 /etc/crontabs/root \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && find /var/www/html/storage -type d -exec chmod 2775 {} \; \
     && find /var/www/html/storage -type f -exec chmod 664 {} \; \
-    && find /var/www/html/bootstrap/cache -type d -exec chmod 2775 {} \;
+    && find /var/www/html/bootstrap/cache -type d -exec chmod 2775 {} \; \
+    # Fix public/assets/images permissions for logo upload
+    && mkdir -p /var/www/html/public/assets/images \
+    && chown -R www-data:www-data /var/www/html/public/assets/images \
+    && chmod -R 755 /var/www/html/public/assets/images
 
 # Copy entrypoint script
 COPY docker/scripts/entrypoint.sh /usr/local/bin/entrypoint.sh

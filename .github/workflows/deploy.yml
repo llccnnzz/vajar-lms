@@ -112,7 +112,12 @@ jobs:
           echo "🔐 Fixing storage permissions..."
           docker compose exec -T app chown -R www-data:www-data /var/www/html/storage
           docker compose exec -T app chmod -R 775 /var/www/html/storage
-          docker compose exec -T app chmod -R 666 /var/www/html/public/assets/images
+          
+          # Fix public assets permissions for logo upload
+          echo "🔐 Fixing public assets permissions..."
+          docker compose exec -T app mkdir -p /var/www/html/public/assets/images
+          docker compose exec -T app chown -R www-data:www-data /var/www/html/public/assets/images
+          docker compose exec -T app chmod -R 755 /var/www/html/public/assets/images
           
           # Check deployment status
           echo "✅ Checking deployment status..."
