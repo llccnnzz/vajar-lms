@@ -53,6 +53,23 @@ if($('#dataTable').length){
             }
         },
         {
+            name: 'uid',
+            data: 'uid',
+            sortable: false,
+            sClass: 'text-center',
+            mRender: function(data, type, row){
+                if(data){
+                    return `<span class="badge badge-soft-success"><i class="mdi mdi-check-circle"></i> Tersedia</span>`
+                } else {
+                    if(userPermissions.includes('update-student')){
+                        return `<button class="btn btn-sm btn-primary" onclick="openRfidModal('${row.hashid}', '${row.name}')" title="Tambah RFID"><i class="mdi mdi-card-plus"></i> Tambah RFID</button>`
+                    } else {
+                        return `<span class="badge badge-soft-warning"><i class="mdi mdi-alert-circle"></i> Belum Terdaftar</span>`
+                    }
+                }
+            }
+        },
+        {
             name: 'hashid',
             data: 'hashid',
             width: '150',
@@ -106,3 +123,78 @@ if(typeof drEvent === 'undefined'){
 }
 
 drEvent = $('#input-file-now').dropify();
+
+// RFID Modal Functions
+if (typeof currentStudentHashid === 'undefined') {
+    var currentStudentHashid = null;
+}
+if (typeof typingTimer === 'undefined') {
+    var typingTimer;
+}
+
+function openRfidModal(hashid, studentName) {
+    currentStudentHashid = hashid;
+    $('#rfidModalLabel').html(`<i class="mdi mdi-card-account-details me-2"></i>Tambah Kartu Siswa - ${studentName}`);
+    $('#rfidModal').modal('show');
+}
+
+if (typeof tableDataTable !== 'undefined') {
+    $('#rfidModal').on('shown.bs.modal', function () {
+        $('#modalUidInput').val('').focus();
+    });
+
+    // Handle scanner input in modal
+    $('#modalUidInput').on('input', function() {
+        const uid = $(this).val().trim();
+        
+        if (uid.length > 0) {
+            clearTimeout(typingTimer);
+            
+            typingTimer = setTimeout(function() {
+                $('#rfidModal').modal('hide');
+                saveRfidFromIndex(uid);
+            }, 500);
+        }
+    });
+}
+
+async function saveRfidFromIndex(uid) {
+    if (!currentStudentHashid || !uid) {
+        showToast('danger', 'Data tidak valid');
+        return;
+    }
+    
+    Swal.fire({
+        title: 'Menyimpan...',
+        html: 'Mohon tunggu',
+        allowEscapeKey: false,
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    $.ajax({
+        url: `${$('meta[name="base-url"]').attr('content')}/administrator/student/${currentStudentHashid}/update-uid`,
+        type: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': $('#rfidCsrfToken').val()
+        },
+        data: {
+            uid: uid
+        },
+        success: function(response) {
+            Swal.close();
+            showToast('success', response.message || 'RFID berhasil ditambahkan');
+            tableDataTable.ajax.reload();
+            $('#rfidModal').modal('hide');
+            $('#modalUidInput').val('');
+        },
+        error: function(xhr) {
+            Swal.close();
+            const response = xhr.responseJSON;
+            const errorMessage = response?.errors['uid'] || 'Terjadi kesalahan';
+            showToast('danger', errorMessage);
+        }
+    });
+}

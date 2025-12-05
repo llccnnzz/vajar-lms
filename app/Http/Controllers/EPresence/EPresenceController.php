@@ -57,7 +57,7 @@ class EPresenceController extends Controller
 
     public function presenceRfid(Request $request)
     {
-        $student = Student::where('identity_number', $request->studentId)->first();
+        $student = Student::where('uid', $request->studentId)->first();
 
         if (!$student) {
             return response()->json([

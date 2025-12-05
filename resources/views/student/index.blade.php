@@ -39,6 +39,7 @@
                     <th>Nama Siswa</th>
                     <th>Email</th>
                     <th>Status</th>
+                    <th>Kartu Siswa</th>
                     <th></th>
                 </thead>
             </table>
@@ -80,4 +81,6 @@
             </div>
         </div>
     </div>
+
+    @include('student.partials.modal-rfid')
 @endsection

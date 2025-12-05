@@ -481,4 +481,6 @@
             </div>
         </div>
     </div>
+
+    @include('student.partials.modal-rfid')
 @endsection
