@@ -111,7 +111,8 @@ jobs:
           # Fix permissions
           echo "🔐 Fixing storage permissions..."
           docker compose exec -T app chown -R www-data:www-data /var/www/html/storage
-          docker compose exec -T app chmod -R 2775 /var/www/html/storage
+          docker compose exec -T app chmod -R 775 /var/www/html/storage
+          docker compose exec -T app chmod -R 666 /var/www/html/public/assets/images
           
           # Check deployment status
           echo "✅ Checking deployment status..."
