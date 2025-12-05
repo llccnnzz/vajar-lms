@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Course;
+use App\Models\HolidaySetting;
 use App\Models\MenuLabel;
 use App\Models\Notification;
 use App\Models\Setting;
@@ -183,5 +184,18 @@ if (!function_exists('getMenuLabel')) {
     function getMenuLabel($slug)
     {
         return MenuLabel::getLabel($slug);
+    }
+}
+
+if (!function_exists('checkHoliday')) {
+    function checkHoliday($date)
+    {
+        $holidays = HolidaySetting::all();
+        foreach ($holidays as $holiday) {
+            if ($holiday->isHoliday($date)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
