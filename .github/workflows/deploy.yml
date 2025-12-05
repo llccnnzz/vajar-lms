@@ -69,7 +69,6 @@ jobs:
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
-          DOCKER_IMAGE: ${{ env.DOCKER_IMAGE }}:latest
         run: |
           ssh ${{ env.SSH_USERNAME }}@${{ env.SSH_HOST }} << 'ENDSSH'
           set -e
@@ -79,9 +78,13 @@ jobs:
           # Navigate to deployment directory
           cd /opt/lms-app
           
+          # Pull latest code from repository
+          echo "📥 Pulling latest code..."
+          git pull origin master
+          
           # Pull latest image
           echo "📦 Pulling latest Docker image..."
-          docker pull ${DOCKER_IMAGE}
+          docker pull llccnnzz/lms_deployment:latest
           
           # Stop and remove old containers
           echo "🛑 Stopping old containers..."
