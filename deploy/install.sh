@@ -156,13 +156,145 @@ check_resources() {
 }
 
 # ============================================
-# INTERACTIVE PROMPTS
+# CONFIGURATION FILE HANDLING
+# ============================================
+CONFIG_FILE="./initial.config"
+
+# Sample config file content for reference
+create_sample_config() {
+    cat << 'EOF'
+# Vajar LMS Installation Configuration
+# =====================================
+# Create this file as 'initial.config' in the same directory as install.sh
+# Then run: ./install.sh
+#
+# All fields are required unless marked as [optional]
+
+# Domain name for the LMS (required)
+DOMAIN=lms.yourschool.sch.id
+
+# Admin credentials (required)
+ADMIN_USERNAME=admin
+ADMIN_EMAIL=admin@yourschool.sch.id
+ADMIN_PASSWORD=YourSecurePassword123
+
+# School/Institution name (required)
+SCHOOL_NAME=SMK Example School
+
+# Database password [optional - auto-generated if empty]
+DB_PASSWORD=
+
+# Timezone [optional - defaults to Asia/Jakarta]
+TIMEZONE=Asia/Jakarta
+EOF
+}
+
+validate_config() {
+    local has_error=false
+    
+    # Validate DOMAIN
+    if [[ -z "$DOMAIN" ]]; then
+        log_error "DOMAIN is required in config file"
+        has_error=true
+    elif [[ ! "$DOMAIN" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]]; then
+        log_error "Invalid DOMAIN format: $DOMAIN"
+        has_error=true
+    fi
+    
+    # Validate ADMIN_USERNAME
+    if [[ -z "$ADMIN_USERNAME" ]]; then
+        log_error "ADMIN_USERNAME is required in config file"
+        has_error=true
+    elif [[ ${#ADMIN_USERNAME} -lt 4 ]]; then
+        log_error "ADMIN_USERNAME must be at least 4 characters"
+        has_error=true
+    elif [[ ! "$ADMIN_USERNAME" =~ ^[a-zA-Z0-9_]+$ ]]; then
+        log_error "ADMIN_USERNAME can only contain letters, numbers, and underscores"
+        has_error=true
+    fi
+    
+    # Validate ADMIN_EMAIL
+    if [[ -z "$ADMIN_EMAIL" ]]; then
+        log_error "ADMIN_EMAIL is required in config file"
+        has_error=true
+    elif [[ ! "$ADMIN_EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]; then
+        log_error "Invalid ADMIN_EMAIL format: $ADMIN_EMAIL"
+        has_error=true
+    fi
+    
+    # Validate ADMIN_PASSWORD
+    if [[ -z "$ADMIN_PASSWORD" ]]; then
+        log_error "ADMIN_PASSWORD is required in config file"
+        has_error=true
+    elif [[ ${#ADMIN_PASSWORD} -lt 8 ]]; then
+        log_error "ADMIN_PASSWORD must be at least 8 characters"
+        has_error=true
+    fi
+    
+    # Validate SCHOOL_NAME
+    if [[ -z "$SCHOOL_NAME" ]]; then
+        log_error "SCHOOL_NAME is required in config file"
+        has_error=true
+    fi
+    
+    if [[ "$has_error" == "true" ]]; then
+        echo ""
+        log_error "Configuration validation failed. Please fix the errors above."
+        echo ""
+        echo -e "${YELLOW}Sample initial.config file:${NC}"
+        echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+        create_sample_config
+        echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+        exit 1
+    fi
+}
+
+load_config_file() {
+    log "Loading configuration from $CONFIG_FILE..."
+    
+    # Source the config file (reads KEY=VALUE pairs)
+    # shellcheck disable=SC1090
+    source "$CONFIG_FILE"
+    
+    # Set defaults for optional fields
+    DB_PASSWORD=${DB_PASSWORD:-$(generate_password)}
+    TIMEZONE=${TIMEZONE:-"Asia/Jakarta"}
+    
+    # Generate APP_KEY
+    APP_KEY=$(generate_app_key)
+    
+    # Validate all required fields
+    validate_config
+    
+    log "✓ Configuration loaded successfully"
+    
+    # Show configuration summary
+    echo -e "\n${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${WHITE}                    CONFIGURATION FROM FILE${NC}"
+    echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "  Domain:         ${CYAN}$DOMAIN${NC}"
+    echo -e "  Admin Username: ${CYAN}$ADMIN_USERNAME${NC}"
+    echo -e "  Admin Email:    ${CYAN}$ADMIN_EMAIL${NC}"
+    echo -e "  School Name:    ${CYAN}$SCHOOL_NAME${NC}"
+    echo -e "  DB Password:    ${CYAN}${DB_PASSWORD:0:4}****${NC}"
+    echo -e "  Admin Password: ${CYAN}${ADMIN_PASSWORD:0:4}****${NC}"
+    echo -e "  Timezone:       ${CYAN}$TIMEZONE${NC}"
+    echo -e "  Performance:    ${CYAN}$PERFORMANCE_TIER${NC}"
+    echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}\n"
+    
+    log "✓ Auto-proceeding with installation (config file mode)"
+}
+
+# ============================================
+# INTERACTIVE PROMPTS (fallback if no config file)
 # ============================================
 get_user_input() {
     echo -e "\n${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
     echo -e "${WHITE}                    CONFIGURATION SETUP${NC}"
     echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}\n"
     
+    log_info "No initial.config file found. Starting interactive setup..."
+    log_info "Tip: Create initial.config file for automated installation.\n"
     # Domain
     while true; do
         read -p "$(echo -e ${GREEN}?${NC}) Enter domain name (e.g., lms.school.sch.id): " DOMAIN
@@ -737,6 +869,13 @@ run_seeders() {
         }
     " 2>/dev/null || true
     
+    # Fix storage permissions
+    log "Fixing storage permissions..."
+    docker compose exec -T app chown -R www-data:www-data /var/www/html/storage
+    docker compose exec -T app chown -R www-data:www-data /var/www/html/public/storages
+    docker compose exec -T app chmod -R 2775 /var/www/html/storage
+    docker compose exec -T app chmod -R 2775 /var/www/html/public/storages
+    
     log "✓ Database seeded"
 }
 
@@ -969,8 +1108,12 @@ main() {
     check_os
     check_resources
     
-    # Get user input
-    get_user_input
+    # Load configuration from file or prompt interactively
+    if [[ -f "$CONFIG_FILE" ]]; then
+        load_config_file
+    else
+        get_user_input
+    fi
     
     # Installation steps
     install_dependencies
