@@ -45,7 +45,7 @@ class ErrorLogController extends Controller
 
         $data['logFiles'] = $logFiles;
 
-        return view($this->defaultLayout, $data);
+        return view($this->defaultLayout('error_log.index'), $data);
     }
 
     /**

@@ -247,7 +247,7 @@
                         <li><a href="{{ route('settings.holiday.index') }}" data-toggle="ajax">{{ getMenuLabel('setup-hari-libur') }}</a></li>
                     @endcan
                     @can('read-settings')
-                        <li><a href="{{ route('settings.error-logs') }}" data-toggle="ajax"><i class="text-danger">●</i> Error Logs</a></li>
+                        <li><a href="{{ route('settings.error-logs') }}" data-toggle="ajax">Error Logs</a></li>
                     @endcan
                 </ul>
             </li>

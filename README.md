@@ -1,6 +1,6 @@
 # Vajar LMS - Learning Management System
 
-[![Docker Image](https://img.shields.io/docker/v/llccnnzz/lms_deployment?label=Docker%20Image)](https://hub.docker.com/r/llccnnzz/lms_deployment)
+[![Docker Image](https://img.shields.io/docker/v/bariqid/vajar_lms_image?label=Docker%20Image)](https://hub.docker.com/r/bariqid/vajar_lms_image)
 [![Laravel](https://img.shields.io/badge/Laravel-8.x-FF2D20?logo=laravel)](https://laravel.com)
 [![PHP](https://img.shields.io/badge/PHP-8.0-777BB4?logo=php)](https://php.net)
 
@@ -193,7 +193,7 @@ max_connections=200
 Otomatis deploy saat push ke branch `master`:
 
 1. **Build** Docker image
-2. **Push** ke Docker Hub (llccnnzz/lms_deployment)
+2. **Push** ke Docker Hub (bariqid/vajar_lms_image)
 3. **Deploy** ke server via SSH
 4. **Migrate** database
 5. **Clear** cache
@@ -283,14 +283,14 @@ php artisan serve
 
 ```bash
 # Build latest
-docker build -t llccnnzz/lms_deployment:latest .
+docker build -t bariqid/vajar_lms_image:latest .
 
 # Build with version tag
-docker build -t llccnnzz/lms_deployment:v2.0.0 .
+docker build -t bariqid/vajar_lms_image:v2.0.0 .
 
 # Push to Docker Hub
-docker push llccnnzz/lms_deployment:latest
-docker push llccnnzz/lms_deployment:v2.0.0
+docker push bariqid/vajar_lms_image:latest
+docker push bariqid/vajar_lms_image:v2.0.0
 ```
 
 ## 📖 Documentation
@@ -326,7 +326,7 @@ This project is proprietary software owned by Dseva Digital Solution.
 
 - **Maintainer:** Dseva Digital Solution
 - **Repository:** https://github.com/bariqid/vajar-lms
-- **Docker Hub:** https://hub.docker.com/r/llccnnzz/lms_deployment
+- **Docker Hub:** https://hub.docker.com/r/bariqid/vajar_lms_image
 
 ## 🆘 Support
 
