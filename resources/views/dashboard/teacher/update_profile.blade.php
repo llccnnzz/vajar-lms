@@ -48,7 +48,7 @@
                                             <label for="">NUPTK/NIK (Username) <span class="text-danger">*</span></label>
                                             <input type="text" name="identity_number" id="identity_number"
                                                 class="form-control" placeholder="NUPTK / NIK" autocomplete="off"
-                                                value="{{ Auth::user()->userable->identity_number }}">
+                                                value="{{ Auth::user()->userable->identity_number }}" readonly>
                                         </div>
                                     </div>
                                     <div class="col-md-6">

@@ -34,7 +34,7 @@
                                         data-request="ajax" data-success-callback="{{ route('dashboard') }}"
                                         data-redirect="true">
                                         <div class="form-group mb-3">
-                                            <label class="form-label">Username</label>
+                                            <label class="form-label">Name</label>
                                             <input type="text" name="username" class="form-control" id="username"
                                                 placeholder="Enter username" autocomplete="off">
                                         </div>

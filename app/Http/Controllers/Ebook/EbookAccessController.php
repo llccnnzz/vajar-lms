@@ -31,6 +31,7 @@ class EbookAccessController extends Controller
         $this->authorize('manage-ebook-access');
 
         $query = EbookAccess::with(['ebook', 'student.user', 'teacher.user'])
+            ->whereHas('ebook') // Only show access where ebook still exists
             ->orderBy('created_at', 'DESC');
 
         // Filter by status
@@ -58,7 +59,7 @@ class EbookAccessController extends Controller
                 return $user . '<br>' . $badge;
             })
             ->addColumn('ebook_title', function ($data) {
-                return $data->ebook->title ?? '-';
+                return $data->ebook ? $data->ebook->title : '<span class="text-danger">E-Book Dihapus</span>';
             })
             ->addColumn('request_date', function ($data) {
                 return $data->access_date->format('d/m/Y');
@@ -85,10 +86,12 @@ class EbookAccessController extends Controller
                     </button>';
                 }
 
-                // Show detail button for all
-                $actions .= ' <a href="' . route('ebooks.show', $data->ebook->hashid) . '" class="btn btn-sm btn-info" data-toggle="ajax" title="Detail E-Book">
-                    <i class="mdi mdi-eye"></i>
-                </a>';
+                // Show detail button only if ebook exists
+                if ($data->ebook) {
+                    $actions .= ' <a href="' . route('ebooks.show', $data->ebook->hashid) . '" class="btn btn-sm btn-info" data-toggle="ajax" title="Detail E-Book">
+                        <i class="mdi mdi-eye"></i>
+                    </a>';
+                }
 
                 return $actions ?: '-';
             })

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  DOCKER_IMAGE: llccnnzz/lms_deployment
+  DOCKER_IMAGE: bariqid/vajar_lms_image
   
 jobs:
   build-and-push:
@@ -20,6 +20,9 @@ jobs:
       
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+      
+      - name: Set up QEMU for multi-platform builds
+        uses: docker/setup-qemu-action@v3
       
       - name: Login to Docker Hub
         uses: docker/login-action@v3
@@ -47,7 +50,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=registry,ref=${{ env.DOCKER_IMAGE }}:buildcache
           cache-to: type=registry,ref=${{ env.DOCKER_IMAGE }}:buildcache,mode=max
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64
   
   deploy:
     name: Deploy to Server
@@ -69,7 +72,6 @@ jobs:
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
-          DOCKER_IMAGE: ${{ env.DOCKER_IMAGE }}:latest
         run: |
           ssh ${{ env.SSH_USERNAME }}@${{ env.SSH_HOST }} << 'ENDSSH'
           set -e
@@ -79,9 +81,13 @@ jobs:
           # Navigate to deployment directory
           cd /opt/lms-app
           
+          # Pull latest code from repository
+          echo "📥 Pulling latest code..."
+          git pull origin master
+          
           # Pull latest image
           echo "📦 Pulling latest Docker image..."
-          docker pull ${DOCKER_IMAGE}
+          docker pull bariqid/vajar_lms_image:latest
           
           # Stop and remove old containers
           echo "🛑 Stopping old containers..."
@@ -108,13 +114,19 @@ jobs:
           # Fix permissions
           echo "🔐 Fixing storage permissions..."
           docker compose exec -T app chown -R www-data:www-data /var/www/html/storage
-          docker compose exec -T app chmod -R 2775 /var/www/html/storage
+          docker compose exec -T app chmod -R 775 /var/www/html/storage
+          
+          # Fix public assets permissions for logo upload
+          echo "🔐 Fixing public assets permissions..."
+          docker compose exec -T app mkdir -p /var/www/html/public/assets/images
+          docker compose exec -T app chown -R www-data:www-data /var/www/html/public/assets/images
+          docker compose exec -T app chmod -R 755 /var/www/html/public/assets/images
           
           # Check deployment status
           echo "✅ Checking deployment status..."
           docker compose ps
           
-          echo "🎉 Deployment completed successfully!"
+          echo "🎉 Deployment completed successfully!!"
           ENDSSH
       
       - name: Cleanup SSH Key
