@@ -56,7 +56,7 @@ class SettingSeeder extends Seeder
                 'groups' => 'General',
                 'options' => 'web_author',
                 'label' => 'Author',
-                'value' => 'CV Web Media Solusi Digital',
+                'value' => 'PT. Global Akar Nusantara',
                 'is_default' => true,
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
@@ -65,7 +65,7 @@ class SettingSeeder extends Seeder
                 'groups' => 'General',
                 'options' => 'copyright',
                 'label' => 'Copyright',
-                'value' => 'CV. Web Media Solusi Digital',
+                'value' => 'PT. Global Akar Nusantara',
                 'is_default' => true,
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
@@ -74,7 +74,7 @@ class SettingSeeder extends Seeder
                 'groups' => 'General',
                 'options' => 'email',
                 'label' => 'Email',
-                'value' => 'contact@webmediadigital.com',
+                'value' => 'info@bariq.id',
                 'is_default' => true,
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
@@ -83,7 +83,7 @@ class SettingSeeder extends Seeder
                 'groups' => 'General',
                 'options' => 'phone',
                 'label' => 'Telepon',
-                'value' => '085642746374',
+                'value' => '085155187441',
                 'is_default' => true,
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
@@ -101,7 +101,7 @@ class SettingSeeder extends Seeder
                 'groups' => 'General',
                 'options' => 'facebook',
                 'label' => 'Facebook',
-                'value' => 'https://www.facebook.com/webmedia',
+                'value' => '#',
                 'is_default' => true,
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
@@ -119,7 +119,7 @@ class SettingSeeder extends Seeder
                 'groups' => 'General',
                 'options' => 'youtube',
                 'label' => 'Youtube',
-                'value' => 'Web Media Solusi Digital',
+                'value' => 'DSEVA',
                 'is_default' => true,
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()
