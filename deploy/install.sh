@@ -935,14 +935,16 @@ EOF
 # MAIN EXECUTION
 # ============================================
 main() {
-    # Create log file
+    # Print banner first (doesn't need root)
+    print_banner
+    
+    # Pre-checks (check_root will exit if not root)
+    check_root
+    
+    # Create log file (now we know we're root)
     mkdir -p "$(dirname "$LOG_FILE")"
     touch "$LOG_FILE"
     
-    print_banner
-    
-    # Pre-checks
-    check_root
     check_os
     check_resources
     
