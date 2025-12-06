@@ -175,13 +175,27 @@ get_user_input() {
         fi
     done
     
-    # Admin Email
+    # Admin Email (for password reset)
     while true; do
-        read -p "$(echo -e ${GREEN}?${NC}) Enter admin email: " ADMIN_EMAIL
+        read -p "$(echo -e ${GREEN}?${NC}) Enter admin email (for password reset): " ADMIN_EMAIL
         if [[ -z "$ADMIN_EMAIL" ]]; then
             log_error "Email cannot be empty"
         elif [[ ! "$ADMIN_EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]; then
             log_error "Invalid email format"
+        else
+            break
+        fi
+    done
+    
+    # Admin Username (for login)
+    while true; do
+        read -p "$(echo -e ${GREEN}?${NC}) Enter admin username (for login): " ADMIN_USERNAME
+        if [[ -z "$ADMIN_USERNAME" ]]; then
+            log_error "Username cannot be empty"
+        elif [[ ${#ADMIN_USERNAME} -lt 4 ]]; then
+            log_error "Username must be at least 4 characters"
+        elif [[ ! "$ADMIN_USERNAME" =~ ^[a-zA-Z0-9_]+$ ]]; then
+            log_error "Username can only contain letters, numbers, and underscores"
         else
             break
         fi
@@ -213,6 +227,7 @@ get_user_input() {
     echo -e "${WHITE}                    CONFIGURATION SUMMARY${NC}"
     echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
     echo -e "  Domain:         ${CYAN}$DOMAIN${NC}"
+    echo -e "  Admin Username: ${CYAN}$ADMIN_USERNAME${NC}"
     echo -e "  Admin Email:    ${CYAN}$ADMIN_EMAIL${NC}"
     echo -e "  School Name:    ${CYAN}$SCHOOL_NAME${NC}"
     echo -e "  DB Password:    ${CYAN}${DB_PASSWORD:0:4}****${NC}"
@@ -710,11 +725,12 @@ run_seeders() {
     # Run essential seeders
     docker compose exec -T app php artisan db:seed --force
     
-    # Update admin user with custom credentials
+    # Update admin user with custom credentials (username for login, email for reset)
     docker compose exec -T app php artisan tinker --execute="
         \$user = \App\Models\User::where('email', 'root@gmail.com')->first();
         if (\$user) {
             \$user->update([
+                'username' => '${ADMIN_USERNAME}',
                 'email' => '${ADMIN_EMAIL}',
                 'password' => bcrypt('${ADMIN_PASSWORD}')
             ]);
@@ -886,7 +902,8 @@ print_completion() {
     echo "║                                                               ║"
     echo "║  🌐 URL:      https://${DOMAIN}"
     echo "║                                                               ║"
-    echo "║  👤 Admin Email:    ${ADMIN_EMAIL}"
+    echo "║  👤 Admin Username: ${ADMIN_USERNAME}"
+    echo "║  📧 Admin Email:    ${ADMIN_EMAIL}"
     echo "║  🔑 Admin Password: ${ADMIN_PASSWORD}"
     echo "║                                                               ║"
     echo "║  📁 App Location:   ${APP_DIR}"
@@ -914,8 +931,11 @@ Generated: $(date)
 
 URL: https://${DOMAIN}
 
+Admin Username: ${ADMIN_USERNAME}
 Admin Email: ${ADMIN_EMAIL}
 Admin Password: ${ADMIN_PASSWORD}
+
+Note: Use USERNAME to login, EMAIL for password reset.
 
 Database Name: vajar_lms
 Database User: vajar_lms
