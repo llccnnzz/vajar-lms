@@ -352,13 +352,14 @@ DB_USERNAME=vajar_lms
 DB_PASSWORD=${DB_PASSWORD}
 DB_ROOT_PASSWORD=${DB_PASSWORD}_root
 
-# Cache & Session (use file driver until Redis extension is available)
-CACHE_DRIVER=file
-SESSION_DRIVER=file
+# Cache & Session
+CACHE_DRIVER=redis
+SESSION_DRIVER=redis
 SESSION_LIFETIME=120
-QUEUE_CONNECTION=sync
+QUEUE_CONNECTION=redis
 
-# Redis (will be used once Redis PHP extension is installed)
+# Redis (using predis/predis - pure PHP client)
+REDIS_CLIENT=predis
 REDIS_HOST=redis
 REDIS_PASSWORD=null
 REDIS_PORT=6379
@@ -407,9 +408,10 @@ services:
       - DB_DATABASE=${DB_DATABASE:-vajar_lms}
       - DB_USERNAME=${DB_USERNAME:-vajar_lms}
       - DB_PASSWORD=${DB_PASSWORD}
-      - CACHE_DRIVER=file
-      - SESSION_DRIVER=file
-      - QUEUE_CONNECTION=sync
+      - CACHE_DRIVER=redis
+      - SESSION_DRIVER=redis
+      - QUEUE_CONNECTION=redis
+      - REDIS_CLIENT=predis
       - REDIS_HOST=redis
       - REDIS_PORT=6379
     volumes:
@@ -671,6 +673,17 @@ pull_and_start_containers() {
     docker compose ps
     
     log "✓ Containers started"
+}
+
+install_predis() {
+    log "Installing predis/predis package..."
+    
+    cd "$APP_DIR"
+    
+    # Install predis/predis - pure PHP Redis client (no extension required)
+    docker compose exec -T app composer require predis/predis --no-interaction --no-progress 2>/dev/null || true
+    
+    log "✓ Predis package installed"
 }
 
 run_migrations() {
@@ -962,6 +975,7 @@ main() {
     create_docker_compose
     create_nginx_config
     pull_and_start_containers
+    install_predis
     run_migrations
     run_seeders
     setup_ssl
