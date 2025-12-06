@@ -7,12 +7,10 @@ if($('#dataTable').length){
             searchable: false,
             mRender: function (data, type, row) {
                 return `
-                    <td>
-                        <div class="form-check font-size-16">
-                            <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
-                            <label class="form-check-label"></label>
-                        </div>
-                    </td>`
+                    <div class="form-check font-size-16">
+                        <input type="checkbox" class="form-check-input bulk-delete" value="${data}">
+                        <label class="form-check-label"></label>
+                    </div>`
             }
         },
         {
