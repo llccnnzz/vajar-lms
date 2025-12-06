@@ -665,25 +665,23 @@ pull_and_start_containers() {
     # Start containers
     docker compose up -d
     
-    # Wait for containers to be ready
+    # Wait for containers to be healthy
     log "Waiting for containers to be healthy..."
     sleep 30
     
     # Check status
     docker compose ps
     
-    log "✓ Containers started"
-}
-
-install_predis() {
+    # Install predis/predis immediately after containers start (before any artisan commands)
     log "Installing predis/predis package..."
-    
-    cd "$APP_DIR"
-    
-    # Install predis/predis - pure PHP Redis client (no extension required)
-    docker compose exec -T app composer require predis/predis --no-interaction --no-progress 2>/dev/null || true
-    
+    docker compose exec -T app composer require predis/predis --no-interaction --no-progress 2>&1 || {
+        log_warn "First predis install attempt failed, retrying..."
+        sleep 5
+        docker compose exec -T app composer require predis/predis --no-interaction --no-progress
+    }
     log "✓ Predis package installed"
+    
+    log "✓ Containers started"
 }
 
 run_migrations() {
@@ -975,7 +973,6 @@ main() {
     create_docker_compose
     create_nginx_config
     pull_and_start_containers
-    install_predis
     run_migrations
     run_seeders
     setup_ssl
