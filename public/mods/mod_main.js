@@ -381,10 +381,31 @@ const handleLocation = () => {
         .then((res) => {
             swal.close();
             if (res.status == 401) window.location.reload();
-            else $("v-render").html(res.response);
+            else {
+                $("v-render").html(res.response);
+                // Load external scripts from the response
+                loadExternalScripts($("v-render"));
+            }
             mainAct();
             updateSidebarActiveState();
         });
+};
+
+// Function to load external scripts after AJAX content injection
+const loadExternalScripts = (container) => {
+    const scripts = container.find('script[src]');
+    scripts.each(function() {
+        const src = $(this).attr('src');
+        // Check if script is already loaded
+        if (!$(`script[src="${src}"]`).not(container.find('script')).length) {
+            const script = document.createElement('script');
+            script.src = src;
+            script.async = false;
+            document.body.appendChild(script);
+        }
+        // Remove the script tag from the container to prevent duplicate
+        $(this).remove();
+    });
 };
 
 const submitForm = async (e) => {
