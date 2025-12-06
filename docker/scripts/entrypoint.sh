@@ -70,6 +70,13 @@ chown -R www-data:www-data /var/www/html/bootstrap/cache
 chmod -R 2775 /var/www/html/storage
 chmod -R 2775 /var/www/html/bootstrap/cache
 
+# Set permissions for public/storages directory (for uploaded files)
+# Using 2775 for directories (SGID) and 664 for files (no execute)
+mkdir -p /var/www/html/public/storages
+chown -R www-data:www-data /var/www/html/public/storages
+find /var/www/html/public/storages -type d -exec chmod 2775 {} \; 2>/dev/null || true
+find /var/www/html/public/storages -type f -exec chmod 664 {} \; 2>/dev/null || true
+
 # CRITICAL: Fix any existing subdirectories that may have wrong permissions
 # This ensures subdirectories created by PHP-FPM also have correct permissions
 find /var/www/html/storage -type d -exec chmod 2775 {} \; 2>/dev/null || true
