@@ -31,6 +31,7 @@ use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Role\RoleController;
 use App\Http\Controllers\Setting\HolidaySetting\HolidaySettingController;
 use App\Http\Controllers\Setting\SettingController;
+use App\Http\Controllers\Setting\ErrorLogController;
 use App\Http\Controllers\StudentClass\DetailStudentClassController;
 use App\Http\Controllers\StudentClass\StudentClassController;
 use App\Http\Controllers\StudyYear\StudyYearController;
@@ -489,6 +490,14 @@ Route::middleware('maintenance')->group(function () {
             Route::get('/holiday', [HolidaySettingController::class, 'index'])->middleware('can:read-holiday-settings')->name('settings.holiday.index');
             Route::post('/holiday/{holidaySetting}/update', [HolidaySettingController::class, 'update'])->middleware('can:update-holiday-settings')->name('settings.holiday.update');
             Route::post('/holiday/{holidaySetting}/reset', [HolidaySettingController::class, 'reset'])->middleware('can:update-holiday-settings')->name('settings.holiday.reset');
+
+            // Error Logs
+            Route::get('/error-logs', [ErrorLogController::class, 'index'])->name('settings.error-logs');
+            Route::get('/error-logs/show', [ErrorLogController::class, 'show'])->name('settings.error-logs.show');
+            Route::get('/error-logs/download', [ErrorLogController::class, 'download'])->name('settings.error-logs.download');
+            Route::post('/error-logs/clear', [ErrorLogController::class, 'clear'])->name('settings.error-logs.clear');
+            Route::post('/error-logs/delete', [ErrorLogController::class, 'delete'])->name('settings.error-logs.delete');
+            Route::post('/error-logs/clear-all', [ErrorLogController::class, 'clearAll'])->name('settings.error-logs.clear-all');
         });
 
         // Class Attendance
