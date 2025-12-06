@@ -14,6 +14,41 @@ class Student extends Model
     protected $guarded = [];
     protected $appends = ['hashid'];
 
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::updating(function ($student) {
+            if (!$student->isDirty('uid')) return;
+
+            $oldUid = $student->getOriginal('uid');
+            $newUid = $student->uid;
+
+            if ($oldUid === $newUid) return;
+
+            $action = match (true) {
+                !$oldUid &&  $newUid => 'create',
+                $oldUid && !$newUid => 'delete',
+                default               => 'update',
+            };
+
+            self::logUidChange($student, $oldUid, $newUid, $action);
+        });
+    }
+
+    private static function logUidChange($student, ?string $oldUid, ?string $newUid, string $action)
+    {
+        StudentUidLog::create([
+            'student_id' => $student->id,
+            'updated_by' => auth()->id(),
+            'old_uid' => $oldUid,
+            'new_uid' => $newUid,
+            'action' => $action,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
+    }
+
     public function studentClass()
     {
         return $this->hasMany(StudentClass::class);
