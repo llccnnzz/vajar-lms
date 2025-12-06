@@ -30,17 +30,19 @@
                 style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"
                 data-url="{{ route('student.getData') }}" width="100%">
                 <thead class="table-light">
-                    <th style="width: 30px;">
-                        <div class="form-check font-size-16">
-                            <input type="checkbox" name="check" class="form-check-input" id="checkAll">
-                            <label class="form-check-label" for="checkAll"></label>
-                        </div>
-                    </th>
-                    <th>Nama Siswa</th>
-                    <th>Email</th>
-                    <th>Status</th>
-                    <th>Kartu Siswa</th>
-                    <th></th>
+                    <tr>
+                        <th style="width: 30px;">
+                            <div class="form-check font-size-16">
+                                <input type="checkbox" name="check" class="form-check-input" id="checkAll">
+                                <label class="form-check-label" for="checkAll"></label>
+                            </div>
+                        </th>
+                        <th>Nama Siswa</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Kartu Siswa</th>
+                        <th>Aksi</th>
+                    </tr>
                 </thead>
             </table>
         </div><!-- end card-body -->
