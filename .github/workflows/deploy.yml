@@ -3,7 +3,7 @@ name: Deploy Vajar LMS
 on:
   push:
     branches:
-      - master
+      - main
   workflow_dispatch:
 
 env:
@@ -83,7 +83,8 @@ jobs:
           
           # Pull latest code from repository
           echo "📥 Pulling latest code..."
-          git pull origin master
+          git checkout main
+          git pull origin main
           
           # Pull latest image
           echo "📦 Pulling latest Docker image..."
