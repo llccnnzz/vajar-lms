@@ -352,13 +352,13 @@ DB_USERNAME=vajar_lms
 DB_PASSWORD=${DB_PASSWORD}
 DB_ROOT_PASSWORD=${DB_PASSWORD}_root
 
-# Cache & Session
-CACHE_DRIVER=redis
-SESSION_DRIVER=redis
+# Cache & Session (use file driver until Redis extension is available)
+CACHE_DRIVER=file
+SESSION_DRIVER=file
 SESSION_LIFETIME=120
-QUEUE_CONNECTION=redis
+QUEUE_CONNECTION=sync
 
-# Redis
+# Redis (will be used once Redis PHP extension is installed)
 REDIS_HOST=redis
 REDIS_PASSWORD=null
 REDIS_PORT=6379
@@ -407,9 +407,9 @@ services:
       - DB_DATABASE=${DB_DATABASE:-vajar_lms}
       - DB_USERNAME=${DB_USERNAME:-vajar_lms}
       - DB_PASSWORD=${DB_PASSWORD}
-      - CACHE_DRIVER=redis
-      - SESSION_DRIVER=redis
-      - QUEUE_CONNECTION=redis
+      - CACHE_DRIVER=file
+      - SESSION_DRIVER=file
+      - QUEUE_CONNECTION=sync
       - REDIS_HOST=redis
       - REDIS_PORT=6379
     volumes:
