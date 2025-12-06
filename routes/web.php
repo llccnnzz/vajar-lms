@@ -85,6 +85,42 @@ use App\Models\VideoConference;
 |
 */
 
+// Health check endpoint for Docker/Load Balancer
+Route::get('/health', function () {
+    $services = [];
+    $healthy = true;
+    
+    // Check database connection
+    try {
+        \DB::connection()->getPdo();
+        $services['database'] = 'ok';
+    } catch (\Exception $e) {
+        $services['database'] = 'error';
+        $healthy = false;
+    }
+    
+    // Check Redis connection (if configured)
+    try {
+        if (config('cache.default') === 'redis') {
+            \Cache::store('redis')->put('health_check', true, 10);
+            $services['cache'] = 'ok';
+        } else {
+            $services['cache'] = 'skipped';
+        }
+    } catch (\Exception $e) {
+        $services['cache'] = 'error';
+        // Don't fail health check if Redis is down, just log it
+    }
+    
+    $statusCode = $healthy ? 200 : 503;
+    
+    return response()->json([
+        'status' => $healthy ? 'healthy' : 'unhealthy',
+        'timestamp' => now()->toIso8601String(),
+        'services' => $services
+    ], $statusCode);
+})->name('health');
+
 Route::get('/', [AuthController::class, 'index'])->name('auth')->middleware('guest');
 Route::prefix('/e-presence')->group(function () {
     Route::prefix('/qr')->group(function () {

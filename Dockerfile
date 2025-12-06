@@ -112,8 +112,8 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
         opcache
 
 # Install imagick via PECL
-RUN pecl install imagick \
-    && docker-php-ext-enable imagick
+RUN pecl install imagick redis \
+    && docker-php-ext-enable imagick redis
 
 # Cleanup build dependencies and temp files
 RUN apk del .build-deps \
