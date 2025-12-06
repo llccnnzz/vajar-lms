@@ -352,13 +352,14 @@ DB_USERNAME=vajar_lms
 DB_PASSWORD=${DB_PASSWORD}
 DB_ROOT_PASSWORD=${DB_PASSWORD}_root
 
-# Cache & Session
-CACHE_DRIVER=redis
-SESSION_DRIVER=redis
+# Cache & Session (using file driver until predis image is deployed)
+# After running 'lms update' with new image, change to redis
+CACHE_DRIVER=file
+SESSION_DRIVER=file
 SESSION_LIFETIME=120
-QUEUE_CONNECTION=redis
+QUEUE_CONNECTION=sync
 
-# Redis (using predis/predis - pure PHP client)
+# Redis (ready for when you switch to redis drivers)
 REDIS_CLIENT=predis
 REDIS_HOST=redis
 REDIS_PASSWORD=null
@@ -390,8 +391,6 @@ create_docker_compose() {
     log "Creating Docker Compose configuration..."
     
     cat > "$APP_DIR/docker-compose.yml" << 'EOF'
-version: '3.8'
-
 services:
   app:
     image: ${DOCKER_IMAGE:-bariqid/vajar_lms_image:latest}
@@ -408,9 +407,9 @@ services:
       - DB_DATABASE=${DB_DATABASE:-vajar_lms}
       - DB_USERNAME=${DB_USERNAME:-vajar_lms}
       - DB_PASSWORD=${DB_PASSWORD}
-      - CACHE_DRIVER=redis
-      - SESSION_DRIVER=redis
-      - QUEUE_CONNECTION=redis
+      - CACHE_DRIVER=file
+      - SESSION_DRIVER=file
+      - QUEUE_CONNECTION=sync
       - REDIS_CLIENT=predis
       - REDIS_HOST=redis
       - REDIS_PORT=6379
@@ -671,15 +670,6 @@ pull_and_start_containers() {
     
     # Check status
     docker compose ps
-    
-    # Install predis/predis immediately after containers start (before any artisan commands)
-    log "Installing predis/predis package..."
-    docker compose exec -T app composer require predis/predis --no-interaction --no-progress 2>&1 || {
-        log_warn "First predis install attempt failed, retrying..."
-        sleep 5
-        docker compose exec -T app composer require predis/predis --no-interaction --no-progress
-    }
-    log "✓ Predis package installed"
     
     log "✓ Containers started"
 }
