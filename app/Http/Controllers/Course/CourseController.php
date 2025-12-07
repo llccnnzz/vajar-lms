@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CourseRequest;
 use App\Models\ClassGroup;
 use App\Models\Course;
+use App\Models\Major;
 use App\Models\StudyYear;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Exports\CourseExport;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
 use Illuminate\Support\Str;
@@ -131,12 +133,45 @@ class CourseController extends Controller
 
     public function updateStatus(Course $course, Request $request)
     {
-        $course->status = $course->status == 'open' ? 'close' : 'open';
-        $course->save();
+        try {
+            DB::beginTransaction();
 
-        return response()->json([
-            'message' => 'Berhasil mengupdate status'
-        ]);
+            $newStatus = $course->status == 'open' ? 'close' : 'open';
+            $course->status = $newStatus;
+            $course->save();
+
+            // When enabling course, also enable related entities if they are disabled
+            if ($newStatus === 'open') {
+                // Load relationships
+                $course->load(['classGroup.major', 'subject']);
+
+                // Enable ClassGroup if disabled
+                if ($course->classGroup && !$course->classGroup->status) {
+                    $course->classGroup->update(['status' => true]);
+                }
+
+                // Enable Major if disabled
+                if ($course->classGroup && $course->classGroup->major && !$course->classGroup->major->status) {
+                    $course->classGroup->major->update(['status' => true]);
+                }
+
+                // Enable Subject if disabled
+                if ($course->subject && !$course->subject->status) {
+                    $course->subject->update(['status' => true]);
+                }
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'message' => 'Berhasil mengupdate status'
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 500);
+        }
     }
 
     public function show(Course $course)
