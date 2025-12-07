@@ -1,0 +1,249 @@
+# Docker Compose for HIGH PERFORMANCE (1000+ concurrent users)
+# Requirements: 4+ CPU cores, 8GB+ RAM, SSD storage
+# Use: docker compose -f docker-compose.highperf.yml up -d
+
+services:
+  # MySQL Database Service - Optimized
+  mysql:
+    image: ${MYSQL_IMAGE:-mysql:8.0}
+    container_name: ${MYSQL_CONTAINER_NAME:-lms-mysql}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/conf.d:/etc/mysql/conf.d:ro
+    networks:
+      - vajar-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+    command:
+      - --innodb-buffer-pool-size=1G
+      - --innodb-log-file-size=256M
+      - --innodb-flush-log-at-trx-commit=2
+      - --innodb-flush-method=O_DIRECT
+      - --max-connections=500
+      - --thread-cache-size=50
+      - --query-cache-type=0
+      - --performance-schema=OFF
+
+  # Redis Cache Service - Required for high concurrency
+  redis:
+    image: redis:7-alpine
+    container_name: ${REDIS_CONTAINER_NAME:-lms-redis}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - vajar-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --appendonly yes
+
+  # Laravel Application Service - High Performance
+  app:
+    image: ${APP_IMAGE:-bariqid/vajar_lms_image:latest}
+    container_name: ${APP_CONTAINER_NAME:-lms-app}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      # Storage volumes only (no code mounts for production)
+      - app-storage:/var/www/html/storage
+      - app-storages:/var/www/html/public/storages
+      - app-quiz:/var/www/html/public/quiz-answers
+      # High-perf configs (mount at runtime)
+      - ./docker/php/php-fpm-pool-highperf.conf:/usr/local/etc/php-fpm.d/www.conf:ro
+      - ./docker/nginx/nginx-highperf.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/nginx/default-highperf.conf:/etc/nginx/http.d/default.conf:ro
+    environment:
+      # Application
+      - APP_NAME=${APP_NAME}
+      - APP_ENV=${APP_ENV:-production}
+      - APP_KEY=${APP_KEY}
+      - APP_DEBUG=${APP_DEBUG:-false}
+      - APP_URL=${APP_URL}
+      - ASSET_URL=${ASSET_URL}
+
+      # Database Configuration
+      - DB_CONNECTION=${DB_CONNECTION:-mysql}
+      - DB_HOST=${DB_HOST:-mysql}
+      - DB_PORT=${DB_PORT:-3306}
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+
+      # HIGH PERFORMANCE: Use Redis for everything
+      - CACHE_DRIVER=redis
+      - SESSION_DRIVER=redis
+      - QUEUE_CONNECTION=redis
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-null}
+      
+      - SESSION_LIFETIME=${SESSION_LIFETIME:-120}
+
+      # Mail Configuration
+      - MAIL_MAILER=${MAIL_MAILER:-smtp}
+      - MAIL_HOST=${MAIL_HOST}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
+      - MAIL_ENCRYPTION=${MAIL_ENCRYPTION:-tls}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS}
+      - MAIL_FROM_NAME=${MAIL_FROM_NAME}
+
+      # File Storage
+      - FILESYSTEM_DRIVER=${FILESYSTEM_DRIVER:-local}
+
+      # Logging
+      - LOG_CHANNEL=${LOG_CHANNEL:-stack}
+      - LOG_LEVEL=${LOG_LEVEL:-error}
+
+      # Hashids
+      - HASHIDS_SALT=${HASHIDS_SALT}
+      - HASHIDS_LENGTH=${HASHIDS_LENGTH:-10}
+
+      # WhatsApp Integration
+      - RUANG_WA_ACCESS_KEY=${RUANG_WA_ACCESS_KEY}
+      - RUANG_WA_USERNAME=${RUANG_WA_USERNAME}
+
+      # Notification Email
+      - INACTIVE_NOTIFICATION_EMAIL=${INACTIVE_NOTIFICATION_EMAIL}
+    networks:
+      - vajar-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 4G
+        reservations:
+          cpus: '2'
+          memory: 2G
+    # Increase file limits for high concurrency
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    sysctls:
+      - net.core.somaxconn=65535
+
+  # Queue Worker for background jobs
+  queue:
+    image: ${APP_IMAGE:-bariqid/vajar_lms_image:latest}
+    container_name: ${QUEUE_CONTAINER_NAME:-lms-queue}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    command: php artisan queue:work redis --sleep=3 --tries=3 --max-jobs=1000 --max-time=3600
+    volumes:
+      - app-storage:/var/www/html/storage
+    environment:
+      - APP_NAME=${APP_NAME}
+      - APP_ENV=${APP_ENV:-production}
+      - APP_KEY=${APP_KEY}
+      - APP_DEBUG=${APP_DEBUG:-false}
+      - DB_CONNECTION=${DB_CONNECTION:-mysql}
+      - DB_HOST=${DB_HOST:-mysql}
+      - DB_PORT=${DB_PORT:-3306}
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - CACHE_DRIVER=redis
+      - QUEUE_CONNECTION=redis
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - LOG_CHANNEL=${LOG_CHANNEL:-stack}
+    networks:
+      - vajar-network
+    depends_on:
+      - app
+      - redis
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+
+  # Laravel Scheduler Service
+  scheduler:
+    image: ${APP_IMAGE:-bariqid/vajar_lms_image:latest}
+    container_name: ${SCHEDULER_CONTAINER_NAME:-lms-scheduler}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    command: sh -c "while true; do php artisan schedule:run --verbose --no-interaction >> /var/www/html/storage/logs/scheduler.log 2>&1; sleep 60; done"
+    volumes:
+      - app-storage:/var/www/html/storage
+    environment:
+      - APP_NAME=${APP_NAME}
+      - APP_ENV=${APP_ENV:-production}
+      - APP_KEY=${APP_KEY}
+      - APP_DEBUG=${APP_DEBUG:-false}
+      - DB_CONNECTION=${DB_CONNECTION:-mysql}
+      - DB_HOST=${DB_HOST:-mysql}
+      - DB_PORT=${DB_PORT:-3306}
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - CACHE_DRIVER=redis
+      - QUEUE_CONNECTION=redis
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - LOG_CHANNEL=${LOG_CHANNEL:-stack}
+    networks:
+      - vajar-network
+    depends_on:
+      - app
+      - mysql
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+networks:
+  vajar-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+    driver: local
+  redis-data:
+    driver: local
+  app-storage:
+    driver: local
+  app-storages:
+    driver: local
+  app-quiz:
+    driver: local

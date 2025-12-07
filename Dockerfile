@@ -165,13 +165,14 @@ COPY --from=assets --chown=www-data:www-data /app/public/css ./public/css
 COPY --from=assets --chown=www-data:www-data /app/public/js ./public/js
 COPY --from=assets --chown=www-data:www-data /app/public/mix-manifest.json ./public/mix-manifest.json
 
-# Copy Docker configuration files
+# Copy Docker configuration files (HIGH PERFORMANCE)
 COPY docker/php/upload.ini /usr/local/etc/php/conf.d/upload.ini
 COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/custom.ini
-COPY docker/php/php-fpm-pool.conf /usr/local/etc/php-fpm.d/www.conf
+COPY docker/php/php-fpm-pool-highperf.conf /usr/local/etc/php-fpm.d/www.conf
 COPY docker/php-fpm/zz-custom.conf /usr/local/etc/php-fpm.d/zz-custom.conf
-COPY docker/nginx/default.conf /etc/nginx/http.d/default.conf
+COPY docker/nginx/nginx-highperf.conf /etc/nginx/nginx.conf
+COPY docker/nginx/default-highperf.conf /etc/nginx/http.d/default.conf
 COPY docker/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/cron/crontab /etc/crontabs/root
 
