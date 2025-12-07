@@ -68,9 +68,11 @@ initDataTable('#dataTable', [{
         name: 'status',
         data: 'status',
         mRender: function (data, type, row, meta) {
-            let render = `<input type="checkbox" id="switch${meta.row + meta.settings._iDisplayStart + 1}"  onclick="updateStatus('${row.hashid}')" switch="none" ${data == true ? `checked` : ``} />
-                        <label for="switch${meta.row + meta.settings._iDisplayStart + 1}" data-on-label="On" data-off-label="Off"></label>`;
-            return render;
+            if (data == true) {
+                return `<span class="badge bg-success">Aktif</span>`;
+            } else {
+                return `<span class="badge bg-danger">Tidak Aktif</span>`;
+            }
         }
     },
     {
