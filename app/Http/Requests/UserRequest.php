@@ -48,9 +48,9 @@ class UserRequest extends FormRequest
                 'required_with:password',
                 'same:password',
             ],
-            'role' => 'required',
-            'teacher' => $this->role == 'Guru' ? 'required' : 'nullable',
-            'student' => $this->role == 'Siswa' ? 'required' : 'nullable',
+            'role' => $this->routeName == 'users.store' ? 'required|in:Administrator' : 'required',
+            'teacher' => $this->routeName == 'users.update' && $this->role == 'Guru' ? 'required' : 'nullable',
+            'student' => $this->routeName == 'users.update' && $this->role == 'Siswa' ? 'required' : 'nullable',
             'file' => 'mimes:jpg,jpeg,png'
         ];
     }

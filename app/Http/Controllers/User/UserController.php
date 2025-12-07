@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
+use App\Models\Course;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
@@ -46,9 +47,7 @@ class UserController extends Controller
             'title' => 'Tambah ' . getMenuLabel('users'),
             'mods' => 'user',
             'action' => route('users.store'),
-            'roles' => Role::where('name', '!=', 'Developer')->get(),
-            'students' => Student::all(),
-            'teachers' => Teacher::all()
+            'roles' => Role::where('name', 'Administrator')->get(),
         ];
 
         return view($this->defaultLayout('user.form'), $data);
@@ -57,16 +56,15 @@ class UserController extends Controller
     public function store(UserRequest $request)
     {
         try {
-            if ($request->role == 'Guru') {
-                $userable_type = Teacher::class;
-                $userable_id = Hashids::decode($request->teacher)[0];
-            } elseif ($request->role == 'Siswa') {
-                $userable_type = Student::class;
-                $userable_id = Hashids::decode($request->student)[0];
-            } else {
-                $userable_type = null;
-                $userable_id = null;
+            // Only allow Administrator role creation from this endpoint
+            if ($request->role !== 'Administrator') {
+                return response()->json([
+                    'message' => 'Hanya dapat membuat user dengan role Administrator'
+                ], 403);
             }
+
+            $userable_type = null;
+            $userable_id = null;
 
             if ($request->hasFile('file')) {
                 $path = public_path('assets/images/users');
@@ -184,9 +182,22 @@ class UserController extends Controller
     public function updateStatus(User $user)
     {
         try {
+            $newStatus = !$user->is_active;
+            
             $user->update([
-                'is_active' => ! $user->is_active
+                'is_active' => $newStatus
             ]);
+
+            // Cascade status update to related Teacher or Student
+            if ($user->userable_type === Teacher::class && $user->userable_id) {
+                Teacher::where('id', $user->userable_id)->update(['status' => $newStatus]);
+                
+                // Also cascade to related courses
+                $courseStatus = $newStatus ? 'open' : 'close';
+                Course::where('teacher_id', $user->userable_id)->update(['status' => $courseStatus]);
+            } elseif ($user->userable_type === Student::class && $user->userable_id) {
+                Student::where('id', $user->userable_id)->update(['status' => $newStatus]);
+            }
 
             return response()->json([
                 'message' => 'Data telah diupdate'
