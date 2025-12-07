@@ -1,28 +1,11 @@
-<div id="carouselExampleCaptions" class="carousel slide widget-carousel mb-2" data-bs-ride="carousel">
-    <div class="carousel-inner">
-        @foreach ($announcements as $item)
-            <div class="carousel-item {{ $loop->iteration == 1 ? 'active' : '' }}">
-                <div class="alert alert-info alert-dismissible alert-label-icon label-arrow fade show" role="alert">
-                    <i class="mdi mdi-information-outline label-icon"></i>
-                    <strong>{{ $item->title }}</strong><br>
-                    {{ $item->content }}
-                </div>
-            </div>
-        @endforeach
-        <!-- end carousel-item -->
+@foreach ($announcements as $announcement)
+    <div class="alert alert-info alert-dismissible alert-label-icon label-arrow fade show" role="alert">
+        <i class="mdi mdi-information-outline label-icon"></i>
+        <strong>{{ $announcement->title }}</strong><br>
+        {{ $announcement->content }}
     </div>
-    <!-- end carousel-inner -->
+@endforeach
 
-    <div class="carousel-indicators carousel-indicators-rounded">
-        <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active"
-            aria-current="true" aria-label="Slide 1"></button>
-        <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1"
-            aria-label="Slide 2"></button>
-        <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2"
-            aria-label="Slide 3"></button>
-    </div>
-    <!-- end carousel-indicators -->
-</div>
 <div class="row">
     <div class="col-xl-6 col-lg-12">
         <div class="card">
