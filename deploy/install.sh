@@ -501,8 +501,8 @@ DB_ROOT_PASSWORD=${DB_PASSWORD}_root
 
 # Cache & Session (using file driver until predis image is deployed)
 # After running 'lms update' with new image, change to redis
-CACHE_DRIVER=file
-SESSION_DRIVER=file
+CACHE_DRIVER=redis
+SESSION_DRIVER=redis
 SESSION_LIFETIME=120
 QUEUE_CONNECTION=sync
 
@@ -554,8 +554,8 @@ services:
       - DB_DATABASE=${DB_DATABASE:-vajar_lms}
       - DB_USERNAME=${DB_USERNAME:-vajar_lms}
       - DB_PASSWORD=${DB_PASSWORD}
-      - CACHE_DRIVER=file
-      - SESSION_DRIVER=file
+      - CACHE_DRIVER=redis
+      - SESSION_DRIVER=redis
       - QUEUE_CONNECTION=sync
       - REDIS_CLIENT=predis
       - REDIS_HOST=redis
