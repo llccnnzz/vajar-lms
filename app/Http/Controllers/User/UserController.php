@@ -181,9 +181,18 @@ class UserController extends Controller
     public function updateStatus(User $user)
     {
         try {
+            $newStatus = !$user->is_active;
+            
             $user->update([
-                'is_active' => ! $user->is_active
+                'is_active' => $newStatus
             ]);
+
+            // Cascade status update to related Teacher or Student
+            if ($user->userable_type === Teacher::class && $user->userable_id) {
+                Teacher::where('id', $user->userable_id)->update(['status' => $newStatus]);
+            } elseif ($user->userable_type === Student::class && $user->userable_id) {
+                Student::where('id', $user->userable_id)->update(['status' => $newStatus]);
+            }
 
             return response()->json([
                 'message' => 'Data telah diupdate'
