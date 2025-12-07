@@ -22,7 +22,7 @@ class SubjectController extends Controller
             'title' => getMenuLabel('mata-pelajaran'),
             'mods' => 'subject',
             'action' => route('subjects.store'),
-            'majors' => Major::all(),
+            'majors' => Major::active()->get(),
             'degrees' => Degree::all()
         ];
 

@@ -25,7 +25,7 @@ class SemesterAssessmentController extends Controller
             'title' => getMenuLabel('nilai-semester'),
             'mods' => 'student_assessment_semester',
             'studyYear' => StudyYear::all(),
-            'classGroup' => ClassGroup::where('status', true)->with('degree')->get(),
+            'classGroup' => ClassGroup::where('status', true)->withActiveMajor()->with('degree')->get(),
         ];
         return view($this->defaultLayout('assessment.semester_assessment.index'), $data);
     }

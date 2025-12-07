@@ -238,7 +238,7 @@ class StudentController extends Controller
             'title' => 'Tambah Siswa',
             'mods' => 'student',
             'action' => route('student.store'),
-            'majors' => Major::all()
+            'majors' => Major::active()->get()
         ];
 
         return view($this->defaultLayout('student.form'), $data);
@@ -338,7 +338,7 @@ class StudentController extends Controller
             'title' => 'Edit Siswa',
             'mods' => 'student',
             'action' => route('student.update', $student->hashid),
-            'majors' => Major::all(),
+            'majors' => Major::active()->get(),
             'values' => $student
         ];
 

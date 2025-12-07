@@ -21,7 +21,7 @@ class SchoolPresentController extends Controller
             'title' => 'Presensi Sekolah',
             'mods' => 'school_present',
             'studyYear' => StudyYear::all(),
-            'classGroup' => ClassGroup::all()
+            'classGroup' => ClassGroup::withActiveMajor()->get()
         ];
 
         return view($this->defaultLayout('school-present.index'), $data);

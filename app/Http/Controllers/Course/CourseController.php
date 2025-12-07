@@ -23,7 +23,7 @@ class CourseController extends Controller
     {
 
         $teachers = Teacher::where('status', true)->get();
-        $subjects = Subject::where('status', true)->get();
+        $subjects = Subject::where('status', true)->withActiveMajor()->get();
         $studyYears = StudyYear::where('status', true)->get();
 
         $data = [
@@ -31,7 +31,7 @@ class CourseController extends Controller
             'mods' => 'course',
             'action' => route('course.store'),
             'studyYear' => StudyYear::all(),
-            'classGroup' => ClassGroup::with(['degree', 'major'])->get(),
+            'classGroup' => ClassGroup::whereStatus(true)->withActiveMajor()->with(['degree', 'major'])->get(),
             'teachers' => $teachers,
             'subjects' => $subjects,
             'studyYears' => $studyYears,

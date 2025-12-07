@@ -12,6 +12,14 @@ class Major extends Model
     use HasFactory, HasHashid, HashidRouting;
     protected $guarded = [];
 
+    /**
+     * Scope to filter only active majors
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('status', true);
+    }
+
     public function classGroup()
     {
         return $this->hasMany(ClassGroup::class);

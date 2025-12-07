@@ -21,7 +21,7 @@ class ClassAttendanceController extends Controller
             'title' => getMenuLabel('presensi-kelas-ajar'),
             'mods' => 'admin_class_attendance',
             'studyYear' => StudyYear::all(),
-            'classGroup' => ClassGroup::whereStatus(true)->with('degree')->get()
+            'classGroup' => ClassGroup::whereStatus(true)->withActiveMajor()->with('degree')->get()
         ];
 
         return view($this->defaultLayout('class_attendance.index'), $data);
