@@ -69,9 +69,9 @@ initDataTable('#dataTable', [{
         data: 'status',
         mRender: function (data, type, row, meta) {
             if (data == true) {
-                return `<span class="badge bg-success">Aktif</span>`;
+                return `<span class="badge badge-soft-success">Aktif</span>`;
             } else {
-                return `<span class="badge bg-danger">Tidak Aktif</span>`;
+                return `<span class="badge badge-soft-danger">Tidak Aktif</span>`;
             }
         }
     },
