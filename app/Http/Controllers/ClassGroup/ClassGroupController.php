@@ -23,7 +23,7 @@ class ClassGroupController extends Controller
             'mods' => 'class_group',
             'action' => route('class-groups.store'),
             'degrees' => Degree::all(),
-            'majors' => Major::all()
+            'majors' => Major::active()->get()
         ];
 
         return view($this->defaultLayout('class_group.index'), $data);

@@ -35,7 +35,7 @@ class TeacherDashboardController extends Controller
             'classCount' => $this->getClassCount()->count(),
             'studentCount' => $this->getStudentCount($this->getClassCount()),
             'majorCount' => $this->getMajorCount($this->getClassCount()),
-            'majors' => Major::all(),
+            'majors' => Major::active()->get(),
             'totalBooks' => $this->getTotalBooks(),
             'availableBooks' => $this->getAvailableBooks(),
             'myLoans' => $this->getMyLoans(),
@@ -204,6 +204,11 @@ class TeacherDashboardController extends Controller
             });
         } else {
             $ids = Hashids::decode($id)[0];
+            // Check if the major is active before returning subjects
+            $major = Major::where('id', $ids)->where('status', true)->first();
+            if (!$major) {
+                return response()->json([]);
+            }
             $subjects = Subject::where('major_id', $ids)->whereStatus(true)->get();
             $subjects = $subjects->map(function ($subject) {
                 return [
@@ -219,7 +224,7 @@ class TeacherDashboardController extends Controller
     public function getClasses($id)
     {
         if ($id == 'non-jurusan') {
-            $classGroups = ClassGroup::whereStatus(true)->get();
+            $classGroups = ClassGroup::whereStatus(true)->withActiveMajor()->get();
             $classGroups = $classGroups->map(function ($classGroup) {
                 return [
                     'value' => $classGroup->hashid,
@@ -228,7 +233,7 @@ class TeacherDashboardController extends Controller
             });
         } else {
             $ids = Hashids::decode($id)[0];
-            $classGroups = ClassGroup::where('major_id', $ids)->whereStatus(true)->get();
+            $classGroups = ClassGroup::where('major_id', $ids)->whereStatus(true)->withActiveMajor()->get();
             $classGroups = $classGroups->map(function ($classGroup) {
                 return [
                     'value' => $classGroup->hashid,

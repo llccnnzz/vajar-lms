@@ -13,6 +13,19 @@ class Subject extends Model
     protected $guarded = [];
     protected $appends = ['hashid'];
 
+    /**
+     * Scope to filter subjects with active major only (or no major)
+     */
+    public function scopeWithActiveMajor($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereNull('major_id')
+              ->orWhereHas('major', function ($mq) {
+                  $mq->where('status', true);
+              });
+        });
+    }
+
     public function major()
     {
         return $this->belongsTo(Major::class);

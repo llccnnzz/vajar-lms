@@ -27,7 +27,7 @@ class StudentClassController extends Controller
 
     public function getData()
     {
-        return DataTables::of(ClassGroup::with(['degree', 'major'])->orderBy('created_at', 'DESC')->get())
+        return DataTables::of(ClassGroup::withActiveMajor()->with(['degree', 'major'])->orderBy('created_at', 'DESC')->get())
             ->addColumn('degree', function ($data) {
                 return $data->degree->degree;
             })

@@ -13,6 +13,16 @@ class ClassGroup extends Model
       protected $guarded = [];
       protected $appends = ['hashid'];
 
+      /**
+       * Scope to filter class groups with active major only
+       */
+      public function scopeWithActiveMajor($query)
+      {
+            return $query->whereHas('major', function ($q) {
+                  $q->where('status', true);
+            });
+      }
+
       public function degree()
       {
             return $this->belongsTo(Degree::class);
