@@ -80,11 +80,17 @@ initDataTable('#dataTable', [{
         }
     }
 ], function () {
+    // Toggle label change event
+    $('#status').on('change', function() {
+        $('#statusLabel').text($(this).is(':checked') ? 'Aktif' : 'Tidak Aktif');
+    });
+
     $('.edit').on('click', function () {
         resetInvalid();
         var id = $(this).data('id')
         $('#myModal .modal-title').html('Edit Tahun Ajaran');
         $('#myModal form').attr('action', `${window.location.href}/${id}/update`);
+        $('#statusField').removeClass('d-none'); // Show status field for edit
         //fetches data from the server
         fetch(`${window.location.href}/${id}/show`)
             .then(fetchRes => fetchRes.json().then(data => ({
@@ -95,6 +101,8 @@ initDataTable('#dataTable', [{
                 if (res.status == 200) {
                     $('#myModal').modal('show')
                     $('#myModal').find('#year').val(res.data.data.year)
+                    $('#myModal').find('#status').prop('checked', res.data.data.status == true)
+                    $('#statusLabel').text(res.data.data.status == true ? 'Aktif' : 'Tidak Aktif')
                 } else {
                     showToast('success', res.response.message)
                 }
@@ -194,5 +202,6 @@ $('.add').on('click', function () {
     resetInvalid();
     $('#myModal form').trigger('reset');
     $('#myModal .modal-title').html('Tambah Tahun Ajaran Baru');
+    $('#statusField').addClass('d-none'); // Hide status field for add (auto-active)
     $('#myModal form').attr('action', `${window.location.href}/store`);
 })
