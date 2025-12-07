@@ -37,7 +37,7 @@ class StudentImportSheets implements ToCollection, WithHeadingRow
                 } else {
                     $student = Student::create([
                         'major_id' => $row['id_jurusan'],
-                        'uid' => Str::random(30),
+                        'uid' => null,
                         'identity_number' => $row['nomor_identitas'],
                         'name' => $row['nama'],
                         'gender' => ($row['jenis_kelamin_lp'] == 'L') ? 'male' : 'female',

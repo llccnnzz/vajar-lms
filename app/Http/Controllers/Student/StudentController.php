@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Requests\StudentRequest;
 use App\Models\Student;
+use App\Models\StudentClass;
 use App\Models\User;
 use App\Models\Major;
 use App\Models\Course;
@@ -448,6 +449,9 @@ class StudentController extends Controller
                 $user->delete();
             }
 
+            // Delete related studentClass records
+            StudentClass::where('student_id', $student->id)->delete();
+
             $student->delete();
             DB::commit();
             return response()->json([
@@ -491,6 +495,9 @@ class StudentController extends Controller
                     $user->delete();
                 }
             }
+
+            // Delete related studentClass records
+            StudentClass::whereIn('student_id', $id)->delete();
 
             Student::destroy($id);
             DB::commit();

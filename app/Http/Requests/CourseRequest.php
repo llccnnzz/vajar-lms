@@ -28,7 +28,7 @@ class CourseRequest extends FormRequest
             'teacher_id' => 'required',
             'study_year_id' => 'required',
             'semester' => 'required',
-            'meeting_numbers' => 'required|numeric',
+            'number_of_meetings' => 'required|numeric',
             'thumbnail' => 'mimes:png,jpg,jpeg',
             'subject_id' => 'required',
             'status' => 'required|in:open,close',

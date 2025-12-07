@@ -73,7 +73,7 @@
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
                                     <label for="">Jumlah Pertemuan <span class="text-danger">*</span></label>
-                                    <input name="meeting_numbers" id="meeting-number" type="number" class="form-control" value="1">
+                                    <input name="number_of_meetings" id="meeting-number" type="number" class="form-control" value="1">
                                 </div>
                             </div>
                         </div>
