@@ -25,14 +25,13 @@ class CourseController extends Controller
         $teachers = Teacher::where('status', true)->get();
         $subjects = Subject::where('status', true)->withActiveMajor()->get();
         $studyYears = StudyYear::where('status', true)->get();
-        $studyYear = $studyYears->first();
 
         $data = [
             'title' => getMenuLabel('course'),
             'mods' => 'course',
             'action' => route('course.store'),
             'studyYear' => StudyYear::all(),
-            'classGroup' => ClassGroup::where('study_year_id', $studyYear->id)->whereStatus(true)->withActiveMajor()->with(['degree', 'major'])->get(),
+            'classGroup' => ClassGroup::whereStatus(true)->withActiveMajor()->with(['degree', 'major'])->get(),
             'teachers' => $teachers,
             'subjects' => $subjects,
             'studyYears' => $studyYears,
@@ -76,7 +75,7 @@ class CourseController extends Controller
                 return $course->classGroup->degree->degree . '  ' . $course->classGroup->name;
             })
             ->addColumn('student_count', function ($course) {
-                return isset($course->classGroup->studentClass) ? $course->classGroup->studentClass->count() : '0';
+                return isset($course->classGroup->studentClass) ? $course->classGroup->studentClass->where('study_year_id', $course->study_year_id)->count() : '0';
             })
             ->addColumn('kd_count', function ($course) {
                 return isset($course->basicCompetence) ? $course->basicCompetence->count() : '0';

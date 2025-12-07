@@ -21,7 +21,7 @@
                                 autocomplete="off" pattern="\d{4}" maxlength="4" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4)" title="Masukkan 4 digit angka tahun">
                             <small class="text-muted">Masukkan 4 digit angka tahun (contoh: 2025)</small>
                         </div>
-                        <div class="form-group mb-3 d-none" id="statusField">
+                        <div class="form-group mb-3" id="statusField">
                             <label for="">Status</label>
                             <div class="form-check form-switch form-switch-lg">
                                 <input type="checkbox" class="form-check-input" id="status" name="status" value="1">
