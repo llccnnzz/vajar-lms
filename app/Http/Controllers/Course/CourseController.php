@@ -121,7 +121,7 @@ class CourseController extends Controller
         }
 
         Course::create($request->only([
-            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'meeting_numbers', 'description', 'status', 'core_competence_knowledge_weight', 'core_competence_skill_weight', 'presence_weight', 'quiz_weight', 'semester_assessment_weight'
+            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'number_of_meetings', 'description', 'status', 'core_competence_knowledge_weight', 'core_competence_skill_weight', 'presence_weight', 'quiz_weight', 'semester_assessment_weight'
         ]));
 
         return response()->json([
@@ -182,7 +182,7 @@ class CourseController extends Controller
             'study_year_id' => Hashids::decode($request->study_year_id)[0],
             'teacher_id' => Hashids::decode($request->teacher_id)[0],
             'subject_id' => Hashids::decode($request->subject_id)[0],
-            'number_of_meetings' => $request->meeting_numbers,
+            'number_of_meetings' => $request->number_of_meetings,
         ]);
 
         $course->update($request->only([
