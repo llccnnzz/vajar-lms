@@ -167,7 +167,7 @@
                                         <div
                                             class="d-flex flex-wrap align-items-start gap-2 gap-lg-3 text-muted font-size-13">
                                             <div><i
-                                                    class="mdi mdi-book-education me-1 align-middle"></i>{{ getStudentInfo()->studentClass[0]->classGroup->course->where('study_year_id', getStudyYear()->id)->where('semester', getStudyYear()->semester)->where('status', 'open')->count() }}
+                                                    class="mdi mdi-book-education me-1 align-middle"></i>{{ getStudentInfo()->studentClass[0]->classGroup->course->where('status', 'open')->count() }}
                                                 Mata Pelajaran
                                             </div>
                                         </div>
