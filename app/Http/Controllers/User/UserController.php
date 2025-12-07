@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
+use App\Models\Course;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
@@ -190,6 +191,10 @@ class UserController extends Controller
             // Cascade status update to related Teacher or Student
             if ($user->userable_type === Teacher::class && $user->userable_id) {
                 Teacher::where('id', $user->userable_id)->update(['status' => $newStatus]);
+                
+                // Also cascade to related courses
+                $courseStatus = $newStatus ? 'open' : 'close';
+                Course::where('teacher_id', $user->userable_id)->update(['status' => $courseStatus]);
             } elseif ($user->userable_type === Student::class && $user->userable_id) {
                 Student::where('id', $user->userable_id)->update(['status' => $newStatus]);
             }

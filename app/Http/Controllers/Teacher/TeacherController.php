@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Teacher;
 
 use App\Exports\TeacherImportTemplate;
 use App\Exports\TeacherExport;
+use App\Models\Course;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
@@ -206,17 +207,25 @@ class TeacherController extends Controller
     public function updateStatus(Teacher $teacher)
     {
         try {
-            $teacher->update(
-                [
-                    'status' => !$teacher->status
-                ]
-            );
-            return response()->json(
-                [
-                    'message' => 'Data telah diupdate'
-                ]
-            );
+            DB::beginTransaction();
+            
+            $newStatus = !$teacher->status;
+            
+            $teacher->update([
+                'status' => $newStatus
+            ]);
+
+            // Cascade status update to related courses
+            $courseStatus = $newStatus ? 'open' : 'close';
+            Course::where('teacher_id', $teacher->id)->update(['status' => $courseStatus]);
+
+            DB::commit();
+            
+            return response()->json([
+                'message' => 'Data telah diupdate'
+            ]);
         } catch (Exception $e) {
+            DB::rollBack();
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()
