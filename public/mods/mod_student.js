@@ -33,21 +33,11 @@ if($('#dataTable').length){
             name: 'status',
             data: 'status',
             mRender: function(data, type, row){
-                var render = ``
-
                 if(data == 1){
-                    render += `<span class="badge badge-soft-success">Aktif</span>`
+                    return `<span class="badge badge-soft-success">Aktif</span>`
                 } else {
-                    render += `<span class="badge badge-soft-danger">Tidak Aktif</span>`
+                    return `<span class="badge badge-soft-danger">Tidak Aktif</span>`
                 }
-
-                if(userPermissions.includes('update-student')){
-                    render += `
-                        <i class="fa fa-pencil-alt p-2" onclick="updateStatus('${row.hashid}')"></i>
-                    `
-                }
-
-                return render
             }
         },
         {
