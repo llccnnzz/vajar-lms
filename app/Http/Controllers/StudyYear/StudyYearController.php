@@ -45,9 +45,18 @@ class StudyYearController extends Controller
     public function store(StudyYearRequest $request)
     {
         try {
-            $studyYear = StudyYear::create($request->only('year'));
+            // Deactivate all existing study years
+            StudyYear::where('status', true)->update(['status' => false]);
+            
+            // Create new study year as active
+            $studyYear = StudyYear::create([
+                'year' => $request->year,
+                'status' => true,
+                'semester' => 1 // Default to odd semester
+            ]);
+            
             return response()->json([
-                'message' => 'Data telah ditambahkan'
+                'message' => 'Data telah ditambahkan dan diaktifkan'
             ]);
         } catch (QueryException $e) {
             if ($e->getCode() == '23000') {

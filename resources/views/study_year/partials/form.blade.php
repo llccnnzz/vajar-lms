@@ -10,10 +10,16 @@
                 <form action="{{ $action }}" method="post" data-request="ajax"
                     data-success-callback="{{ route('study-years') }}">
                     <div class="modal-body">
+                        <div class="alert alert-info mb-3">
+                            <i class="bx bx-info-circle me-1"></i>
+                            <strong>Petunjuk Pengisian:</strong><br>
+                            Tahun ajaran dimulai dari bulan Juli. Jika sekarang adalah bulan Juli tahun 2025 dan ingin menambahkan tahun ajaran 2025/2026, cukup isi dengan angka <strong>2025</strong> saja.
+                        </div>
                         <div class="form-group mb-3">
                             <label for="">Tahun Ajaran <span class="text-danger">*</span></label>
-                            <input type="text" name="year" id="year" class="form-control" placeholder="Tahun Ajaran"
-                                autocomplete="off">
+                            <input type="text" name="year" id="year" class="form-control" placeholder="Contoh: 2025"
+                                autocomplete="off" pattern="\d{4}" maxlength="4" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4)" title="Masukkan 4 digit angka tahun">
+                            <small class="text-muted">Masukkan 4 digit angka tahun (contoh: 2025)</small>
                         </div>
                     </div>
                     <div class="modal-footer">

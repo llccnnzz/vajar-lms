@@ -24,7 +24,21 @@ class StudyYearRequest extends FormRequest
     public function rules()
     {
         return [
-            'year' => 'required|numeric'
+            'year' => 'required|numeric|digits:4'
+        ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array
+     */
+    public function messages()
+    {
+        return [
+            'year.required' => 'Tahun ajaran wajib diisi.',
+            'year.numeric' => 'Tahun ajaran harus berupa angka.',
+            'year.digits' => 'Tahun ajaran harus 4 digit angka.'
         ];
     }
 }

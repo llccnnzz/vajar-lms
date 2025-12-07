@@ -181,6 +181,13 @@ ADMIN_PASSWORD=YourSecurePassword123
 # School/Institution name (required)
 SCHOOL_NAME=SMK Example School
 
+# School Level (required)
+# SD = Elementary School (grades 1-6, Major: Umum)
+# SMP = Junior High School (grades 7-9, Major: Umum)
+# SMA = Senior High School (grades 10-12, Majors: IPA, IPS, Bahasa)
+# SMK = Vocational High School (grades 10-12, Majors: RPL, TKJ, TEI, TE, TKR, AP)
+SCHOOL_LEVEL=SMK
+
 # Database password [optional - auto-generated if empty]
 DB_PASSWORD=
 
@@ -237,6 +244,15 @@ validate_config() {
         has_error=true
     fi
     
+    # Validate SCHOOL_LEVEL
+    if [[ -z "$SCHOOL_LEVEL" ]]; then
+        log_error "SCHOOL_LEVEL is required in config file (SD, SMP, SMA, or SMK)"
+        has_error=true
+    elif [[ ! "$SCHOOL_LEVEL" =~ ^(SD|SMP|SMA|SMK)$ ]]; then
+        log_error "SCHOOL_LEVEL must be one of: SD, SMP, SMA, SMK (got: $SCHOOL_LEVEL)"
+        has_error=true
+    fi
+    
     if [[ "$has_error" == "true" ]]; then
         echo ""
         log_error "Configuration validation failed. Please fix the errors above."
@@ -276,6 +292,7 @@ load_config_file() {
     echo -e "  Admin Username: ${CYAN}$ADMIN_USERNAME${NC}"
     echo -e "  Admin Email:    ${CYAN}$ADMIN_EMAIL${NC}"
     echo -e "  School Name:    ${CYAN}$SCHOOL_NAME${NC}"
+    echo -e "  School Level:   ${CYAN}$SCHOOL_LEVEL${NC}"
     echo -e "  DB Password:    ${CYAN}${DB_PASSWORD:0:4}****${NC}"
     echo -e "  Admin Password: ${CYAN}${ADMIN_PASSWORD:0:4}****${NC}"
     echo -e "  Timezone:       ${CYAN}$TIMEZONE${NC}"
@@ -337,6 +354,23 @@ get_user_input() {
     read -p "$(echo -e ${GREEN}?${NC}) Enter school name [LMS App]: " SCHOOL_NAME
     SCHOOL_NAME=${SCHOOL_NAME:-"LMS App"}
     
+    # School Level
+    while true; do
+        echo -e "${YELLOW}School Level Options:${NC}"
+        echo "  SD  = Elementary School (grades 1-6)"
+        echo "  SMP = Junior High School (grades 7-9)"
+        echo "  SMA = Senior High School (grades 10-12)"
+        echo "  SMK = Vocational High School (grades 10-12)"
+        read -p "$(echo -e ${GREEN}?${NC}) Enter school level [SMK]: " SCHOOL_LEVEL
+        SCHOOL_LEVEL=${SCHOOL_LEVEL:-"SMK"}
+        SCHOOL_LEVEL=$(echo "$SCHOOL_LEVEL" | tr '[:lower:]' '[:upper:]')
+        if [[ "$SCHOOL_LEVEL" =~ ^(SD|SMP|SMA|SMK)$ ]]; then
+            break
+        else
+            log_error "School level must be one of: SD, SMP, SMA, SMK"
+        fi
+    done
+    
     # Database Password
     DEFAULT_DB_PASSWORD=$(generate_password)
     read -p "$(echo -e ${GREEN}?${NC}) Enter database password [auto-generated]: " DB_PASSWORD
@@ -362,6 +396,7 @@ get_user_input() {
     echo -e "  Admin Username: ${CYAN}$ADMIN_USERNAME${NC}"
     echo -e "  Admin Email:    ${CYAN}$ADMIN_EMAIL${NC}"
     echo -e "  School Name:    ${CYAN}$SCHOOL_NAME${NC}"
+    echo -e "  School Level:   ${CYAN}$SCHOOL_LEVEL${NC}"
     echo -e "  DB Password:    ${CYAN}${DB_PASSWORD:0:4}****${NC}"
     echo -e "  Admin Password: ${CYAN}${ADMIN_PASSWORD:0:4}****${NC}"
     echo -e "  Timezone:       ${CYAN}$TIMEZONE${NC}"
@@ -862,8 +897,8 @@ run_seeders() {
     
     cd "$APP_DIR"
     
-    # Run essential seeders
-    docker compose exec -T app php artisan db:seed --force
+    # Run essential seeders with SCHOOL_LEVEL environment variable
+    docker compose exec -T -e SCHOOL_LEVEL="${SCHOOL_LEVEL}" app php artisan db:seed --force
     
     # Update admin user with custom credentials (username for login, email for reset)
     docker compose exec -T app php artisan tinker --execute="
