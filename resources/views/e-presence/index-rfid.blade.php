@@ -5,7 +5,7 @@
         <div class="card-body text-center">
             <img src="{{ asset('assets/images/' . getSetting('logo')) }}" alt=""
                 style="width: 100%; max-width: 100px;">
-            <h1 class="text-white mt-4">Selamat Datang di {{ getSetting('web_author') }}</h1>
+            <h1 class="text-white mt-4">Selamat Datang di {{ getSetting('web_name') }}</h1>
             <p class="text-white mt-4">
             <h5 class="text-white">
                 <span class="date">{{ date('d-m-Y') }}</span> || <span class="time"></span>
