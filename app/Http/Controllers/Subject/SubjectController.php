@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Subject;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubjectRequest;
+use App\Models\Course;
 use App\Models\Degree;
 use App\Models\Major;
 use App\Models\Subject;
 use App\Exports\SubjectExport;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
 use Excel;
@@ -161,13 +163,27 @@ class SubjectController extends Controller
     public function updateStatus(Subject $subject)
     {
         try {
+            DB::beginTransaction();
+
+            $newStatus = !$subject->status;
+
+            // 1. Update Subject status
             $subject->update([
-                'status' => !$subject->status
+                'status' => $newStatus
             ]);
+
+            // 2. Update Course status where subject_id matches
+            Course::where('subject_id', $subject->id)->update([
+                'status' => $newStatus ? 'open' : 'close'
+            ]);
+
+            DB::commit();
+
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
         } catch (Exception $e) {
+            DB::rollBack();
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()

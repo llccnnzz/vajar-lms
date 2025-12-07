@@ -25,13 +25,14 @@ class CourseController extends Controller
         $teachers = Teacher::where('status', true)->get();
         $subjects = Subject::where('status', true)->withActiveMajor()->get();
         $studyYears = StudyYear::where('status', true)->get();
+        $studyYear = $studyYears->first();
 
         $data = [
             'title' => getMenuLabel('course'),
             'mods' => 'course',
             'action' => route('course.store'),
             'studyYear' => StudyYear::all(),
-            'classGroup' => ClassGroup::whereStatus(true)->withActiveMajor()->with(['degree', 'major'])->get(),
+            'classGroup' => ClassGroup::where('study_year_id', $studyYear->id)->whereStatus(true)->withActiveMajor()->with(['degree', 'major'])->get(),
             'teachers' => $teachers,
             'subjects' => $subjects,
             'studyYears' => $studyYears,
@@ -121,7 +122,7 @@ class CourseController extends Controller
         }
 
         Course::create($request->only([
-            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'number_of_meetings', 'description', 'status', 'core_competence_knowledge_weight', 'core_competence_skill_weight', 'presence_weight', 'quiz_weight', 'semester_assessment_weight'
+            'class_group_id', 'teacher_id', 'subject_id', 'study_year_id', 'thumbnail', 'semester', 'meeting_numbers', 'description', 'status', 'core_competence_knowledge_weight', 'core_competence_skill_weight', 'presence_weight', 'quiz_weight', 'semester_assessment_weight'
         ]));
 
         return response()->json([

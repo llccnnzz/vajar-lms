@@ -5,11 +5,13 @@ namespace App\Http\Controllers\ClassGroup;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ClassGroupRequest;
 use App\Models\ClassGroup;
+use App\Models\Course;
 use App\Models\Degree;
 use App\Models\Major;
 use App\Exports\ClassGroupExport;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
 use Excel;
@@ -167,13 +169,27 @@ class ClassGroupController extends Controller
     public function updateStatus(ClassGroup $classGroup)
     {
         try {
+            DB::beginTransaction();
+
+            $newStatus = !$classGroup->status;
+
+            // 1. Update ClassGroup status
             $classGroup->update([
-                'status' => !$classGroup->status
+                'status' => $newStatus
             ]);
+
+            // 2. Update Course status in this ClassGroup
+            Course::where('class_group_id', $classGroup->id)->update([
+                'status' => $newStatus ? 'open' : 'close'
+            ]);
+
+            DB::commit();
+
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
         } catch (Exception $e) {
+            DB::rollBack();
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()

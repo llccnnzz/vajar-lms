@@ -5,10 +5,14 @@ namespace App\Http\Controllers\Major;
 use App\Exports\MajorExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MajorRequest;
+use App\Models\ClassGroup;
+use App\Models\Course;
 use App\Models\Major;
+use App\Models\Subject;
 use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
@@ -132,13 +136,47 @@ class MajorController extends Controller
     public function updateStatus(Major $major)
     {
         try {
+            DB::beginTransaction();
+
+            $newStatus = !$major->status;
+
+            // 1. Update Major status
             $major->update([
-                'status' => !$major->status
+                'status' => $newStatus
             ]);
+
+            // 2. Update ClassGroup status and get IDs for Course update
+            $classGroupIds = ClassGroup::where('major_id', $major->id)->pluck('id');
+            if ($classGroupIds->isNotEmpty()) {
+                ClassGroup::whereIn('id', $classGroupIds)->update(['status' => $newStatus]);
+            }
+
+            // 3. Update Subject status and get IDs for Course update
+            $subjectIds = Subject::where('major_id', $major->id)->pluck('id');
+            if ($subjectIds->isNotEmpty()) {
+                Subject::whereIn('id', $subjectIds)->update(['status' => $newStatus]);
+            }
+
+            // 4. Update Course status in affected ClassGroups or Subjects
+            $courseStatus = $newStatus ? 'open' : 'close';
+            if ($classGroupIds->isNotEmpty() && $subjectIds->isNotEmpty()) {
+                Course::where(function ($query) use ($classGroupIds, $subjectIds) {
+                    $query->whereIn('class_group_id', $classGroupIds)
+                          ->orWhereIn('subject_id', $subjectIds);
+                })->update(['status' => $courseStatus]);
+            } elseif ($classGroupIds->isNotEmpty()) {
+                Course::whereIn('class_group_id', $classGroupIds)->update(['status' => $courseStatus]);
+            } elseif ($subjectIds->isNotEmpty()) {
+                Course::whereIn('subject_id', $subjectIds)->update(['status' => $courseStatus]);
+            }
+
+            DB::commit();
+
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
         } catch (Exception $e) {
+            DB::rollBack();
             return response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()

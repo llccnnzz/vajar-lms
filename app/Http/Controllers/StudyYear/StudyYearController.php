@@ -105,7 +105,18 @@ class StudyYearController extends Controller
     public function update(StudyYearRequest $request, StudyYear $studyYear)
     {
         try {
-            $studyYear->update($request->only('year'));
+            $newStatus = $request->has('status') && $request->status == '1';
+            
+            // If activating this study year, deactivate all others
+            if ($newStatus && !$studyYear->status) {
+                StudyYear::where('status', true)->update(['status' => false]);
+            }
+            
+            $studyYear->update([
+                'year' => $request->year,
+                'status' => $newStatus
+            ]);
+            
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
