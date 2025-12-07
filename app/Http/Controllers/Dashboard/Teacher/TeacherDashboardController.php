@@ -76,16 +76,12 @@ class TeacherDashboardController extends Controller
 
     protected function getAnnouncements()
     {
-        $announcement = Announcement::where('recipient', 'all')
-            ->orWhere('recipient', 'teachers')
+        $announcements = Announcement::whereIn('recipient', ['all', 'teachers'])
             ->where('status', true)
-            ->orderBy('created_at', 'DESC')
-            ->get()->filter(function ($item) {
-                if (Carbon::now()->between($item->start_time, $item->end_time)) {
-                    return $item;
-                }
-            });
-        return $announcement;
+            ->where('start_time', '<=', Carbon::now())
+            ->where('end_time', '>=', Carbon::now())
+            ->get();
+        return $announcements;
     }
 
     protected function getCourse()
