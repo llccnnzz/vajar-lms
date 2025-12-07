@@ -422,6 +422,14 @@ install_docker() {
         apt-get install -y -qq docker-compose-plugin
         log "✓ Docker Compose installed"
     fi
+    
+    # Add common users to docker group (allows running docker without sudo)
+    for user in ubuntu vagrant admin deploy; do
+        if id "$user" &>/dev/null; then
+            usermod -aG docker "$user" 2>/dev/null || true
+            log "✓ Added $user to docker group"
+        fi
+    done
 }
 
 install_nginx() {
