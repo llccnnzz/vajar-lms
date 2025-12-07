@@ -115,7 +115,7 @@ class StudentDashboardController extends Controller
     protected function getTotalQuiz($courses)
     {
         if (count($courses) <= 0) {
-            return [];
+            return 0;
         }
         $coursesIds = $courses->pluck('id');
         $totalQuiz = Quiz::whereIn('course_id', $coursesIds->toArray())
