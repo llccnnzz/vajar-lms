@@ -46,9 +46,7 @@ class UserController extends Controller
             'title' => 'Tambah ' . getMenuLabel('users'),
             'mods' => 'user',
             'action' => route('users.store'),
-            'roles' => Role::where('name', '!=', 'Developer')->get(),
-            'students' => Student::all(),
-            'teachers' => Teacher::all()
+            'roles' => Role::where('name', 'Administrator')->get(),
         ];
 
         return view($this->defaultLayout('user.form'), $data);
@@ -57,16 +55,15 @@ class UserController extends Controller
     public function store(UserRequest $request)
     {
         try {
-            if ($request->role == 'Guru') {
-                $userable_type = Teacher::class;
-                $userable_id = Hashids::decode($request->teacher)[0];
-            } elseif ($request->role == 'Siswa') {
-                $userable_type = Student::class;
-                $userable_id = Hashids::decode($request->student)[0];
-            } else {
-                $userable_type = null;
-                $userable_id = null;
+            // Only allow Administrator role creation from this endpoint
+            if ($request->role !== 'Administrator') {
+                return response()->json([
+                    'message' => 'Hanya dapat membuat user dengan role Administrator'
+                ], 403);
             }
+
+            $userable_type = null;
+            $userable_id = null;
 
             if ($request->hasFile('file')) {
                 $path = public_path('assets/images/users');

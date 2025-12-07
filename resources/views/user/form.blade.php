@@ -68,6 +68,7 @@
                             @endforeach
                         </select>
                     </div>
+                    @if(isset($students))
                     <div class="form-group mb-3 form-student {{ isset($value) && $value->userable_type == "App\Models\Student" ? 'd-block' : 'd-none' }}">
                         <label for="">Siswa <span class="text-danger">*</span></label>
                         <select name="student" id="student" class="form-control">
@@ -77,6 +78,8 @@
                             @endforeach
                         </select>
                     </div>
+                    @endif
+                    @if(isset($teachers))
                     <div class="form-group mb-3 form-teacher {{ isset($value) && $value->userable_type == "App\Models\Teacher" ? 'd-block' : 'd-none' }}">
                         <label for="">Guru <span class="text-danger">*</span></label>
                         <select name="teacher" id="teacher" class="form-control">
@@ -86,6 +89,7 @@
                             @endforeach
                         </select>
                     </div>
+                    @endif
                     <div class="form-group mb-3">
                         <label for="">Images</label>
                         <input type="file" name="file" class="form-control" />
