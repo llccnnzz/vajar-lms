@@ -97,14 +97,40 @@ class TeacherDashboardController extends Controller
     public function openClass(Course $course)
     {
         try {
-            $course->update([
-                'status' => 'open'
-            ]);
+            DB::beginTransaction();
+
+            $newStatus = $course->status == 'open' ? 'close' : 'open';
+            $course->status = $newStatus;
+            $course->save();
+
+            // When enabling course, also enable related entities if they are disabled
+            if ($newStatus === 'open') {
+                // Load relationships
+                $course->load(['classGroup.major', 'subject']);
+
+                // Enable ClassGroup if disabled
+                if ($course->classGroup && !$course->classGroup->status) {
+                    $course->classGroup->update(['status' => true]);
+                }
+
+                // Enable Major if disabled
+                if ($course->classGroup && $course->classGroup->major && !$course->classGroup->major->status) {
+                    $course->classGroup->major->update(['status' => true]);
+                }
+
+                // Enable Subject if disabled
+                if ($course->subject && !$course->subject->status) {
+                    $course->subject->update(['status' => true]);
+                }
+            }
+
+            DB::commit();
             return \response()->json([
                 'status' => 'success',
                 'message' => 'Kelas berhasil dibuka'
             ], 200);
         } catch (\Exception $e) {
+            DB::rollBack();
             return \response()->json([
                 'message' => $e->getMessage(),
                 'trace' => $e->getTrace()
