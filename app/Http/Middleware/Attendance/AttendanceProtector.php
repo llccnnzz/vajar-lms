@@ -3,10 +3,10 @@
 namespace App\Http\Middleware\Attendance;
 
 use App\Models\Attendance;
-use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AttendanceProtector
 {
