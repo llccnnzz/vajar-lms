@@ -457,6 +457,10 @@ create_app_structure() {
     mkdir -p "$APP_DIR/storage/framework/sessions"
     mkdir -p "$APP_DIR/storage/framework/views"
     mkdir -p "$APP_DIR/public/storages"
+    mkdir -p "$APP_DIR/public/storages/assets/images/users"
+    mkdir -p "$APP_DIR/public/storages/assets/images/teachers"
+    mkdir -p "$APP_DIR/public/storages/assets/images/students"
+    mkdir -p "$APP_DIR/public/storages/course-thumbnails"
     mkdir -p "$APP_DIR/mysql/data"
     mkdir -p "$APP_DIR/redis/data"
     mkdir -p "$BACKUP_DIR"
@@ -702,6 +706,13 @@ run_seeders() {
     docker compose exec -T app chown -R www-data:www-data /var/www/html/public/storages
     docker compose exec -T app chmod -R 2775 /var/www/html/storage
     docker compose exec -T app chmod -R 2775 /var/www/html/public/storages
+    
+    # Create and fix permissions for new storage directories
+    docker compose exec -T app mkdir -p /var/www/html/public/storages/assets/images/users
+    docker compose exec -T app mkdir -p /var/www/html/public/storages/assets/images/teachers
+    docker compose exec -T app mkdir -p /var/www/html/public/storages/assets/images/students
+    docker compose exec -T app mkdir -p /var/www/html/public/storages/course-thumbnails
+    docker compose exec -T app chown -R www-data:www-data /var/www/html/public/storages
     
     log "✓ Database seeded"
 }
