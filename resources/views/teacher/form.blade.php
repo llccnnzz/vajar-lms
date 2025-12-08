@@ -18,7 +18,7 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group mb-3">
-                                <label for="">NUPTK / NIK <span class="text-danger">* Username</span></label>
+                                <label for="">NUPTK / NIK <span class="text-danger">* </span></label>
                                 <input type="text" name="identity_number" class="form-control" placeholder="NUPTK / NIK"
                                     autocomplete="off" value="{{ isset($teacher) ? $teacher->identity_number : '' }}" {{ isset($teacher) ? 'readonly' : '' }}>
                             </div>

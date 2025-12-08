@@ -47,10 +47,12 @@ initDataTable('#dataTable', [{
     {
         name: 'phone_number',
         data: 'phone_number',
-    },
-    {
-        name: 'email',
-        data: 'email',
+        mRender: function (data, type, row) {
+            return `<div>
+                        <i class="bx bx-phone me-1"></i>${row.phone_number || '-'}<br>
+                        <i class="bx bx-envelope me-1"></i>${row.email || '-'}
+                    </div>`;
+        }
     },
     {
         name: 'year_of_entry',
