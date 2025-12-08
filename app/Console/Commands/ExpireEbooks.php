@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\EbookAccess;
 use Carbon\Carbon;
+use Illuminate\Console\Command;
 
 class ExpireEbooks extends Command
 {
