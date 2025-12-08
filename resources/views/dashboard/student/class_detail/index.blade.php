@@ -45,7 +45,7 @@
                             <div class="d-flex align-items-center">
                                 <div class="flex-shrink-0 me-3">
                                     <img class="rounded avatar-xl"
-                                        src="{{ asset('assets/images/teachers/' . $course->teacher->picture) }}"
+                                        src="{{ asset('storages/assets/images/teachers/' . $course->teacher->picture) }}"
                                         alt="Teacher Picture">
                                 </div>
                                 <div class="flex-grow-1">

@@ -71,7 +71,7 @@ table = initDataTable(
                             <div class="col-md-2">
                                 <img src="${$('meta[name="base-url"]').attr(
                                     "content"
-                                )}/assets/images/teachers/${
+                                )}/storages/assets/images/teachers/${
                     row.teacher_picture
                 }" alt="" class="avatar-sm rounded-circle me-2">
                             </div>

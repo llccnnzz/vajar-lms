@@ -67,7 +67,7 @@ class UserController extends Controller
             $userable_id = null;
 
             if ($request->hasFile('file')) {
-                $path = public_path('assets/images/users');
+                $path = public_path('storages/assets/images/users');
                 $file = $request->file('file');
                 $filename = 'users_'.rand(0, 999999999);
                 $filename .= '_'.rand(0, 9999999999).'.'.$file->getClientOriginalExtension();
@@ -132,7 +132,7 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         try {
-            $path = public_path('assets/images/users');
+            $path = public_path('storages/assets/images/users');
             if (file_exists($path.'/'.$user->picture) && $user->picture != 'default.png') {
                 File::delete($path.'/'.$user->picture);
             }
@@ -196,8 +196,8 @@ class UserController extends Controller
 
             $user = User::whereIn('id', $id);
             foreach ($user as $u) {
-                if (file_exists(public_path('assets/images/users/'.$u->picture)) && $u->picture != 'default.png') {
-                    File::delete(public_path('assets/images/users/'.$u->picture));
+                if (file_exists(public_path('storages/assets/images/users/'.$u->picture)) && $u->picture != 'default.png') {
+                    File::delete(public_path('storages/assets/images/users/'.$u->picture));
                 }
             }
             User::destroy($id);

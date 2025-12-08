@@ -17,7 +17,7 @@
                                     <div class="d-flex align-items-start mt-3 mt-sm-0">
                                         <div class="flex-shrink-0">
                                             <div class="avatar-xl me-3">
-                                                <img src="{{ asset('assets/images/users/' . getInfoLogin()->picture) }}"
+                                                <img src="{{ asset('storages/assets/images/users/' . getInfoLogin()->picture) }}"
                                                     alt="" class="img-fluid rounded-circle d-block">
                                             </div>
                                         </div>

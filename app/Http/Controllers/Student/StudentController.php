@@ -255,8 +255,8 @@ class StudentController extends Controller
                 $fileNameUser .= '_'.rand(0, 9999999999).'.'.$filePicture->getClientOriginalExtension();
                 $fileNameStudent .= '_'.rand(0, 9999999999).'.'.$filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/'.$fileNameUser, file_get_contents($filePicture));
-                Storage::disk('public')->put('assets/images/students/'.$fileNameStudent, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/users/'.$fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/students/'.$fileNameStudent, file_get_contents($filePicture));
             } else {
                 $fileNameUser = 'default.png';
                 $fileNameStudent = 'default.png';
@@ -352,11 +352,11 @@ class StudentController extends Controller
             $user = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first();
             if ($request->hasFile('file')) {
 
-                if ($user->picture != 'default.png' && Storage::disk('public')->exists('assets/images/users/'.$user->picture)) {
-                    Storage::disk('public')->delete('assets/images/users/'.$user->picture);
+                if ($user->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/users/'.$user->picture)) {
+                    Storage::disk('public')->delete('storages/assets/images/users/'.$user->picture);
                 }
-                if ($student->picture != 'default.png' && Storage::disk('public')->exists('assets/images/students/'.$student->picture)) {
-                    Storage::disk('public')->delete('assets/images/students/'.$student->picture);
+                if ($student->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/students/'.$student->picture)) {
+                    Storage::disk('public')->delete('storages/assets/images/students/'.$student->picture);
                 }
 
                 $filePicture = $request->file('file');
@@ -365,8 +365,8 @@ class StudentController extends Controller
                 $fileNameUser .= '_'.rand(0, 9999999999).'.'.$filePicture->getClientOriginalExtension();
                 $fileNameStudent .= '_'.rand(0, 9999999999).'.'.$filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/'.$fileNameUser, file_get_contents($filePicture));
-                Storage::disk('public')->put('assets/images/students/'.$fileNameStudent, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/users/'.$fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/students/'.$fileNameStudent, file_get_contents($filePicture));
             } else {
                 $fileNameUser = $user->picture;
                 $fileNameStudent = $student->picture;
@@ -437,12 +437,12 @@ class StudentController extends Controller
             DB::beginTransaction();
             $user = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first();
 
-            if ($student->picture != 'default.png' && Storage::disk('public')->exists('assets/images/students/'.$student->picture)) {
-                Storage::disk('public')->delete('assets/images/students/'.$student->picture);
+            if ($student->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/students/'.$student->picture)) {
+                Storage::disk('public')->delete('storages/assets/images/students/'.$student->picture);
             }
 
-            if ($user && $user->picture != 'default.png' && Storage::disk('public')->exists('assets/images/users/'.$user->picture)) {
-                Storage::disk('public')->delete('assets/images/users/'.$user->picture);
+            if ($user && $user->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/users/'.$user->picture)) {
+                Storage::disk('public')->delete('storages/assets/images/users/'.$user->picture);
             }
 
             if ($user) {
@@ -483,14 +483,14 @@ class StudentController extends Controller
             $student = Student::whereIn('id', $id)->get();
 
             foreach ($student as $t) {
-                if ($t->picture != 'default.png' && Storage::disk('public')->exists('assets/images/students/'.$t->picture)) {
-                    Storage::disk('public')->delete('assets/images/students/'.$t->picture);
+                if ($t->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/students/'.$t->picture)) {
+                    Storage::disk('public')->delete('storages/assets/images/students/'.$t->picture);
                 }
 
                 $user = User::where(['userable_type' => Student::class, 'userable_id' => $t->id])->first();
                 if ($user) {
-                    if ($user->picture != 'default.png' && Storage::disk('public')->exists('assets/images/users/'.$user->picture)) {
-                        Storage::disk('public')->delete('assets/images/users/'.$user->picture);
+                    if ($user->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/users/'.$user->picture)) {
+                        Storage::disk('public')->delete('storages/assets/images/users/'.$user->picture);
                     }
                     $user->delete();
                 }

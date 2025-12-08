@@ -14,7 +14,7 @@
                 <div class="col-md-3">
                     <div class="card card-primary mb-2">
                         <div class="card-body">
-                            <img src="{{ asset('assets/images/users/' . getInfoLogin()->picture) }}" width="130" alt=""
+                            <img src="{{ asset('storages/assets/images/users/' . getInfoLogin()->picture) }}" width="130" alt=""
                                 class="img-fluid rounded-circle mx-auto d-block">
                             <div class="author-box-details mt-2">
                                 <div class="author-box-name mb-3">

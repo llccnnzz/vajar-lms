@@ -113,7 +113,7 @@ class AdminDashboardController extends Controller
             //     ], 500);
             // }
             if ($request->hasFile('picture')) {
-                $pathUser = public_path('assets/images/users');
+                $pathUser = public_path('storages/assets/images/users');
                 if (file_exists($pathUser . '/' . getInfoLogin()->picture) && getInfoLogin()->picture != 'default.png') {
                     File::delete($pathUser . '/' . getInfoLogin()->picture);
                 }
@@ -121,7 +121,7 @@ class AdminDashboardController extends Controller
                 $fileNameUser = 'users_' . rand(0, 999999999);
                 $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
             } else {
                 $fileNameUser = getInfoLogin()->picture;
             }

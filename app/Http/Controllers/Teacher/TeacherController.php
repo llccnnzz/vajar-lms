@@ -70,8 +70,8 @@ class TeacherController extends Controller
                 $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
                 $fileNameTeacher .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
-                Storage::disk('public')->put('assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
             } else {
                 $fileNameUser = 'default.png';
                 $fileNameTeacher = 'default.png';
@@ -141,11 +141,11 @@ class TeacherController extends Controller
             $user = User::where(['userable_type' => Teacher::class, 'userable_id' => $teacher->id])->first();
             if ($request->hasFile('picture')) {
 
-                $pathUser = public_path('assets/images/users');
+                $pathUser = public_path('storages/assets/images/users');
                 if (file_exists($pathUser . '/' . $user->picture) && $user->picture != 'default.png') {
                     File::delete($pathUser . '/' . $user->picture);
                 }
-                $pathTeacher = public_path('assets/images/teachers');
+                $pathTeacher = public_path('storages/assets/images/teachers');
                 if (file_exists($pathTeacher . '/' . $teacher->picture) && $teacher->picture != 'default.png') {
                     File::delete($pathTeacher . '/' . $teacher->picture);
                 }
@@ -156,8 +156,8 @@ class TeacherController extends Controller
                 $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
                 $fileNameTeacher .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
-                Storage::disk('public')->put('assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
             } else {
                 $fileNameUser = $user->picture;
                 $fileNameTeacher = $teacher->picture;
@@ -239,12 +239,12 @@ class TeacherController extends Controller
             DB::beginTransaction();
             $user = User::where(['userable_type' => Teacher::class, 'userable_id' => $teacher->id])->first();
 
-            $path = public_path('assets/images/teachers');
+            $path = public_path('storages/assets/images/teachers');
             if (file_exists($path . '/' . $teacher->picture) && $teacher->picture != 'default.png') {
                 File::delete($path . '/' . $teacher->picture);
             }
 
-            $pathUser = public_path('assets/images/users');
+            $pathUser = public_path('storages/assets/images/users');
             if ($user && file_exists($pathUser . '/' . $user->picture) && $user->picture != 'default.png') {
                 File::delete($pathUser . '/' . $user->picture);
             }
@@ -282,11 +282,11 @@ class TeacherController extends Controller
             }
 
             $teacher = Teacher::whereIn('id', $id)->get();
-            $pathUser = public_path('assets/images/users');
+            $pathUser = public_path('storages/assets/images/users');
 
             foreach ($teacher as $t) {
-                if (file_exists(public_path('assets/images/teachers/' . $t->picture)) && $t->picture != 'default.png') {
-                    File::delete(public_path('assets/images/teachers/' . $t->picture));
+                if (file_exists(public_path('storages/assets/images/teachers/' . $t->picture)) && $t->picture != 'default.png') {
+                    File::delete(public_path('storages/assets/images/teachers/' . $t->picture));
                 }
 
                 $user = User::where(['userable_type' => Teacher::class, 'userable_id' => $t->id])->first();

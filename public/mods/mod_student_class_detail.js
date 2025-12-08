@@ -24,7 +24,7 @@ initDataTable("#dataTable", [
         mRender: function (data, type, row) {
             let render = `<img src="${$('meta[name="base-url"]').attr(
                 "content"
-            )}/assets/images/users/${
+            )}/storages/assets/images/users/${
                 row.picture
             }" alt="" class="avatar-sm rounded-circle me-2">
                             <strong>${row.name}</strong>`;
@@ -133,7 +133,7 @@ function studentTable() {
                 mRender: function (data, type, row) {
                     let render = `<img src="${$('meta[name="base-url"]').attr(
                         "content"
-                    )}/assets/images/users/${
+                    )}/storages/assets/images/users/${
                         row.picture
                     }" alt="" class="avatar-sm rounded-circle me-2">
                             <strong>${row.name}</strong>`;

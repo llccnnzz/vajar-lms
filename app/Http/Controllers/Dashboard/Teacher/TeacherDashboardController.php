@@ -165,11 +165,11 @@ class TeacherDashboardController extends Controller
             // $teacher = getInfoLogin()->userable;
 
             if ($request->hasFile('picture')) {
-                $pathUser = public_path('assets/images/users');
+                $pathUser = public_path('storages/assets/images/users');
                 if (file_exists($pathUser . '/' . getInfoLogin()->picture) && getInfoLogin()->picture != 'default.png') {
                     File::delete($pathUser . '/' . getInfoLogin()->picture);
                 }
-                $pathTeacher = public_path('assets/images/teachers');
+                $pathTeacher = public_path('storages/assets/images/teachers');
                 if (file_exists($pathTeacher . '/' . $teacher->picture) && $teacher->picture != 'default.png') {
                     File::delete($pathTeacher . '/' . $teacher->picture);
                 }
@@ -179,8 +179,8 @@ class TeacherDashboardController extends Controller
                 $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
                 $fileNameTeacher .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
-                Storage::disk('public')->put('assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
             } else {
                 $fileNameUser = User::where(['userable_type' => Teacher::class, 'userable_id' => $teacher->id])->first()->picture;
                 $fileNameTeacher = $teacher->picture;
