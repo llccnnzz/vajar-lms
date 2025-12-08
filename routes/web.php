@@ -1,78 +1,79 @@
 <?php
 
-use App\Http\Controllers\Classroom\ActivityMonitoring\ActivityMonitoringController;
 use App\Http\Controllers\Announcement\AnnouncementController;
 use App\Http\Controllers\Assessment\SemesterAssessmentController as StudentSemesterAssessmentController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\ClassAttendance\ClassAttendanceController as AdminClassAttendanceController;
-use App\Http\Controllers\Classroom\BasicCompetence\BasicCompetenceController;
 use App\Http\Controllers\ClassGroup\ClassGroupController;
+use App\Http\Controllers\Classroom\ActivityMonitoring\ActivityMonitoringController;
+use App\Http\Controllers\Classroom\BasicCompetence\BasicCompetenceController;
 use App\Http\Controllers\Classroom\BroadcastWa\BroadcastWaController;
 use App\Http\Controllers\Classroom\ClassAttendance\ClassAttendanceController;
 use App\Http\Controllers\Classroom\ClassroomController;
 use App\Http\Controllers\Classroom\KnowledgeAssessment\KnowledgeAssessmentController;
+use App\Http\Controllers\Classroom\LessonPlan\LessonPlanController;
+use App\Http\Controllers\Classroom\Quiz\QuizController;
+use App\Http\Controllers\Classroom\Quiz\QuizQuestionController;
+use App\Http\Controllers\Classroom\QuizAssessment\QuizAssessmentController;
+use App\Http\Controllers\Classroom\SemesterAssessment\SemesterAssessmentController;
 use App\Http\Controllers\Classroom\Setting\ClassroomSettingController;
-use App\Http\Controllers\Classroom\Studen\StudentIncidentController as AppStudentIncidentController;
+use App\Http\Controllers\Classroom\SkillAssessment\SkillAssessmentController;
 use App\Http\Controllers\Classroom\Student\StudentIncidentController;
 use App\Http\Controllers\Classroom\Student\StudentListController;
 use App\Http\Controllers\Classroom\TeachingMaterial\TeachingMaterialController;
+use App\Http\Controllers\Classroom\VideoConference\VideoConferenceController;
+use App\Http\Controllers\Course\CourseController;
+use App\Http\Controllers\Course\CourseDetailController;
 use App\Http\Controllers\Dashboard\Admin\AdminDashboardController;
 use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Dashboard\Ebook\EbookDashboardController;
+use App\Http\Controllers\Dashboard\Librarian\LibrarianDashboardController;
+use App\Http\Controllers\Dashboard\Student\CalendarController;
 use App\Http\Controllers\Dashboard\Student\KnowledgeTaskController;
 use App\Http\Controllers\Dashboard\Student\StudentClassDetailController;
 use App\Http\Controllers\Dashboard\Student\StudentDashboardController;
-use App\Http\Controllers\Dashboard\Teacher\TeacherDashboardController;
-use App\Http\Controllers\Classroom\LessonPlan\LessonPlanController;
-use App\Http\Controllers\Major\MajorController;
-use App\Http\Controllers\Notification\NotificationController;
-use App\Http\Controllers\Role\RoleController;
-use App\Http\Controllers\Setting\HolidaySetting\HolidaySettingController;
-use App\Http\Controllers\Setting\SettingController;
-use App\Http\Controllers\Setting\ErrorLogController;
-use App\Http\Controllers\StudentClass\DetailStudentClassController;
-use App\Http\Controllers\StudentClass\StudentClassController;
-use App\Http\Controllers\StudyYear\StudyYearController;
-use App\Http\Controllers\Subject\SubjectController;
-use App\Http\Controllers\User\UserController;
-use App\Http\Controllers\Teacher\TeacherController;
-use App\Http\Controllers\Student\StudentController;
-use App\Http\Controllers\Shift\ShiftController;
-use App\Models\BasicCompetence;
-use App\Http\Controllers\Teacher\TeacherDetailController;
-use App\Http\Controllers\KnowledgeAssignment\KnowledgeAssignmentController;
-use App\Http\Controllers\SkillAssignment\SkillAssignmentController;
-use App\Models\HolidaySetting;
-use App\Http\Controllers\Classroom\VideoConference\VideoConferenceController;
-use App\Http\Controllers\Classroom\SkillAssessment\SkillAssessmentController;
-use App\Http\Controllers\Classroom\SemesterAssessment\SemesterAssessmentController;
-use App\Http\Controllers\Classroom\QuizAssessment\QuizAssessmentController;
-use App\Http\Controllers\Classroom\Quiz\QuizController;
-use App\Http\Controllers\Classroom\Quiz\QuizQuestionController;
-use App\Http\Controllers\Dashboard\Student\StudentQuizController;
-use App\Http\Controllers\Dashboard\Student\StudentLibraryController;
 use App\Http\Controllers\Dashboard\Student\StudentEbookController;
-use App\Http\Controllers\Dashboard\Librarian\LibrarianDashboardController;
+use App\Http\Controllers\Dashboard\Student\StudentLibraryController;
+use App\Http\Controllers\Dashboard\Student\StudentQuizController;
+use App\Http\Controllers\Dashboard\Teacher\CalendarController as TeacherCalendarController;
+use App\Http\Controllers\Dashboard\Teacher\TeacherDashboardController;
+use App\Http\Controllers\Dashboard\Teacher\TeacherEbookController;
+use App\Http\Controllers\Dashboard\Teacher\TeacherLibraryController;
+use App\Http\Controllers\Ebook\EbookAccessController;
+use App\Http\Controllers\Ebook\EbookCategoryController;
+use App\Http\Controllers\Ebook\EbookController;
+use App\Http\Controllers\Ebook\EbookSettingController;
+use App\Http\Controllers\EPresence\EPresenceController;
+use App\Http\Controllers\KnowledgeAssignment\KnowledgeAssignmentController;
 use App\Http\Controllers\Library\BookCategoryController;
 use App\Http\Controllers\Library\BookController;
 use App\Http\Controllers\Library\BookLoanController;
 use App\Http\Controllers\Library\LibrarySettingController;
-use App\Http\Controllers\Ebook\EbookCategoryController;
-use App\Http\Controllers\Ebook\EbookController;
-use App\Http\Controllers\Ebook\EbookSettingController;
-use App\Http\Controllers\Course\CourseController;
-use App\Http\Controllers\Course\CourseDetailController;
-use App\Http\Controllers\EPresence\EPresenceController;
-use App\Http\Controllers\StudentPresence\StudentPresenceController;
-use App\Http\Controllers\Dashboard\Student\CalendarController;
-use App\Http\Controllers\Dashboard\Teacher\CalendarController as TeacherCalendarController;
+use App\Http\Controllers\Major\MajorController;
+use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Position\PositionController;
+use App\Http\Controllers\Role\RoleController;
 use App\Http\Controllers\SchoolPresent\SchoolPresentController;
+use App\Http\Controllers\Setting\ErrorLogController;
+use App\Http\Controllers\Setting\HolidaySetting\HolidaySettingController;
+use App\Http\Controllers\Setting\SettingController;
+use App\Http\Controllers\Shift\ShiftController;
+use App\Http\Controllers\SkillAssignment\SkillAssignmentController;
+use App\Http\Controllers\Student\StudentController;
+use App\Http\Controllers\StudentClass\DetailStudentClassController;
+use App\Http\Controllers\StudentClass\StudentClassController;
+use App\Http\Controllers\StudentPresence\StudentPresenceController;
+use App\Http\Controllers\StudyYear\StudyYearController;
+use App\Http\Controllers\Subject\SubjectController;
+use App\Http\Controllers\Teacher\TeacherController;
+use App\Http\Controllers\Teacher\TeacherDetailController;
+use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\WaGateway\WaGatewayController;
-use App\Models\Student;
-use App\Models\VideoConference;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -89,20 +90,20 @@ use App\Models\VideoConference;
 Route::get('/health', function () {
     $services = [];
     $healthy = true;
-    
+
     // Check database connection
     try {
-        \DB::connection()->getPdo();
+        DB::connection()->getPdo();
         $services['database'] = 'ok';
     } catch (\Exception $e) {
         $services['database'] = 'error';
         $healthy = false;
     }
-    
+
     // Check Redis connection (if configured)
     try {
         if (config('cache.default') === 'redis') {
-            \Cache::store('redis')->put('health_check', true, 10);
+            Cache::store('redis')->put('health_check', true, 10);
             $services['cache'] = 'ok';
         } else {
             $services['cache'] = 'skipped';
@@ -111,9 +112,9 @@ Route::get('/health', function () {
         $services['cache'] = 'error';
         // Don't fail health check if Redis is down, just log it
     }
-    
+
     $statusCode = $healthy ? 200 : 503;
-    
+
     return response()->json([
         'status' => $healthy ? 'healthy' : 'unhealthy',
         'timestamp' => now()->toIso8601String(),
@@ -414,7 +415,7 @@ Route::middleware('maintenance')->group(function () {
         // E-Book System
         Route::prefix('ebook')->group(function () {
             // Ebook Dashboard
-            Route::get('dashboard', [\App\Http\Controllers\Dashboard\Ebook\EbookDashboardController::class, 'index'])
+            Route::get('dashboard', [EbookDashboardController::class, 'index'])
                 ->middleware('can:read-ebook-dashboard')
                 ->name('ebook.dashboard');
 
@@ -440,7 +441,7 @@ Route::middleware('maintenance')->group(function () {
                 Route::get('create', [EbookController::class, 'create'])->middleware('can:create-ebooks')->name('ebooks.create');
                 Route::post('import', [EbookController::class, 'import'])->middleware('can:create-ebooks')->name('ebooks.import');
                 Route::post('store', [EbookController::class, 'store'])->middleware('can:create-ebooks')->name('ebooks.store');
-                
+
                 // Specific routes must come BEFORE generic {ebook} route
                 Route::get('{ebook}/view', [EbookController::class, 'view'])->name('ebooks.view');
                 Route::get('{ebook}/download', [EbookController::class, 'download'])->middleware('can:download-ebooks')->name('ebooks.download');
@@ -449,18 +450,18 @@ Route::middleware('maintenance')->group(function () {
                 Route::post('{ebook}/upload-file', [EbookController::class, 'uploadFile'])->middleware('can:update-ebooks')->name('ebooks.upload-file');
                 Route::post('{ebook}/update', [EbookController::class, 'update'])->middleware('can:update-ebooks')->name('ebooks.update');
                 Route::delete('{ebook}/delete', [EbookController::class, 'destroy'])->middleware('can:delete-ebooks')->name('ebooks.delete');
-                
+
                 // Generic route must be LAST to avoid conflicts
                 Route::get('{ebook}', [EbookController::class, 'show'])->name('ebooks.show');
             });
 
             // Ebook Access Management
             Route::prefix('access')->middleware('can:manage-ebook-access')->group(function () {
-                Route::get('', [\App\Http\Controllers\Ebook\EbookAccessController::class, 'index'])->name('ebook.access');
-                Route::get('data', [\App\Http\Controllers\Ebook\EbookAccessController::class, 'getData'])->name('ebook.access.data');
-                Route::post('{ebookAccess}/approve', [\App\Http\Controllers\Ebook\EbookAccessController::class, 'approve'])->middleware('can:approve-ebook-access')->name('ebook.access.approve');
-                Route::post('{ebookAccess}/reject', [\App\Http\Controllers\Ebook\EbookAccessController::class, 'reject'])->middleware('can:reject-ebook-access')->name('ebook.access.reject');
-                Route::get('pending-count', [\App\Http\Controllers\Ebook\EbookAccessController::class, 'getPendingCount'])->name('ebook.access.pending-count');
+                Route::get('', [EbookAccessController::class, 'index'])->name('ebook.access');
+                Route::get('data', [EbookAccessController::class, 'getData'])->name('ebook.access.data');
+                Route::post('{ebookAccess}/approve', [EbookAccessController::class, 'approve'])->middleware('can:approve-ebook-access')->name('ebook.access.approve');
+                Route::post('{ebookAccess}/reject', [EbookAccessController::class, 'reject'])->middleware('can:reject-ebook-access')->name('ebook.access.reject');
+                Route::get('pending-count', [EbookAccessController::class, 'getPendingCount'])->name('ebook.access.pending-count');
             });
 
             // Ebook Settings
@@ -564,23 +565,23 @@ Route::middleware('maintenance')->group(function () {
 
         // E-Library (must be before {course} route)
         Route::prefix('library')->group(function () {
-            Route::get('', [\App\Http\Controllers\Dashboard\Teacher\TeacherLibraryController::class, 'index'])->name('teacher.library.index');
-            Route::get('my-loans', [\App\Http\Controllers\Dashboard\Teacher\TeacherLibraryController::class, 'myLoans'])->name('teacher.library.my-loans');
-            Route::get('{book}', [\App\Http\Controllers\Dashboard\Teacher\TeacherLibraryController::class, 'show'])->name('teacher.library.show');
-            Route::post('borrow/{book}', [\App\Http\Controllers\Dashboard\Teacher\TeacherLibraryController::class, 'borrowBook'])->name('teacher.library.borrow');
+            Route::get('', [TeacherLibraryController::class, 'index'])->name('teacher.library.index');
+            Route::get('my-loans', [TeacherLibraryController::class, 'myLoans'])->name('teacher.library.my-loans');
+            Route::get('{book}', [TeacherLibraryController::class, 'show'])->name('teacher.library.show');
+            Route::post('borrow/{book}', [TeacherLibraryController::class, 'borrowBook'])->name('teacher.library.borrow');
         });
 
         // E-Book System (must be before {course} route)
         Route::prefix('ebook')->group(function () {
-            Route::get('', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'catalog'])->name('teacher.ebook.catalog');
-            Route::get('my-access', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'myAccess'])->name('teacher.ebook.my-access');
-            Route::get('{ebook}', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'show'])->name('teacher.ebook.show');
-            Route::post('{ebook}/request-access', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'requestAccess'])->name('teacher.ebook.request-access');
-            Route::get('access/{ebookAccess}/detail', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'showFromAccess'])->name('teacher.ebook.show-from-access');
-            Route::get('access/{ebookAccess}/read', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'viewerEmbedded'])->name('teacher.ebook.read');
-            Route::get('access/{ebookAccess}/viewer', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'viewer'])->name('teacher.ebook.viewer');
-            Route::get('access/{ebookAccess}/stream', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'stream'])->name('teacher.ebook.stream');
-            Route::get('access/{ebookAccess}/check', [\App\Http\Controllers\Dashboard\Teacher\TeacherEbookController::class, 'checkAccess'])->name('teacher.ebook.check-access');
+            Route::get('', [TeacherEbookController::class, 'catalog'])->name('teacher.ebook.catalog');
+            Route::get('my-access', [TeacherEbookController::class, 'myAccess'])->name('teacher.ebook.my-access');
+            Route::get('{ebook}', [TeacherEbookController::class, 'show'])->name('teacher.ebook.show');
+            Route::post('{ebook}/request-access', [TeacherEbookController::class, 'requestAccess'])->name('teacher.ebook.request-access');
+            Route::get('access/{ebookAccess}/detail', [TeacherEbookController::class, 'showFromAccess'])->name('teacher.ebook.show-from-access');
+            Route::get('access/{ebookAccess}/read', [TeacherEbookController::class, 'viewerEmbedded'])->name('teacher.ebook.read');
+            Route::get('access/{ebookAccess}/viewer', [TeacherEbookController::class, 'viewer'])->name('teacher.ebook.viewer');
+            Route::get('access/{ebookAccess}/stream', [TeacherEbookController::class, 'stream'])->name('teacher.ebook.stream');
+            Route::get('access/{ebookAccess}/check', [TeacherEbookController::class, 'checkAccess'])->name('teacher.ebook.check-access');
         });
 
         Route::get('{course}', [ClassroomController::class, 'signinClassroom'])->name('classroom.signin');
