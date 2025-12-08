@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ResetPasswordRequest;
 use App\Models\PasswordReset;
 use Illuminate\Http\Request;
-use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 class ResetPasswordController extends Controller
@@ -15,7 +14,7 @@ class ResetPasswordController extends Controller
     {
 
         if (!$token) {
-            return abort(404, 'Missing token !');
+            abort(404, 'Missing token !');
         }
 
         $token = PasswordReset::where('token', $token)->first();

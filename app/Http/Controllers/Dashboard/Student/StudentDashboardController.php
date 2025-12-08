@@ -11,15 +11,15 @@ use App\Models\BookLoan;
 use App\Models\Course;
 use App\Models\Ebook;
 use App\Models\EbookAccess;
-use App\Models\StudentClass;
-use App\Models\VideoConference;
 use App\Models\Quiz;
 use App\Models\Student;
+use App\Models\StudentClass;
 use App\Models\User;
+use App\Models\VideoConference;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-use File;
 
 class StudentDashboardController extends Controller
 {
@@ -158,11 +158,11 @@ class StudentDashboardController extends Controller
             $student = getInfoLogin()->userable;
 
             if ($request->hasFile('picture')) {
-                $pathUser = public_path('assets/images/users');
+                $pathUser = public_path('storages/assets/images/users');
                 if (file_exists($pathUser . '/' . getInfoLogin()->picture) && getInfoLogin()->picture != 'default.png') {
                     File::delete($pathUser . '/' . getInfoLogin()->picture);
                 }
-                $pathStudent = public_path('assets/images/students');
+                $pathStudent = public_path('storages/assets/images/students');
                 if (file_exists($pathStudent . '/' . $student->picture) && $student->picture != 'default.png') {
                     File::delete($pathStudent . '/' . $student->picture);
                 }
@@ -173,8 +173,8 @@ class StudentDashboardController extends Controller
                 $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $fileUser->getClientOriginalExtension();
                 $fileNameStudent .= '_' . rand(0, 9999999999) . '.' . $fileStudent->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($fileUser));
-                Storage::disk('public')->put('assets/images/students/' . $fileNameStudent, file_get_contents($fileStudent));
+                Storage::disk('public')->put('storages/assets/images/users/' . $fileNameUser, file_get_contents($fileUser));
+                Storage::disk('public')->put('storages/assets/images/students/' . $fileNameStudent, file_get_contents($fileStudent));
             } else {
                 $fileNameUser = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first()->picture;
                 $fileNameStudent = $student->picture;
@@ -273,12 +273,12 @@ class StudentDashboardController extends Controller
             ->whereIn('status', ['pending', 'approved'])
             ->pluck('ebook_id')
             ->toArray();
-        
+
         $catalogQuery = Ebook::query();
         if (!empty($ebookIdsWithAccess)) {
             $catalogQuery->whereNotIn('id', $ebookIdsWithAccess);
         }
-        
+
         return $catalogQuery->count();
     }
 

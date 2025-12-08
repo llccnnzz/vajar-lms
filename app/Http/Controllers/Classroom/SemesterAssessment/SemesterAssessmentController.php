@@ -8,14 +8,14 @@ use App\Models\Course;
 use App\Models\SemesterAssessment;
 use App\Models\Student;
 use Carbon\Carbon;
-use Excel;
 use Illuminate\Http\Request;
-use Yajra\DataTables\Facades\DataTables;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
+use Yajra\DataTables\DataTables;
 
 class SemesterAssessmentController extends Controller
 {
-    
+
     public function index()
     {
         $data = [
@@ -58,7 +58,7 @@ class SemesterAssessmentController extends Controller
                         'study_year_id' => getStudyYear()->id,
                         'semester' => getStudyYear()->semester
                     ]);
-    
+
                     if($check->count() > 0){
                         $data = $check->first();
 

@@ -33,7 +33,7 @@ initDataTable('#dataTable', [{
             return `
             <div class="row">
                 <div class="col-md-2">
-                    <img src="${$('meta[name="base-url"]').attr('content')}/assets/images/users/${row.picture}" alt="" class="avatar-sm rounded-circle me-2">
+                    <img src="${$('meta[name="base-url"]').attr('content')}/storages/assets/images/users/${row.picture}" alt="" class="avatar-sm rounded-circle me-2">
                 </div>
                 <div class="col-md-10">
                     <strong>${row.name}</strong><br>

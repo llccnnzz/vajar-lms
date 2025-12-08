@@ -7,13 +7,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Student;
 use App\Models\StudyYear;
+use Barryvdh\DomPDF\PDF;
 use Carbon\Carbon;
-use DataTables;
 use Exception;
-use Excel;
 use Illuminate\Http\Request;
-use PDF;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
+use Yajra\DataTables\DataTables;
 
 class ClassAttendanceController extends Controller
 {

@@ -7,9 +7,7 @@ use App\Http\Requests\SendVerificationMailRequest;
 use App\Mail\ForgotPasswordVerificationMail;
 use App\Models\PasswordReset;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 
 class ForgotPasswordController extends Controller
 {

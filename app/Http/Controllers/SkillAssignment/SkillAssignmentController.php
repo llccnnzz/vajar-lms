@@ -9,11 +9,12 @@ use App\Models\SkillAssessment;
 use App\Models\StudentClass;
 use App\Models\Teacher;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
-use Response;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Response;
 use Vinkla\Hashids\Facades\Hashids;
-use File;
 
 class SkillAssignmentController extends Controller
 {

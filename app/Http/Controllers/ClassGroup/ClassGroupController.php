@@ -2,19 +2,20 @@
 
 namespace App\Http\Controllers\ClassGroup;
 
+use App\Exports\ClassGroupExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ClassGroupRequest;
 use App\Models\ClassGroup;
 use App\Models\Course;
 use App\Models\Degree;
 use App\Models\Major;
-use App\Exports\ClassGroupExport;
+use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
-use Excel;
 
 class ClassGroupController extends Controller
 {
@@ -50,12 +51,6 @@ class ClassGroupController extends Controller
             })->make();
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(ClassGroupRequest $request)
     {
         try {
@@ -85,12 +80,6 @@ class ClassGroupController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show(ClassGroup $classGroup)
     {
         try {
@@ -107,13 +96,6 @@ class ClassGroupController extends Controller
         }
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(ClassGroupRequest $request, ClassGroup $classGroup)
     {
         try {
@@ -139,12 +121,6 @@ class ClassGroupController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(ClassGroup $classGroup)
     {
         try {

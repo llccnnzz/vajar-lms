@@ -15,7 +15,7 @@
                         <div class="d-flex align-items-start mt-3 mt-sm-0">
                             <div class="flex-shrink-0">
                                 <div class="avatar-xl me-3">
-                                    <img src="{{ asset('assets/images/users/' . getInfoLogin()->picture) }}" alt=""
+                                    <img src="{{ asset('storages/assets/images/users/' . getInfoLogin()->picture) }}" alt=""
                                         class="img-fluid rounded-circle d-block">
                                 </div>
                             </div>
@@ -306,7 +306,7 @@
                             @foreach ($courses as $item)
                                 <div class="col-xl-3">
                                     <div class="card p-1 mb-xl-0">
-                                        <img src="{{ asset('assets/images/courses/' . $item->thumbnail) }}" alt=""
+                                        <img src="{{ asset('storages/course-thumbnails/' . $item->thumbnail) }}" alt=""
                                             class="card-img-top img-fluid">
                                         <div class="p-3">
                                             <div class="d-flex align-items-start">

@@ -111,9 +111,13 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group mb-3 attachment-media">
+                        <div class="form-group mb-3">
                             <label for="attachment-media">Thumbnail</label>
-                            <input type="file" name="thumbnail_img" class="form-control custom-dropify-error-message dropify" id="attachment-media" />
+                            <div id="current-thumbnail-preview" class="mb-2" style="display: none;">
+                                <img id="thumbnail-preview-img" src="" alt="Current Thumbnail" style="max-width: 200px; max-height: 150px; border-radius: 4px;">
+                                <p class="text-muted small mt-1">Thumbnail saat ini</p>
+                            </div>
+                            <input type="file" name="thumbnail_img" class="form-control dropify" id="attachment-media" />
                         </div>
                         <div class="form-group">
                             <label for="">Keterangan</label>

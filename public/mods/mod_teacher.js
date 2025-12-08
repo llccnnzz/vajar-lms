@@ -19,7 +19,7 @@ initDataTable('#dataTable', [{
         mRender: function (data, type, row) {
             return ` <div class="row">
                             <div class="col-md-2">
-                                <img src="${$('meta[name="base-url"]').attr('content')}/assets/images/teachers/${row.picture}" alt="" class="avatar-sm rounded-circle me-2">
+                                <img src="${$('meta[name="base-url"]').attr('content')}/storages/assets/images/teachers/${row.picture}" alt="" class="avatar-sm rounded-circle me-2">
                             </div>
                             <div class="col-md-10">
                                 <strong>${row.name}</strong><br>
@@ -47,10 +47,12 @@ initDataTable('#dataTable', [{
     {
         name: 'phone_number',
         data: 'phone_number',
-    },
-    {
-        name: 'email',
-        data: 'email',
+        mRender: function (data, type, row) {
+            return `<div>
+                        <i class="bx bx-phone me-1"></i>${row.phone_number || '-'}<br>
+                        <i class="bx bx-envelope me-1"></i>${row.email || '-'}
+                    </div>`;
+        }
     },
     {
         name: 'year_of_entry',

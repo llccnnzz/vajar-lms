@@ -12,10 +12,10 @@ use App\Models\StudentClass;
 use App\Models\StudentIncident;
 use App\Models\User;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Database\QueryException;
-use Illuminate\Http\Request;
-use Vinkla\Hashids\Facades\Hashids;
 use Maatwebsite\Excel\Facades\Excel;
+use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
 
 class StudentIncidentController extends Controller

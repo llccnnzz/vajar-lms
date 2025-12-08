@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers\Library;
 
+use App\Exports\BookLoanExport;
 use App\Http\Controllers\Controller;
 use App\Models\BookLoan;
 use Illuminate\Http\Request;
-use Yajra\DataTables\DataTables;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Exports\BookLoanExport;
-use App\Models\Notification;
+use Yajra\DataTables\DataTables;
 
 class BookLoanController extends Controller
 {

@@ -7,7 +7,6 @@ use App\Models\AssignmentDetail;
 use App\Models\BasicCompetence;
 use App\Models\CoreCompetence;
 use App\Models\Course;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
 class ClassroomController extends Controller

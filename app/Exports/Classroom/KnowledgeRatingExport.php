@@ -2,17 +2,11 @@
 
 namespace App\Exports\Classroom;
 
-use App\Models\Assignment;
-use App\Models\Course;
 use App\Models\Student;
 use Illuminate\Contracts\View\View;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
-use Maatwebsite\Excel\Concerns\WithHeadings;
-use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\WithTitle;
 
 class KnowledgeRatingExport implements FromView, ShouldAutoSize, WithEvents
 {

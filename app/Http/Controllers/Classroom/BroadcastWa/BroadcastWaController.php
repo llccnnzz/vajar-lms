@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\BroadcastLog;
 use App\Models\Course;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
-use DataTables;
+use Illuminate\Support\Facades\Http;
+use Yajra\DataTables\DataTables;
 
 class BroadcastWaController extends Controller
 {

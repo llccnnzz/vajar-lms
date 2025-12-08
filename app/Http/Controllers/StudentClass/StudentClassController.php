@@ -2,16 +2,14 @@
 
 namespace App\Http\Controllers\StudentClass;
 
+use App\Exports\StudentClassExport;
 use App\Http\Controllers\Controller;
 use App\Models\ClassGroup;
 use App\Models\Student;
-use App\Models\StudentClass;
-use App\Exports\StudentClassExport;
 use Exception;
-use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
-use Excel;
 
 class StudentClassController extends Controller
 {

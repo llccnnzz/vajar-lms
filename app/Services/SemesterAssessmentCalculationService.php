@@ -2,15 +2,15 @@
 
 namespace App\Services;
 
-use App\Models\Course;
-use App\Models\Student;
-use App\Models\StudyYear;
 use App\Models\Assignment;
+use App\Models\Attendance;
+use App\Models\Course;
 use App\Models\KnowledgeAssessment;
-use App\Models\SkillAssessment;
 use App\Models\QuizAssessment;
 use App\Models\SemesterAssessment;
-use App\Models\Attendance;
+use App\Models\SkillAssessment;
+use App\Models\Student;
+use App\Models\StudyYear;
 
 class SemesterAssessmentCalculationService
 {

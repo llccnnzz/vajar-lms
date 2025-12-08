@@ -7,9 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Models\ClassGroup;
 use App\Models\Student;
 use App\Models\StudyYear;
-use Excel;
-use Illuminate\Http\Request;
-use PDF;
+use Barryvdh\DomPDF\PDF;
+use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
 
 class SchoolPresentController extends Controller
@@ -110,7 +110,7 @@ class SchoolPresentController extends Controller
                             $q->where('class_group_id', $classGroupId);
                             $q->where('study_year_id', $yearId);
                         })->with(['attendance' => function ($q) use ($monthValue) {
-                            $q->where(\DB::raw('MONTH(date)'), $monthValue);
+                            $q->where(DB::raw('MONTH(date)'), $monthValue);
                             $q->where('type', 'school');
                         }])->get();
 
@@ -132,7 +132,7 @@ class SchoolPresentController extends Controller
                     $q->whereIn('class_group_id', $decodedClassGroupIds);
                     $q->where('study_year_id', $yearId);
                 })->with(['attendance' => function ($q) use ($months) {
-                    $q->whereIn(\DB::raw('MONTH(date)'), $months);
+                    $q->whereIn(DB::raw('MONTH(date)'), $months);
                     $q->where('type', 'school');
                 }])->get(),
                 'isMultiple' => $isMultiple,
@@ -180,7 +180,7 @@ class SchoolPresentController extends Controller
                         $q->where('class_group_id', $classGroupId);
                         $q->where('study_year_id', $yearId);
                     })->with(['attendance' => function ($q) use ($monthValue) {
-                        $q->where(\DB::raw('MONTH(date)'), $monthValue);
+                        $q->where(DB::raw('MONTH(date)'), $monthValue);
                         $q->where('type', 'school');
                     }])->get();
 
@@ -202,7 +202,7 @@ class SchoolPresentController extends Controller
                 $q->whereIn('class_group_id', $decodedClassGroupIds);
                 $q->where('study_year_id', $yearId);
             })->with(['attendance' => function ($q) use ($months) {
-                $q->whereIn(\DB::raw('MONTH(date)'), $months);
+                $q->whereIn(DB::raw('MONTH(date)'), $months);
                 $q->where('type', 'school');
             }])->get(),
             'studyYear' => $studyYear,

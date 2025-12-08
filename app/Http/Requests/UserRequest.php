@@ -31,26 +31,42 @@ class UserRequest extends FormRequest
      */
     public function rules()
     {
+        // For update route, only validate editable fields
+        if ($this->routeName == 'users.update') {
+            return [
+                'name' => 'required',
+                'email' => [
+                    'required',
+                    'email',
+                    Rule::unique('users', 'email')->ignoreModel($this->user)
+                ],
+                'username' => [
+                    'required',
+                    Rule::unique('users', 'username')->ignoreModel($this->user)
+                ],
+                'is_active' => 'required|in:0,1',
+            ];
+        }
+
+        // For store route
         return [
             'name' => 'required',
             'email' => [
                 'required',
                 'email',
-                $this->routeName == 'users.store' ? 'unique:users,email' : Rule::unique('users', 'email')->ignoreModel($this->user)
+                'unique:users,email'
             ],
             'username' => [
                 'required',
-                $this->routeName == 'users.store' ? 'unique:users,username' : Rule::unique('users', 'username')->ignoreModel($this->user)
+                'unique:users,username'
             ],
-            'password' => $this->routeName == 'users.store' ? 'required' : 'nullable',
+            'password' => 'required',
             'confirm_password' => [
-                $this->routeName == 'users.store' ? 'required' : 'nullable',
+                'required',
                 'required_with:password',
                 'same:password',
             ],
-            'role' => $this->routeName == 'users.store' ? 'required|in:Administrator' : 'required',
-            'teacher' => $this->routeName == 'users.update' && $this->role == 'Guru' ? 'required' : 'nullable',
-            'student' => $this->routeName == 'users.update' && $this->role == 'Siswa' ? 'required' : 'nullable',
+            'role' => 'required|in:Administrator',
             'file' => 'mimes:jpg,jpeg,png'
         ];
     }

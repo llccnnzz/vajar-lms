@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Classroom\TeachingMaterial;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TeachingMaterialRequest;
 use App\Http\Requests\TeachingMaterialUpdateRequest;
-use App\Models\BasicCompetence;
 use App\Models\CoreCompetence;
 use App\Models\Course;
 use App\Models\Notification;
@@ -17,13 +16,11 @@ use App\Models\VideoCourseDetail;
 use App\Models\VideoCourseDiscussion;
 use App\Services\CertificateService;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Database\QueryException;
-use Illuminate\Http\File;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Vinkla\Hashids\Facades\Hashids;
+use Illuminate\Support\Str;
+use Yajra\DataTables\DataTables;
 
 class TeachingMaterialController extends Controller
 {
@@ -213,7 +210,7 @@ class TeachingMaterialController extends Controller
     {
         $randomName = 'bahan_ajar_' . Str::random(15) . '.' . $request->file('attachment_item')->getClientOriginalExtension();
         $request->file('attachment_item')->move(public_path(self::FILE_PATH), $randomName);
-        
+
         return $randomName;
     }
 

@@ -71,7 +71,7 @@ table = initDataTable(
                             <div class="col-md-2">
                                 <img src="${$('meta[name="base-url"]').attr(
                                     "content"
-                                )}/assets/images/teachers/${
+                                )}/storages/assets/images/teachers/${
                     row.teacher_picture
                 }" alt="" class="avatar-sm rounded-circle me-2">
                             </div>
@@ -197,14 +197,22 @@ function scanEditBtn() {
                 "content"
             )}/administrator/course/${$(this).data("id")}/update`
         );
-        // console.log(`${$("meta[name=base-url]").attr(
-        //         "content"
-        //     )}/administrator/course/${$(this).data("id")}/update`)
+        
+        // Show current thumbnail preview
+        if (data.thumbnail) {
+            const thumbnailUrl = `${$("meta[name=base-url]").attr("content")}/storages/course-thumbnails/${data.thumbnail}`;
+            $("#thumbnail-preview-img").attr("src", thumbnailUrl);
+            $("#current-thumbnail-preview").show();
+        } else {
+            $("#current-thumbnail-preview").hide();
+        }
+        
         $("#add-course-modal").html("Edit Course");
         $("#course").modal("show");
     });
 }
 
+// Initialize dropify
 if ($(".dropify").length > 0) {
     $(".dropify").dropify();
 }
@@ -212,6 +220,22 @@ if ($(".dropify").length > 0) {
 $(".add-course-btn").on("click", function () {
     $("#add-course-modal").html("Tambah Course Baru");
     $("#course-form")[0].reset();
+    
+    // Reset form action to store route
+    $("#course-form").attr(
+        "action",
+        `${$("meta[name=base-url]").attr("content")}/administrator/course/store`
+    );
+    
+    // Hide thumbnail preview for new course
+    $("#current-thumbnail-preview").hide();
+    
+    // Reset dropify
+    const drEvent = $("#attachment-media").data("dropify");
+    if (drEvent) {
+        drEvent.resetPreview();
+        drEvent.clearElement();
+    }
 });
 
 $(".filter-form").on("change", function (e) {
