@@ -3,18 +3,16 @@
 use App\Models\Course;
 use App\Models\HolidaySetting;
 use App\Models\MenuLabel;
-use App\Models\Notification;
 use App\Models\Setting;
 use App\Models\Student;
 use App\Models\StudyYear;
 use App\Models\User;
-use Illuminate\Http\Request;
-use Spatie\Permission\Models\Role;
-use Illuminate\Support\Facades\Auth;
-use Vinkla\Hashids\Facades\Hashids;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Vinkla\Hashids\Facades\Hashids;
 
 if(!function_exists('checkDateDiff')){
     function checkDateDiff($date)
