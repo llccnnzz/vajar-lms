@@ -7,10 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Models\ClassGroup;
 use App\Models\Student;
 use App\Models\StudyYear;
-use Excel;
-use Illuminate\Http\Request;
-use PDF;
+use Barryvdh\DomPDF\PDF;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
 
 class SchoolPresentController extends Controller

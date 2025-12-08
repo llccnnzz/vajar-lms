@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Ebook;
 use App\Models\EbookAccess;
 use App\Models\EbookCategory;
-use Illuminate\Http\Request;
 
 class EbookDashboardController extends Controller
 {
@@ -25,7 +24,7 @@ class EbookDashboardController extends Controller
         $rejectedRequests = EbookAccess::where('status', 'rejected')->count();
         $expiredAccess = EbookAccess::where('status', 'expired')->count();
         $todayRequests = EbookAccess::whereDate('created_at', today())->count();
-        
+
         // Total file size (in MB)
         $totalFileSize = Ebook::sum('file_size');
         $totalFileSizeMB = round($totalFileSize, 2);

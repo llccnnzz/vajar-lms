@@ -8,7 +8,6 @@ use App\Models\BasicCompetence;
 use App\Models\CoreCompetence;
 use App\Models\Course;
 use App\Models\Student;
-use Illuminate\Http\Request;
 
 class CourseDetailController extends Controller
 {

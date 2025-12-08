@@ -10,7 +10,7 @@ use App\Models\StudentClass;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
-use Yajra\DataTables\Facades\DataTables;
+use Yajra\DataTables\DataTables;
 
 class DetailStudentClassController extends Controller
 {

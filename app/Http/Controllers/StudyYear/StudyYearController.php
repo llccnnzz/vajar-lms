@@ -5,6 +5,7 @@ namespace App\Http\Controllers\StudyYear;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StudyYearRequest;
 use App\Models\StudyYear;
+use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
@@ -23,11 +24,6 @@ class StudyYearController extends Controller
         return view($this->defaultLayout('study_year.index'), $data);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function getData()
     {
         return DataTables::of(StudyYear::orderBy('created_at', 'DESC')->get())
@@ -36,25 +32,19 @@ class StudyYearController extends Controller
             })->make();
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(StudyYearRequest $request)
     {
         try {
             // Deactivate all existing study years
             StudyYear::where('status', true)->update(['status' => false]);
-            
+
             // Create new study year as active
             $studyYear = StudyYear::create([
                 'year' => $request->year,
                 'status' => true,
                 'semester' => 1 // Default to odd semester
             ]);
-            
+
             return response()->json([
                 'message' => 'Data telah ditambahkan dan diaktifkan'
             ]);
@@ -75,12 +65,6 @@ class StudyYearController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show(StudyYear $studyYear)
     {
         try {
@@ -95,28 +79,21 @@ class StudyYearController extends Controller
         }
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(StudyYearRequest $request, StudyYear $studyYear)
     {
         try {
             $newStatus = $request->has('status') && $request->status == '1';
-            
+
             // If activating this study year, deactivate all others
             if ($newStatus && !$studyYear->status) {
                 StudyYear::where('status', true)->update(['status' => false]);
             }
-            
+
             $studyYear->update([
                 'year' => $request->year,
                 'status' => $newStatus
             ]);
-            
+
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
@@ -137,12 +114,6 @@ class StudyYearController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(StudyYear $studyYear)
     {
         try {

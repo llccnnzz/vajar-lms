@@ -3,15 +3,15 @@
 namespace App\Http\Controllers\Classroom\Quiz;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\QuizRequest;
 use App\Models\Course;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
-use App\Http\Requests\QuizRequest;
 use App\Services\QuizGradingService;
 use App\Services\QuizSemesterSyncService;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
-use Yajra\DataTables\Facades\DataTables;
+use Yajra\DataTables\DataTables;
 
 class QuizController extends Controller
 {

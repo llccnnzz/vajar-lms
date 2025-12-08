@@ -6,18 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AttendanceRequest;
 use App\Models\Attendance;
 use App\Models\Course;
-use App\Models\Student;
-use DateTime;
-use DateTimeZone;
-use Illuminate\Http\Request;
-use App\Models\VideoConference;
+use App\Models\Teacher;
 use App\Models\TeachingMaterial;
+use App\Models\VideoConference;
 use App\Models\VideoCourseDetail;
-use App\Models\VideoCourseProgress;
 use App\Models\VideoCourseDiscussion;
+use App\Models\VideoCourseProgress;
+use App\Services\CertificateService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Yajra\DataTables\Facades\DataTables;
+use Yajra\DataTables\DataTables;
 
 class StudentClassDetailController extends Controller
 {
@@ -349,7 +348,7 @@ class StudentClassDetailController extends Controller
             'video_course_detail_id' => $videoCourseDetail->id,
             'user_id' => Auth::id(),
             'parent_id' => $parentId,
-            'content' => $request->input(key: 'content')
+            'content' => $request->input('content')
         ]);
 
         $discussion->load(['user.userable', 'replies.user.userable']);
@@ -379,7 +378,7 @@ class StudentClassDetailController extends Controller
         ]);
 
         $discussion->update([
-            'content' => $request->input(key: 'content'),
+            'content' => $request->input('content'),
             'is_edited' => true,
             'edited_at' => now()
         ]);
@@ -400,7 +399,7 @@ class StudentClassDetailController extends Controller
     {
         // Check if user can delete this discussion
         $userRole = Auth::user()->userable ?
-            (Auth::user()->userable instanceof \App\Models\Teacher ? 'Guru' : 'Siswa') :
+            (Auth::user()->userable instanceof Teacher ? 'Guru' : 'Siswa') :
             'User';
 
         if (! $discussion->canDelete(Auth::id(), $userRole)) {
@@ -424,7 +423,7 @@ class StudentClassDetailController extends Controller
     public function checkCertificateEligibility(Course $course, TeachingMaterial $teachingMaterial)
     {
         $student = Auth::user()->userable;
-        $certificateService = new \App\Services\CertificateService();
+        $certificateService = new CertificateService();
 
         $isEligible = $certificateService->checkIfEligible($student, $teachingMaterial);
 
@@ -442,7 +441,7 @@ class StudentClassDetailController extends Controller
         // $this->authorize('read-course');
 
         $student = Auth::user()->userable;
-        $certificateService = new \App\Services\CertificateService();
+        $certificateService = new CertificateService();
 
         // Check if student is eligible
         if (! $certificateService->checkIfEligible($student, $teachingMaterial)) {

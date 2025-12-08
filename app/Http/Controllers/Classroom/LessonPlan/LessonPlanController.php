@@ -5,27 +5,20 @@ namespace App\Http\Controllers\Classroom\LessonPlan;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LessonPlanRequest;
 use App\Http\Requests\LessonPlanUpdateRequest;
-use App\Models\BasicCompetence;
 use App\Models\CoreCompetence;
 use App\Models\Course;
 use App\Models\LessonPlan;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
-use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
-use DataTables;
+use Yajra\DataTables\DataTables;
 
 class LessonPlanController extends Controller
 {
 
     const FILE_PATH = 'storages/lesson-plans';
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index(Course $course)
     {
         $data = [
@@ -39,12 +32,6 @@ class LessonPlanController extends Controller
         return view($this->defaultLayout('classroom.lesson-plan.index'), $data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Course $course, LessonPlanRequest $request)
     {
         try {
@@ -70,12 +57,6 @@ class LessonPlanController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show(Course $course, LessonPlan $lessonPlan)
     {
         return response()->json([
@@ -83,13 +64,6 @@ class LessonPlanController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Course $course, LessonPlan $lessonPlan, LessonPlanUpdateRequest $request)
     {
 
@@ -118,12 +92,6 @@ class LessonPlanController extends Controller
         ]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Course $course, LessonPlan $lessonPlan)
     {
         try {

@@ -2,26 +2,26 @@
 
 namespace App\Http\Controllers\Teacher;
 
-use App\Exports\TeacherImportTemplate;
 use App\Exports\TeacherExport;
-use App\Models\Course;
-use App\Models\Teacher;
-use Illuminate\Http\Request;
-use Yajra\DataTables\DataTables;
-use Vinkla\Hashids\Facades\Hashids;
+use App\Exports\TeacherImportTemplate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TeacherRequest;
 use App\Imports\TeacherImport;
+use App\Models\Course;
 use App\Models\Position;
+use App\Models\Teacher;
 use App\Models\User;
 use Exception;
-use File;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Excel;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
+use Vinkla\Hashids\Facades\Hashids;
+use Yajra\DataTables\DataTables;
 
 class TeacherController extends Controller
 {
@@ -208,9 +208,9 @@ class TeacherController extends Controller
     {
         try {
             DB::beginTransaction();
-            
+
             $newStatus = !$teacher->status;
-            
+
             $teacher->update([
                 'status' => $newStatus
             ]);
@@ -220,7 +220,7 @@ class TeacherController extends Controller
             Course::where('teacher_id', $teacher->id)->update(['status' => $courseStatus]);
 
             DB::commit();
-            
+
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);

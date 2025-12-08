@@ -2,27 +2,28 @@
 
 namespace App\Http\Controllers\Classroom\SkillAssessment;
 
+use App\Exports\Classroom\ExportRatingSkillAssessment;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SkillAssessmentRequest;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Http\Request;
 use App\Models\Assignment;
 use App\Models\AssignmentAttachment;
 use App\Models\AssignmentDetail;
 use App\Models\BasicCompetence;
 use App\Models\Course;
-use App\Models\SkillAssessment;
-use App\Exports\Classroom\ExportRatingSkillAssessment;
 use App\Models\Notification;
+use App\Models\SkillAssessment;
 use App\Models\Student;
 use App\Models\StudentClass;
 use App\Models\User;
 use Carbon\Carbon;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
-use DataTables;
-use File;
-use Excel;
+use Yajra\DataTables\DataTables;
 
 class SkillAssessmentController extends Controller
 {
@@ -316,10 +317,8 @@ class SkillAssessmentController extends Controller
         if (\Request::ajax()) {
             try {
                 switch ($request->scheme) {
-                    case 'project':
-                        $this->createOrUpdateSchemeProjectAndSchemeProduct($request, $course, $assignment);
-                        break;
                     case 'product':
+                    case 'project':
                         $this->createOrUpdateSchemeProjectAndSchemeProduct($request, $course, $assignment);
                         break;
                     case 'portfolio':

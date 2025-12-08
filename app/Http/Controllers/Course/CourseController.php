@@ -2,22 +2,21 @@
 
 namespace App\Http\Controllers\Course;
 
+use App\Exports\CourseExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CourseRequest;
 use App\Models\ClassGroup;
 use App\Models\Course;
-use App\Models\Major;
 use App\Models\StudyYear;
 use App\Models\Subject;
 use App\Models\Teacher;
-use App\Exports\CourseExport;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
-use Illuminate\Support\Str;
-use Excel;
 
 class CourseController extends Controller
 {

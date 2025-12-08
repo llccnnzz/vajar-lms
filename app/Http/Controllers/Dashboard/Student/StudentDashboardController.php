@@ -11,16 +11,15 @@ use App\Models\BookLoan;
 use App\Models\Course;
 use App\Models\Ebook;
 use App\Models\EbookAccess;
-use App\Models\StudentClass;
-use App\Models\VideoConference;
 use App\Models\Quiz;
 use App\Models\Student;
+use App\Models\StudentClass;
 use App\Models\User;
+use App\Models\VideoConference;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-use File;
 
 class StudentDashboardController extends Controller
 {
@@ -274,12 +273,12 @@ class StudentDashboardController extends Controller
             ->whereIn('status', ['pending', 'approved'])
             ->pluck('ebook_id')
             ->toArray();
-        
+
         $catalogQuery = Ebook::query();
         if (!empty($ebookIdsWithAccess)) {
             $catalogQuery->whereNotIn('id', $ebookIdsWithAccess);
         }
-        
+
         return $catalogQuery->count();
     }
 

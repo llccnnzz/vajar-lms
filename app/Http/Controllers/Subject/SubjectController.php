@@ -2,19 +2,20 @@
 
 namespace App\Http\Controllers\Subject;
 
+use App\Exports\SubjectExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubjectRequest;
 use App\Models\Course;
 use App\Models\Degree;
 use App\Models\Major;
 use App\Models\Subject;
-use App\Exports\SubjectExport;
+use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
-use Excel;
 
 class SubjectController extends Controller
 {
@@ -31,11 +32,6 @@ class SubjectController extends Controller
         return view($this->defaultLayout, $data);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function getData()
     {
         return DataTables::of(Subject::with(['major', 'degree'])->orderBy('created_at', 'DESC')->get())
@@ -50,12 +46,6 @@ class SubjectController extends Controller
             })->make();
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(SubjectRequest $request)
     {
         try {
@@ -81,12 +71,6 @@ class SubjectController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show(Subject $subject)
     {
         try {
@@ -101,13 +85,6 @@ class SubjectController extends Controller
         }
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(SubjectRequest $request, Subject $subject)
     {
         try {
@@ -133,12 +110,6 @@ class SubjectController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Subject $subject)
     {
         try {

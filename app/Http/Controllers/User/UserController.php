@@ -9,13 +9,13 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
 use Exception;
-use File;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
 use Vinkla\Hashids\Facades\Hashids;
-use Yajra\DataTables\Facades\DataTables;
+use Yajra\DataTables\DataTables;
 
 class UserController extends Controller
 {
@@ -159,7 +159,7 @@ class UserController extends Controller
     {
         try {
             $newStatus = !$user->is_active;
-            
+
             $user->update([
                 'is_active' => $newStatus
             ]);
@@ -167,7 +167,7 @@ class UserController extends Controller
             // Cascade status update to related Teacher or Student
             if ($user->userable_type === Teacher::class && $user->userable_id) {
                 Teacher::where('id', $user->userable_id)->update(['status' => $newStatus]);
-                
+
                 // Also cascade to related courses
                 $courseStatus = $newStatus ? 'open' : 'close';
                 Course::where('teacher_id', $user->userable_id)->update(['status' => $courseStatus]);

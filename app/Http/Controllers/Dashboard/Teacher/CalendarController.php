@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Dashboard\Teacher;
 
 use App\Http\Controllers\Controller;
 use App\Models\Assignment;
-use App\Models\Course;
-use Illuminate\Http\Request;
 
 class CalendarController extends Controller
 {

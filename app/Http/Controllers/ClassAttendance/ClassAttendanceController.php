@@ -8,10 +8,10 @@ use App\Models\ClassGroup;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\StudyYear;
+use Barryvdh\DomPDF\PDF;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
-use PDF;
-use Excel;
 
 class ClassAttendanceController extends Controller
 {

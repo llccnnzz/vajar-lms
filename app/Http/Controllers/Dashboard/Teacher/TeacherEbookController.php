@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Dashboard\Teacher;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ebook;
-use App\Models\EbookCategory;
 use App\Models\EbookAccess;
+use App\Models\EbookCategory;
 use App\Models\EbookSetting;
 use App\Models\Teacher;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
 
 class TeacherEbookController extends Controller
 {
@@ -20,7 +20,7 @@ class TeacherEbookController extends Controller
 
         // Get current teacher
         $teacher = Auth::user()->userable;
-        
+
         // Get ebook IDs yang sudah ada pengajuan pending atau approved
         $ebookIdsWithAccess = [];
         if ($teacher && $teacher instanceof Teacher) {
@@ -32,7 +32,7 @@ class TeacherEbookController extends Controller
 
         // Query ebook yang belum ada pengajuan (exclude pending & approved)
         $query = Ebook::with('ebookCategory');
-        
+
         if (!empty($ebookIdsWithAccess)) {
             $query->whereNotIn('id', $ebookIdsWithAccess);
         }
@@ -305,7 +305,7 @@ class TeacherEbookController extends Controller
     public function checkAccess(EbookAccess $ebookAccess)
     {
         $teacher = Auth::user()->userable;
-        
+
         if ($ebookAccess->teacher_id !== $teacher->id) {
             return response()->json(['access' => false]);
         }

@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Dashboard\Student;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\QuizSubmissionRequest;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
-use App\Http\Requests\QuizSubmissionRequest;
 use App\Services\QuizGradingService;
 use App\Services\QuizSemesterSyncService;
 use Illuminate\Http\Request;
@@ -145,7 +145,7 @@ class StudentQuizController extends Controller
 
         // Use centralized grading service to calculate all scores
         $gradedAttempt = $this->gradingService->gradeQuizAttempt($attempt);
-        
+
         if ($attempt->quiz->isSemesterExam()) {
             $this->syncService->syncQuizToSemesterAssessment($gradedAttempt);
         }

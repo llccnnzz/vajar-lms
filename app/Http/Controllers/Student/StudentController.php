@@ -2,31 +2,29 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Exports\ImportStudentTemplates;
+use App\Exports\StudentExport;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\StudentRequest;
+use App\Imports\StudentImports;
+use App\Models\Assignment;
+use App\Models\Book;
+use App\Models\BookLoan;
+use App\Models\Course;
+use App\Models\Major;
+use App\Models\Quiz;
 use App\Models\Student;
 use App\Models\StudentClass;
 use App\Models\User;
-use App\Models\Major;
-use App\Models\Course;
-use App\Models\Assignment;
-use App\Models\Quiz;
-use App\Models\Book;
-use App\Models\BookLoan;
-use Illuminate\Http\Request;
 use Exception;
-use Yajra\DataTables\DataTables;
-use Vinkla\Hashids\Facades\Hashids;
-use App\Http\Controllers\Controller;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Hash;
-use App\Exports\ImportStudentTemplates;
-use App\Exports\StudentExport;
-use App\Imports\StudentImports;
-use Excel;
-use File;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
+use Vinkla\Hashids\Facades\Hashids;
+use Yajra\DataTables\DataTables;
 
 class StudentController extends Controller
 {
@@ -54,12 +52,13 @@ class StudentController extends Controller
             })
             ->make();
     }
-    
+
     public function getSkillAssignment(Student $student)
     {
-        $studyYearId = getStudyYear()?->id;
+        $studyYear = getStudyYear();
+        $studyYearId = $studyYear ? $studyYear->id : null;
         $activeClass = $student->studentClass->first();
-        
+
         if (! $activeClass || ! $studyYearId) {
             $assignments = collect([]);
         } else {
@@ -98,7 +97,7 @@ class StudentController extends Controller
     {
         $studyYearId = \getStudyYear() ? \getStudyYear()->id : null;
         $activeClass = $student->studentClass->first();
-        
+
         if (! $activeClass || ! $studyYearId) {
             $assignments = collect([]);
         } else {
@@ -137,7 +136,7 @@ class StudentController extends Controller
     {
         $studyYearId = \getStudyYear() ? \getStudyYear()->id : null;
         $activeClass = $student->studentClass->first();
-        
+
         if (! $activeClass || ! $studyYearId) {
             $quizzes = collect([]);
         } else {

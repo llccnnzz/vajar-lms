@@ -7,19 +7,20 @@ use App\Http\Requests\TeacherRequest;
 use App\Models\Announcement;
 use App\Models\Book;
 use App\Models\BookLoan;
+use App\Models\ClassGroup;
 use App\Models\Course;
 use App\Models\Ebook;
 use App\Models\EbookAccess;
 use App\Models\Major;
-use App\Models\Subject;
-use App\Models\ClassGroup;
 use App\Models\StudentClass;
+use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\User;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Http\Request;
-use File;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Vinkla\Hashids\Facades\Hashids;
 
@@ -344,12 +345,12 @@ class TeacherDashboardController extends Controller
             ->whereIn('status', ['pending', 'approved'])
             ->pluck('ebook_id')
             ->toArray();
-        
+
         $catalogQuery = Ebook::query();
         if (!empty($ebookIdsWithAccess)) {
             $catalogQuery->whereNotIn('id', $ebookIdsWithAccess);
         }
-        
+
         return $catalogQuery->count();
     }
 
