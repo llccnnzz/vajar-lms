@@ -226,7 +226,7 @@
                                     @foreach ($courses as $item)
                                         <div class="col-xl-3">
                                             <div class="card p-1 mb-xl-0">
-                                                <img src="{{ asset('assets/images/courses/'.$item->thumbnail) }}" alt=""
+                                                <img src="{{ asset('storages/course-thumbnails/'.$item->thumbnail) }}" alt=""
                                                     class="card-img-top img-fluid">
                                                 <div class="p-3">
                                                     <div class="d-flex align-items-start">

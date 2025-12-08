@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Classroom\SkillAssessment;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SkillAssessmentRequest;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\Assignment;
 use App\Models\AssignmentAttachment;
@@ -20,7 +21,6 @@ use App\Models\User;
 use Carbon\Carbon;
 use Vinkla\Hashids\Facades\Hashids;
 use DataTables;
-use DB;
 use File;
 use Excel;
 
