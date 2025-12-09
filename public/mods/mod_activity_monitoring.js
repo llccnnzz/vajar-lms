@@ -12,10 +12,10 @@ initDataTable('#dataTable', [{
         data: 'name',
         mRender: function (data, type, row) {
             return ` <div class="row">
-                            <div class="col-md-1">
+                            <div class="col-md-3">
                                 <img src="${$('meta[name="base-url"]').attr('content')}/storages/assets/images/students/${row.picture}" alt="" class="avatar-sm rounded-circle me-2">
                             </div>
-                            <div class="col-md-10">
+                            <div class="col-md-9">
                                 <strong>${row.name}</strong><br>
                                 <span class="small">${row.identity_number}</span>
                             </div>
