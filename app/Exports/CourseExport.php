@@ -12,11 +12,33 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class CourseExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnWidths
 {
+    protected $studyYearId;
+    protected $semester;
+    protected $classGroupId;
+
+    public function __construct($studyYearId = null, $semester = null, $classGroupId = null)
+    {
+        $this->studyYearId = $studyYearId;
+        $this->semester = $semester;
+        $this->classGroupId = $classGroupId;
+    }
+
     public function collection()
     {
-        return Course::with(['classGroup.degree', 'classGroup.major', 'teacher', 'subject', 'studyYear'])
-            ->orderBy('created_at', 'DESC')
-            ->get();
+        $query = Course::with(['classGroup.degree', 'classGroup.major', 'teacher', 'subject', 'studyYear']);
+
+        // Apply filters
+        if ($this->studyYearId) {
+            $query->where('study_year_id', $this->studyYearId);
+        }
+        if ($this->semester) {
+            $query->where('semester', $this->semester);
+        }
+        if ($this->classGroupId) {
+            $query->where('class_group_id', $this->classGroupId);
+        }
+
+        return $query->orderBy('created_at', 'DESC')->get();
     }
 
     public function headings(): array
