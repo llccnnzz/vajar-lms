@@ -28,7 +28,7 @@
                         </div>
                         <div class="form-group">
                             <label for="">File <span class="text-danger">*</span></label>
-                            <input type="file" name="file" id="input-file-now" class="dropify" />
+                            <input type="file" name="file" id="input-file-now" class="dropify" accept=".xlsx, .xls, .csv"/>
                             <p class="text-muted small">Keterangan : Upload file dengan format (.xlx, .xlsx, .csv).</p>
                         </div>
                     </div>
