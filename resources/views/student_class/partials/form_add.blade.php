@@ -12,7 +12,7 @@
                 <form action="{{ $action }}" method="post" data-request="ajax"
                     data-success-callback="{{ route('student-classes.students', ['classGroup' => hashId($classGroup->id)]) }}">
                     @csrf
-                    <div class="  modal-body">
+                    <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
                         <table class="table align-middle datatable dt-responsive table-check nowrap" id="studentsTable"
                             style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"
                             data-url="{{ route('student-classes.students.getStudents', ['classGroup' => hashId($classGroup->id)]) }}">
