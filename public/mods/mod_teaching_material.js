@@ -158,13 +158,12 @@ async function editBtnAction() {
         // Clear attachment fields for video course
         $("#attachment-link").val("");
         $("#attachment-media").val("");
-    } else if (
-        typeDictionary.file.includes(data.teaching_material.type) &&
-        data.teaching_material.attachment
-    ) {
-        // Store existing file info for later use
-        window.existingFile = data.teaching_material.attachment;
-        window.existingFileSize = data.file_size || 0;
+    } else {
+        // Set existing file for dropify
+        const fileUrl = `${$("meta[name=base-url]").attr("content")}/storages/teaching-materials/${data.teaching_material.attachment}`;
+        attachmentMedia.settings.defaultFile = fileUrl;
+        attachmentMedia.destroy();
+        attachmentMedia.init();
     }
     $("#description").html(data.teaching_material.description);
     $("#teaching-material-modal-title").html("Edit Bahan Ajar Baru");
@@ -372,15 +371,45 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
 });
 
 $("#type").on("change", function () {
-    if (typeDictionary.file.includes($(this).val())) {
+    const selectedType = $(this).val();
+    const attachmentInput = $("#attachment-media");
+    
+    // Define file type restrictions based on selected type
+    const fileTypeRestrictions = {
+        file: {
+            accept: '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar',
+            allowedTypes: 'pdf doc docx xls xlsx ppt pptx txt zip rar'
+        },
+        image: {
+            accept: '.jpg,.jpeg,.png,.gif,.bmp,.svg',
+            allowedTypes: 'jpg jpeg png gif bmp svg'
+        },
+        video: {
+            accept: '.mp4,.avi,.mov,.wmv,.flv,.mkv,.webm',
+            allowedTypes: 'mp4 avi mov wmv flv mkv webm'
+        },
+        audio: {
+            accept: '.mp3,.wav,.ogg,.m4a,.aac,.flac',
+            allowedTypes: 'mp3 wav ogg m4a aac flac'
+        }
+    };
+    
+    if (typeDictionary.file.includes(selectedType)) {
         $(".attachment-media").removeClass("d-none");
         $(".attachment-link").addClass("d-none");
         $("#attachment-link").val("");
-    } else if (typeDictionary.link.includes($(this).val())) {
+        
+        // Set file type restrictions
+        const restrictions = fileTypeRestrictions[selectedType];
+        if (restrictions) {
+            attachmentInput.attr('accept', restrictions.accept);
+            attachmentInput.attr('data-allowed-file-types', restrictions.allowedTypes);
+        }
+    } else if (typeDictionary.link.includes(selectedType)) {
         $(".attachment-media").addClass("d-none");
         $("#attachment-media").val("");
         $(".attachment-link").removeClass("d-none");
-    } else if ($(this).val() === "video_course") {
+    } else if (selectedType === "video_course") {
         $(".attachment-media").addClass("d-none");
         $(".attachment-link").addClass("d-none");
         $("#attachment-media").val("");
