@@ -27,6 +27,8 @@ class CourseController extends Controller
         $subjects = Subject::where('status', true)->withActiveMajor()->get();
         $studyYears = StudyYear::where('status', true)->get();
 
+        $currentStudyYear = getStudyYear();
+
         $data = [
             'title' => getMenuLabel('course'),
             'mods' => 'course',
@@ -36,6 +38,7 @@ class CourseController extends Controller
             'teachers' => $teachers,
             'subjects' => $subjects,
             'studyYears' => $studyYears,
+            'currentStudyYear' => $currentStudyYear,
         ];
 
         return view($this->defaultLayout, $data);
@@ -46,11 +49,18 @@ class CourseController extends Controller
 
         $course = Course::with(['subject', 'studyYear', 'classGroup', 'teacher']);
 
-        $course->when($request->has('study_year_id'), function($q) use ($request) {
-            $q->where('study_year_id', Hashids::decode($request->study_year_id)[0]);
-        })->when($request->has('semester'), function($q) use ($request) {
+        // Default to current study year if no filter is provided
+        $currentStudyYear = getStudyYear();
+        if ($request->has('study_year_id') && $request->study_year_id != '') {
+            $course->where('study_year_id', Hashids::decode($request->study_year_id)[0]);
+        } elseif ($currentStudyYear) {
+            $course->where('study_year_id', $currentStudyYear->id);
+            $course->where('semester', $currentStudyYear->semester);
+        }
+
+        $course->when($request->has('semester') && $request->semester != '', function($q) use ($request) {
             $q->where('semester', $request->semester);
-        })->when($request->has('class_group_id'), function($q) use ($request) {
+        })->when($request->has('class_group_id') && $request->class_group_id != '', function($q) use ($request) {
             $q->where('class_group_id', Hashids::decode($request->class_group_id)[0]);
         });
 
