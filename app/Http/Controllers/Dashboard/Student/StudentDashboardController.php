@@ -58,7 +58,7 @@ class StudentDashboardController extends Controller
     protected function getCourse()
     {
         if (count(getStudentInfo()->studentClass) <= 0) {
-            return [];
+            return collect([]);
         }
 
         $course = Course::where('class_group_id', \getStudentInfo()->studentClass[0]->class_group_id)
@@ -82,7 +82,7 @@ class StudentDashboardController extends Controller
     protected function getVideoConferences($courses)
     {
         if (count($courses) <= 0) {
-            return [];
+            return collect([]);
         }
         $coursesIds = $courses->pluck('id');
         $videoConferenses = VideoConference::whereIn('course_id', $coursesIds->toArray())->with(['course'])->whereDate('start_time', Carbon::today())->orderBy('start_time', 'ASC')->where('end_time', null)->get();
@@ -92,7 +92,7 @@ class StudentDashboardController extends Controller
     protected function getRecentQuizzes($courses)
     {
         if (count($courses) <= 0) {
-            return [];
+            return collect([]);
         }
         $coursesIds = $courses->pluck('id');
         $quizzes = Quiz::whereIn('course_id', $coursesIds->toArray())
