@@ -6,7 +6,9 @@ use App\Exports\StudentClassExport;
 use App\Http\Controllers\Controller;
 use App\Models\ClassGroup;
 use App\Models\Student;
+use App\Models\StudyYear;
 use Exception;
+use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
@@ -15,16 +17,25 @@ class StudentClassController extends Controller
 {
     public function index()
     {
+        $currentStudyYear = getStudyYear();
+        
         $data = [
             'title' => getMenuLabel('kelas-siswa'),
             'mods' => 'student_class',
+            'studyYears' => StudyYear::orderBy('year', 'desc')->get(),
+            'currentStudyYear' => $currentStudyYear,
         ];
 
         return view($this->defaultLayout('student_class.index'), $data);
     }
 
-    public function getData()
+    public function getData(Request $request)
     {
+        // Get study year ID from request or default to current
+        $studyYearId = $request->has('study_year_id') && $request->study_year_id != '' 
+            ? Hashids::decode($request->study_year_id)[0] 
+            : getStudyYear()->id;
+
         return DataTables::of(ClassGroup::withActiveMajor()->with(['degree', 'major'])->orderBy('created_at', 'DESC')->get())
             ->addColumn('degree', function ($data) {
                 return $data->degree->degree;
@@ -32,8 +43,8 @@ class StudentClassController extends Controller
             ->addColumn('major', function ($data) {
                 return $data->major->name;
             })
-            ->addColumn('studentCount', function ($data) {
-                return $data->studentClass->where('study_year_id', \getStudyYear()->id)->count();
+            ->addColumn('studentCount', function ($data) use ($studyYearId) {
+                return $data->studentClass->where('study_year_id', $studyYearId)->count();
             })
             ->addColumn('hashid', function ($data) {
                 return Hashids::encode($data->id);
@@ -64,8 +75,16 @@ class StudentClassController extends Controller
         }
     }
 
-    public function export()
+    public function export(Request $request)
     {
-        return Excel::download(new StudentClassExport, 'Data Kelas Siswa.xlsx');
+        // Get study year ID from request or default to current
+        $studyYearId = $request->has('study_year_id') && $request->study_year_id != '' 
+            ? Hashids::decode($request->study_year_id)[0] 
+            : getStudyYear()->id;
+        
+        $studyYear = StudyYear::find($studyYearId);
+        $fileName = 'Data Kelas Siswa - TA ' . $studyYear->year . '-' . ($studyYear->year + 1) . '.xlsx';
+        
+        return Excel::download(new StudentClassExport($studyYearId), $fileName);
     }
 }

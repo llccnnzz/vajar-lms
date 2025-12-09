@@ -1,4 +1,13 @@
-initDataTable('#dataTable', [{
+if (typeof table == "undefined") {
+    let table = null;
+}
+
+// Track if viewing current study year
+let currentStudyYearHashid = $("#current-study-year-hashid").val();
+let selectedStudyYearHashid = $("#study_year_id").val() || currentStudyYearHashid;
+let isCurrentStudyYear = selectedStudyYearHashid === currentStudyYearHashid;
+
+table = initDataTable('#dataTable', [{
         name: 'hashid',
         data: 'hashid',
         width: "1%",
@@ -37,7 +46,8 @@ initDataTable('#dataTable', [{
         mRender: function (data) {
             var render = ``
 
-            if (userPermissions.includes('create-student-classes')) {
+            // Only show "Tambah Siswa" button for current study year
+            if (userPermissions.includes('create-student-classes') && isCurrentStudyYear) {
                 render += `
                     <button data-toggle="ajax" data-target="${window.location.href}/${data}/students" class="btn btn-sm btn-success waves-effect edit waves-light" ><i class="bx bx-plus"></i> Tambah Siswa</button>
                 `
@@ -86,4 +96,28 @@ initDataTable('#dataTable', [{
                 }
             });
     })
+});
+
+// Handle study year filter change
+$(".filter-form").on("change", function (e) {
+    let params = {};
+    if ($("#study_year_id").val() != "") params.study_year_id = $("#study_year_id").val();
+
+    // Update isCurrentStudyYear flag
+    selectedStudyYearHashid = $("#study_year_id").val();
+    isCurrentStudyYear = selectedStudyYearHashid === currentStudyYearHashid;
+
+    // Update DataTable URL and reload (this will re-render with updated isCurrentStudyYear)
+    table.ajax
+        .url(
+            `${$("meta[name=base-url]").attr("content")}/administrator/student-classes/getData?${$.param(params)}`
+        )
+        .load();
+
+    // Update Export button URL
+    let exportUrl = `${$("meta[name=base-url]").attr("content")}/administrator/student-classes/export`;
+    if ($("#study_year_id").val() != "") {
+        exportUrl += `?study_year_id=${$("#study_year_id").val()}`;
+    }
+    $("#export-btn").attr("href", exportUrl);
 });
