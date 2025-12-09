@@ -3,16 +3,14 @@
 namespace App\Http\Controllers\Dashboard\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\UserRequest;
 use App\Models\ClassGroup;
 use App\Models\Major;
 use App\Models\Student;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use File;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
 
 class AdminDashboardController extends Controller
 {
@@ -64,11 +62,11 @@ class AdminDashboardController extends Controller
     }
     public function studentByMajorChart()
     {
-
-        $studentByMajor = DB::table('majors as a')->select('a.name', DB::raw('COUNT(c.id) AS total'))
-            ->leftJoin('class_groups as b', 'a.id', '=', 'b.major_id')
-            ->leftJoin('student_classes as c', 'b.id', '=', 'c.class_group_id')
-            ->groupBy('a.name')
+        $studentByMajor = DB::table('majors as m')
+            ->select('m.name', DB::raw('COUNT(s.id) AS total'))
+            ->leftJoin('students as s', 'm.id', '=', 's.major_id')
+            ->where('m.status', true)
+            ->groupBy('m.id', 'm.name')
             ->get();
 
         return response()->json([
@@ -113,7 +111,7 @@ class AdminDashboardController extends Controller
             //     ], 500);
             // }
             if ($request->hasFile('picture')) {
-                $pathUser = public_path('assets/images/users');
+                $pathUser = public_path('storages/assets/images/users');
                 if (file_exists($pathUser . '/' . getInfoLogin()->picture) && getInfoLogin()->picture != 'default.png') {
                     File::delete($pathUser . '/' . getInfoLogin()->picture);
                 }
@@ -121,7 +119,7 @@ class AdminDashboardController extends Controller
                 $fileNameUser = 'users_' . rand(0, 999999999);
                 $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
             } else {
                 $fileNameUser = getInfoLogin()->picture;
             }

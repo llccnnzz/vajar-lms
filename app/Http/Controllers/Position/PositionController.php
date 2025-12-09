@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Position;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PositionRequest;
 use App\Models\Position;
+use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;

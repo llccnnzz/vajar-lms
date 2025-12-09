@@ -2,22 +2,21 @@
 
 namespace App\Http\Controllers\Course;
 
+use App\Exports\CourseExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CourseRequest;
 use App\Models\ClassGroup;
 use App\Models\Course;
-use App\Models\Major;
 use App\Models\StudyYear;
 use App\Models\Subject;
 use App\Models\Teacher;
-use App\Exports\CourseExport;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
-use Illuminate\Support\Str;
-use Excel;
 
 class CourseController extends Controller
 {
@@ -28,6 +27,8 @@ class CourseController extends Controller
         $subjects = Subject::where('status', true)->withActiveMajor()->get();
         $studyYears = StudyYear::where('status', true)->get();
 
+        $currentStudyYear = getStudyYear();
+
         $data = [
             'title' => getMenuLabel('course'),
             'mods' => 'course',
@@ -37,6 +38,7 @@ class CourseController extends Controller
             'teachers' => $teachers,
             'subjects' => $subjects,
             'studyYears' => $studyYears,
+            'currentStudyYear' => $currentStudyYear,
         ];
 
         return view($this->defaultLayout, $data);
@@ -47,11 +49,18 @@ class CourseController extends Controller
 
         $course = Course::with(['subject', 'studyYear', 'classGroup', 'teacher']);
 
-        $course->when($request->has('study_year_id'), function($q) use ($request) {
-            $q->where('study_year_id', Hashids::decode($request->study_year_id)[0]);
-        })->when($request->has('semester'), function($q) use ($request) {
+        // Default to current study year if no filter is provided
+        $currentStudyYear = getStudyYear();
+        if ($request->has('study_year_id') && $request->study_year_id != '') {
+            $course->where('study_year_id', Hashids::decode($request->study_year_id)[0]);
+        } elseif ($currentStudyYear) {
+            $course->where('study_year_id', $currentStudyYear->id);
+            $course->where('semester', $currentStudyYear->semester);
+        }
+
+        $course->when($request->has('semester') && $request->semester != '', function($q) use ($request) {
             $q->where('semester', $request->semester);
-        })->when($request->has('class_group_id'), function($q) use ($request) {
+        })->when($request->has('class_group_id') && $request->class_group_id != '', function($q) use ($request) {
             $q->where('class_group_id', Hashids::decode($request->class_group_id)[0]);
         });
 
@@ -275,8 +284,23 @@ class CourseController extends Controller
         }
     }
 
-    public function export()
+    public function export(Request $request)
     {
-        return Excel::download(new CourseExport, 'Data Course.xlsx');
+        // Get filter parameters
+        $studyYearId = null;
+        $semester = null;
+        $classGroupId = null;
+
+        if ($request->has('study_year_id') && $request->study_year_id != '') {
+            $studyYearId = Hashids::decode($request->study_year_id)[0];
+        }
+        if ($request->has('semester') && $request->semester != '') {
+            $semester = $request->semester;
+        }
+        if ($request->has('class_group_id') && $request->class_group_id != '') {
+            $classGroupId = Hashids::decode($request->class_group_id)[0];
+        }
+
+        return Excel::download(new CourseExport($studyYearId, $semester, $classGroupId), 'Data Course.xlsx');
     }
 }

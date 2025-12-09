@@ -4,18 +4,25 @@ namespace App\Exports;
 
 use App\Models\ClassGroup;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class StudentClassExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnWidths
 {
+    protected $studyYearId;
+
+    public function __construct($studyYearId = null)
+    {
+        $this->studyYearId = $studyYearId ?? getStudyYear()->id;
+    }
+
     public function collection()
     {
         return ClassGroup::with(['degree', 'major', 'studentClass' => function($query) {
-            $query->where('study_year_id', getStudyYear()->id);
+            $query->where('study_year_id', $this->studyYearId);
         }])->orderBy('created_at', 'DESC')->get();
     }
 
@@ -40,7 +47,7 @@ class StudentClassExport implements FromCollection, WithHeadings, WithMapping, W
             $classGroup->degree->degree ?? '-',
             $classGroup->major->name ?? '-',
             $classGroup->name,
-            $classGroup->studentClass->where('study_year_id', getStudyYear()->id)->count(),
+            $classGroup->studentClass->where('study_year_id', $this->studyYearId)->count(),
         ];
     }
 

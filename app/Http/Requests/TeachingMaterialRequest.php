@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Rules\AttachmentItemRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class TeachingMaterialRequest extends FormRequest

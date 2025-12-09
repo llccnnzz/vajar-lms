@@ -2,26 +2,26 @@
 
 namespace App\Http\Controllers\Teacher;
 
-use App\Exports\TeacherImportTemplate;
 use App\Exports\TeacherExport;
-use App\Models\Course;
-use App\Models\Teacher;
-use Illuminate\Http\Request;
-use Yajra\DataTables\DataTables;
-use Vinkla\Hashids\Facades\Hashids;
+use App\Exports\TeacherImportTemplate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TeacherRequest;
 use App\Imports\TeacherImport;
+use App\Models\Course;
 use App\Models\Position;
+use App\Models\Teacher;
 use App\Models\User;
 use Exception;
-use File;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Excel;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
+use Vinkla\Hashids\Facades\Hashids;
+use Yajra\DataTables\DataTables;
 
 class TeacherController extends Controller
 {
@@ -70,8 +70,8 @@ class TeacherController extends Controller
                 $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
                 $fileNameTeacher .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
-                Storage::disk('public')->put('assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
             } else {
                 $fileNameUser = 'default.png';
                 $fileNameTeacher = 'default.png';
@@ -141,11 +141,11 @@ class TeacherController extends Controller
             $user = User::where(['userable_type' => Teacher::class, 'userable_id' => $teacher->id])->first();
             if ($request->hasFile('picture')) {
 
-                $pathUser = public_path('assets/images/users');
+                $pathUser = public_path('storages/assets/images/users');
                 if (file_exists($pathUser . '/' . $user->picture) && $user->picture != 'default.png') {
                     File::delete($pathUser . '/' . $user->picture);
                 }
-                $pathTeacher = public_path('assets/images/teachers');
+                $pathTeacher = public_path('storages/assets/images/teachers');
                 if (file_exists($pathTeacher . '/' . $teacher->picture) && $teacher->picture != 'default.png') {
                     File::delete($pathTeacher . '/' . $teacher->picture);
                 }
@@ -156,8 +156,8 @@ class TeacherController extends Controller
                 $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
                 $fileNameTeacher .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
-                Storage::disk('public')->put('assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
             } else {
                 $fileNameUser = $user->picture;
                 $fileNameTeacher = $teacher->picture;
@@ -208,9 +208,9 @@ class TeacherController extends Controller
     {
         try {
             DB::beginTransaction();
-            
+
             $newStatus = !$teacher->status;
-            
+
             $teacher->update([
                 'status' => $newStatus
             ]);
@@ -220,7 +220,7 @@ class TeacherController extends Controller
             Course::where('teacher_id', $teacher->id)->update(['status' => $courseStatus]);
 
             DB::commit();
-            
+
             return response()->json([
                 'message' => 'Data telah diupdate'
             ]);
@@ -239,12 +239,12 @@ class TeacherController extends Controller
             DB::beginTransaction();
             $user = User::where(['userable_type' => Teacher::class, 'userable_id' => $teacher->id])->first();
 
-            $path = public_path('assets/images/teachers');
+            $path = public_path('storages/assets/images/teachers');
             if (file_exists($path . '/' . $teacher->picture) && $teacher->picture != 'default.png') {
                 File::delete($path . '/' . $teacher->picture);
             }
 
-            $pathUser = public_path('assets/images/users');
+            $pathUser = public_path('storages/assets/images/users');
             if ($user && file_exists($pathUser . '/' . $user->picture) && $user->picture != 'default.png') {
                 File::delete($pathUser . '/' . $user->picture);
             }
@@ -282,11 +282,11 @@ class TeacherController extends Controller
             }
 
             $teacher = Teacher::whereIn('id', $id)->get();
-            $pathUser = public_path('assets/images/users');
+            $pathUser = public_path('storages/assets/images/users');
 
             foreach ($teacher as $t) {
-                if (file_exists(public_path('assets/images/teachers/' . $t->picture)) && $t->picture != 'default.png') {
-                    File::delete(public_path('assets/images/teachers/' . $t->picture));
+                if (file_exists(public_path('storages/assets/images/teachers/' . $t->picture)) && $t->picture != 'default.png') {
+                    File::delete(public_path('storages/assets/images/teachers/' . $t->picture));
                 }
 
                 $user = User::where(['userable_type' => Teacher::class, 'userable_id' => $t->id])->first();

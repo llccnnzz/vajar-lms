@@ -40,8 +40,7 @@
                     </th>
                     <th>Nama Guru</th>
                     <th>Jenis Kelamin</th>
-                    <th>Nomor Telepon</th>
-                    <th>Email</th>
+                    <th>Kontak</th>
                     <th>Tahun Masuk</th>
                     <th>Pendidikan</th>
                     <th>Jabatan</th>

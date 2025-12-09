@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\StudentPresence;
 
 use App\Http\Controllers\Controller;
-use App\Models\Shift;
 use App\Models\Attendance;
+use App\Models\Shift;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;

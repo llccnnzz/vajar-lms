@@ -3,11 +3,10 @@
 namespace App\Services;
 
 use App\Models\Quiz;
-use App\Models\QuizAttempt;
 use App\Models\QuizAnswer;
+use App\Models\QuizAttempt;
 use App\Models\QuizQuestion;
 use App\Models\QuizQuestionOption;
-use App\Services\QuizSemesterSyncService;
 use Illuminate\Support\Facades\DB;
 
 class QuizGradingService

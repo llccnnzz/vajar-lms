@@ -8,9 +8,7 @@ use App\Models\BookLoan;
 use App\Models\ClassGroup;
 use App\Models\Course;
 use App\Models\StudentClass;
-use App\Models\StudyYear;
 use App\Models\Teacher;
-use Illuminate\Http\Request;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
 

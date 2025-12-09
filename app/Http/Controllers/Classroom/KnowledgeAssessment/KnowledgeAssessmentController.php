@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Classroom\KnowledgeAssessment;
 use App\Exports\Classroom\KnowledgeRatingExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\KnowledgeAssessmentRequest;
-use App\Http\Requests\KnowledgeScoreRequest;
 use App\Models\Assignment;
 use App\Models\AssignmentAttachment;
 use App\Models\AssignmentDetail;
@@ -17,14 +16,14 @@ use App\Models\Student;
 use App\Models\StudentClass;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
-use DataTables;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Vinkla\Hashids\Facades\Hashids;
-use File;
+use Illuminate\Support\Facades\File;
 use Maatwebsite\Excel\Facades\Excel;
+use Vinkla\Hashids\Facades\Hashids;
+use Yajra\DataTables\DataTables;
 
 class KnowledgeAssessmentController extends Controller
 {

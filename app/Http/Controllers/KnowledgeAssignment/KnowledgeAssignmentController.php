@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Assignment;
 use App\Models\KnowledgeAssessment;
 use App\Models\StudentClass;
+use Exception;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
-use Response;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Response;
 use Vinkla\Hashids\Facades\Hashids;
-use File;
 
 class KnowledgeAssignmentController extends Controller
 {

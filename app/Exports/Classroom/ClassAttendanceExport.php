@@ -4,10 +4,6 @@ namespace App\Exports\Classroom;
 
 use App\Models\Student;
 use App\Models\StudyYear;
-use Illuminate\Contracts\View\View;
-use Maatwebsite\Excel\Concerns\FromView;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Vinkla\Hashids\Facades\Hashids;
 

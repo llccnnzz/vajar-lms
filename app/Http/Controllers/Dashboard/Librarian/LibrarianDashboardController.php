@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\BookLoan;
 use App\Models\BookCategory;
-use Illuminate\Http\Request;
 
 class LibrarianDashboardController extends Controller
 {

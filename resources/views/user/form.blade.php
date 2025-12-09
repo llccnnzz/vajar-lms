@@ -73,30 +73,32 @@
                     </div>
                     @if(isset($students))
                     <div class="form-group mb-3 form-student {{ isset($value) && $value->userable_type == "App\Models\Student" ? 'd-block' : 'd-none' }}">
-                        <label for="">Siswa <span class="text-danger">*</span></label>
-                        <select name="student" id="student" class="form-control">
-                            <option value="">Pilih Siswa</option>
-                            @foreach ($students as $student)
-                                <option value="{{ $student->hashid }}" {{ isset($value) && $value->userable_id == $student->id ? 'selected' : '' }}>{{ $student->name }} {{ $student->identity_number }}</option>
-                            @endforeach
-                        </select>
+                        <label for="">Siswa</label>
+                        @if(isset($value))
+                            @php
+                                $selectedStudent = $students->firstWhere('id', $value->userable_id);
+                            @endphp
+                            <input type="text" class="form-control" value="{{ $selectedStudent ? $selectedStudent->name . ' ' . $selectedStudent->identity_number : '' }}" disabled>
+                        @endif
                     </div>
                     @endif
                     @if(isset($teachers))
                     <div class="form-group mb-3 form-teacher {{ isset($value) && $value->userable_type == "App\Models\Teacher" ? 'd-block' : 'd-none' }}">
-                        <label for="">Guru <span class="text-danger">*</span></label>
-                        <select name="teacher" id="teacher" class="form-control">
-                            <option value="">Pilih Guru</option>
-                            @foreach ($teachers as $teacher)
-                                <option value="{{ $teacher->hashid }}" {{ isset($value) && $value->userable_id == $teacher->id ? 'selected' : '' }}>{{ $teacher->name }}</option>
-                            @endforeach
-                        </select>
+                        <label for="">Guru</label>
+                        @if(isset($value))
+                            @php
+                                $selectedTeacher = $teachers->firstWhere('id', $value->userable_id);
+                            @endphp
+                            <input type="text" class="form-control" value="{{ $selectedTeacher ? $selectedTeacher->name : '' }}" disabled>
+                        @endif
                     </div>
                     @endif
+                    @if(!isset($value))
                     <div class="form-group mb-3">
                         <label for="">Images</label>
-                        <input type="file" name="file" class="form-control" />
+                        <input type="file" name="file" class="form-control" {{ isset($value) ? 'disabled' : '' }} />
                     </div>
+                    @endif
                 </div>
                 <div class="card-footer text-end">
                     <button class="btn btn-light waves-effect waves-light mx-1" data-toggle="ajax"

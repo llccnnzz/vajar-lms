@@ -30,11 +30,6 @@ class MajorController extends Controller
         return view($this->defaultLayout, $data);
     }
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function getData()
     {
         return DataTables::of(Major::orderBy('created_at', 'DESC')->get())
@@ -43,12 +38,6 @@ class MajorController extends Controller
             })->make();
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(MajorRequest $request)
     {
         try {
@@ -64,12 +53,6 @@ class MajorController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show(Major $major)
     {
         try {
@@ -84,13 +67,6 @@ class MajorController extends Controller
         }
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(MajorRequest $request, Major $major)
     {
         try {
@@ -106,12 +82,6 @@ class MajorController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Major $major)
     {
         try {

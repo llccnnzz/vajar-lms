@@ -2,8 +2,6 @@
 
 namespace App\Imports;
 
-use App\Models\QuizQuestion;
-use App\Models\QuizQuestionOption;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;

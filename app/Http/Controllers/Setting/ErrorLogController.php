@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Setting;
 
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
-use Carbon\Carbon;
 
 class ErrorLogController extends Controller
 {
@@ -54,7 +54,7 @@ class ErrorLogController extends Controller
     public function show(Request $request)
     {
         $filename = $request->get('file');
-        
+
         if (!$filename) {
             return response()->json(['error' => 'File tidak ditemukan'], 404);
         }
@@ -89,7 +89,7 @@ class ErrorLogController extends Controller
     public function download(Request $request)
     {
         $filename = $request->get('file');
-        
+
         if (!$filename) {
             return response()->json(['error' => 'File tidak ditemukan'], 404);
         }
@@ -111,7 +111,7 @@ class ErrorLogController extends Controller
     {
         try {
             $filename = $request->get('file');
-            
+
             if (!$filename) {
                 return response()->json(['error' => 'File tidak ditemukan'], 404);
             }
@@ -143,7 +143,7 @@ class ErrorLogController extends Controller
     {
         try {
             $filename = $request->get('file');
-            
+
             if (!$filename) {
                 return response()->json(['error' => 'File tidak ditemukan'], 404);
             }
@@ -213,10 +213,10 @@ class ErrorLogController extends Controller
     private function parseLogEntries($content)
     {
         $entries = [];
-        
+
         // Split by Laravel log entry pattern
         $pattern = '/\[(\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}:\d{2})\]\s+(\w+)\.(\w+):\s+(.*?)(?=\[\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}:\d{2}\]|$)/s';
-        
+
         preg_match_all($pattern, $content, $matches, PREG_SET_ORDER);
 
         foreach ($matches as $index => $match) {
@@ -240,7 +240,7 @@ class ErrorLogController extends Controller
     private function getLevelClass($level)
     {
         $level = strtolower($level);
-        
+
         return match($level) {
             'emergency', 'alert', 'critical', 'error' => 'danger',
             'warning' => 'warning',
@@ -251,7 +251,7 @@ class ErrorLogController extends Controller
     }
 
     /**
-     * Format file size to human readable
+     * Format file size to human-readable
      */
     private function formatFileSize($bytes)
     {

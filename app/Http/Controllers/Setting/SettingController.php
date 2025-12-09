@@ -7,8 +7,10 @@ use App\Http\Requests\SettingRequest;
 use App\Models\MenuLabel;
 use App\Models\Setting;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Http\Request;
-use File;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
 
 class SettingController extends Controller
 {
@@ -23,10 +25,10 @@ class SettingController extends Controller
 
         foreach ($settings as $setting) $settingsGrouped[$setting->groups][] = $setting;
         $data['settingsGrouped'] = $settingsGrouped;
-        
+
         // Load menu labels for settings page - grouped by admin and teacher
         $allMenuLabels = MenuLabel::orderBy('id')->get();
-        
+
         // Define teacher classroom menu slugs
         $teacherSlugs = [
             'home-classroom',
@@ -48,7 +50,7 @@ class SettingController extends Controller
             'pengaturan-kelas',
             'keluar-kelas',
         ];
-        
+
         // Split menu labels
         $data['adminMenuLabels'] = $allMenuLabels->whereNotIn('slug', $teacherSlugs)->values();
         $data['teacherMenuLabels'] = $allMenuLabels->whereIn('slug', $teacherSlugs)->values();
@@ -115,13 +117,13 @@ class SettingController extends Controller
     {
         try {
             $customNames = $request->input('custom_name', []);
-            
+
             // Update menu labels
             // No need for paired slugs anymore since content titles use the same sidebar slugs
             foreach ($customNames as $id => $customName) {
                 // Convert empty string to null to use default name
                 $customName = (is_string($customName) && trim($customName) === '') ? null : $customName;
-                
+
                 $menuLabel = MenuLabel::find($id);
                 if ($menuLabel) {
                     $menuLabel->update(['custom_name' => $customName]);
@@ -130,7 +132,7 @@ class SettingController extends Controller
 
             // Clear menu label caches
             MenuLabel::clearCache();
-            \Artisan::call('cache:clear');
+            Artisan::call('cache:clear');
             // NOTE: view:clear dihapus karena menyebabkan race condition
             // Menu labels tidak memerlukan view cache clear, hanya data cache
 

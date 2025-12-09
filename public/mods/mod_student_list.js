@@ -12,7 +12,7 @@ initDataTable('#dataTable', [{
         data: 'picture',
         width: '6%',
         mRender: function (data, type, row) {
-            return ` <img src="${$('meta[name="base-url"]').attr('content')}/assets/images/students/${data}" alt="" class="avatar-md rounded-circle me-2">`;
+            return ` <img src="${$('meta[name="base-url"]').attr('content')}/storages/assets/images/students/${data}" alt="" class="avatar-md rounded-circle me-2">`;
         }
     },
     {

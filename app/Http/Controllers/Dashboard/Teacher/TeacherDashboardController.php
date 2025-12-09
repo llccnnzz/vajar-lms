@@ -7,18 +7,20 @@ use App\Http\Requests\TeacherRequest;
 use App\Models\Announcement;
 use App\Models\Book;
 use App\Models\BookLoan;
+use App\Models\ClassGroup;
 use App\Models\Course;
 use App\Models\Ebook;
 use App\Models\EbookAccess;
 use App\Models\Major;
-use App\Models\Subject;
-use App\Models\ClassGroup;
 use App\Models\StudentClass;
+use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\User;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Http\Request;
-use File;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Vinkla\Hashids\Facades\Hashids;
 
@@ -164,11 +166,11 @@ class TeacherDashboardController extends Controller
             // $teacher = getInfoLogin()->userable;
 
             if ($request->hasFile('picture')) {
-                $pathUser = public_path('assets/images/users');
+                $pathUser = public_path('storages/assets/images/users');
                 if (file_exists($pathUser . '/' . getInfoLogin()->picture) && getInfoLogin()->picture != 'default.png') {
                     File::delete($pathUser . '/' . getInfoLogin()->picture);
                 }
-                $pathTeacher = public_path('assets/images/teachers');
+                $pathTeacher = public_path('storages/assets/images/teachers');
                 if (file_exists($pathTeacher . '/' . $teacher->picture) && $teacher->picture != 'default.png') {
                     File::delete($pathTeacher . '/' . $teacher->picture);
                 }
@@ -178,8 +180,8 @@ class TeacherDashboardController extends Controller
                 $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
                 $fileNameTeacher .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
-                Storage::disk('public')->put('assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/teachers/' . $fileNameTeacher, file_get_contents($filePicture));
             } else {
                 $fileNameUser = User::where(['userable_type' => Teacher::class, 'userable_id' => $teacher->id])->first()->picture;
                 $fileNameTeacher = $teacher->picture;
@@ -343,12 +345,12 @@ class TeacherDashboardController extends Controller
             ->whereIn('status', ['pending', 'approved'])
             ->pluck('ebook_id')
             ->toArray();
-        
+
         $catalogQuery = Ebook::query();
         if (!empty($ebookIdsWithAccess)) {
             $catalogQuery->whereNotIn('id', $ebookIdsWithAccess);
         }
-        
+
         return $catalogQuery->count();
     }
 

@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Certificate;
-use App\Models\Course;
 use App\Models\Student;
 use App\Models\TeachingMaterial;
 use App\Models\VideoCourseProgress;

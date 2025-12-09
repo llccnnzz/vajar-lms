@@ -9,13 +9,13 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
 use Exception;
-use File;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
 use Vinkla\Hashids\Facades\Hashids;
-use Yajra\DataTables\Facades\DataTables;
+use Yajra\DataTables\DataTables;
 
 class UserController extends Controller
 {
@@ -67,7 +67,7 @@ class UserController extends Controller
             $userable_id = null;
 
             if ($request->hasFile('file')) {
-                $path = public_path('assets/images/users');
+                $path = public_path('storages/assets/images/users');
                 $file = $request->file('file');
                 $filename = 'users_'.rand(0, 999999999);
                 $filename .= '_'.rand(0, 9999999999).'.'.$file->getClientOriginalExtension();
@@ -114,33 +114,9 @@ class UserController extends Controller
     public function update(UserRequest $request, User $user)
     {
         try {
-            if ($request->role == 'Guru') {
-                $userable_type = Teacher::class;
-                $userable_id = Hashids::decode($request->teacher)[0];
-            } elseif ($request->role == 'Siswa') {
-                $userable_type = Student::class;
-                $userable_id = Hashids::decode($request->student)[0];
-            } else {
-                $userable_type = null;
-                $userable_id = null;
-            }
-
-            if ($request->hasFile('file')) {
-                $path = public_path('assets/images/users');
-                if (file_exists($path.'/'.$user->picture) && $user->picture != 'default.png') {
-                    File::delete($path.'/'.$user->picture);
-                }
-                $file = $request->file('file');
-                $filename = 'users_'.rand(0, 999999999);
-                $filename .= '_'.rand(0, 9999999999).'.'.$file->getClientOriginalExtension();
-                $file->move($path, $filename);
-            } else {
-                $filename = $user->picture;
-            }
-
-            $request->merge(['userable_type' => $userable_type, 'userable_id' => $userable_id, 'picture' => $filename]);
-            $user->update($request->only('userable_type', 'userable_id', 'picture', 'name', 'email', 'username', 'is_active'));
-            $user->syncRoles($request->role);
+            // Only update name, email, username, and is_active
+            // Role, userable_type, userable_id, and picture cannot be changed in edit mode
+            $user->update($request->only('name', 'email', 'username', 'is_active'));
 
             return response()->json([
                 'message' => 'Data telah diupdate'
@@ -156,7 +132,7 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         try {
-            $path = public_path('assets/images/users');
+            $path = public_path('storages/assets/images/users');
             if (file_exists($path.'/'.$user->picture) && $user->picture != 'default.png') {
                 File::delete($path.'/'.$user->picture);
             }
@@ -183,7 +159,7 @@ class UserController extends Controller
     {
         try {
             $newStatus = !$user->is_active;
-            
+
             $user->update([
                 'is_active' => $newStatus
             ]);
@@ -191,7 +167,7 @@ class UserController extends Controller
             // Cascade status update to related Teacher or Student
             if ($user->userable_type === Teacher::class && $user->userable_id) {
                 Teacher::where('id', $user->userable_id)->update(['status' => $newStatus]);
-                
+
                 // Also cascade to related courses
                 $courseStatus = $newStatus ? 'open' : 'close';
                 Course::where('teacher_id', $user->userable_id)->update(['status' => $courseStatus]);
@@ -220,8 +196,8 @@ class UserController extends Controller
 
             $user = User::whereIn('id', $id);
             foreach ($user as $u) {
-                if (file_exists(public_path('assets/images/users/'.$u->picture)) && $u->picture != 'default.png') {
-                    File::delete(public_path('assets/images/users/'.$u->picture));
+                if (file_exists(public_path('storages/assets/images/users/'.$u->picture)) && $u->picture != 'default.png') {
+                    File::delete(public_path('storages/assets/images/users/'.$u->picture));
                 }
             }
             User::destroy($id);

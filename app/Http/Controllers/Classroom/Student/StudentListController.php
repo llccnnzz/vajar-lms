@@ -6,10 +6,9 @@ use App\Exports\Classroom\StudentExport;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\StudentClass;
-use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\DataTables;
-use Maatwebsite\Excel\Facades\Excel;
 
 class StudentListController extends Controller
 {

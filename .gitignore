@@ -1,6 +1,12 @@
 /node_modules
 /public/hot
 /public/storage
+/public/storages/assets/images/users/*
+!/public/storages/assets/images/users/default.png
+/public/storages/assets/images/teachers/*
+!/public/storages/assets/images/teachers/default.png
+/public/storages/assets/images/students/*
+!/public/storages/assets/images/students/default.png
 /storage/*.key
 /vendor
 .env

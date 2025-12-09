@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Dashboard\Student;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 
 class KnowledgeTaskController extends Controller
 {

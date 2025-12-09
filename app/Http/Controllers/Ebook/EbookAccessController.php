@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Ebook;
 use App\Http\Controllers\Controller;
 use App\Models\EbookAccess;
 use Illuminate\Http\Request;
-use Yajra\DataTables\Facades\DataTables;
+use Yajra\DataTables\DataTables;
 
 class EbookAccessController extends Controller
 {
@@ -53,8 +53,8 @@ class EbookAccessController extends Controller
             ->addColumn('user', function ($data) {
                 $user = $data->getBorrowerName();
                 $type = $data->getBorrowerType();
-                $badge = $type === 'student' 
-                    ? '<span class="badge bg-info">Siswa</span>' 
+                $badge = $type === 'student'
+                    ? '<span class="badge bg-info">Siswa</span>'
                     : '<span class="badge bg-success">Guru</span>';
                 return $user . '<br>' . $badge;
             })

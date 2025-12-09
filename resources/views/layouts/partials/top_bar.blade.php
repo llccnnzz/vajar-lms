@@ -116,7 +116,7 @@
                 id="page-header-user-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 @if (!getClassroomInfo())
                     <img class="rounded-circle header-profile-user"
-                        src="{{ asset('assets/images/users/' . getInfoLogin()->picture) }}" alt="Header Avatar">
+                        src="{{ asset('storages/assets/images/users/' . getInfoLogin()->picture) }}" alt="Header Avatar">
                     <span class="d-none d-xl-inline-block ms-1 fw-medium">{{ getInfoLogin()->name }}</span>
                 @else
                     <span
