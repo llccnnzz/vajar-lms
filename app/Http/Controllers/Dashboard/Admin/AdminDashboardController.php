@@ -62,11 +62,11 @@ class AdminDashboardController extends Controller
     }
     public function studentByMajorChart()
     {
-
-        $studentByMajor = DB::table('majors as a')->select('a.name', DB::raw('COUNT(c.id) AS total'))
-            ->leftJoin('class_groups as b', 'a.id', '=', 'b.major_id')
-            ->leftJoin('student_classes as c', 'b.id', '=', 'c.class_group_id')
-            ->groupBy('a.name')
+        $studentByMajor = DB::table('majors as m')
+            ->select('m.name', DB::raw('COUNT(s.id) AS total'))
+            ->leftJoin('students as s', 'm.id', '=', 's.major_id')
+            ->where('m.status', true)
+            ->groupBy('m.id', 'm.name')
             ->get();
 
         return response()->json([
