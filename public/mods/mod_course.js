@@ -252,6 +252,13 @@ $(".filter-form").on("change", function (e) {
             )}/administrator/course/getData?${$.param(params)}`
         )
         .load();
+
+    // Update Export button URL with current filters
+    let exportUrl = `${$("meta[name=base-url]").attr("content")}/administrator/course/export`;
+    if (Object.keys(params).length > 0) {
+        exportUrl += `?${$.param(params)}`;
+    }
+    $("#export-btn").attr("href", exportUrl);
 });
 
 async function updateStatus(el, hashid) {

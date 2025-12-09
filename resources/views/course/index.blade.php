@@ -59,7 +59,7 @@
                             Delete</button>
                     @endcan
                     @can('read-course')
-                        <a href="{{ route('course.export') }}" class="btn btn-success waves-effect waves-light"><i class="fa fa-download"></i> Export Excel</a>
+                        <a href="{{ route('course.export') }}{{ isset($currentStudyYear) ? '?study_year_id=' . $currentStudyYear->hashid . '&semester=' . $currentStudyYear->semester : '' }}" id="export-btn" class="btn btn-success waves-effect waves-light"><i class="fa fa-download"></i> Export Excel</a>
                     @endcan
                     @can('create-course')
                         <button class="btn btn-primary add waves-effect waves-light add-course-btn" data-bs-toggle="modal" data-bs-target="#course">

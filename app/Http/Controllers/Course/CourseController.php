@@ -284,8 +284,23 @@ class CourseController extends Controller
         }
     }
 
-    public function export()
+    public function export(Request $request)
     {
-        return Excel::download(new CourseExport, 'Data Course.xlsx');
+        // Get filter parameters
+        $studyYearId = null;
+        $semester = null;
+        $classGroupId = null;
+
+        if ($request->has('study_year_id') && $request->study_year_id != '') {
+            $studyYearId = Hashids::decode($request->study_year_id)[0];
+        }
+        if ($request->has('semester') && $request->semester != '') {
+            $semester = $request->semester;
+        }
+        if ($request->has('class_group_id') && $request->class_group_id != '') {
+            $classGroupId = Hashids::decode($request->class_group_id)[0];
+        }
+
+        return Excel::download(new CourseExport($studyYearId, $semester, $classGroupId), 'Data Course.xlsx');
     }
 }
