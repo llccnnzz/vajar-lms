@@ -93,13 +93,13 @@ initDataTable('#dataTable', [{
 
             if (userPermissions.includes('read-teacher')) {
                 render += `
-                <button class="btn btn-sm btn-warning waves-effect detail waves-light" title="detail" data-toggle="ajax" data-target="${$('meta[name="base-url"]').attr('content')}/administrator/teacher/${data}/show"><i class="bx bxs-user-detail"></i></button>
+                <button class="btn btn-sm btn-warning waves-effect detail waves-light" data-toggle="ajax" data-target="${$('meta[name="base-url"]').attr('content')}/administrator/teacher/${data}/show"><i class="bx bxs-user-detail"></i></button>
             `
             }
 
             if (userPermissions.includes('delete-teacher')) {
                 render += `
-                <button class="btn btn-sm btn-danger waves-effect waves-light" title="hapus" data-toggle="delete" data-id="${data}"><i class="bx bx-trash"></i></button>
+                <button class="btn btn-sm btn-danger waves-effect waves-light" data-toggle="delete" data-id="${data}"><i class="bx bx-trash"></i></button>
             `
             }
 

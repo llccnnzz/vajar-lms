@@ -78,8 +78,7 @@
                                                 </button>
                                                 <button type="button" 
                                                         class="btn btn-danger btn-sm" 
-                                                        onclick="deleteLog('{{ $log['name'] }}')"
-                                                        title="Hapus">
+                                                        onclick="deleteLog('{{ $log['name'] }}')">
                                                     <i class="dripicons-trash"></i>
                                                 </button>
                                             </div>

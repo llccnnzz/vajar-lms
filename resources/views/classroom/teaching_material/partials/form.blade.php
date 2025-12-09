@@ -63,7 +63,7 @@
                     </div>
                     <div class="form-group mb-3 attachment-media d-none">
                         <label for="attachment-media">Lampiran <span class="text-danger">*</span></label>
-                        <input type="file" name="attachment_item" class="form-control custom-dropify-error-message dropify" id="attachment-media" />
+                        <input type="file" name="attachment_item" class="form-control custom-dropify-error-message dropify" id="attachment-media" accept="" data-allowed-file-types=""/>
                         <span class="text-danger small error-message" data-error="attachment_item"></span>
                     </div>
                     <div class="form-group mb-3">
