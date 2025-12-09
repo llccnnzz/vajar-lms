@@ -5,60 +5,134 @@ namespace App\Imports;
 use App\Models\Teacher;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Support\Collection;
+use Exception;
 use Illuminate\Support\Facades\Hash;
-use Maatwebsite\Excel\Concerns\ToCollection;
+use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Concerns\ToModel;
+use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithValidation;
+use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
+use Maatwebsite\Excel\Concerns\SkipsOnFailure;
+use Maatwebsite\Excel\Validators\Failure;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class TeacherImportSheets implements ToCollection
+class TeacherImportSheets implements ToModel, WithHeadingRow, WithValidation, SkipsEmptyRows, SkipsOnFailure
 {
-    /**
-     * @param Collection $collection
-     */
-    public function collection(Collection $collection)
+    public function onFailure(Failure ...$failures)
     {
-        foreach ($collection as $key => $value) {
-            if ($key > 0) {
-                $gender = 'other';
-                if ($value[2] == 'male' || $value[2] == 'L' || $value[2] == 'Laki-Laki' || $value[2] == 'Pria') {
-                    $gender = 'male';
-                } else if ($value[2] == 'female' || $value[2] == 'P' || $value[2] == 'Perempuan' || $value[2] == 'Wanita') {
-                    $gender = 'female';
-                }
+        foreach ($failures as $failure) {
+            Log::warning('Import row skipped', [
+                'row' => $failure->row(),
+                'attribute' => $failure->attribute(),
+                'errors' => $failure->errors(),
+                'values' => $failure->values()
+            ]);
+        }
+    }
 
-                $data = [
-                    'position_id' => $value[10],
-                    'identity_number' => $value[0],
-                    'name' => $value[1],
-                    'gender' => $gender,
-                    'phone_number' => $value[4],
-                    'email' => $value[3],
-                    'birthplace' => $value[5],
-                    'birthdate' => Carbon::createFromFormat('Y-m-d', $value[6])->format('Y-m-d'),
-                    'address' => $value[9],
-                    'year_of_entry' => $value[7],
-                    'last_education' => $value[8],
-                ];
-                $getTeacher = Teacher::where(['identity_number' => $value[0]]);
-                if ($getTeacher->count() > 0) {
-                    $getUser = User::where(['userable_type' => Teacher::class, 'userable_id' => $getTeacher->id])->first();
-                    $getTeacher->update($data);
-                    $getUser->update([
-                        'name' => $value[1],
-                        'email' => $value[3],
-                    ]);
-                } else {
-                    $teacher = Teacher::create($data);
-                    $user = User::create([
-                        'userable_type' => Teacher::class,
-                        'userable_id' => $teacher->id,
-                        'name' => $value[1],
-                        'email' => $value[3],
-                        'username' => $teacher->identity_number,
-                        'password' => Hash::make($teacher->identity_number),
-                    ]);
-                    $user->assignRole('Guru');
+    public function model(array $row)
+    {
+        if (empty($row['nuptk_nik']) || empty($row['nama_lengkap_gelar']) || empty($row['email'])) {
+            return null;
+        }
+        
+        $nuptk = trim($row['nuptk_nik']);
+        if (preg_match('/^(Instruksi|Cara|Catatan|[0-9]+\.|Gunakan|NUPTK|NIK)/i', $nuptk)) {
+            return null;
+        }
+        
+        if (!is_numeric($row['nuptk_nik'])) {
+            return null;
+        }
+
+        try {
+            $gender = match(strtolower(trim($row['jenis_kelamin_lp'] ?? ''))) {
+                'l','laki-laki','pria','male' => 'male',
+                'p','perempuan','wanita','female' => 'female',
+                default => 'other'
+            };
+
+            $birthdate = null;
+            if (!empty($row['tanggal_lahir'])) {
+                try {
+                    $birthdate = is_numeric($row['tanggal_lahir']) 
+                        ? Carbon::instance(Date::excelToDateTimeObject($row['tanggal_lahir'])) 
+                        : Carbon::parse($row['tanggal_lahir']);
+                } catch (Exception $e) {
+                    Log::warning('==Failed to parse birthdate: ' . $e->getMessage());
                 }
             }
+
+            $teacher = Teacher::updateOrCreate(
+                ['identity_number' => $row['nuptk_nik']],
+                [
+                    'position_id'     => $row['id_jabatan'] ?? null,
+                    'name'            => $row['nama_lengkap_gelar'],
+                    'gender'          => $gender,
+                    'phone_number'    => $row['nomor_telepon'] ?? null,
+                    'email'           => $row['email'],
+                    'birthplace'      => $row['tempat_lahir'] ?? null,
+                    'birthdate'       => $birthdate ? $birthdate->format('Y-m-d') : null,
+                    'address'         => $row['alamat'] ?? null,
+                    'year_of_entry'   => $row['tahun_masuk'] ?? null,
+                    'last_education'  => $row['pendidikan_terakhir'] ?? null,
+                ]
+            );
+
+            $user = User::updateOrCreate(
+                [
+                    'userable_type' => Teacher::class, 
+                    'userable_id' => $teacher->id
+                ],
+                [
+                    'name'     => $row['nama_lengkap_gelar'],
+                    'email'    => $row['email'],
+                    'username' => $teacher->identity_number,
+                    'password' => Hash::make($teacher->identity_number),
+                ]
+            );
+
+            return $teacher;
+        } catch (Exception $e) {
+            Log::error('==Error importing teacher', [
+                'error' => $e->getMessage(),
+                'line' => $e->getLine(),
+                'file' => $e->getFile(),
+                'nuptk' => $row['nuptk_nik'] ?? null
+            ]);
+            return null;
         }
+    }
+
+    public function rules(): array {
+        return [
+            'nuptk_nik' => 'required',
+            'nama_lengkap_gelar' => 'required',
+            'jenis_kelamin_lp' => 'required|string|in:L,P,l,p,Laki-Laki,Perempuan,Pria,Wanita,laki-laki,perempuan,pria,wanita,male,female,Male,Female',
+            'email' => 'required|email',
+            'nomor_telepon' => 'nullable',
+            'tempat_lahir' => 'nullable',
+            'tanggal_lahir' => 'nullable',
+            'tahun_masuk' => 'nullable|digits:4',
+            'pendidikan_terakhir' => 'nullable',
+            'alamat' => 'nullable',
+            'id_jabatan' => 'nullable|integer|exists:positions,id',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'nuptk_nik.required' => 'NUPTK / NIK harus diisi',
+            'nama_lengkap_gelar.required' => 'Nama Lengkap harus diisi',
+            'jenis_kelamin_lp.required' => 'Jenis Kelamin harus diisi',
+            'jenis_kelamin_lp.in' => 'Jenis Kelamin harus L atau P',
+            'email.required' => 'Email harus diisi',
+            'email.email' => 'Format Email tidak valid',
+            'tanggal_lahir.required' => 'Tanggal Lahir harus diisi',
+            'tahun_masuk.digits' => 'Tahun Masuk harus 4 digit',
+            'id_jabatan.exists' => 'ID Jabatan tidak valid',
+            'id_jabatan.integer' => 'ID Jabatan harus berupa angka',
+        ];
     }
 }
