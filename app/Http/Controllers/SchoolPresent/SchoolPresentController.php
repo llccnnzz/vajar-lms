@@ -7,7 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ClassGroup;
 use App\Models\Student;
 use App\Models\StudyYear;
-use Barryvdh\DomPDF\PDF;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Vinkla\Hashids\Facades\Hashids;
@@ -228,7 +228,7 @@ class SchoolPresentController extends Controller
         }
 
         $customPaper = array(0, 0, 612.283, 790.866);
-        $pdf = PDF::loadview('school-present.print-pdf', $data)->setPaper($customPaper, 'landscape');
+        $pdf = Pdf::loadview('school-present.print-pdf', $data)->setPaper($customPaper, 'landscape');
         return $pdf->stream();
     }
 

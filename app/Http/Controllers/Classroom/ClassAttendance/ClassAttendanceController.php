@@ -7,7 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Student;
 use App\Models\StudyYear;
-use Barryvdh\DomPDF\PDF;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
@@ -250,7 +250,7 @@ class ClassAttendanceController extends Controller
         ];
 
         $customPaper = array(0, 0, 612.283, 790.866);
-        $pdf = PDF::loadview('classroom.class_attendance.print-pdf', $data)->setPaper($customPaper, 'landscape');
+        $pdf = Pdf::loadview('classroom.class_attendance.print-pdf', $data)->setPaper($customPaper, 'landscape');
         return $pdf->stream();
     }
 
