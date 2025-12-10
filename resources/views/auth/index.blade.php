@@ -110,7 +110,7 @@
                                             <div class="carousel-item active">
                                                 <div class="testi-contain text-white">
                                                     <i class="bx bxs-quote-alt-left text-success display-6"></i>
-                                                    <h4 class="mt-4 fw-medium lh-base text-white">"{{ getSetting('description') ?? 'Selamat datang di sistem pembelajaran online kami. Kami berkomitmen untuk memberikan pengalaman belajar yang menyenangkan dan mendukung pengembangan potensi siswa.' }}"</h4>
+                                                    <h4 class="mt-4 fw-medium lh-base text-white">"{{ getSetting('web_description') ?? 'Selamat datang di sistem pembelajaran online kami. Kami berkomitmen untuk memberikan pengalaman belajar yang menyenangkan dan mendukung pengembangan potensi siswa.' }}"</h4>
                                                     </h4>
                                                     <div class="mt-4 pt-3 pb-5">
                                                         <div class="d-flex align-items-start">
