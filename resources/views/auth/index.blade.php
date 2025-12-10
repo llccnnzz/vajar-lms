@@ -120,18 +120,23 @@
                                             <div class="carousel-item active">
                                                 <div class="testi-contain text-white">
                                                     <i class="bx bxs-quote-alt-left text-success display-6"></i>
-                                                    <h4 class="mt-4 fw-medium lh-base text-white">“SMA ABC adalah sekolah menengah atas yang memberikan pengalaman belajar menyenangkan dan mendukung pengembangan potensi siswa. Selama tiga tahun di SMA ABC, saya mendapatkan banyak ilmu dan teman baru yang luar biasa.”</h4>
+                                                    <h4 class="mt-4 fw-medium lh-base text-white">"{{ getSetting('description') ?? 'Selamat datang di sistem pembelajaran online kami. Kami berkomitmen untuk memberikan pengalaman belajar yang menyenangkan dan mendukung pengembangan potensi siswa.' }}"</h4>
                                                     </h4>
                                                     <div class="mt-4 pt-3 pb-5">
                                                         <div class="d-flex align-items-start">
                                                             <div class="flex-shrink-0">
-                                                                <img src="{{ asset('assets/images/users/avatar-1.jpg') }}"
-                                                                    class="avatar-md img-fluid rounded-circle" alt="...">
+                                                                @if(isset($principal) && $principal->picture)
+                                                                    <img src="{{ asset('storages/assets/images/teachers/' . $principal->picture) }}"
+                                                                        class="avatar-md img-fluid rounded-circle" alt="{{ $principal->name ?? 'Principal' }}">
+                                                                @else
+                                                                    <img src="{{ asset('assets/images/users/avatar-1.jpg') }}"
+                                                                        class="avatar-md img-fluid rounded-circle" alt="...">
+                                                                @endif
                                                             </div>
                                                             <div class="flex-grow-1 ms-3 mb-4">
-                                                                <h5 class="font-size-18 text-white">Sugiono
+                                                                <h5 class="font-size-18 text-white">{{ $principal->name ?? 'Tim Kurikulum' }}
                                                                 </h5>
-                                                                <p class="mb-0 text-white-50">Kepala Sekolah</p>
+                                                                <p class="mb-0 text-white-50">{{ isset($principal) && $principal->position ? $principal->position->name : '' }} {{ getSetting('web_name') }}</p>
                                                             </div>
                                                         </div>
                                                     </div>

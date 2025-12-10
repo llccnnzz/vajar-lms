@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Position;
 use App\Models\StudentClass;
+use App\Models\Teacher;
 use App\Models\User;
 use Exception;
 use Illuminate\Http\Request;
@@ -15,8 +17,27 @@ class AuthController extends Controller
 {
     public function index()
     {
+        // Try to find teacher with position "Kepala Sekolah", fallback to any teacher
+        $principal = null;
+        
+        // First try to find by position name
+        $kepalaSekolahPosition = Position::where('name', 'like', '%Kepala Sekolah%')->first();
+        
+        if ($kepalaSekolahPosition) {
+            $principal = Teacher::where('position_id', $kepalaSekolahPosition->id)
+                ->where('status', true)
+                ->with('position')
+                ->first();
+        }
+        
+        // Fallback to any active teacher if no principal found
+        if (!$principal) {
+            $principal = Teacher::where('status', true)->with('position')->first();
+        }
+        
         $data = [
             'title' => 'Login',
+            'principal' => $principal,
         ];
 
         return view('auth.index', $data);
