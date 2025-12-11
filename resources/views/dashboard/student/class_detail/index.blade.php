@@ -2,7 +2,8 @@
 @section('breadcrumb')
     <ol class="breadcrumb">
         <li class="breadcrumb-item">{{ getSetting('web_name') }}</li>
-        <li class="breadcrumb-item"><a href="{{ route('students.dashboard') }}" data-toggle="ajax">{{ getMenuLabel('dashboard') }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('students.dashboard') }}"
+                data-toggle="ajax">{{ getMenuLabel('dashboard') }}</a></li>
         <li class="breadcrumb-item active">{{ $title }}</li>
     </ol>
 @endsection
@@ -10,7 +11,8 @@
 @section('content')
     <div class="mb-4">
         <div class="text-start">
-            <a href="{{ route('students.dashboard') }}" class="btn btn-light waves-effect mr-2 waves-light" data-toggle="ajax"><i class="fa fa-arrow-left"></i> Kembali</a>
+            <a href="{{ route('students.dashboard') }}" class="btn btn-light waves-effect mr-2 waves-light"
+                data-toggle="ajax"><i class="fa fa-arrow-left"></i> Kembali</a>
         </div>
     </div>
     <div class="row">
@@ -67,8 +69,7 @@
                             <div class="d-flex justify-content-between">
                                 <h4>Status Kehadiran</h4>
                                 <button class="btn btn-primary presence-now-btn" data-bs-toggle="modal"
-                                    data-bs-target="#meeting-presence-modal"
-                                    {{ $todayAttendance ? 'disabled' : '' }}>{{ $todayAttendance ? 'Sudah Presensi' : 'Presensi Sekarang' }}</button>
+                                    data-bs-target="#meeting-presence-modal" {{ $todayAttendance ? 'disabled' : '' }}>{{ $todayAttendance ? 'Sudah Presensi' : 'Presensi Sekarang' }}</button>
                             </div>
                         </div>
                         <div class="card-body">
@@ -84,7 +85,7 @@
                                                         <div class="col-md-1 border text-center border-dark">
                                                             <span>
                                                                 <i
-                                                                    class="{{ isset($course->attendance) &&$course->attendance()->whereStatusAndNumberOfMeetings('present', $i + 1)->first() != null? 'fa fa-check-circle text-success': 'fa fa-times-circle text-danger' }}"></i>
+                                                                    class="{{ isset($course->attendance) && $course->attendance()->whereStatusAndNumberOfMeetings('present', $i + 1)->first() != null ? 'fa fa-check-circle text-success' : 'fa fa-times-circle text-danger' }}"></i>
 
                                                                 {{ $i + 1 }}</span>
                                                         </div>
@@ -101,13 +102,13 @@
                                     <tr>
                                         <td>Total Kehadiran</td>
                                         <td>:</td>
-                                        <td>{{ isset($course->attendance)? $course->attendance()->whereStatus('present')->count(): 0 }}
+                                        <td>{{ isset($course->attendance) ? $course->attendance()->whereStatus('present')->count() : 0 }}
                                             Pertemuan</td>
                                     </tr>
                                     <tr>
                                         <td>Total Ketidakhadiran</td>
                                         <td>:</td>
-                                        <td>{{ isset($course->attendance)? $course->number_of_meetings -$course->attendance()->whereStatus('present')->count(): 0 }}
+                                        <td>{{ isset($course->attendance) ? $course->number_of_meetings - $course->attendance()->whereStatus('present')->count() : 0 }}
                                             Pertemuan</td>
                                     </tr>
                                     <tr>
@@ -136,12 +137,16 @@
                                 <div class="card">
                                     <div class="card-body">
                                         <h5 class="mb-3">{{ $videoConference->name }}</h5>
-                                        <p class="mb-0"><i class='bx bx-folder mr-3'></i>  Pertemuan ke-{{ $videoConference->meeting_number }}</p>
-                                        <p class="mb-0"><i class='bx bx-calendar'></i>  {{ date('d-m-Y | H:i', strtotime($videoConference->start_time)) }}</p>
+                                        <p class="mb-0"><i class='bx bx-folder mr-3'></i> Pertemuan
+                                            ke-{{ $videoConference->meeting_number }}</p>
+                                        <p class="mb-0"><i class='bx bx-calendar'></i>
+                                            {{ date('d-m-Y | H:i', strtotime($videoConference->start_time)) }}</p>
                                         @if ($videoConference->started_at == null)
-                                            <button class="btn btn-primary w-100 mt-4" disabled>Video Conference Belum di Mulai</button>
+                                            <button class="btn btn-primary w-100 mt-4" disabled>Video Conference Belum di
+                                                Mulai</button>
                                         @elseif ($videoConference->started_at != null && $videoConference->end_time == null)
-                                            <a class="btn btn-primary w-100 mt-4" href="{{ route('student.classroom.conference-room', ['videoConference' => $videoConference->hashid,'course' => $videoConference->course->hashid]) }}">Join</a>
+                                            <a class="btn btn-primary w-100 mt-4"
+                                                href="{{ route('student.classroom.conference-room', ['videoConference' => $videoConference->hashid, 'course' => $videoConference->course->hashid]) }}">Join</a>
                                         @else
                                             <button class="btn btn-primary w-100 mt-4" disabled>Sudah Selesai</button>
                                         @endif
@@ -180,8 +185,8 @@
                                                 </a>
                                             @else
                                                 <i
-                                                    class="mdi {{ end($extension) == 'pdf'? 'mdi-file-pdf-box text-danger': (end($extension) == 'doc' || end($extension) == 'docx' || end($extension) == 'docs'? 'mdi-file-word text-info': (end($extension) == 'csv'? 'mdi-file-excel text-success': (end($extension) == 'xls' || end($extension) == 'xlsx'? 'mdi-file-excel text-success': (end($extension) == 'ppt' || end($extension) == 'pptx'? 'mdi-file-powerpoint text-warning': ($item->type == 'image'? 'mdi-file-image text-primary': ($item->type == 'video'? 'mdi-file-video text-primary': ($item->type == 'audio'? 'mdi-motion-play text-primary': ($item->type == 'youtube'? 'mdi-youtube text-danger': ($item->type == 'article'? 'mdi-web text-primary': 'mdi-file text-secondary'))))))))) }} fa-3x"></i>
-                                                <a href="{{ $item->type == 'article' || $item->type == 'youtube'? $item->attachment: asset('storages/teaching-materials/' . $item->attachment) }}"
+                                                    class="mdi {{ end($extension) == 'pdf' ? 'mdi-file-pdf-box text-danger' : (end($extension) == 'doc' || end($extension) == 'docx' || end($extension) == 'docs' ? 'mdi-file-word text-info' : (end($extension) == 'csv' ? 'mdi-file-excel text-success' : (end($extension) == 'xls' || end($extension) == 'xlsx' ? 'mdi-file-excel text-success' : (end($extension) == 'ppt' || end($extension) == 'pptx' ? 'mdi-file-powerpoint text-warning' : ($item->type == 'image' ? 'mdi-file-image text-primary' : ($item->type == 'video' ? 'mdi-file-video text-primary' : ($item->type == 'audio' ? 'mdi-motion-play text-primary' : ($item->type == 'youtube' ? 'mdi-youtube text-danger' : ($item->type == 'article' ? 'mdi-web text-primary' : 'mdi-file text-secondary'))))))))) }} fa-3x"></i>
+                                                <a href="{{ $item->type == 'article' || $item->type == 'youtube' ? $item->attachment : asset('storages/teaching-materials/' . $item->attachment) }}"
                                                     target="_blank" class="mt-auto mb-auto">
                                                     <h5 class="mr-2 mt-2">{{ $item->name }}</h5>
                                                 </a>
@@ -224,8 +229,9 @@
                                             </thead>
                                         </table>
                                     </div>
+                                    {{--
+                                </div> --}}
                                 {{-- </div> --}}
-                            {{-- </div> --}}
                         </div>
                     </div>
                     <div class="card card-primary shadow-sm mb-2">
@@ -252,8 +258,33 @@
                                             </thead>
                                         </table>
                                     </div>
-                                {{-- </div>
+                                    {{--
+                                </div>
                             </div> --}}
+                        </div>
+                    </div>
+                    <div class="card card-primary shadow-sm mb-2">
+                        <div class="card-header">
+                            <h4>Daftar Quiz</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="mt-3 table-responsive">
+                                <table id="dataTable-quiz"
+                                    class="table align-middle datatable dataTable dt-responsive table-check nowrap"
+                                    style="border-collapse: collapse; border-spacing: 0 8px; width: 100%;"
+                                    data-url="{{ route('students.class-detail.getDataQuiz', ['course' => hashId($course->id)]) }}"
+                                    width="100%">
+                                    <thead class="table-light">
+                                        <th class="all">No</th>
+                                        <th class="all">Judul Quiz</th>
+                                        <th>Tipe</th>
+                                        <th>Durasi</th>
+                                        <th>Waktu</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </thead>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -307,8 +338,7 @@
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="exampleModalLabel">Presensi Sekarang</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             @csrf

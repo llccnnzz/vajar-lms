@@ -150,7 +150,9 @@ async function editBtnAction() {
     const { data } = await res.json();
     $("#type").val(data.teaching_material.type).trigger("change");
     $("#name").val(data.teaching_material.name);
-    $("#core-competence").val(data.teaching_material.core_competence_id);
+    // Set KI first and trigger change to filter KD options
+    $("#core-competence").val(data.teaching_material.core_competence_id).trigger("change");
+    // Then set KD value after filter is applied
     $("#basic-competence").val(data.teaching_material.basic_competence_id);
     if (typeDictionary.link.includes(data.teaching_material.type)) {
         $("#attachment-link").val(data.teaching_material.attachment);
@@ -185,9 +187,9 @@ $(".add-btn").on("click", function () {
     $("#description").html("");
     $("#type").trigger("change");
     $("#teaching-material-form").attr("action", `${window.location.href}`);
-    
+
     attachmentMedia.clearElement();
-    
+
     $(".error-message").text("");
     $(".form-control").removeClass("is-invalid");
 });
@@ -272,57 +274,57 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
                 $('#upload-status').text('Starting upload...');
                 $('#upload-percentage').text('0%');
             }, false);
-            
+
             xhr.upload.addEventListener("progress", function (e) {
                 isLoading = true;
                 if (e.lengthComputable) {
                     var percentComplete = (e.loaded / e.total) * 100;
                     var loadedMB = (e.loaded / (1024 * 1024)).toFixed(2);
                     var totalMB = (e.total / (1024 * 1024)).toFixed(2);
-                    
+
                     // Calculate upload speed
                     var now = Date.now();
                     var timeDiff = (now - lastTime) / 1000; // seconds
                     var bytesDiff = e.loaded - lastLoaded;
                     var speed = timeDiff > 0 ? (bytesDiff / timeDiff / 1024 / 1024).toFixed(2) : 0; // MB/s
-                    
+
                     lastLoaded = e.loaded;
                     lastTime = now;
-                    
+
                     $('#upload-status').text(speed > 0 ? `Uploading (${speed} MB/s)...` : 'Uploading...');
                     $('#upload-percentage').text(`${percentComplete.toFixed(0)}%`);
                     $('#upload-loaded').text(`${loadedMB} MB`);
                     $('#upload-total').text(`${totalMB} MB`);
-                    
+
                     // Log progress for debugging
                     console.log(`Upload progress: ${percentComplete.toFixed(1)}% (${loadedMB}/${totalMB} MB)`);
                 }
             }, false);
-            
-            xhr.upload.addEventListener("load", function(e) {
+
+            xhr.upload.addEventListener("load", function (e) {
                 // Upload to server completed (data sent)
                 $('#upload-status').text('Processing on server...');
                 $('#upload-percentage').text('100%');
                 console.log('Upload complete, waiting for server response...');
             }, false);
-            
-            xhr.upload.addEventListener("loadend", function(e) {
+
+            xhr.upload.addEventListener("loadend", function (e) {
                 isLoading = false;
                 console.log('Upload loadend fired');
             }, false);
-            
-            xhr.upload.addEventListener("error", function(e) {
+
+            xhr.upload.addEventListener("error", function (e) {
                 isLoading = false;
                 $('#upload-status').text('Upload failed!');
                 console.error('Upload error:', e);
             }, false);
-            
-            xhr.upload.addEventListener("abort", function(e) {
+
+            xhr.upload.addEventListener("abort", function (e) {
                 isLoading = false;
                 $('#upload-status').text('Upload cancelled');
                 console.log('Upload aborted');
             }, false);
-            
+
             $("#myModal").data("xhrInstance", xhr);
             return xhr;
         },
@@ -338,13 +340,13 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
             $('#upload-progress-info').addClass('opacity-0');
             $("#myModal").modal("hide");
             $submitBtn.prop("disabled", false).html(originalBtnText);
-            
+
             table.ajax.reload()
         },
         error: function (xhr) {
             isLoading = false
             const response = xhr.responseJSON;
-            
+
             $('#upload-progress-info').addClass('opacity-0');
             $(".error-message").text("");
             $(".form-control").removeClass("is-invalid");
@@ -354,7 +356,7 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
 
                 Object.keys(errors).forEach(function (field) {
                     const message = errors[field][0];
-                    
+
                     $(`[name="${field}"]`).addClass("is-invalid");
                     $(`.error-message[data-error="${field}"]`).text(message);
                 });
@@ -373,7 +375,7 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
 $("#type").on("change", function () {
     const selectedType = $(this).val();
     const attachmentInput = $("#attachment-media");
-    
+
     // Define file type restrictions based on selected type
     const fileTypeRestrictions = {
         file: {
@@ -393,12 +395,12 @@ $("#type").on("change", function () {
             allowedTypes: 'mp3 wav ogg m4a aac flac'
         }
     };
-    
+
     if (typeDictionary.file.includes(selectedType)) {
         $(".attachment-media").removeClass("d-none");
         $(".attachment-link").addClass("d-none");
         $("#attachment-link").val("");
-        
+
         // Set file type restrictions
         const restrictions = fileTypeRestrictions[selectedType];
         if (restrictions) {
@@ -420,3 +422,39 @@ $("#type").on("change", function () {
         $(".attachment-link").removeClass("d-none");
     }
 });
+
+// Filter Kompetensi Dasar (KD) berdasarkan Kompetensi Inti (KI) yang dipilih
+$("#core-competence").on("change", function () {
+    const selectedKI = $(this).val();
+    const kdSelect = $("#basic-competence");
+
+    // Reset KD selection
+    kdSelect.val("");
+
+    // Show/hide options based on selected KI
+    kdSelect.find("option").each(function () {
+        const optionKI = $(this).data("ki");
+
+        // Always show the placeholder option
+        if (!$(this).val()) {
+            $(this).show();
+            return;
+        }
+
+        // Show option if KI matches or no KI is selected (show all)
+        if (!selectedKI || optionKI == selectedKI) {
+            $(this).show();
+        } else {
+            $(this).hide();
+        }
+    });
+});
+
+// Initialize KD filter on page load if KI is pre-selected
+$(document).ready(function () {
+    const selectedKI = $("#core-competence").val();
+    if (selectedKI) {
+        $("#core-competence").trigger("change");
+    }
+});
+

@@ -77,7 +77,7 @@ class StudentClassDetailController extends Controller
                 return route('students.knowledge-assignment.upload');
             })
             ->addColumn('time', function ($data) {
-                return Carbon::parse($data->start_time)->locale('id')->isoFormat('LLLL').' Sampai '.Carbon::parse($data->end_time)->locale('id')->isoFormat('LLLL');
+                return Carbon::parse($data->start_time)->locale('id')->isoFormat('LLLL') . ' Sampai ' . Carbon::parse($data->end_time)->locale('id')->isoFormat('LLLL');
             })
             ->addColumn('ext', function ($data) {
                 if (count($data->knowledge_assessment) > 0) {
@@ -127,6 +127,86 @@ class StudentClassDetailController extends Controller
         return array_diff(range(1, $courseTotalLimit), $attendances->toArray());
     }
 
+    public function getDataQuiz(Course $course)
+    {
+        $studentId = Auth::user()->userable->id;
+
+        return DataTables::of($course->quizzes()->where('is_active', true)->get())
+            ->addColumn('hashid', function ($data) {
+                return $data->hashid;
+            })
+            ->addColumn('quiz_type_label', function ($data) {
+                return $data->quiz_type == 'semester' ? 'Ujian Semester' : 'Quiz Reguler';
+            })
+            ->addColumn('duration', function ($data) {
+                return $data->time_limit ? $data->time_limit . ' menit' : 'Tidak dibatasi';
+            })
+            ->addColumn('time', function ($data) {
+                $start = $data->start_date ? Carbon::parse($data->start_date)->locale('id')->isoFormat('D MMM Y HH:mm') : '-';
+                $end = $data->end_date ? Carbon::parse($data->end_date)->locale('id')->isoFormat('D MMM Y HH:mm') : '-';
+                return $start . ' s/d ' . $end;
+            })
+            ->addColumn('status', function ($data) use ($studentId) {
+                $attempt = $data->attempts()->where('student_id', $studentId)->first();
+                if ($attempt) {
+                    if ($attempt->completed_at) {
+                        return '<span class="badge bg-success">Selesai</span>';
+                    }
+                    return '<span class="badge bg-warning">Sedang Dikerjakan</span>';
+                }
+
+                // Check if quiz is available
+                $now = Carbon::now();
+                $startDate = $data->start_date ? Carbon::parse($data->start_date) : null;
+                $endDate = $data->end_date ? Carbon::parse($data->end_date) : null;
+
+                if ($startDate && $now->lt($startDate)) {
+                    return '<span class="badge bg-secondary">Belum Dibuka</span>';
+                }
+                if ($endDate && $now->gt($endDate)) {
+                    return '<span class="badge bg-danger">Sudah Ditutup</span>';
+                }
+
+                return '<span class="badge bg-primary">Tersedia</span>';
+            })
+            ->addColumn('action', function ($data) use ($studentId) {
+                $attempt = $data->attempts()->where('student_id', $studentId)->first();
+                $now = Carbon::now();
+                $startDate = $data->start_date ? Carbon::parse($data->start_date) : null;
+                $endDate = $data->end_date ? Carbon::parse($data->end_date) : null;
+
+                // Check if quiz is available
+                $isAvailable = true;
+                if ($startDate && $now->lt($startDate)) {
+                    $isAvailable = false;
+                }
+                if ($endDate && $now->gt($endDate)) {
+                    $isAvailable = false;
+                }
+
+                if ($attempt && $attempt->submitted_at) {
+                    if ($data->show_result) {
+                        return '<a href="' . route('student.quiz.result', ['attempt' => $attempt->hashid]) . '" class="btn btn-sm btn-info" data-toggle="ajax"><i class="bx bx-chart"></i> Lihat Hasil</a>';
+                    }
+                    return '<span class="badge bg-success"><i class="bx bx-check"></i> Selesai</span>';
+                }
+
+                if (!$isAvailable) {
+                    return '-';
+                }
+
+                $attemptCount = $data->attempts()->where('student_id', $studentId)->count();
+                if ($attemptCount >= $data->max_attempts) {
+                    return '<span class="text-muted">Batas percobaan tercapai</span>';
+                }
+
+                return '<a href="' . route('student.quiz.show', ['quiz' => $data->hashid]) . '" class="btn btn-sm btn-primary" data-toggle="ajax"><i class="bx bx-show"></i> Lihat Quiz</a>';
+            })
+            ->rawColumns(['status', 'action'])
+            ->make();
+    }
+
+
 
     public function getDataAssignmentSkill(Course $course)
     {
@@ -161,7 +241,7 @@ class StudentClassDetailController extends Controller
                 return route('students.skill-assignment.upload');
             })
             ->addColumn('time', function ($data) {
-                return Carbon::parse($data->start_time)->locale('id')->isoFormat('LLLL').' Sampai '.Carbon::parse($data->end_time)->locale('id')->isoFormat('LLLL');
+                return Carbon::parse($data->start_time)->locale('id')->isoFormat('LLLL') . ' Sampai ' . Carbon::parse($data->end_time)->locale('id')->isoFormat('LLLL');
             })
             ->addColumn('ext', function ($data) {
                 if (count($data->knowledge_assessment) > 0) {
@@ -227,7 +307,7 @@ class StudentClassDetailController extends Controller
             ->first();
 
         // Mark as watched if requirement met and not already watched
-        if ($canMarkAsWatched && (! $progress || ! $progress->is_watched)) {
+        if ($canMarkAsWatched && (!$progress || !$progress->is_watched)) {
             $progress = VideoCourseProgress::markAsWatched(
                 $studentId,
                 $videoCourseDetail->id,
@@ -366,7 +446,7 @@ class StudentClassDetailController extends Controller
     public function updateDiscussion(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail, VideoCourseDiscussion $discussion)
     {
         // Check if user can edit this discussion
-        if (! $discussion->canEdit(Auth::id())) {
+        if (!$discussion->canEdit(Auth::id())) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki izin untuk mengedit diskusi ini'
@@ -402,7 +482,7 @@ class StudentClassDetailController extends Controller
             (Auth::user()->userable instanceof Teacher ? 'Guru' : 'Siswa') :
             'User';
 
-        if (! $discussion->canDelete(Auth::id(), $userRole)) {
+        if (!$discussion->canDelete(Auth::id(), $userRole)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki izin untuk menghapus diskusi ini'
@@ -444,7 +524,7 @@ class StudentClassDetailController extends Controller
         $certificateService = new CertificateService();
 
         // Check if student is eligible
-        if (! $certificateService->checkIfEligible($student, $teachingMaterial)) {
+        if (!$certificateService->checkIfEligible($student, $teachingMaterial)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda belum menyelesaikan semua video course'
@@ -455,10 +535,10 @@ class StudentClassDetailController extends Controller
         $certificateImage = $certificateService->generateCertificate($student, $teachingMaterial);
 
         // Return as download
-        $filename = 'Certificate_'.$student->name.'_'.$teachingMaterial->name.'.pdf';
+        $filename = 'Certificate_' . $student->name . '_' . $teachingMaterial->name . '.pdf';
 
         return response($certificateImage)
             ->header('Content-Type', 'application/pdf')
-            ->header('Content-Disposition', 'attachment; filename="'.$filename.'"');
+            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
     }
 }

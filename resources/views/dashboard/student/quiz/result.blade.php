@@ -118,7 +118,7 @@
                                             <div class="d-flex justify-content-between align-items-center w-100 me-3">
                                                 <span>
                                                     <strong>Pertanyaan {{ $index + 1 }}:</strong>
-                                                    {{ Str::limit($question->question_text, 100) }}
+                                                    {{ \Illuminate\Support\Str::limit($question->question_text, 100) }}
                                                 </span>
                                                 <div class="d-flex gap-2">
                                                     <span class="badge bg-{{ $userAnswer && $userAnswer->is_correct ? 'success' : 'danger' }}">
@@ -241,7 +241,7 @@
                                     <i class="bx bx-list-ul"></i> Daftar Quiz
                                 </button>
                                 @if($attempt->quiz->attempts->where('student_id', $attempt->student_id)->count() < $attempt->quiz->max_attempts)
-                                    <form action="{{ route('student.quiz.start', $attempt->quiz) }}" method="POST" data-request="ajax" class="d-inline">
+                                    <form action="{{ route('student.quiz.start', $attempt->quiz) }}" method="POST" class="d-inline">
                                         @csrf
                                         <button type="submit" class="btn btn-success">
                                             <i class="bx bx-refresh"></i> Coba Lagi

@@ -834,6 +834,7 @@ Route::middleware('maintenance')->group(function () {
         Route::get('{course}/class-detail', [StudentClassDetailController::class, 'index'])->name('students.class-detail');
         Route::get('{course}/class-detail/getDataAssignmentKnowledge', [StudentClassDetailController::class, 'getDataAssignmentKnowledge'])->name('students.class-detail.getDataAssignmentKnowledge');
         Route::get('{course}/class-detail/getDataAssignmentSkill', [StudentClassDetailController::class, 'getDataAssignmentSkill'])->name('students.class-detail.getDataAssignmentSkill');
+        Route::get('{course}/class-detail/getDataQuiz', [StudentClassDetailController::class, 'getDataQuiz'])->name('students.class-detail.getDataQuiz');
         Route::post('{course}/class-detail/presence', [StudentClassDetailController::class, 'presence'])->middleware('attendance.protector')->name('students.class-detail.presence');
         Route::get('{course}/teaching-materials/{teachingMaterial}/video-course-detail', [StudentClassDetailController::class, 'videoCourseDetail'])->name('students.class-detail.video-course-detail');
         Route::post('{course}/teaching-materials/{teachingMaterial}/video-course-detail/{videoCourseDetail}/track-progress', [StudentClassDetailController::class, 'trackVideoProgress'])->name('students.class-detail.track-video-progress');
