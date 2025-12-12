@@ -244,8 +244,8 @@ class StudentClassDetailController extends Controller
                 return Carbon::parse($data->start_time)->locale('id')->isoFormat('LLLL') . ' Sampai ' . Carbon::parse($data->end_time)->locale('id')->isoFormat('LLLL');
             })
             ->addColumn('ext', function ($data) {
-                if (count($data->knowledge_assessment) > 0) {
-                    $exts = explode('.', $data->knowledge_assessment[0]->attachment);
+                if (count($data->skill_assessment) > 0) {
+                    $exts = explode('.', $data->skill_assessment[0]->attachment);
                     return end($exts);
                 } else {
                     return false;
