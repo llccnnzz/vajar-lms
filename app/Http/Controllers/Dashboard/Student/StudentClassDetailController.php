@@ -22,13 +22,16 @@ class StudentClassDetailController extends Controller
 {
     public function index(Course $course)
     {
+        $context = $this->getActiveStudentContext($course);
+        $student = $context['student'];
+        $studyYear = $context['studyYear'];
 
         $videoConferenses = VideoConference::where('course_id', $course->id)->orderBy('meeting_number', 'ASC')->get();
 
-        $todaysAttendance = Attendance::where('student_id', Auth::user()->userable->id)
+        $todaysAttendance = Attendance::where('student_id', $student->id)
             ->where('course_id', $course->id)
-            ->where('study_year_id', getStudyYear()->id)
-            ->where('semester', getStudyYear()->semester)
+            ->where('study_year_id', $studyYear->id)
+            ->where('semester', $studyYear->semester)
             ->whereDate('date', Carbon::today())->first();
 
         $data = [
@@ -45,6 +48,7 @@ class StudentClassDetailController extends Controller
 
     public function getDataAssignmentKnowledge(Course $course)
     {
+        $this->getActiveStudentContext($course);
         // return dd($course->assignment()->whereType('knowledge')->get());
         return DataTables::of($course->assignment()->whereType('knowledge')->get())
             ->addColumn('hashid', function ($data) {
@@ -95,12 +99,16 @@ class StudentClassDetailController extends Controller
 
     public function presence(Course $course, AttendanceRequest $request)
     {
+        $context = $this->getActiveStudentContext($course);
+        $student = $context['student'];
+        $studyYear = $context['studyYear'];
+
         Attendance::create([
             'type' => 'course',
             'course_id' => $course->id,
-            'student_id' => Auth::user()->userable->id,
-            'study_year_id' => getStudyYear()->id,
-            'semester' => getStudyYear()->semester,
+            'student_id' => $student->id,
+            'study_year_id' => $studyYear->id,
+            'semester' => $studyYear->semester,
             'number_of_meetings' => $request->meeting_number,
             'checkin' => Carbon::now(),
             'date' => Carbon::now(),
@@ -114,12 +122,16 @@ class StudentClassDetailController extends Controller
 
     public function getCourseAttendancesList(Course $course)
     {
+        $context = $this->getActiveStudentContext($course);
+        $student = $context['student'];
+        $studyYear = $context['studyYear'];
+
         // Get presence by current course, user, and study year (followed by semester)
         // Expecting userable as Student model
-        $attendances = Auth::user()->userable->attendance()
+        $attendances = $student->attendance()
             ->where('course_id', $course->id)
-            ->where('study_year_id', getStudyYear()->id)
-            ->where('semester', getStudyYear()->semester)
+            ->where('study_year_id', $studyYear->id)
+            ->where('semester', $studyYear->semester)
             ->get()
             ->pluck('number_of_meetings');
         $courseTotalLimit = $course->number_of_meetings;
@@ -129,7 +141,8 @@ class StudentClassDetailController extends Controller
 
     public function getDataQuiz(Course $course)
     {
-        $studentId = Auth::user()->userable->id;
+        $context = $this->getActiveStudentContext($course);
+        $studentId = $context['student']->id;
 
         return DataTables::of($course->quizzes()->where('is_active', true)->get())
             ->addColumn('hashid', function ($data) {
@@ -210,6 +223,7 @@ class StudentClassDetailController extends Controller
 
     public function getDataAssignmentSkill(Course $course)
     {
+        $this->getActiveStudentContext($course);
         return DataTables::of($course->assignment()->whereType('skill')->get())
             ->addColumn('hashid', function ($data) {
                 return hashId($data->id);
@@ -259,8 +273,9 @@ class StudentClassDetailController extends Controller
 
     public function videoCourseDetail(Course $course, TeachingMaterial $teachingMaterial)
     {
+        $context = $this->getActiveStudentContext($course);
         $videoCourseDetails = $teachingMaterial->videoCourseDetails()->orderBy('order_index')->get();
-        $studentId = Auth::user()->userable->id;
+        $studentId = $context['student']->id;
 
         // Get progress for each video (is_watched)
         $videoProgress = [];
@@ -293,7 +308,8 @@ class StudentClassDetailController extends Controller
      */
     public function trackVideoProgress(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
     {
-        $studentId = Auth::user()->userable->id;
+        $context = $this->getActiveStudentContext($course);
+        $studentId = $context['student']->id;
         $timeWatchedSeconds = $request->input('time_watched_seconds', 0);
 
         // Get minimal minutes from video detail, default to 3 minutes if not set
@@ -332,7 +348,8 @@ class StudentClassDetailController extends Controller
      */
     public function getVideoProgress(Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
     {
-        $studentId = Auth::user()->userable->id;
+        $context = $this->getActiveStudentContext($course);
+        $studentId = $context['student']->id;
 
         $progress = VideoCourseProgress::where('student_id', $studentId)
             ->where('video_course_detail_id', $videoCourseDetail->id)
@@ -352,7 +369,8 @@ class StudentClassDetailController extends Controller
      */
     public function getDetailedProgress(Course $course, TeachingMaterial $teachingMaterial)
     {
-        $studentId = Auth::user()->userable->id;
+        $context = $this->getActiveStudentContext($course);
+        $studentId = $context['student']->id;
         $videoCourseDetails = $teachingMaterial->videoCourseDetails()->orderBy('order_index')->get();
 
         $progressData = [];
@@ -397,6 +415,7 @@ class StudentClassDetailController extends Controller
      */
     public function getVideoDiscussions(Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
     {
+        $this->getActiveStudentContext($course);
         $discussions = VideoCourseDiscussion::getDiscussionsForVideo($videoCourseDetail->id);
 
         return response()->json([
@@ -410,6 +429,7 @@ class StudentClassDetailController extends Controller
      */
     public function storeDiscussion(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
     {
+        $this->getActiveStudentContext($course);
         $request->validate([
             'content' => 'required|string|max:1000',
             'parent_id' => 'nullable|string'
@@ -445,6 +465,7 @@ class StudentClassDetailController extends Controller
      */
     public function updateDiscussion(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail, VideoCourseDiscussion $discussion)
     {
+        $this->getActiveStudentContext($course);
         // Check if user can edit this discussion
         if (!$discussion->canEdit(Auth::id())) {
             return response()->json([
@@ -477,6 +498,7 @@ class StudentClassDetailController extends Controller
      */
     public function deleteDiscussion(Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail, VideoCourseDiscussion $discussion)
     {
+        $this->getActiveStudentContext($course);
         // Check if user can delete this discussion
         $userRole = Auth::user()->userable ?
             (Auth::user()->userable instanceof Teacher ? 'Guru' : 'Siswa') :
@@ -502,7 +524,8 @@ class StudentClassDetailController extends Controller
      */
     public function checkCertificateEligibility(Course $course, TeachingMaterial $teachingMaterial)
     {
-        $student = Auth::user()->userable;
+        $context = $this->getActiveStudentContext($course);
+        $student = $context['student'];
         $certificateService = new CertificateService();
 
         $isEligible = $certificateService->checkIfEligible($student, $teachingMaterial);
@@ -520,7 +543,8 @@ class StudentClassDetailController extends Controller
     {
         // $this->authorize('read-course');
 
-        $student = Auth::user()->userable;
+        $context = $this->getActiveStudentContext($course);
+        $student = $context['student'];
         $certificateService = new CertificateService();
 
         // Check if student is eligible
@@ -540,5 +564,28 @@ class StudentClassDetailController extends Controller
         return response($certificateImage)
             ->header('Content-Type', 'application/pdf')
             ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+    }
+
+    private function getActiveStudentContext(Course $course): array
+    {
+        $studyYear = getStudyYear();
+        $user = Auth::user();
+        $student = $user ? $user->userable : null;
+
+        if (! $student || ! $studyYear) {
+            abort(403, 'Tahun ajaran aktif tidak ditemukan');
+        }
+
+        $studentClass = $student->classForStudyYear($studyYear->id);
+
+        if (! $studentClass || $course->study_year_id !== $studyYear->id || $course->semester !== $studyYear->semester || $course->class_group_id !== $studentClass->class_group_id) {
+            abort(403, 'Anda tidak terdaftar pada kelas ini di tahun ajaran aktif');
+        }
+
+        return [
+            'student' => $student,
+            'studyYear' => $studyYear,
+            'studentClass' => $studentClass,
+        ];
     }
 }

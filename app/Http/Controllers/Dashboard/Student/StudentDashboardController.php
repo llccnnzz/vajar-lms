@@ -57,13 +57,20 @@ class StudentDashboardController extends Controller
 
     protected function getCourse()
     {
-        $studentClass = getStudentInfo()->studentClass->first();
+        $studyYear = getStudyYear();
+        $student = getStudentInfo();
+
+        if (!$student || !$studyYear) {
+            return collect([]);
+        }
+
+        $studentClass = $student->classForStudyYear($studyYear->id);
         if (!$studentClass) {
             return collect([]);
         }
 
         $course = Course::where('class_group_id', $studentClass->class_group_id)
-            ->where(['study_year_id' => \getStudyYear()->id, 'semester' => \getStudyYear()->semester, 'status' => 'open'])
+            ->where(['study_year_id' => $studyYear->id, 'semester' => $studyYear->semester, 'status' => 'open'])
             ->with(['teacher', 'subject', 'classGroup.studentClass', 'classGroup.major', 'classGroup.degree', 'studyYear', 'basicComptence', 'videoConference', 'assignment'])
             ->orderBy('created_at', 'desc')
             ->get();
