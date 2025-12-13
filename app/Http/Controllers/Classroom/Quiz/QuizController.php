@@ -61,10 +61,10 @@ class QuizController extends Controller
                 return $quiz->quiz_type;
             })
             ->addColumn('questions_count', function ($quiz) {
-                return $quiz->questions_count;
+                return $quiz->questions->count();
             })
             ->addColumn('attempts_count', function ($quiz) {
-                return $quiz->attempts_count;
+                return $quiz->attempts->count();
             })
             ->addColumn('hashid', function ($quiz) {
                 return $quiz->hashid;
