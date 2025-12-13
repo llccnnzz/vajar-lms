@@ -35,7 +35,6 @@ class QuizRequest extends FormRequest
             'quiz_type' => 'required|in:regular,semester',
             'description' => 'nullable|string',
             'time_limit' => 'nullable|integer|min:1',
-            'max_attempts' => 'required|integer|min:1',
             'passing_score' => 'required|numeric|min:0|max:100',
             'is_active' => 'boolean',
             'show_result' => 'boolean',

@@ -121,6 +121,7 @@ class QuizController extends Controller
     {
         $this->authorize('create-quiz');
 
+        $request->input('max_attempts', 1);
         $quiz = $course->quizzes()->create($request->validated());
 
         return response()->json([
