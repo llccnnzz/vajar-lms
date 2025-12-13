@@ -723,11 +723,7 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
 
   function renderDiscussionItem(discussion) {
     const isPinned = discussion.is_pinned ? 'pinned' : '';
-    const userRole = discussion.user?.userable
-      ? discussion.user.userable.constructor.name === 'Teacher'
-        ? 'Guru'
-        : 'Siswa'
-      : 'User';
+    const userRole = discussion.user_role || 'User';
     const userName =
       discussion.user?.userable?.name || discussion.user?.name || 'Unknown';
     const userInitial = userName.charAt(0).toUpperCase();
@@ -782,11 +778,8 @@ if (typeof window.studentVideoCourseInitialized === 'undefined') {
   }
 
   function renderReplyItem(reply) {
-    const userRole = reply.user?.userable
-      ? reply.user.userable.constructor.name === 'Teacher'
-        ? 'Guru'
-        : 'Siswa'
-      : 'User';
+    // Use user_role from backend
+    const userRole = reply.user_role || 'User';
     const userName =
       reply.user?.userable?.name || reply.user?.name || 'Unknown';
     const userInitial = userName.charAt(0).toUpperCase();
