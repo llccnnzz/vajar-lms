@@ -44,16 +44,17 @@ class QuizController extends Controller
         
         $currentStudyYear = getStudyYear();
         
-        // Filter quizzes to only show those matching current study year, semester, and active course
+        // Validate course matches current study year, semester, and is open before querying
+        if ($course->study_year_id != $currentStudyYear->id || 
+            $course->semester != $currentStudyYear->semester ||
+            $course->status !== 'open') {
+            return DataTables::of(collect([]))->make();
+        }
+        
+        // Optimized query: use withCount for counts instead of loading all related data
         $quizzes = $course->quizzes()
-            ->with(['questions', 'attempts'])
-            ->get()
-            ->filter(function($quiz) use ($course, $currentStudyYear) {
-                // Ensure quiz belongs to a course that matches current study year, semester, and is open
-                return $course->study_year_id == $currentStudyYear->id && 
-                       $course->semester == $currentStudyYear->semester &&
-                       $course->status === 'open';
-            });
+            ->withCount(['questions', 'attempts'])
+            ->get();
 
         return DataTables::of($quizzes)
             ->addColumn('quiz_type', function ($quiz) {
