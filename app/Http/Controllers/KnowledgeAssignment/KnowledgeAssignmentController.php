@@ -32,11 +32,12 @@ class KnowledgeAssignmentController extends Controller
         ->where('type', 'knowledge')
         ->whereIsUploaded(true);
 
-        // Filter by class group and active study year
+        // Filter by class group, active study year, and open course status
         if (!empty($classGroupIds)) {
             $query->whereHas('course', function ($query) use ($classGroupIds, $activeStudyYear) {
                 $query->whereIn('class_group_id', $classGroupIds)
-                    ->where('study_year_id', $activeStudyYear->id);
+                    ->where('study_year_id', $activeStudyYear->id)
+                    ->where('status', 'open');
             });
         } else {
             // If student has no classes, return empty collection

@@ -22,9 +22,11 @@ class SkillAssignmentController extends Controller
     public function index()
     {
         $studentId = getInfoLogin()->userable_id;
+        $activeStudyYear = getStudyYear();
 
-        // Get class group IDs from student classes
+        // Get class group IDs from student classes for the active study year
         $classGroupIds = StudentClass::where('student_id', $studentId)
+            ->where('study_year_id', $activeStudyYear->id)
             ->pluck('class_group_id')
             ->toArray();
 
@@ -33,10 +35,12 @@ class SkillAssignmentController extends Controller
         }])
         ->where('type', 'skill');
 
-        // Filter by class group if student has classes
+        // Filter by class group, active study year, and open course status
         if (!empty($classGroupIds)) {
-            $query->whereHas('course', function ($query) use ($classGroupIds) {
-                $query->whereIn('class_group_id', $classGroupIds);
+            $query->whereHas('course', function ($query) use ($classGroupIds, $activeStudyYear) {
+                $query->whereIn('class_group_id', $classGroupIds)
+                    ->where('study_year_id', $activeStudyYear->id)
+                    ->where('status', 'open');
             });
         } else {
             // If student has no classes, return empty collection
