@@ -19,7 +19,8 @@ class MaintenanceModeMiddleware
     {
         $maintenanceMode = getSetting('maintenance_mode');
         if($maintenanceMode == 'Y'){
-            if(Auth::user()->roles[0]->name == 'Developer') {
+            $user = Auth::user();
+            if($user && $user->hasRole('Developer')) {
                 return $next($request);
             } else {
                 return redirect()->route('maintenance');

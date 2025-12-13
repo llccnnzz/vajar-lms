@@ -37,8 +37,8 @@ class StudentQuizController extends Controller
 
         $quizzes = $quizzes->filter(function ($quiz) {
             return $quiz->is_active &&
-                   (is_null($quiz->start_date) || $quiz->start_date <= now()) &&
-                   (is_null($quiz->end_date) || $quiz->end_date >= now());
+                (is_null($quiz->start_date) || $quiz->start_date <= now()) &&
+                (is_null($quiz->end_date) || $quiz->end_date >= now());
         });
 
         $data = [
@@ -85,6 +85,8 @@ class StudentQuizController extends Controller
             'started_at' => now(),
             'status' => 'in_progress',
         ]);
+
+
 
         return redirect()->route('student.quiz.take', [$quiz, $attempt]);
     }
@@ -212,9 +214,9 @@ class StudentQuizController extends Controller
                 'answer_image' => null
             ]);
         } elseif ($request->has('option_ids')) {
-            // Multiple choice
+            // Multiple choice - don't use json_encode, model has 'array' cast
             $answer->update([
-                'selected_option_ids' => json_encode($request->option_ids),
+                'selected_option_ids' => $request->option_ids,
                 'answer_text' => null,
                 'answer_image' => null
             ]);
@@ -260,7 +262,8 @@ class StudentQuizController extends Controller
             }
 
             if ($answer->selected_option_ids) {
-                $data['option_ids'] = json_decode($answer->selected_option_ids, true);
+                // Model already casts this to array, no need for json_decode
+                $data['option_ids'] = $answer->selected_option_ids;
             }
 
             if ($answer->answer_text) {

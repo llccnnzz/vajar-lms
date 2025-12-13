@@ -54,6 +54,18 @@ class Student extends Model
         return $this->hasMany(StudentClass::class);
     }
 
+    public function classForStudyYear(?int $studyYearId)
+    {
+        if (! $studyYearId) {
+            return null;
+        }
+
+        return $this->studentClass()
+            ->where('study_year_id', $studyYearId)
+            ->latest('id')
+            ->first();
+    }
+
     public function major()
     {
         return $this->belongsTo(Major::class);

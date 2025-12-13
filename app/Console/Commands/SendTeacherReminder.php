@@ -40,10 +40,12 @@ class SendTeacherReminder extends Command
     {
         $teachers = User::role('Guru')->where('is_active', true)->get();
 
-        return dd($teachers);
+        // TODO: Implement sendReminder method on User model
         // foreach ($teachers as $teacher) {
         //     $teacher->sendReminder();
         // }
-        // return 0;
+
+        $this->info('Found ' . $teachers->count() . ' active teachers.');
+        return 0;
     }
 }
