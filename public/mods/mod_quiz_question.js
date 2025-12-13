@@ -160,8 +160,13 @@ function initializeQuizForm() {
 
                 if (validOptionsCount < 2) {
                     e.preventDefault();
-                    alert('Minimal 2 opsi jawaban diperlukan (teks atau gambar)');
-                    return;
+                    e.stopImmediatePropagation();
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Perhatian',
+                        text: 'Minimal 2 opsi jawaban diperlukan (teks atau gambar)'
+                    });
+                    return false;
                 }
 
                 // Different validation for multiple_choice vs multiple_select
@@ -170,8 +175,13 @@ function initializeQuizForm() {
 
                     if (correctOptions.length === 0) {
                         e.preventDefault();
-                        alert('Pilih jawaban yang benar');
-                        return;
+                        e.stopImmediatePropagation();
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Perhatian',
+                            text: 'Pilih jawaban yang benar'
+                        });
+                        return false;
                     }
 
                     // Set correct option values
@@ -197,8 +207,13 @@ function initializeQuizForm() {
 
                     if (correctOptions.length === 0) {
                         e.preventDefault();
-                        alert('Pilih minimal satu jawaban yang benar');
-                        return;
+                        e.stopImmediatePropagation();
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Perhatian',
+                            text: 'Pilih minimal satu jawaban yang benar'
+                        });
+                        return false;
                     }
                 }
             }
@@ -272,7 +287,11 @@ function loadQuestionData(questionId) {
         },
         error: function(xhr) {
             console.error('Error loading question data:', xhr);
-            alert('Gagal memuat data pertanyaan');
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Gagal memuat data pertanyaan'
+            });
         }
     });
 }
@@ -432,8 +451,13 @@ $(document).on('submit', '#editQuestionForm', function(e) {
 
         if (validOptionsCount < 2) {
             e.preventDefault();
-            alert('Minimal 2 opsi jawaban diperlukan (teks atau gambar)');
-            return;
+            e.stopImmediatePropagation();
+            Swal.fire({
+                icon: 'warning',
+                title: 'Perhatian',
+                text: 'Minimal 2 opsi jawaban diperlukan (teks atau gambar)'
+            });
+            return false;
         }
 
         // Different validation for multiple_choice vs multiple_select
@@ -442,8 +466,13 @@ $(document).on('submit', '#editQuestionForm', function(e) {
 
             if (correctOptions.length === 0) {
                 e.preventDefault();
-                alert('Pilih jawaban yang benar');
-                return;
+                e.stopImmediatePropagation();
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Perhatian',
+                    text: 'Pilih jawaban yang benar'
+                });
+                return false;
             }
 
             // Set correct option values
@@ -469,8 +498,13 @@ $(document).on('submit', '#editQuestionForm', function(e) {
 
             if (correctOptions.length === 0) {
                 e.preventDefault();
-                alert('Pilih minimal satu jawaban yang benar');
-                return;
+                e.stopImmediatePropagation();
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Perhatian',
+                    text: 'Pilih minimal satu jawaban yang benar'
+                });
+                return false;
             }
         }
     }
