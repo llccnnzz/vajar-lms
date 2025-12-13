@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Classroom\QuizAssessment;
 use App\Exports\QuizAssessmentExport;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\Quiz;
 use App\Models\QuizAssessment;
+use App\Models\QuizAttempt;
 use App\Models\Student;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -23,7 +25,7 @@ class QuizAssessmentController extends Controller
         
         // Get available regular quizzes only for this course that match current study year and semester
         // Quizzes are linked to course, and course has study_year_id and semester
-        $quizzes = \App\Models\Quiz::where('course_id', $course->id)
+        $quizzes = Quiz::where('course_id', $course->id)
             ->where('is_active', true)
             ->where('quiz_type', 'regular')
             ->select('id', 'title', 'quiz_type')
@@ -49,7 +51,7 @@ class QuizAssessmentController extends Controller
         })->values();
         
         // Get all quiz attempts with student info
-        $quizAttempts = \App\Models\QuizAttempt::whereIn('quiz_id', $quizzes->pluck('id'))
+        $quizAttempts = QuizAttempt::whereIn('quiz_id', $quizzes->pluck('id'))
             ->whereNotNull('submitted_at')
             ->with('student')
             ->get()
