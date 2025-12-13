@@ -69,7 +69,28 @@ table = initDataTable(
                     link = data;
                 } else if (row.type == "video_course") {
                     icon = `<i class="bx bx-play-circle mr-2"></i>`;
-                    link = `${window.location.href}/${data}/video-course-detail`;
+                }
+                // Special case for video_course - show video preview button
+                if (row.type === "video_course") {
+                    let embedData = data;
+
+                    // Fallback to first detail embed if attachment is empty but details already exist
+                    if (
+                        (!embedData || embedData.trim() === "") &&
+                        row.video_course_details &&
+                        row.video_course_details.length > 0
+                    ) {
+                        embedData = row.video_course_details[0].embedded_video;
+                    }
+
+                    if (embedData) {
+                        // Has embed code - show preview button
+                        return `<button type="button" class="btn btn-sm btn-info waves-effect waves-light preview-video-btn" data-embed="${encodeURIComponent(embedData)}" title="Lihat Video">
+                            ${icon} Lihat Video
+                        </button>`;
+                    } else {
+                        return `<span class="text-muted">Belum ada video</span>`;
+                    }
                 }
                 return data
                     ? `<a href="${link}" target="_blank">${icon} Buka File Lampiran</a>`
@@ -130,6 +151,8 @@ table = initDataTable(
         if ($(".edit-btn").length > 0) {
             $(".edit-btn").on("click", editBtnAction);
         }
+        // Bind preview video button click
+        bindPreviewVideoButtons();
     }
 );
 
@@ -137,7 +160,69 @@ table.on("responsive-display", function () {
     if ($(".edit-btn").length > 0) {
         $(".edit-btn").on("click", editBtnAction);
     }
+    // Bind preview video button click
+    bindPreviewVideoButtons();
 });
+
+// Function to bind preview video button events
+function bindPreviewVideoButtons() {
+    $(".preview-video-btn").off("click").on("click", function () {
+        const embedCode = decodeURIComponent($(this).data("embed"));
+        showVideoPreviewModal(embedCode);
+    });
+}
+
+// Function to show video preview modal
+function showVideoPreviewModal(embedCode) {
+    // Remove existing modal if any
+    $("#videoPreviewModal").remove();
+
+    // Decode HTML entities and detect iframe; wrap non-iframe URLs into iframe
+    const decodedEmbed = $("<textarea/>").html(embedCode).text();
+    const isIframe = decodedEmbed.trim().toLowerCase().startsWith("<iframe");
+    const safeEmbed = isIframe
+        ? decodedEmbed
+        : `<div class="ratio ratio-16x9"><iframe src="${decodedEmbed}" frameborder="0" allowfullscreen style="width:100%; height:400px;"></iframe></div>`;
+
+    // Create modal HTML
+    const modalHtml = `
+        <div class="modal fade" id="videoPreviewModal" tabindex="-1" aria-labelledby="videoPreviewModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="videoPreviewModalLabel">Preview Video</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <div class="embed-responsive embed-responsive-16by9">
+                            ${safeEmbed}
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Append modal to body and show
+    $("body").append(modalHtml);
+
+    // Make iframe responsive
+    $("#videoPreviewModal iframe").css({
+        "width": "100%",
+        "height": "400px"
+    });
+
+    const modal = new bootstrap.Modal(document.getElementById("videoPreviewModal"));
+    modal.show();
+
+    // Clean up when modal is hidden
+    $("#videoPreviewModal").on("hidden.bs.modal", function () {
+        $(this).remove();
+    });
+}
 
 $('#attachment-media').dropify();
 var attachmentMedia = $('#attachment-media').data('dropify');
@@ -154,11 +239,16 @@ async function editBtnAction() {
     $("#core-competence").val(data.teaching_material.core_competence_id).trigger("change");
     // Then set KD value after filter is applied
     $("#basic-competence").val(data.teaching_material.basic_competence_id);
+    const videoDetails = data.video_course_details || [];
     if (typeDictionary.link.includes(data.teaching_material.type)) {
         $("#attachment-link").val(data.teaching_material.attachment);
     } else if (data.teaching_material.type === "video_course") {
-        // Clear attachment fields for video course
-        $("#attachment-link").val("");
+        // Load embed video into attachment-link field for video course
+        let embedValue = data.teaching_material.attachment;
+        if ((!embedValue || embedValue.trim() === "") && videoDetails.length > 0) {
+            embedValue = videoDetails[0].embedded_video;
+        }
+        $("#attachment-link").val(embedValue || "");
         $("#attachment-media").val("");
     } else {
         // Set existing file for dropify
@@ -236,6 +326,7 @@ $("#teaching-material-form").off("submit").on("submit", function (e) {
     if (fileInput.files.length > 0) {
         formData.append("attachment_item", fileInput.files[0], fileInput.files[0].name);
     } else if (!isFileType) {
+        // For link types and video_course, send attachment_item from attachment-link field
         const linkValue = $("#attachment-link").val();
         if (linkValue) {
             formData.append("attachment_item", linkValue);
@@ -407,21 +498,38 @@ $("#type").on("change", function () {
             attachmentInput.attr('accept', restrictions.accept);
             attachmentInput.attr('data-allowed-file-types', restrictions.allowedTypes);
         }
+        // Reset label and hide embed help
+        $("#attachment-link-label").html('Lampiran <span class="text-danger">*</span>');
+        $("#attachment-link").attr("placeholder", "Masukkan Tautan Lampiran");
+        $("#embed-video-help").addClass("d-none");
     } else if (typeDictionary.link.includes(selectedType)) {
         $(".attachment-media").addClass("d-none");
         $("#attachment-media").val("");
         $(".attachment-link").removeClass("d-none");
+        // Reset label and hide embed help
+        $("#attachment-link-label").html('Lampiran <span class="text-danger">*</span>');
+        $("#attachment-link").attr("placeholder", "Masukkan Tautan Lampiran");
+        $("#embed-video-help").addClass("d-none");
     } else if (selectedType === "video_course") {
+        // Show attachment-link field for embed video
         $(".attachment-media").addClass("d-none");
-        $(".attachment-link").addClass("d-none");
+        $(".attachment-link").removeClass("d-none");
         $("#attachment-media").val("");
-        $("#attachment-link").val("");
+        // Update label and placeholder for embed video
+        $("#attachment-link-label").html('Embed Video <span class="text-danger">*</span>');
+        $("#attachment-link").attr("placeholder", "Paste kode embed video YouTube di sini, contoh: <iframe ...></iframe>");
+        $("#embed-video-help").removeClass("d-none");
     } else {
         $(".attachment-media").addClass("d-none");
         $("#attachment-media").val("");
         $(".attachment-link").removeClass("d-none");
+        // Reset label and hide embed help
+        $("#attachment-link-label").html('Lampiran <span class="text-danger">*</span>');
+        $("#attachment-link").attr("placeholder", "Masukkan Tautan Lampiran");
+        $("#embed-video-help").addClass("d-none");
     }
 });
+
 
 // Filter Kompetensi Dasar (KD) berdasarkan Kompetensi Inti (KI) yang dipilih
 $("#core-competence").on("change", function () {
@@ -457,4 +565,5 @@ $(document).ready(function () {
         $("#core-competence").trigger("change");
     }
 });
+
 

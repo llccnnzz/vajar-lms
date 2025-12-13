@@ -25,7 +25,7 @@
 @yield('content')
 
 <script>
-    document.title = "{{ $title.' | '.getSetting('web_name') }}";
+    document.title = "{{ $title . ' | ' . getSetting('web_name') }}";
 
     if (!window.jQuery) {
         document.body.innerHTML = "";
@@ -38,10 +38,10 @@
 @if (isset($mods))
     @if (is_array($mods))
         @foreach ($mods as $m)
-            <script src="{{ asset('mods/mod_'.$m.'.js') }}"></script>
+            <script src="{{ asset('mods/mod_' . $m . '.js') }}?v={{ time() }}"></script>
         @endforeach
     @else
-        <script src="{{ asset('mods/mod_'.$mods.'.js') }}"></script>
+        <script src="{{ asset('mods/mod_' . $mods . '.js') }}?v={{ time() }}"></script>
     @endif
 @endif
 

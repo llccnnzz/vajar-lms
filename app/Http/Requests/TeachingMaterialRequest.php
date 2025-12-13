@@ -30,9 +30,12 @@ class TeachingMaterialRequest extends FormRequest
             'basic_competence_id' => 'required',
         ];
 
-        // Only require attachment_item if type is not video_course
-        if ($this->type !== 'video_course') {
-            $rules['attachment_item'] = $this->hasFile('attachment_item') ? array_merge(['required'], $this->determineMediaValidationRule()) : 'required';
+        // Require attachment_item for all types including video_course
+        if ($this->hasFile('attachment_item')) {
+            $rules['attachment_item'] = array_merge(['required'], $this->determineMediaValidationRule());
+        } else {
+            // For link types, video_course, and other text-based attachments
+            $rules['attachment_item'] = 'required|string';
         }
 
         return $rules;
