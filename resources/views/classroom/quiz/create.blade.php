@@ -61,7 +61,7 @@
                                 @enderror
                             </div>
 
-                            <div class="mb-3">
+                            {{-- <div class="mb-3">
                                 <label for="max_attempts" class="form-label">Maksimal Percobaan <span
                                         class="text-danger">*</span></label>
                                 <input type="number" class="form-control @error('max_attempts') is-invalid @enderror"
@@ -70,7 +70,7 @@
                                 @error('max_attempts')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-                            </div>
+                            </div> --}}
 
                             <div class="mb-3">
                                 <label for="passing_score" class="form-label">Nilai Kelulusan (%) <span
