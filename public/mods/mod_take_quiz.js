@@ -125,12 +125,30 @@ function initTimer() {
                 .catch(error => {
                     console.error('Submit error:', error);
                     Swal.fire({
-                        title: 'Error',
-                        text: 'Terjadi kesalahan saat mengirim jawaban. Silakan coba lagi.',
+                        title: 'Gagal Mengirim',
+                        text: 'Terjadi kesalahan saat mengirim jawaban otomatis. Apakah Anda ingin mencoba mengirim secara manual?',
                         icon: 'error',
-                        confirmButtonText: 'OK'
-                    }).then(() => {
-                        isSubmitting = false;
+                        showCancelButton: true,
+                        confirmButtonText: 'Kirim Manual',
+                        cancelButtonText: 'Batal',
+                        allowOutsideClick: false
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // Try manual submit via button click
+                            const submitBtn = quizForm.querySelector('button[type="submit"]');
+                            if (submitBtn) {
+                                isSubmitting = false; // Reset flag to allow manual submit
+                                submitBtn.click();
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'Tombol submit tidak ditemukan. Silakan refresh halaman.'
+                                });
+                            }
+                        } else {
+                            isSubmitting = false; // Reset flag
+                        }
                     });
                 });
             }
