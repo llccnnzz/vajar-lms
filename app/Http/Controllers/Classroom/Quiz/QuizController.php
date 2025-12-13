@@ -41,8 +41,19 @@ class QuizController extends Controller
     public function getData(Course $course)
     {
         $this->authorize('read-quiz');
-
-        $quizzes = $course->quizzes()->with(['questions', 'attempts'])->get();
+        
+        $currentStudyYear = getStudyYear();
+        
+        // Filter quizzes to only show those matching current study year, semester, and active course
+        $quizzes = $course->quizzes()
+            ->with(['questions', 'attempts'])
+            ->get()
+            ->filter(function($quiz) use ($course, $currentStudyYear) {
+                // Ensure quiz belongs to a course that matches current study year, semester, and is open
+                return $course->study_year_id == $currentStudyYear->id && 
+                       $course->semester == $currentStudyYear->semester &&
+                       $course->status === 'open';
+            });
 
         return DataTables::of($quizzes)
             ->addColumn('quiz_type', function ($quiz) {
