@@ -418,6 +418,16 @@ class StudentClassDetailController extends Controller
         $this->getActiveStudentContext($course);
         $discussions = VideoCourseDiscussion::getDiscussionsForVideo($videoCourseDetail->id);
 
+        // Add user_role to each discussion and its replies
+        $discussions->each(function ($discussion) {
+            $discussion->user_role = $discussion->getUserRole();
+            if ($discussion->replies) {
+                $discussion->replies->each(function ($reply) {
+                    $reply->user_role = $reply->getUserRole();
+                });
+            }
+        });
+
         return response()->json([
             'success' => true,
             'discussions' => $discussions
@@ -452,6 +462,9 @@ class StudentClassDetailController extends Controller
         ]);
 
         $discussion->load(['user.userable', 'replies.user.userable']);
+        
+        // Add user_role attribute
+        $discussion->user_role = $discussion->getUserRole();
 
         return response()->json([
             'success' => true,
@@ -485,6 +498,8 @@ class StudentClassDetailController extends Controller
         ]);
 
         $discussion->load(['user.userable', 'replies.user.userable']);
+        
+        $discussion->user_role = $discussion->getUserRole();
 
         return response()->json([
             'success' => true,
