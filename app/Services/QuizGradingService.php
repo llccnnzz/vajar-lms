@@ -42,41 +42,33 @@ class QuizGradingService
                     $autoCalculatedPoints = $this->calculateQuestionPoints($question, $answer);
 
                     if ($question->question_type === 'essay') {
-                        // Essay questions: use auto-calculated points (default full if answered)
-                        // Unless teacher has manually graded (points_earned already set)
+                        // Essay questions: keep existing points (teacher grades manually)
+                        // is_correct = null (not graded), true (>50%), false (<=50%)
                         $pointsEarned = $autoCalculatedPoints;
                         $earnedPoints += $pointsEarned;
 
-                        // Update points and is_correct
+                        // Determine is_correct based on percentage (null if not graded yet)
+                        $isCorrect = null;
+                        if ($answer->points_earned !== null && $answer->points_earned > 0) {
+                            // Teacher has graded - check if > 50%
+                            $percentage = ($answer->points_earned / $question->points) * 100;
+                            $isCorrect = $percentage > 50;
+                        }
+
+                        // Update is_correct status (don't change points_earned for essay)
                         $answer->update([
-                            'points_earned' => $pointsEarned,
-                            'is_correct' => $pointsEarned > 0
+                            'is_correct' => $isCorrect
                         ]);
                     } else {
-                        // For MC, MS, TF: check if teacher has manually overridden
-                        // Only consider it manual override if points_earned is set AND it's different from auto-calculated
-                        // AND the manual points are not 0 (which could be initial value)
-                        if (
-                            $answer->points_earned !== null &&
-                            $answer->points_earned != $autoCalculatedPoints &&
-                            $answer->points_earned > 0
-                        ) {
-                            // Teacher has manually overridden - use manual points
-                            $pointsEarned = $answer->points_earned;
-                            $earnedPoints += $pointsEarned;
+                        // For MC, MS, TF: always use auto-grading
+                        $pointsEarned = $autoCalculatedPoints;
+                        $earnedPoints += $pointsEarned;
 
-                        } else {
-                            // Use auto-grading
-                            $pointsEarned = $autoCalculatedPoints;
-                            $earnedPoints += $pointsEarned;
-
-
-                            // Update points for auto-graded questions
-                            $answer->update([
-                                'points_earned' => $pointsEarned,
-                                'is_correct' => $pointsEarned == $question->points
-                            ]);
-                        }
+                        // Update points for auto-graded questions
+                        $answer->update([
+                            'points_earned' => $pointsEarned,
+                            'is_correct' => $pointsEarned == $question->points
+                        ]);
                     }
                 }
             }
@@ -276,8 +268,9 @@ class QuizGradingService
 
     /**
      * Calculate points for essay questions
-     * Rule: Essay answers are correct by default (full points)
-     * Teacher can manually adjust later if needed
+     * Rule: Essay questions must be manually graded by teacher
+     * Default: 0 points, is_correct = null (not graded)
+     * After grading: is_correct = true if > 50%, false if <= 50%
      *
      * @param QuizQuestion $question
      * @param QuizAnswer $answer
@@ -285,18 +278,9 @@ class QuizGradingService
      */
     private function calculateEssayPoints(QuizQuestion $question, QuizAnswer $answer)
     {
-        // If teacher has manually graded, use that score
-        if ($answer->points_earned !== null) {
-            return (float) $answer->points_earned;
-        }
-
-        // Essay with answer = full points by default
-        // Essay without answer = 0 points
-        if ($answer->answer_text && trim($answer->answer_text) !== '') {
-            return (float) $question->points;
-        }
-
-        return 0;
+        // Essay questions always return current points_earned (default 0)
+        // Teacher must manually grade via assignEssayPoints method
+        return (float) ($answer->points_earned ?? 0);
     }
 
     /**
@@ -313,9 +297,13 @@ class QuizGradingService
         $points = min($points, $maxPoints);
         $points = max($points, 0); // Ensure non-negative
 
+        // Calculate is_correct: true if > 50%, false if <= 50%
+        $percentage = ($points / $maxPoints) * 100;
+        $isCorrect = $percentage > 50;
+
         $answer->update([
             'points_earned' => $points,
-            'is_correct' => $points > 0
+            'is_correct' => $isCorrect
         ]);
 
         // Recalculate the attempt score

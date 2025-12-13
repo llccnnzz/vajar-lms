@@ -132,9 +132,19 @@
                                                     {{ Str::limit($question->question_text, 80) }}
                                                 </div>
                                                 <div class="d-flex gap-2">
-                                                    <span class="badge bg-{{ $isCorrect ? 'success' : 'danger' }}">
-                                                        {{ $isCorrect ? 'Benar' : 'Salah' }}
-                                                    </span>
+                                                    @if($question->question_type === 'essay')
+                                                        @if($isCorrect === null)
+                                                            <span class="badge bg-warning">Belum Dinilai</span>
+                                                        @elseif($isCorrect)
+                                                            <span class="badge bg-success">Benar</span>
+                                                        @else
+                                                            <span class="badge bg-danger">Salah</span>
+                                                        @endif
+                                                    @else
+                                                        <span class="badge bg-{{ $isCorrect ? 'success' : 'danger' }}">
+                                                            {{ $isCorrect ? 'Benar' : 'Salah' }}
+                                                        </span>
+                                                    @endif
                                                     <span class="badge bg-secondary">{{ $maxPoints }} poin</span>
                                                     <span class="badge bg-info">{{ $pointsEarned }} poin</span>
                                                 </div>
