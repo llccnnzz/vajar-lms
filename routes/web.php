@@ -93,7 +93,7 @@ Route::get('/health', function () {
 
     // Check database connection
     try {
-        DB::connection()->getPdo();
+        DB::connection()->select('select 1');
         $services['database'] = 'ok';
     } catch (\Exception $e) {
         $services['database'] = 'error';
@@ -121,6 +121,8 @@ Route::get('/health', function () {
         'services' => $services
     ], $statusCode);
 })->name('health');
+
+
 
 Route::get('/', [AuthController::class, 'index'])->name('auth')->middleware('guest');
 Route::prefix('/e-presence')->group(function () {

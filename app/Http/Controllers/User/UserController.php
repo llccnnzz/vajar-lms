@@ -221,7 +221,16 @@ class UserController extends Controller
 
     public function updatePassword(User $user)
     {
-        $action = getInfoLogin()->roles[0]->name == 'Guru' ? route('teachers.postUpdatePassword', Hashids::encode($user->id)) : (getInfoLogin()->roles[0]->name == 'Siswa' ? route('students.postUpdatePassword', Hashids::encode($user->id)) : route('users.postUpdatePassword', Hashids::encode($user->id)));
+        $loginUser = getInfoLogin();
+
+        if ($loginUser && $loginUser->hasRole('Guru')) {
+            $action = route('teachers.postUpdatePassword', Hashids::encode($user->id));
+        } elseif ($loginUser && $loginUser->hasRole('Siswa')) {
+            $action = route('students.postUpdatePassword', Hashids::encode($user->id));
+        } else {
+            $action = route('users.postUpdatePassword', Hashids::encode($user->id));
+        }
+
         $data = [
             'title' => 'Update Password',
             'action' => $action,

@@ -10,12 +10,14 @@ class DashboardController extends Controller
     public function checkRoute()
     {
         $user = Auth::user();
-        if ($user->roles[0]->name == 'Guru') {
+        if ($user && $user->hasRole('Guru')) {
             return redirect()->route('teachers.dashboard');
-        } else if ($user->roles[0]->name == 'Siswa') {
-            return redirect()->route('students.dashboard');
-        } else {
-            return redirect()->route('admin.dashboard');
         }
+
+        if ($user && $user->hasRole('Siswa')) {
+            return redirect()->route('students.dashboard');
+        }
+
+        return redirect()->route('admin.dashboard');
     }
 }

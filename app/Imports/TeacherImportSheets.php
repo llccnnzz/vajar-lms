@@ -15,6 +15,7 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Validators\Failure;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
+use Spatie\Permission\Models\Role;
 
 class TeacherImportSheets implements ToModel, WithHeadingRow, WithValidation, SkipsEmptyRows, SkipsOnFailure
 {
@@ -91,6 +92,12 @@ class TeacherImportSheets implements ToModel, WithHeadingRow, WithValidation, Sk
                     'password' => Hash::make($teacher->identity_number),
                 ]
             );
+
+            // Ensure imported teacher gets the Guru role
+            $guruRole = Role::firstOrCreate(['name' => 'Guru'], ['guard_name' => 'web']);
+            if (! $user->hasRole($guruRole)) {
+                $user->syncRoles([$guruRole]);
+            }
 
             return $teacher;
         } catch (Exception $e) {
