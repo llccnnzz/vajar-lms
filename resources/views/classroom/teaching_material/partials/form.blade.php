@@ -56,9 +56,12 @@
                         <span class="text-danger small error-message" data-error="basic_competence_id"></span>
                     </div>
                     <div class="form-group mb-3 attachment-link">
-                        <label for="attachment-link">Lampiran <span class="text-danger">*</span></label>
-                        <input type="text" name="attachment_item" class="form-control" id="attachment-link"
-                            placeholder="Masukkan Tautan Lampiran" />
+                        <label for="attachment-link" id="attachment-link-label">Lampiran <span
+                                class="text-danger">*</span></label>
+                        <textarea name="attachment_item" class="form-control" id="attachment-link" rows="3"
+                            placeholder="Masukkan Tautan Lampiran"></textarea>
+                        <small class="text-muted d-none" id="embed-video-help">Paste kode embed dari YouTube (klik Share
+                            > Embed pada video YouTube)</small>
                         <span class="text-danger small error-message" data-error="attachment_item"></span>
                     </div>
                     <div class="form-group mb-3 attachment-media d-none">
