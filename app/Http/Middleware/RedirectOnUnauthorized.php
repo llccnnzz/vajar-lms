@@ -20,14 +20,24 @@ class RedirectOnUnauthorized
 
         // If user changed and hits a route they’re not allowed to access
         if ($response->getStatusCode() === 403) {
-            // You can add logic based on roles, guards, etc.
-            if (auth()->user()->roles[0]->name == 'Guru') {
+            $user = auth()->user();
+            $roleName = optional($user?->roles()->first())->name;
+
+            if ($roleName === 'Guru') {
                 return redirect()->route('teachers.dashboard');
-            } else if (auth()->user()->roles[0]->name == 'Siswa') {
+            }
+
+            if ($roleName === 'Siswa') {
                 return redirect()->route('students.dashboard');
-            } else {
+            }
+
+            if ($roleName === 'Admin' || $roleName === 'Administrator' || $roleName === 'Developer') {
                 return redirect()->route('admin.dashboard');
             }
+
+            // Fallback: role missing/unknown → show 403 Forbidden page instead of redirecting
+            // This prevents the infinite loop: 403 -> login -> dashboard -> 403
+            return $response;
         }
 
         return $response;

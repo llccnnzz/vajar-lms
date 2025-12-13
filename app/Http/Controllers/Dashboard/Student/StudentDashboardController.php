@@ -57,13 +57,20 @@ class StudentDashboardController extends Controller
 
     protected function getCourse()
     {
-        $studentClass = getStudentInfo()->studentClass->first();
+        $studyYear = getStudyYear();
+        $student = getStudentInfo();
+
+        if (!$student || !$studyYear) {
+            return collect([]);
+        }
+
+        $studentClass = $student->classForStudyYear($studyYear->id);
         if (!$studentClass) {
             return collect([]);
         }
 
         $course = Course::where('class_group_id', $studentClass->class_group_id)
-            ->where(['study_year_id' => \getStudyYear()->id, 'semester' => \getStudyYear()->semester, 'status' => 'open'])
+            ->where(['study_year_id' => $studyYear->id, 'semester' => $studyYear->semester, 'status' => 'open'])
             ->with(['teacher', 'subject', 'classGroup.studentClass', 'classGroup.major', 'classGroup.degree', 'studyYear', 'basicComptence', 'videoConference', 'assignment'])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -98,13 +105,13 @@ class StudentDashboardController extends Controller
         $coursesIds = $courses->pluck('id');
         $quizzes = Quiz::whereIn('course_id', $coursesIds->toArray())
             ->where('is_active', true)
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->whereNull('start_date')
-                      ->orWhere('start_date', '<=', Carbon::now());
+                    ->orWhere('start_date', '<=', Carbon::now());
             })
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->whereNull('end_date')
-                      ->orWhere('end_date', '>=', Carbon::now());
+                    ->orWhere('end_date', '>=', Carbon::now());
             })
             ->with(['course.subject'])
             ->orderBy('created_at', 'desc')
@@ -121,13 +128,13 @@ class StudentDashboardController extends Controller
         $coursesIds = $courses->pluck('id');
         $totalQuiz = Quiz::whereIn('course_id', $coursesIds->toArray())
             ->where('is_active', true)
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->whereNull('start_date')
-                      ->orWhere('start_date', '<=', Carbon::now());
+                    ->orWhere('start_date', '<=', Carbon::now());
             })
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->whereNull('end_date')
-                      ->orWhere('end_date', '>=', Carbon::now());
+                    ->orWhere('end_date', '>=', Carbon::now());
             })
             ->count();
         return $totalQuiz;
@@ -232,9 +239,11 @@ class StudentDashboardController extends Controller
     protected function getAssignmentCounts()
     {
         $studentId = getInfoLogin()->userable_id;
+        $activeStudyYear = getStudyYear();
 
-        // Get class group IDs from student classes
+        // Get class group IDs from student classes for the active study year
         $classGroupIds = StudentClass::where('student_id', $studentId)
+            ->where('study_year_id', $activeStudyYear->id)
             ->pluck('class_group_id')
             ->toArray();
 
@@ -246,19 +255,24 @@ class StudentDashboardController extends Controller
             ];
         }
 
-        // Count assignments filtered by class group
-        $knowledgeAssignment = Assignment::whereHas('course', function ($query) use ($classGroupIds) {
-            $query->whereIn('class_group_id', $classGroupIds);
+        // Count assignments filtered by class group, active study year, and open course status
+        $knowledgeAssignment = Assignment::whereHas('course', function ($query) use ($classGroupIds, $activeStudyYear) {
+            $query->whereIn('class_group_id', $classGroupIds)
+                ->where('study_year_id', $activeStudyYear->id)
+                ->where('status', 'open');
         })
-        ->where('type', 'knowledge')
-        ->where('is_uploaded', true)
-        ->count();
+            ->where('type', 'knowledge')
+            ->where('is_uploaded', true)
+            ->count();
 
-        $skillAssignment = Assignment::whereHas('course', function ($query) use ($classGroupIds) {
-            $query->whereIn('class_group_id', $classGroupIds);
+        $skillAssignment = Assignment::whereHas('course', function ($query) use ($classGroupIds, $activeStudyYear) {
+            $query->whereIn('class_group_id', $classGroupIds)
+                ->where('study_year_id', $activeStudyYear->id)
+                ->where('status', 'open');
         })
-        ->where('type', 'skill')
-        ->count();
+            ->where('type', 'skill')
+            ->where('is_uploaded', true)
+            ->count();
 
         return [
             'knowledge' => $knowledgeAssignment,

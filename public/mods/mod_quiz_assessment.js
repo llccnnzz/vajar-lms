@@ -120,3 +120,99 @@ function formData() {
     return fd
 }
 
+// Load quizzes when modal is shown
+$('#calculateModal').on('show.bs.modal', function() {
+    const listContainer = $('#quizList');
+    listContainer.empty();
+    
+    if (typeof availableQuizzes === 'undefined' || availableQuizzes.length === 0) {
+        listContainer.html('<div class="text-center text-muted py-3">Tidak ada quiz tersedia</div>');
+    } else {
+        availableQuizzes.forEach(quiz => {
+            const checkboxHtml = `
+                <div class="form-check mb-2">
+                    <input class="form-check-input quiz-checkbox" type="checkbox" value="${quiz.id}" id="quiz_${quiz.id}">
+                    <label class="form-check-label" for="quiz_${quiz.id}">
+                        <strong>${quiz.title}</strong>
+                    </label>
+                </div>
+            `;
+            listContainer.append(checkboxHtml);
+        });
+    }
+});
+
+// Select all quizzes
+$('#selectAllQuizzes').on('click', function() {
+    $('.quiz-checkbox').prop('checked', true);
+});
+
+// Deselect all quizzes
+$('#deselectAllQuizzes').on('click', function() {
+    $('.quiz-checkbox').prop('checked', false);
+});
+
+// Calculate button handler
+$('#calculateBtn').on('click', function() {
+    const selectedQuizzes = $('.quiz-checkbox:checked').map(function() {
+        return parseInt($(this).val());
+    }).get();
+    
+    if (selectedQuizzes.length === 0) {
+        Swal.fire({
+            title: 'Peringatan!',
+            icon: 'warning',
+            text: 'Silakan pilih minimal satu quiz'
+        });
+        return;
+    }
+    
+    const btn = $(this);
+    const originalText = btn.html();
+    btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Menghitung...');
+    
+    // Calculate averages for each student locally
+    const studentScores = {};
+    
+    if (typeof quizAttemptsData !== 'undefined') {
+        quizAttemptsData.forEach(studentData => {
+            const studentId = studentData.student_id;
+            const relevantAttempts = studentData.attempts.filter(attempt => 
+                selectedQuizzes.includes(attempt.quiz_id)
+            );
+            
+            if (relevantAttempts.length > 0) {
+                const avgScore = relevantAttempts.reduce((sum, att) => sum + parseFloat(att.percentage), 0) / relevantAttempts.length;
+                studentScores[studentId] = Math.round(avgScore * 100) / 100;
+            }
+        });
+    }
+    
+    // Update the input fields
+    let updatedCount = 0;
+    $('.edit-nilai').each(function() {
+        const studentHashId = $(this).data('hashid');
+        // Find matching student in the table data
+        const tableData = $('#dataTable').DataTable().rows().data();
+        for (let i = 0; i < tableData.length; i++) {
+            const row = tableData[i];
+            if (row.hashid === studentHashId && studentScores[row.id]) {
+                $(this).val(studentScores[row.id]);
+                $(this).trigger('keyup'); // Trigger auto-save
+                updatedCount++;
+                break;
+            }
+        }
+    });
+    
+    btn.prop('disabled', false).html(originalText);
+    $('#calculateModal').modal('hide');
+    
+    Swal.fire({
+        title: 'Berhasil!',
+        icon: 'success',
+        text: `Berhasil menghitung nilai untuk ${updatedCount} siswa. Data akan tersimpan otomatis.`,
+        timer: 2000
+    });
+});
+

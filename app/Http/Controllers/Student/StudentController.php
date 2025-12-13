@@ -57,7 +57,7 @@ class StudentController extends Controller
     {
         $studyYear = getStudyYear();
         $studyYearId = $studyYear ? $studyYear->id : null;
-        $activeClass = $student->studentClass->first();
+        $activeClass = $student->classForStudyYear($studyYearId);
 
         if (! $activeClass || ! $studyYearId) {
             $assignments = collect([]);
@@ -96,7 +96,7 @@ class StudentController extends Controller
     public function getKnowledgeAssignment(Student $student)
     {
         $studyYearId = \getStudyYear() ? \getStudyYear()->id : null;
-        $activeClass = $student->studentClass->first();
+        $activeClass = $student->classForStudyYear($studyYearId);
 
         if (! $activeClass || ! $studyYearId) {
             $assignments = collect([]);
@@ -135,7 +135,7 @@ class StudentController extends Controller
     public function getQuiz(Student $student)
     {
         $studyYearId = \getStudyYear() ? \getStudyYear()->id : null;
-        $activeClass = $student->studentClass->first();
+        $activeClass = $student->classForStudyYear($studyYearId);
 
         if (! $activeClass || ! $studyYearId) {
             $quizzes = collect([]);
@@ -553,7 +553,7 @@ class StudentController extends Controller
     {
         $studyYearId = \getStudyYear() ? \getStudyYear()->id : null;
 
-        $activeClass = $student->studentClass->first();
+        $activeClass = $student->classForStudyYear($studyYearId);
         if (! $activeClass) {
             return collect([]);
         }

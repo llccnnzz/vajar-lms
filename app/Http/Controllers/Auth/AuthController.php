@@ -73,7 +73,7 @@ class AuthController extends Controller
                     if (Auth::attempt(['username' => $request->username, 'password' => $request->password])) {
                         $user = Auth::user();
 
-                        if ($user->roles[0]->name == 'Siswa') {
+                        if ($user && $user->hasRole('Siswa')) {
                             // Get active study year
                             $studentClass = StudentClass::where('study_year_id', getStudyYear()->id)->where('student_id', $user->userable->id)->first();
                             if (! $studentClass) {

@@ -23,8 +23,11 @@ function getAttemptId() {
 // Timer functionality
 let timerInterval = null;
 let timerStarted = false;
+let isSubmitting = false;
 
 function initTimer() {
+    // Don't init timer if already submitting
+    if (isSubmitting) return;
     const timerElement = document.getElementById('timer');
     if (!timerElement) return;
 
@@ -66,18 +69,88 @@ function initTimer() {
             clearInterval(timerInterval);
             timerInterval = null;
 
+            // Prevent multiple submissions
+            if (isSubmitting) return;
+            isSubmitting = true;
+
+            // Stop auto-save immediately
+            stopAutoSave();
+
             // Auto-submit quiz
             const quizForm = document.getElementById('quizForm');
             if (quizForm) {
-                alert('Waktu quiz telah habis! Quiz akan otomatis disubmit.');
+                Swal.fire({
+                    title: 'Waktu Habis!',
+                    text: 'Waktu pengerjaan kuis telah habis. Jawaban akan dikirim otomatis.',
+                    icon: 'warning',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
 
-                // Stop auto-save before submitting
-                if (window.takeQuizModule && window.takeQuizModule.stopAutoSave) {
-                    window.takeQuizModule.stopAutoSave();
-                }
+                // Fallback: Submit via AJAX if no button found
+                const quizId = getQuizId();
+                const attemptId = getAttemptId();
+                const formData = new FormData(quizForm);
 
-                // Submit form
-                quizForm.submit();
+                fetch(`/student/quiz/${quizId}/submit/${attemptId}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // quizForm.submit();
+                    Swal.fire({
+                        title: 'Berhasil!',
+                        text: 'Jawaban telah berhasil dikirim.',
+                        icon: 'success',
+                        allowOutsideClick: false,
+                        confirmButtonText: 'Lihat Hasil'
+                    }).then(() => {
+                        if (data.redirect) {
+                            window.location.href = data.redirect;
+                        } else {
+                            window.location.href = `/student/quiz/result/${attemptId}`;
+                        }
+                    });
+                })
+                .catch(error => {
+                    console.error('Submit error:', error);
+                    Swal.fire({
+                        title: 'Gagal Mengirim',
+                        text: 'Terjadi kesalahan saat mengirim jawaban otomatis. Apakah Anda ingin mencoba mengirim secara manual?',
+                        icon: 'error',
+                        showCancelButton: true,
+                        confirmButtonText: 'Kirim Manual',
+                        cancelButtonText: 'Batal',
+                        allowOutsideClick: false
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // Try manual submit via button click
+                            const submitBtn = quizForm.querySelector('button[type="submit"]');
+                            if (submitBtn) {
+                                isSubmitting = false; // Reset flag to allow manual submit
+                                submitBtn.click();
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'Tombol submit tidak ditemukan. Silakan refresh halaman.'
+                                });
+                            }
+                        } else {
+                            isSubmitting = false; // Reset flag
+                        }
+                    });
+                });
             }
             return;
         }
@@ -125,32 +198,44 @@ function initTakeQuiz() {
 function bindAnswerEvents() {
     // Radio buttons (single choice)
     document.querySelectorAll('input[type="radio"]').forEach(radio => {
-        radio.addEventListener('change', function() {
-            if (this.checked) {
-                saveAnswer(this);
-            }
-        });
+        if (!radio.hasAttribute('data-event-bound')) {
+            radio.setAttribute('data-event-bound', 'true');
+            radio.addEventListener('change', function() {
+                if (this.checked) {
+                    saveAnswer(this);
+                }
+            });
+        }
     });
 
     // Checkboxes (multiple choice)
     document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
-        checkbox.addEventListener('change', function() {
-            saveAnswer(this);
-        });
+        if (!checkbox.hasAttribute('data-event-bound')) {
+            checkbox.setAttribute('data-event-bound', 'true');
+            checkbox.addEventListener('change', function() {
+                saveAnswer(this);
+            });
+        }
     });
 
     // Text areas (essay questions)
     document.querySelectorAll('textarea').forEach(textarea => {
-        textarea.addEventListener('input', function() {
-            saveAnswer(this);
-        });
+        if (!textarea.hasAttribute('data-event-bound')) {
+            textarea.setAttribute('data-event-bound', 'true');
+            textarea.addEventListener('input', function() {
+                saveAnswer(this);
+            });
+        }
     });
 
     // File inputs (image uploads)
     document.querySelectorAll('input[type="file"]').forEach(fileInput => {
-        fileInput.addEventListener('change', function() {
-            saveAnswer(this);
-        });
+        if (!fileInput.hasAttribute('data-event-bound')) {
+            fileInput.setAttribute('data-event-bound', 'true');
+            fileInput.addEventListener('change', function() {
+                saveAnswer(this);
+            });
+        }
     });
 }
 
@@ -222,6 +307,8 @@ function saveAnswer(input) {
 
 
 // Load previously saved answers
+let answersLoaded = false;
+
 function loadSavedAnswers() {
     const quizId = getQuizId();
     const attemptId = getAttemptId();
@@ -229,6 +316,12 @@ function loadSavedAnswers() {
     if (!quizId || !attemptId) {
         return;
     }
+
+    // Prevent multiple loads
+    if (answersLoaded) {
+        return;
+    }
+    answersLoaded = true;
 
     fetch(`/student/quiz/${quizId}/attempt/${attemptId}/get-answers`, {
         method: 'GET',
@@ -301,9 +394,15 @@ function restoreAnswer(questionId, answerData) {
 let autoSaveInterval;
 
 function startAutoSave() {
+    // Clear existing interval first
+    if (autoSaveInterval) {
+        clearInterval(autoSaveInterval);
+    }
     // Auto-save every 30 seconds as backup
     autoSaveInterval = setInterval(function() {
-        saveAllAnswers();
+        if (!isSubmitting) {
+            saveAllAnswers();
+        }
     }, 30000);
 }
 

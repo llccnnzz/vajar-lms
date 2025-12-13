@@ -77,12 +77,24 @@
                                         <div class="mb-2">
                                             <strong>Total Pertanyaan:</strong> {{ $attempt->quiz->questions->count() }}
                                         </div>
+                                        @php
+                                            $correctCount = $attempt->answers->where('is_correct', true)->count();
+                                            $incorrectCount = $attempt->answers->where('is_correct', false)->count();
+                                            $ungradedEssayCount = $attempt->answers->filter(function($ans) {
+                                                return $ans->question->question_type === 'essay' && $ans->is_correct === null;
+                                            })->count();
+                                        @endphp
                                         <div class="mb-2">
-                                            <strong>Jawaban Benar:</strong> {{ $attempt->answers->where('is_correct', true)->count() }}
+                                            <strong>Jawaban Benar:</strong> {{ $correctCount }}
                                         </div>
                                         <div class="mb-2">
-                                            <strong>Jawaban Salah:</strong> {{ $attempt->answers->where('is_correct', false)->count() }}
+                                            <strong>Jawaban Salah:</strong> {{ $incorrectCount }}
                                         </div>
+                                        @if($ungradedEssayCount > 0)
+                                        <div class="mb-2">
+                                            <strong>Belum Dinilai (Essay):</strong> {{ $ungradedEssayCount }}
+                                        </div>
+                                        @endif
                                         <div class="mb-0">
                                             <strong>Belum Dijawab:</strong> {{ $attempt->quiz->questions->count() - $attempt->answers->count() }}
                                         </div>
@@ -118,12 +130,22 @@
                                             <div class="d-flex justify-content-between align-items-center w-100 me-3">
                                                 <span>
                                                     <strong>Pertanyaan {{ $index + 1 }}:</strong>
-                                                    {{ Str::limit($question->question_text, 100) }}
+                                                    {{ \Illuminate\Support\Str::limit($question->question_text, 100) }}
                                                 </span>
                                                 <div class="d-flex gap-2">
-                                                    <span class="badge bg-{{ $userAnswer && $userAnswer->is_correct ? 'success' : 'danger' }}">
-                                                        {{ $userAnswer && $userAnswer->is_correct ? 'Benar' : 'Salah' }}
-                                                    </span>
+                                                    @if($question->question_type === 'essay')
+                                                        @if($userAnswer && $userAnswer->is_correct === null)
+                                                            <span class="badge bg-warning">Belum Dinilai</span>
+                                                        @elseif($userAnswer && $userAnswer->is_correct)
+                                                            <span class="badge bg-success">Benar</span>
+                                                        @else
+                                                            <span class="badge bg-danger">Salah</span>
+                                                        @endif
+                                                    @else
+                                                        <span class="badge bg-{{ $userAnswer && $userAnswer->is_correct ? 'success' : 'danger' }}">
+                                                            {{ $userAnswer && $userAnswer->is_correct ? 'Benar' : 'Salah' }}
+                                                        </span>
+                                                    @endif
                                                     <span class="badge bg-secondary">{{ $question->points }} poin</span>
                                                     @if($userAnswer)
                                                         <span class="badge bg-info">{{ $userAnswer->points_earned }} poin</span>
@@ -241,7 +263,7 @@
                                     <i class="bx bx-list-ul"></i> Daftar Quiz
                                 </button>
                                 @if($attempt->quiz->attempts->where('student_id', $attempt->student_id)->count() < $attempt->quiz->max_attempts)
-                                    <form action="{{ route('student.quiz.start', $attempt->quiz) }}" method="POST" data-request="ajax" class="d-inline">
+                                    <form action="{{ route('student.quiz.start', $attempt->quiz) }}" method="POST" class="d-inline">
                                         @csrf
                                         <button type="submit" class="btn btn-success">
                                             <i class="bx bx-refresh"></i> Coba Lagi

@@ -7,8 +7,7 @@
                 <h5 class="modal-title" id="teaching-material-modal-title">Tambah Bahan Ajar Baru</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form action="{{ $action }}" id="teaching-material-form" method="post"
-                enctype="multipart/form-data"
+            <form action="{{ $action }}" id="teaching-material-form" method="post" enctype="multipart/form-data"
                 data-success-callback="{{ route('classroom.teaching-materials', ['course' => hashId(getClassroomInfo()->id)]) }}">
                 <div class="modal-body">
                     <div class="form-group mb-3">
@@ -37,7 +36,7 @@
                         <select name="core_competence_id" class="form-control" id="core-competence">
                             <option value="">Pilih Kompetensi Inti</option>
                             @foreach ($coreCompetences as $item)
-                                <option value="{{ $item->id }}">{{ '('.$item->code.') - '.$item->name }}</option>
+                                <option value="{{ $item->id }}">{{ '(' . $item->code . ') - ' . $item->name }}</option>
                             @endforeach
                         </select>
                         <span class="text-danger small error-message" data-error="core_competence_id"></span>
@@ -47,7 +46,8 @@
                         <select name="basic_competence_id" class="form-control" id="basic-competence">
                             <option value="">Pilih Kompetensi Dasar</option>
                             @foreach ($basicCompetences as $basicCompetence)
-                                <option value="{{ $basicCompetence->id }}">
+                                <option value="{{ $basicCompetence->id }}"
+                                    data-ki="{{ $basicCompetence->core_competence_id }}">
                                     ({{ $basicCompetence->coreCompetence->code }}.{{ $basicCompetence->code }})
                                     {{ $basicCompetence->name }}
                                 </option>
@@ -56,14 +56,19 @@
                         <span class="text-danger small error-message" data-error="basic_competence_id"></span>
                     </div>
                     <div class="form-group mb-3 attachment-link">
-                        <label for="attachment-link">Lampiran <span class="text-danger">*</span></label>
-                        <input type="text" name="attachment_item" class="form-control" id="attachment-link"
-                            placeholder="Masukkan Tautan Lampiran" />
+                        <label for="attachment-link" id="attachment-link-label">Lampiran <span
+                                class="text-danger">*</span></label>
+                        <textarea name="attachment_item" class="form-control" id="attachment-link" rows="3"
+                            placeholder="Masukkan Tautan Lampiran"></textarea>
+                        <small class="text-muted d-none" id="embed-video-help">Paste kode embed dari YouTube (klik Share
+                            > Embed pada video YouTube)</small>
                         <span class="text-danger small error-message" data-error="attachment_item"></span>
                     </div>
                     <div class="form-group mb-3 attachment-media d-none">
                         <label for="attachment-media">Lampiran <span class="text-danger">*</span></label>
-                        <input type="file" name="attachment_item" class="form-control custom-dropify-error-message dropify" id="attachment-media" accept="" data-allowed-file-types=""/>
+                        <input type="file" name="attachment_item"
+                            class="form-control custom-dropify-error-message dropify" id="attachment-media" accept=""
+                            data-allowed-file-types="" />
                         <span class="text-danger small error-message" data-error="attachment_item"></span>
                     </div>
                     <div class="form-group mb-3">
@@ -98,7 +103,8 @@
                     </div>
 
                     <div>
-                        <button type="button" class="btn btn-secondary waves-effect" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-secondary waves-effect"
+                            data-bs-dismiss="modal">Close</button>
                         <button class="btn btn-primary waves-effect wafes-primary mx-1" type="submit"><i
                                 class="fa fa-paper-plane"></i> Submit</button>
                     </div>

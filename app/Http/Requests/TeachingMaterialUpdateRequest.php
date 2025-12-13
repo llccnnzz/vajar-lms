@@ -30,9 +30,12 @@ class TeachingMaterialUpdateRequest extends FormRequest
             'basic_competence_id' => 'required',
         ];
 
-        // Only require attachment_item if type is not video_course
-        if ($this->type !== 'video_course') {
-            $rules['attachment_item'] = $this->has('attachment_item') && $this->attachment ? ($this->hasFile('attachment_item') ? array_merge(['required'], $this->determineMediaValidationRule()) : 'required') : '';
+        // attachment_item is optional on update (nullable if not provided)
+        if ($this->hasFile('attachment_item')) {
+            $rules['attachment_item'] = array_merge(['nullable'], $this->determineMediaValidationRule());
+        } else {
+            // For link types, video_course, and other text-based attachments
+            $rules['attachment_item'] = 'nullable|string';
         }
 
         return $rules;
@@ -44,7 +47,7 @@ class TeachingMaterialUpdateRequest extends FormRequest
             case 'image':
                 return ['mimes:jpg,jpeg,png,bmp,svg,gif', 'max:10000'];
             case 'video':
-                return ['mimes:mp4,3gp,mkv,vlc,avi'];
+                return ['file', 'mimetypes:video/mp4,video/3gpp,video/x-matroska,video/webm,video/x-msvideo,video/quicktime,video/x-flv,video/x-ms-wmv,video/avi,application/octet-stream', 'max:512000'];
             case 'audio':
                 return ['mimes:mp3,mp4,wav,avi'];
             default:

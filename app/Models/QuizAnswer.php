@@ -16,7 +16,7 @@ class QuizAnswer extends Model
 
     protected $casts = [
         'points_earned' => 'decimal:2',
-        'is_correct' => 'boolean',
+        // Note: is_correct is NOT cast to boolean to allow null values for ungraded essay questions
         'selected_option_ids' => 'array',
     ];
 

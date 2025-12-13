@@ -54,22 +54,37 @@ class TeachingMaterialController extends Controller
             'course_id' => getClassroomInfo()->id,
         ]);
 
-        # Upload attachment media (skip for video_course type)
-        if ($request->type !== 'video_course') {
-            if ($request->hasFile('attachment_item')) {
-                $fileName = $this->uploadTeachingMaterial($request);
-                $request->merge(['attachment' => $fileName]);
-            } else {
-                $request->merge(['attachment' => $request->attachment_item]);
-            }
+        # Upload attachment media (handle video_course same as link types)
+        if ($request->hasFile('attachment_item')) {
+            $fileName = $this->uploadTeachingMaterial($request);
+            $request->merge(['attachment' => $fileName]);
         } else {
-            // For video_course type, set attachment to null or empty
-            $request->merge(['attachment' => null]);
+            // For link types and video_course, save the text value directly
+            $embed = trim((string) $request->attachment_item);
+            $request->merge(['attachment' => $embed !== '' ? $embed : null]);
         }
 
         $teachingMaterial = TeachingMaterial::create($request->only([
-            'type', 'name', 'core_competence_id', 'basic_competence_id', 'description', 'course_id', 'attachment', 'is_share'
+            'type',
+            'name',
+            'core_competence_id',
+            'basic_competence_id',
+            'description',
+            'course_id',
+            'attachment',
+            'is_share'
         ]));
+
+        if ($teachingMaterial->type === 'video_course') {
+            $embedValue = $request->attachment ?: $request->attachment_item;
+            $this->ensureVideoCourseHasAttachmentAndDetail(
+                $teachingMaterial,
+                $embedValue,
+                $request->name,
+                $request->description
+            );
+            $this->backfillVideoCourseFromDetails($teachingMaterial);
+        }
 
         if ($request->is_share == true) {
             $studentClass = StudentClass::with('student')->where(['class_group_id' => getClassroomInfo()->class_group_id, 'study_year_id' => getStudyYear()->id])->get();
@@ -78,7 +93,7 @@ class TeachingMaterialController extends Controller
                 Notification::create([
                     'user_id' => $user->id,
                     'name' => 'Materi / Bahan Ajar',
-                    'message' => Auth::user()->userable->name.' telah menambahkan materi / bahan ajar baru pada kelas '.getClassroomInfo()->classGroup->name,
+                    'message' => Auth::user()->userable->name . ' telah menambahkan materi / bahan ajar baru pada kelas ' . getClassroomInfo()->classGroup->name,
                     'sourceable_type' => TeachingMaterial::class,
                     'sourceable_id' => $teachingMaterial->id,
                     'path' => route('students.class-detail', hashId(getClassroomInfo()->id)),
@@ -101,8 +116,8 @@ class TeachingMaterialController extends Controller
     {
         try {
 
-            if (in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['file']) && file_exists(public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment))) {
-                unlink(public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment));
+            if (in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['file']) && file_exists(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment))) {
+                unlink(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment));
             }
 
             $teachingMaterial->delete();
@@ -118,7 +133,7 @@ class TeachingMaterialController extends Controller
                 ], 500);
             } else {
                 return response()->json([
-                    'message' => 'Gagal menghapus '.$e->getMessage()
+                    'message' => 'Gagal menghapus ' . $e->getMessage()
                 ], 500);
             }
         }
@@ -126,9 +141,14 @@ class TeachingMaterialController extends Controller
 
     public function show(Course $course, TeachingMaterial $teachingMaterial)
     {
+        if ($teachingMaterial->type === 'video_course') {
+            $this->backfillVideoCourseFromDetails($teachingMaterial);
+        }
+
         return response()->json([
             'data' => [
                 'teaching_material' => $teachingMaterial,
+                'video_course_details' => $teachingMaterial->relationLoaded('videoCourseDetails') ? $teachingMaterial->videoCourseDetails : [],
             ]
         ]);
     }
@@ -139,38 +159,52 @@ class TeachingMaterialController extends Controller
             'is_share' => ($request->has('is_share') && $request->is_share === 'on'),
         ]);
 
-        // Handle attachment only if type is not video_course
-        if ($request->type !== 'video_course') {
-            if ($request->hasFile('attachment_item')) {
-                if (file_exists(public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment))) {
-                    unlink(public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment));
-                }
-                $name = $this->uploadTeachingMaterial($request);
-                $request->merge(['attachment' => $name]);
-            } else {
-                if ($request->has('attachment_item') && $request->attachment_item) {
-                    if (in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['link'])) {
-                        $request->merge(['attachment' => $request->attachment_item]);
-                    } else {
-                        if (file_exists(public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment))) {
-                            unlink(public_path(self::FILE_PATH.'/'.$teachingMaterial->attachment));
-                        }
-                        $request->merge([
-                            'attachment' => $request->attachment_item
-                        ]);
-                    }
+        // Handle attachment - video_course uses attachment_item same as link types
+        if ($request->hasFile('attachment_item')) {
+            // Delete old file if exists (only for file-type attachments, not embed code)
+            if (
+                in_array($teachingMaterial->type, self::ATTACHMENT_FILE_TYPE['file']) &&
+                file_exists(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment))
+            ) {
+                unlink(public_path(self::FILE_PATH . '/' . $teachingMaterial->attachment));
+            }
+            $name = $this->uploadTeachingMaterial($request);
+            $request->merge(['attachment' => $name]);
+        } else {
+            if ($request->has('attachment_item') && $request->attachment_item) {
+                // For link types and video_course, save the text value directly
+                if (in_array($request->type, self::ATTACHMENT_FILE_TYPE['link']) || $request->type === 'video_course') {
+                    $embed = trim((string) $request->attachment_item);
+                    $request->merge(['attachment' => $embed !== '' ? $embed : null]);
                 } else {
+                    // For file types without new file, keep existing
                     $request->offsetUnset('attachment');
                 }
+            } else {
+                $request->offsetUnset('attachment');
             }
-        } else {
-            // For video_course type, keep attachment as null
-            $request->merge(['attachment' => null]);
         }
 
         $teachingMaterial->update($request->only([
-            'name', 'type', 'core_competence_id', 'basic_competence_id', 'attachment', 'description', 'is_share'
+            'name',
+            'type',
+            'core_competence_id',
+            'basic_competence_id',
+            'attachment',
+            'description',
+            'is_share'
         ]));
+
+        if ($teachingMaterial->type === 'video_course') {
+            $embedValue = $request->attachment ?: $request->attachment_item ?: $teachingMaterial->attachment;
+            $this->ensureVideoCourseHasAttachmentAndDetail(
+                $teachingMaterial,
+                $embedValue,
+                $request->name,
+                $request->description
+            );
+            $this->backfillVideoCourseFromDetails($teachingMaterial);
+        }
 
         if ($request->is_share == true) {
             $studentClass = StudentClass::with('student')->where(['class_group_id' => getClassroomInfo()->class_group_id, 'study_year_id' => getStudyYear()->id])->get();
@@ -179,7 +213,7 @@ class TeachingMaterialController extends Controller
                 Notification::create([
                     'user_id' => $user->id,
                     'name' => 'Materi / Bahan Ajar',
-                    'message' => Auth::user()->userable->name.' telah merubah materi / bahan ajar pada kelas '.getClassroomInfo()->classGroup->name,
+                    'message' => Auth::user()->userable->name . ' telah merubah materi / bahan ajar pada kelas ' . getClassroomInfo()->classGroup->name,
                     'sourceable_type' => TeachingMaterial::class,
                     'sourceable_id' => $teachingMaterial->id,
                     'path' => route('students.class-detail', hashId(getClassroomInfo()->id)),
@@ -197,12 +231,52 @@ class TeachingMaterialController extends Controller
 
     public function getData(Course $course, Request $request)
     {
-        return DataTables::of($course->teachingMaterial()->with(['coreCompetence', 'basicCompetence', 'course']))
+        return DataTables::of(
+            $course->teachingMaterial()->with([
+                'coreCompetence',
+                'basicCompetence',
+                'course',
+                'videoCourseDetails' => function ($query) {
+                    $query->orderBy('order_index');
+                }
+            ])
+        )
             ->addColumn('core_competence_name', function ($data) {
                 return $data->coreCompetence->name;
             })
             ->addColumn('basic_competence_name', function ($data) {
                 return $data->basicCompetence->name;
+            })
+            ->addColumn('video_course_details', function ($data) {
+                if ($data->type !== 'video_course') {
+                    return [];
+                }
+
+                $this->backfillVideoCourseFromDetails($data);
+
+                return $data->videoCourseDetails->map(function ($detail) {
+                    return [
+                        'embedded_video' => $detail->embedded_video,
+                        'order_index' => $detail->order_index,
+                        'title' => $detail->title,
+                    ];
+                })->values()->toArray();
+            })
+            ->editColumn('attachment', function ($data) {
+                if ($data->type === 'video_course') {
+                    $this->backfillVideoCourseFromDetails($data);
+
+                    $embed = trim((string) $data->attachment);
+
+                    if ($embed === '') {
+                        $firstVideo = $data->videoCourseDetails->first();
+                        $embed = $firstVideo ? $firstVideo->embedded_video : null;
+                    }
+
+                    return $embed;
+                }
+
+                return $data->attachment;
             })->make();
     }
 
@@ -236,7 +310,7 @@ class TeachingMaterialController extends Controller
             'minimal_minutes' => 'nullable|integer|min:1|max:999'
         ]);
 
-        if (! $request->order_index) {
+        if (!$request->order_index) {
             $request->merge(['order_index' => $teachingMaterial->videoCourseDetails()->max('order_index') + 1]);
         }
 
@@ -255,6 +329,8 @@ class TeachingMaterialController extends Controller
             $value->update(['order_index' => $value->order_index + 1]);
         }
 
+        $this->refreshVideoCourseAttachmentFromFirstDetail($teachingMaterial);
+
         return response()->json([
             'status' => 'success',
             'message' => 'Video course detail berhasil ditambahkan'
@@ -271,7 +347,7 @@ class TeachingMaterialController extends Controller
             'minimal_minutes' => 'nullable|integer|min:1|max:999'
         ]);
 
-        if (! $request->order_index) {
+        if (!$request->order_index) {
             $request->merge(['order_index' => $teachingMaterial->videoCourseDetails()->max('order_index') + 1]);
         }
 
@@ -289,6 +365,8 @@ class TeachingMaterialController extends Controller
             $value->update(['order_index' => $key + 1]);
         }
 
+        $this->refreshVideoCourseAttachmentFromFirstDetail($teachingMaterial);
+
         return response()->json([
             'status' => 'success',
             'message' => 'Video course detail berhasil diperbarui'
@@ -298,6 +376,8 @@ class TeachingMaterialController extends Controller
     public function destroyVideoCourseDetail(Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail)
     {
         $videoCourseDetail->delete();
+
+        $this->refreshVideoCourseAttachmentFromFirstDetail($teachingMaterial);
 
         return response()->json([
             'status' => 'success',
@@ -355,6 +435,8 @@ class TeachingMaterialController extends Controller
         ]);
 
         $discussion->load(['user.userable', 'replies.user.userable']);
+        
+        $discussion->user_role = $discussion->getUserRole();
 
         return response()->json([
             'success' => true,
@@ -369,7 +451,7 @@ class TeachingMaterialController extends Controller
     public function updateDiscussion(Request $request, Course $course, TeachingMaterial $teachingMaterial, VideoCourseDetail $videoCourseDetail, VideoCourseDiscussion $discussion)
     {
         // Check if user can edit this discussion
-        if (! $discussion->canEdit(Auth::id())) {
+        if (!$discussion->canEdit(Auth::id())) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki izin untuk mengedit diskusi ini'
@@ -387,6 +469,9 @@ class TeachingMaterialController extends Controller
         ]);
 
         $discussion->load(['user.userable', 'replies.user.userable']);
+        
+        // Add user_role attribute
+        $discussion->user_role = $discussion->getUserRole();
 
         return response()->json([
             'success' => true,
@@ -405,7 +490,7 @@ class TeachingMaterialController extends Controller
             (Auth::user()->userable instanceof \App\Models\Teacher ? 'Guru' : 'Siswa') :
             'User';
 
-        if (! $discussion->canDelete(Auth::id(), $userRole)) {
+        if (!$discussion->canDelete(Auth::id(), $userRole)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki izin untuk menghapus diskusi ini'
@@ -501,13 +586,13 @@ class TeachingMaterialController extends Controller
         try {
             $export = new \App\Exports\StudentVideoProgressExport($course, $teachingMaterial);
 
-            $fileName = 'Progress_Video_Course_'.$teachingMaterial->name.'_'.now()->format('Y-m-d_H-i-s').'.xlsx';
+            $fileName = 'Progress_Video_Course_' . $teachingMaterial->name . '_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
 
             return \Maatwebsite\Excel\Facades\Excel::download($export, $fileName);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal mengexport data: '.$e->getMessage()
+                'message' => 'Gagal mengexport data: ' . $e->getMessage()
             ], 500);
         }
     }
@@ -519,5 +604,88 @@ class TeachingMaterialController extends Controller
         return response($certificate)
             ->header('Content-Type', 'application/pdf')
             ->header('Content-Disposition', 'attachment; filename="certificate.pdf"');
+    }
+
+    /**
+     * Ensure video course attachments are stored and at least one detail mirrors the embed code.
+     */
+    private function ensureVideoCourseHasAttachmentAndDetail(TeachingMaterial $teachingMaterial, ?string $embedCode = null, ?string $title = null, ?string $description = null): void
+    {
+        if ($teachingMaterial->type !== 'video_course') {
+            return;
+        }
+
+        $embedCode = trim((string) $embedCode);
+
+        if ($embedCode === '') {
+            $this->refreshVideoCourseAttachmentFromFirstDetail($teachingMaterial);
+            return;
+        }
+
+        $teachingMaterial->update(['attachment' => $embedCode]);
+
+        $firstDetail = $teachingMaterial->videoCourseDetails()->orderBy('order_index')->first();
+
+        if ($firstDetail) {
+            $firstDetail->update([
+                'embedded_video' => $embedCode,
+                'title' => $firstDetail->title ?: ($title ?? $teachingMaterial->name),
+                'description' => $firstDetail->description ?: $description
+            ]);
+        } else {
+            $teachingMaterial->videoCourseDetails()->create([
+                'title' => $title ?? $teachingMaterial->name,
+                'embedded_video' => $embedCode,
+                'description' => $description,
+                'order_index' => 1,
+            ]);
+        }
+    }
+
+    /**
+     * Sync teaching material attachment with the first available video detail.
+     */
+    private function refreshVideoCourseAttachmentFromFirstDetail(TeachingMaterial $teachingMaterial): void
+    {
+        if ($teachingMaterial->type !== 'video_course') {
+            return;
+        }
+
+        $firstDetail = $teachingMaterial->videoCourseDetails()->orderBy('order_index')->first();
+
+        $teachingMaterial->update([
+            'attachment' => $firstDetail ? $firstDetail->embedded_video : null,
+        ]);
+    }
+
+    /**
+     * Ensure video course has detail rows and attachment synced.
+     */
+    private function backfillVideoCourseFromDetails(TeachingMaterial $teachingMaterial): void
+    {
+        if ($teachingMaterial->type !== 'video_course') {
+            return;
+        }
+
+        $teachingMaterial->loadMissing(['videoCourseDetails' => function ($query) {
+            $query->orderBy('order_index');
+        }]);
+
+        // Create a default detail from attachment if missing
+        if ($teachingMaterial->videoCourseDetails->isEmpty() && trim((string) $teachingMaterial->attachment) !== '') {
+            $teachingMaterial->videoCourseDetails()->create([
+                'title' => $teachingMaterial->name,
+                'embedded_video' => $teachingMaterial->attachment,
+                'description' => $teachingMaterial->description,
+                'order_index' => 1,
+            ]);
+            $teachingMaterial->load('videoCourseDetails');
+        }
+
+        $this->refreshVideoCourseAttachmentFromFirstDetail($teachingMaterial);
+        $teachingMaterial->refresh();
+        $teachingMaterial->loadMissing(['videoCourseDetails' => function ($query) {
+            $query->orderBy('order_index');
+        }]);
     }
 }

@@ -42,37 +42,33 @@ class QuizGradingService
                     $autoCalculatedPoints = $this->calculateQuestionPoints($question, $answer);
 
                     if ($question->question_type === 'essay') {
-                        // Essay questions: use existing points_earned if set, otherwise 0
-                        $pointsEarned = $answer->points_earned ?? 0;
+                        // Essay questions: keep existing points (teacher grades manually)
+                        // is_correct = null (not graded), true (>50%), false (<=50%)
+                        $pointsEarned = $autoCalculatedPoints;
                         $earnedPoints += $pointsEarned;
 
-                        // Update is_correct based on points
+                        // Determine is_correct based on percentage (null if not graded yet)
+                        $isCorrect = null;
+                        if ($answer->points_earned !== null && $answer->points_earned > 0) {
+                            // Teacher has graded - check if > 50%
+                            $percentage = ($answer->points_earned / $question->points) * 100;
+                            $isCorrect = $percentage > 50;
+                        }
+
+                        // Update is_correct status (don't change points_earned for essay)
                         $answer->update([
-                            'is_correct' => $pointsEarned > 0
+                            'is_correct' => $isCorrect
                         ]);
                     } else {
-                        // For MC, MS, TF: check if teacher has manually overridden
-                        // Only consider it manual override if points_earned is set AND it's different from auto-calculated
-                        // AND the manual points are not 0 (which could be initial value)
-                        if ($answer->points_earned !== null &&
-                            $answer->points_earned != $autoCalculatedPoints &&
-                            $answer->points_earned > 0) {
-                            // Teacher has manually overridden - use manual points
-                            $pointsEarned = $answer->points_earned;
-                            $earnedPoints += $pointsEarned;
+                        // For MC, MS, TF: always use auto-grading
+                        $pointsEarned = $autoCalculatedPoints;
+                        $earnedPoints += $pointsEarned;
 
-                        } else {
-                            // Use auto-grading
-                            $pointsEarned = $autoCalculatedPoints;
-                            $earnedPoints += $pointsEarned;
-
-
-                            // Update points for auto-graded questions
-                            $answer->update([
-                                'points_earned' => $pointsEarned,
-                                'is_correct' => $pointsEarned == $question->points
-                            ]);
-                        }
+                        // Update points for auto-graded questions
+                        $answer->update([
+                            'points_earned' => $pointsEarned,
+                            'is_correct' => $pointsEarned == $question->points
+                        ]);
                     }
                 }
             }
@@ -167,6 +163,7 @@ class QuizGradingService
     /**
      * Calculate points for multiple choice questions
      * Rule: If correct = full points, if wrong = 0 points
+     * Supports both single and multiple correct answers
      *
      * @param QuizQuestion $question
      * @param QuizAnswer $answer
@@ -174,17 +171,55 @@ class QuizGradingService
      */
     private function calculateMultipleChoicePoints(QuizQuestion $question, QuizAnswer $answer)
     {
-        if (!$answer->selected_option_id) {
+        // Get all correct option IDs for this question (convert to int for comparison)
+        $correctOptionIds = $question->options()
+            ->where('is_correct', true)
+            ->pluck('id')
+            ->map(fn($id) => (int) $id)
+            ->toArray();
+
+        // If no correct options defined, return 0
+        if (empty($correctOptionIds)) {
             return 0;
         }
 
-        $selectedOption = QuizQuestionOption::find($answer->selected_option_id);
+        // Check if selected_option_ids is used (multiple selections stored as JSON or array)
+        $selectedIds = [];
 
-        if (!$selectedOption || !$selectedOption->is_correct) {
+        if ($answer->selected_option_ids) {
+            $ids = $answer->selected_option_ids;
+            // Handle both string JSON and array
+            if (is_string($ids)) {
+                $ids = json_decode($ids, true) ?? [];
+            }
+            if (is_array($ids)) {
+                $selectedIds = array_map('intval', $ids);
+            }
+        } elseif ($answer->selected_option_id) {
+            $selectedIds = [(int) $answer->selected_option_id];
+        }
+
+        if (empty($selectedIds)) {
             return 0;
         }
 
-        return $question->points;
+        // Count correct selections using integer comparison
+        $correctSelections = count(array_intersect($selectedIds, $correctOptionIds));
+        $totalCorrect = count($correctOptionIds);
+        $totalSelected = count($selectedIds);
+
+        // Check for wrong selections (selected something that's not correct)
+        $wrongSelections = $totalSelected - $correctSelections;
+
+        // If all correct and no wrong selections = full points
+        if ($correctSelections == $totalCorrect && $wrongSelections == 0) {
+            return (float) $question->points;
+        }
+
+        // Partial credit: (correct - wrong) / total_correct * points
+        // But ensure minimum is 0 (no negative points)
+        $ratio = max(0, ($correctSelections - $wrongSelections)) / $totalCorrect;
+        return (float) round($ratio * $question->points, 2);
     }
 
     /**
@@ -197,23 +232,25 @@ class QuizGradingService
      */
     private function calculateMultipleSelectPoints(QuizQuestion $question, QuizAnswer $answer)
     {
-        // Get all correct option IDs
+        // Get all correct option IDs (convert to int for comparison)
         $correctOptionIds = $question->options()
             ->where('is_correct', true)
             ->pluck('id')
+            ->map(fn($id) => (int) $id)
             ->toArray();
 
         // Get selected option IDs - handle both array and JSON string
-        $selectedIds = $answer->selected_option_ids ?? [];
+        $ids = $answer->selected_option_ids ?? [];
 
         // If it's a JSON string, decode it to array
-        if (is_string($selectedIds)) {
-            $selectedIds = json_decode($selectedIds, true) ?? [];
+        if (is_string($ids)) {
+            $ids = json_decode($ids, true) ?? [];
         }
 
-        // Ensure it's an array
-        if (!is_array($selectedIds)) {
-            $selectedIds = [];
+        // Ensure it's an array and convert to integers
+        $selectedIds = [];
+        if (is_array($ids)) {
+            $selectedIds = array_map('intval', $ids);
         }
 
         if (empty($correctOptionIds) || empty($selectedIds)) {
@@ -231,7 +268,9 @@ class QuizGradingService
 
     /**
      * Calculate points for essay questions
-     * Rule: Points are manually assigned by teacher (stored in points_earned)
+     * Rule: Essay questions must be manually graded by teacher
+     * Default: 0 points, is_correct = null (not graded)
+     * After grading: is_correct = true if > 50%, false if <= 50%
      *
      * @param QuizQuestion $question
      * @param QuizAnswer $answer
@@ -239,9 +278,9 @@ class QuizGradingService
      */
     private function calculateEssayPoints(QuizQuestion $question, QuizAnswer $answer)
     {
-        // For essay questions, return the manually assigned points
-        // If no points assigned yet, return 0
-        return $answer->points_earned ?? 0;
+        // Essay questions always return current points_earned (default 0)
+        // Teacher must manually grade via assignEssayPoints method
+        return (float) ($answer->points_earned ?? 0);
     }
 
     /**
@@ -258,9 +297,13 @@ class QuizGradingService
         $points = min($points, $maxPoints);
         $points = max($points, 0); // Ensure non-negative
 
+        // Calculate is_correct: true if > 50%, false if <= 50%
+        $percentage = ($points / $maxPoints) * 100;
+        $isCorrect = $percentage > 50;
+
         $answer->update([
             'points_earned' => $points,
-            'is_correct' => $points > 0
+            'is_correct' => $isCorrect
         ]);
 
         // Recalculate the attempt score

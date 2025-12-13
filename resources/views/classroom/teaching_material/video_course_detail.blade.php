@@ -361,12 +361,14 @@
                                                 data-id="{{ $videoDetail->hashid }}"
                                                 data-order-index="{{ $videoDetail->order_index }}">
                                                 <i class="fa fa-edit"></i>
+                                                Edit
                                             </button>
                                         @endcan
                                         <button class="btn btn-outline-info discussion-video-btn"
                                             data-id="{{ $videoDetail->hashid }}"
                                             data-title="{{ $videoDetail->title }}">
                                             <i class="fa fa-comments"></i>
+                                            Diskusi
                                         </button>
                                         @can('delete-teaching-materials')
                                             <button class="btn btn-outline-danger waves-effect waves-light"
@@ -374,6 +376,7 @@
                                                 data-callback="{{ route('classroom.teaching-materials.video-course-detail', ['course' => hashId(getClassroomInfo()->id), 'teachingMaterial' => $teachingMaterial->hashid]) }}"
                                                 data-id="{{ $videoDetail->hashid }}">
                                                 <i class="fa fa-trash"></i>
+                                                Hapus
                                             </button>
                                         @endcan
                                     </div>

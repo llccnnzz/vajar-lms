@@ -839,10 +839,20 @@ function loadStudentProgressSummary() {
 
 function updateStudentProgressSummary(data) {
     // Update statistics
-    document.getElementById('totalStudents').textContent = data.total_students;
-    document.getElementById('completedStudents').textContent = data.completed_students;
-    document.getElementById('inProgressStudents').textContent = data.in_progress_students;
-    document.getElementById('notStartedStudents').textContent = data.not_started_students;
+    const totalEl = document.getElementById('totalStudents');
+    const completedEl = document.getElementById('completedStudents');
+    const inProgressEl = document.getElementById('inProgressStudents');
+    const notStartedEl = document.getElementById('notStartedStudents');
+
+    // Skip if summary widgets are not present on the page
+    if (!totalEl || !completedEl || !inProgressEl || !notStartedEl) {
+        return;
+    }
+
+    totalEl.textContent = data.total_students;
+    completedEl.textContent = data.completed_students;
+    inProgressEl.textContent = data.in_progress_students;
+    notStartedEl.textContent = data.not_started_students;
 
     const courseId = getTeacherCourseId();
     const teachingMaterialId = getTeacherTeachingMaterialId();
