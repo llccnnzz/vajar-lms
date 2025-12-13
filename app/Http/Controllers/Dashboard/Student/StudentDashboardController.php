@@ -239,9 +239,11 @@ class StudentDashboardController extends Controller
     protected function getAssignmentCounts()
     {
         $studentId = getInfoLogin()->userable_id;
+        $activeStudyYear = getStudyYear();
 
-        // Get class group IDs from student classes
+        // Get class group IDs from student classes for the active study year
         $classGroupIds = StudentClass::where('student_id', $studentId)
+            ->where('study_year_id', $activeStudyYear->id)
             ->pluck('class_group_id')
             ->toArray();
 
@@ -253,16 +255,20 @@ class StudentDashboardController extends Controller
             ];
         }
 
-        // Count assignments filtered by class group
-        $knowledgeAssignment = Assignment::whereHas('course', function ($query) use ($classGroupIds) {
-            $query->whereIn('class_group_id', $classGroupIds);
+        // Count assignments filtered by class group, active study year, and open course status
+        $knowledgeAssignment = Assignment::whereHas('course', function ($query) use ($classGroupIds, $activeStudyYear) {
+            $query->whereIn('class_group_id', $classGroupIds)
+                ->where('study_year_id', $activeStudyYear->id)
+                ->where('status', 'open');
         })
             ->where('type', 'knowledge')
             ->where('is_uploaded', true)
             ->count();
 
-        $skillAssignment = Assignment::whereHas('course', function ($query) use ($classGroupIds) {
-            $query->whereIn('class_group_id', $classGroupIds);
+        $skillAssignment = Assignment::whereHas('course', function ($query) use ($classGroupIds, $activeStudyYear) {
+            $query->whereIn('class_group_id', $classGroupIds)
+                ->where('study_year_id', $activeStudyYear->id)
+                ->where('status', 'open');
         })
             ->where('type', 'skill')
             ->where('is_uploaded', true)
