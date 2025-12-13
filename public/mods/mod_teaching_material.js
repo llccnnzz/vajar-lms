@@ -85,9 +85,9 @@ table = initDataTable(
 
                     if (embedData) {
                         // Has embed code - show preview button
-                        return `<button type="button" class="btn btn-sm btn-info waves-effect waves-light preview-video-btn" data-embed="${encodeURIComponent(embedData)}" title="Lihat Video">
+                        return `<a href="javascript:void(0);" data-embed="${encodeURIComponent(embedData)}" class="preview-video-btn">
                             ${icon} Lihat Video
-                        </button>`;
+                        </a>`;
                     } else {
                         return `<span class="text-muted">Belum ada video</span>`;
                     }
