@@ -435,6 +435,8 @@ class TeachingMaterialController extends Controller
         ]);
 
         $discussion->load(['user.userable', 'replies.user.userable']);
+        
+        $discussion->user_role = $discussion->getUserRole();
 
         return response()->json([
             'success' => true,
@@ -467,6 +469,9 @@ class TeachingMaterialController extends Controller
         ]);
 
         $discussion->load(['user.userable', 'replies.user.userable']);
+        
+        // Add user_role attribute
+        $discussion->user_role = $discussion->getUserRole();
 
         return response()->json([
             'success' => true,
