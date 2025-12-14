@@ -54,7 +54,8 @@ if ($('#dataTable').length) {
                 data: null,
                 sClass: 'nowrap',
                 mRender: function (data, type, row) {
-                    return `<input type="number" class="form-control edit-nilai" placeholder="0" data-hashid="${row.hashid}" data-id="#${row.hashid}" value="${row.semester_assessment.length > 0 ? row.semester_assessment[0].score : ''}">`
+                    const defaultValue = row.semester_assessment.length > 0 ? row.semester_assessment[0].score : 0;
+                    return `<input type="number" class="form-control edit-nilai" placeholder="0" data-hashid="${row.hashid}" data-id="#${row.hashid}" value="${defaultValue}">`;
                 }
             },
             {
@@ -62,7 +63,8 @@ if ($('#dataTable').length) {
                 data: null,
                 sClass: 'nowrap',
                 mRender: function (data, type, row) {
-                    return `<span id="${row.hashid}">${row.semester_assessment.length > 0 ? row.semester_assessment[0].score : '0'}</span>`
+                    const defaultValue = row.semester_assessment.length > 0 ? row.semester_assessment[0].score : 0;
+                    return `<span id="${row.hashid}">${defaultValue}</span>`;
                 }
             }
         ],
@@ -119,3 +121,51 @@ function formData() {
 
     return fd
 }
+
+// Calculate button handler for semester quiz
+$('#calculateBtn').on('click', function() {
+    if (!semesterQuizData || !semesterAttemptsData) {
+        Swal.fire({
+            title: 'Peringatan!',
+            icon: 'warning',
+            text: 'Tidak ada data quiz semester yang tersedia'
+        });
+        return;
+    }
+    
+    const btn = $(this);
+    const originalText = btn.html();
+    btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Menghitung...');
+    
+    // Create a map of student scores from semester quiz attempts
+    const studentScores = {};
+    semesterAttemptsData.forEach(data => {
+        studentScores[data.student_id] = Math.round(data.percentage * 100) / 100;
+    });
+    
+    // Update the input fields
+    let updatedCount = 0;
+    $('.edit-nilai').each(function() {
+        const studentHashId = $(this).data('hashid');
+        // Find matching student in the table data
+        const tableData = $('#dataTable').DataTable().rows().data();
+        for (let i = 0; i < tableData.length; i++) {
+            const row = tableData[i];
+            if (row.hashid === studentHashId && studentScores[row.id]) {
+                $(this).val(studentScores[row.id]);
+                $(this).trigger('keyup'); // Trigger auto-save
+                updatedCount++;
+                break;
+            }
+        }
+    });
+    
+    btn.prop('disabled', false).html(originalText);
+    
+    Swal.fire({
+        title: 'Berhasil!',
+        icon: 'success',
+        text: `Berhasil menghitung nilai untuk ${updatedCount} siswa dari quiz "${semesterQuizData.title}". Data akan tersimpan otomatis.`,
+        timer: 3000
+    });
+});
