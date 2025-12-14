@@ -148,10 +148,6 @@ class StudentQuizController extends Controller
         // Use centralized grading service to calculate all scores
         $gradedAttempt = $this->gradingService->gradeQuizAttempt($attempt);
 
-        if ($attempt->quiz->isSemesterExam()) {
-            $this->syncService->syncQuizToSemesterAssessment($gradedAttempt);
-        }
-
         return response()->json([
             'message' => 'Quiz berhasil disubmit',
             'score' => $gradedAttempt->score,
@@ -299,10 +295,6 @@ class StudentQuizController extends Controller
 
         // Recalculate all points for this attempt using centralized grading
         $gradedAttempt = $this->gradingService->gradeQuizAttempt($attempt);
-
-        if ($attempt->quiz->isSemesterExam()) {
-            $this->syncService->syncQuizToSemesterAssessment($gradedAttempt);
-        }
 
         return response()->json([
             'success' => true,

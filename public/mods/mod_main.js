@@ -501,25 +501,27 @@ const showToast = (type, msg) => {
 
 const showInvalid = (errorMessages) => {
     for (errorField in errorMessages) {
+        let $field = $(`.form-control[name="${errorField}"], .form-select[name="${errorField}"]`);
+        
         if ($(`.js-choices[name="${errorField}`).length) {
-            $(`.form-control[name="${errorField}"]`)
+            $field
                 .parent()
                 .parent()
                 .append(
                     `<div class="invalid-feedback d-block">${errorMessages[errorField]}</div>`
                 );
-            $(`.form-control[name="${errorField}"]`).addClass("is-invalid");
+            $field.addClass("is-invalid");
         } else {
             $(
                 `<div class="invalid-feedback">${errorMessages[errorField][0]}</div>`
-            ).insertAfter(`.form-control[name="${errorField}"]`);
-            $(`.form-control[name="${errorField}"]`).addClass("is-invalid");
+            ).insertAfter($field);
+            $field.addClass("is-invalid");
         }
     }
 };
 
 const resetInvalid = () => {
-    for (const el of $(".form-control")) {
+    for (const el of $(".form-control, .form-select")) {
         $(el).removeClass("is-invalid");
         $(el).siblings(".invalid-feedback").remove();
         $(".invalid-feedback").remove();

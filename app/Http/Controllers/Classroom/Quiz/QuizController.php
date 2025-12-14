@@ -239,10 +239,6 @@ class QuizController extends Controller
         // Use centralized grading service to recalculate all scores
         $gradedAttempt = $this->gradingService->gradeQuizAttempt($attempt);
 
-        if ($attempt->quiz->isSemesterExam()) {
-            $this->syncService->syncQuizToSemesterAssessment($gradedAttempt);
-        }
-
         return response()->json([
             'message' => 'Nilai berhasil diperbarui',
             'new_score' => $gradedAttempt->score,
