@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class QuizRequest extends FormRequest
 {
@@ -41,6 +42,30 @@ class QuizRequest extends FormRequest
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after:start_date',
         ];
+    }
+
+    public function withValidator(Validator $validator)
+    {
+        $validator->after(function ($validator) {
+            if ($this->quiz_type !== 'semester') {
+                return;
+            }
+
+            $course = $this->route('course');
+            $quiz   = $this->route('quiz');
+
+            $exists = $course->quizzes()
+                ->where('quiz_type', 'semester')
+                ->when($quiz, fn ($q) => $q->whereKeyNot($quiz->id))
+                ->exists();
+
+            if ($exists) {
+                $validator->errors()->add(
+                    'quiz_type',
+                    'Sudah ada quiz semester untuk mata pelajaran ini'
+                );
+            }
+        });
     }
 
     /**
