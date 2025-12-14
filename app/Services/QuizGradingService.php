@@ -86,11 +86,6 @@ class QuizGradingService
 
         $attempt = $attempt->fresh();
 
-        // Sync to semester assessment if quiz is semester type (automatic)
-        if ($attempt->quiz->isSemesterExam() && $attempt->status === 'completed') {
-            $syncService = app(QuizSemesterSyncService::class);
-            $syncService->syncQuizToSemesterAssessment($attempt);
-        }
 
         return $attempt;
     }
