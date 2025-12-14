@@ -20,6 +20,11 @@
         @can('create-video-conference')
             <div class="mb-4">
                 <div class="text-end">
+                    @if($quizData)
+                    <button type="button" class="btn btn-primary waves-effect waves-light me-2" id="calculateBtn">
+                        <i class="fa fa-calculator"></i> Hitung Nilai
+                    </button>
+                    @endif
                     <a href="{{ route('classroom.semester-assessments.export', ['course' => hashId(getClassroomInfo()->id)]) }}" target="_blank" class="btn btn-light add waves-effect waves-light add-btn"><i class="fa fa-download"></i> Export Excel</a>
                 </div>
             </div>
@@ -38,3 +43,11 @@
 </div>
 
 @endsection
+
+@push('scripts')
+<script>
+    const semesterQuizData = @json($quizData);
+    
+    const semesterAttemptsData = @json($attemptsData);
+</script>
+@endpush
