@@ -134,7 +134,9 @@ Route::prefix('/e-presence')->group(function () {
         Route::post('/refresh-presence-token', [EPresenceController::class, 'refreshToken'])->middleware('guest');
     });
     Route::prefix('/rfid')->group(function () {
-        Route::get('', [EPresenceController::class, 'indexRfid'])->middleware('guest');
+        Route::get('', [EPresenceController::class, 'indexRfidSelection'])->middleware('guest');
+        Route::get('/clock-in', [EPresenceController::class, 'indexRfidClockIn'])->middleware('guest');
+        Route::get('/clock-out', [EPresenceController::class, 'indexRfidClockOut'])->middleware('guest');
         Route::post('/presence', [EPresenceController::class, 'presenceRfid'])->middleware('guest');
     });
 });
