@@ -23,3 +23,7 @@ yarn-error.log
 /.vscode
 build-output.log
 *.log
+
+# macOS
+.DS_Store
+**/.DS_Store
