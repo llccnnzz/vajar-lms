@@ -83,11 +83,6 @@ jobs:
           # Navigate to deployment directory
           cd /opt/lms-app
           
-          # Pull latest code from repository
-          echo "📥 Pulling latest code..."
-          git checkout main
-          git pull origin main
-          
           # Pull latest image
           echo "📦 Pulling latest Docker image..."
           docker pull bariqid/vajar_lms_image:latest

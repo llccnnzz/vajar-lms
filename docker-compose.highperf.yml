@@ -85,6 +85,8 @@ services:
       - ./docker/php/php-fpm-pool-highperf.conf:/usr/local/etc/php-fpm.d/www.conf:ro
       - ./docker/nginx/nginx-highperf.conf:/etc/nginx/nginx.conf:ro
       - ./docker/nginx/default-highperf.conf:/etc/nginx/http.d/default.conf:ro
+      # Environment file
+      - ./.env:/var/www/html/.env
     environment:
       # Application
       - APP_NAME=${APP_NAME}
