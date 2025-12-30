@@ -17,15 +17,13 @@ initDataTable('#dataTable', [{
         name: 'name',
         data: 'name',
         mRender: function (data, type, row) {
-            return ` <div class="row">
-                            <div class="col-md-3">
-                                <img src="${$('meta[name="base-url"]').attr('content')}/storages/assets/images/teachers/${row.picture}" alt="" class="avatar-sm rounded-circle me-2">
-                            </div>
-                            <div class="col-md-9">
-                                <strong>${row.name}</strong><br>
-                                <span class="small">${row.identity_number}</span>
-                            </div>
-                        </div>`
+            return `<div class="d-flex align-items-center">
+                        <img src="${$('meta[name="base-url"]').attr('content')}/storages/assets/images/teachers/${row.picture}" alt="" class="avatar-sm rounded-circle me-2" style="flex-shrink: 0;">
+                        <div>
+                            <strong>${row.name}</strong><br>
+                            <span class="small">${row.identity_number}</span>
+                        </div>
+                    </div>`
         }
     },
     {

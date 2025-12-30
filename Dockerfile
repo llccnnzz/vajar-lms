@@ -31,6 +31,11 @@ FROM composer:2 AS vendor
 
 WORKDIR /app
 
+ARG PERSONAL_GITHUB_TOKEN
+RUN if [ -n "$PERSONAL_GITHUB_TOKEN" ]; then \
+        composer config -g github-oauth.github.com $PERSONAL_GITHUB_TOKEN; \
+    fi
+
 # Copy composer files (layer cache optimization)
 COPY composer.json composer.lock ./
 

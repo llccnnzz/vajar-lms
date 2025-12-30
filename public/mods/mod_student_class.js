@@ -1,13 +1,15 @@
-if (typeof table == "undefined") {
-    let table = null;
-}
+(function() {
+    // Destroy existing table if it exists
+    if ($.fn.DataTable.isDataTable('#dataTable')) {
+        $('#dataTable').DataTable().destroy();
+    }
 
-// Track if viewing current study year
-let currentStudyYearHashid = $("#current-study-year-hashid").val();
-let selectedStudyYearHashid = $("#study_year_id").val() || currentStudyYearHashid;
-let isCurrentStudyYear = selectedStudyYearHashid === currentStudyYearHashid;
+    // Track if viewing current study year
+    let currentStudyYearHashid = $("#current-study-year-hashid").val();
+    let selectedStudyYearHashid = $("#study_year_id").val() || currentStudyYearHashid;
+    let isCurrentStudyYear = selectedStudyYearHashid === currentStudyYearHashid;
 
-table = initDataTable('#dataTable', [{
+    let table = initDataTable('#dataTable', [{
         name: 'hashid',
         data: 'hashid',
         width: "1%",
@@ -46,8 +48,13 @@ table = initDataTable('#dataTable', [{
         mRender: function (data) {
             var render = ``
 
+            // Re-check if current study year on each render
+            let currentYear = $("#current-study-year-hashid").val();
+            let selectedYear = $("#study_year_id").val() || currentYear;
+            let isCurrent = selectedYear === currentYear;
+
             // Only show "Tambah Siswa" button for current study year
-            if (userPermissions.includes('create-student-classes') && isCurrentStudyYear) {
+            if (userPermissions.includes('create-student-classes') && isCurrent) {
                 render += `
                     <button data-toggle="ajax" data-target="${window.location.href}/${data}/students" class="btn btn-sm btn-success waves-effect edit waves-light" ><i class="bx bx-plus"></i> Tambah Siswa</button>
                 `
@@ -121,3 +128,5 @@ $(".filter-form").on("change", function (e) {
     }
     $("#export-btn").attr("href", exportUrl);
 });
+
+})();
