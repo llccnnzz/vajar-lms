@@ -1488,6 +1488,39 @@ EOFCLI
     log "✓ Management scripts created"
 }
 
+fix_app_ownership() {
+    log "Fixing application directory ownership..."
+    
+    # Detect the non-root user who will manage the app
+    # Priority: SUDO_USER > ubuntu > first non-root user with home dir
+    local app_user=""
+    
+    if [[ -n "${SUDO_USER:-}" ]] && [[ "$SUDO_USER" != "root" ]]; then
+        app_user="$SUDO_USER"
+    elif id "ubuntu" &>/dev/null; then
+        app_user="ubuntu"
+    else
+        # Find first non-root user with a home directory
+        app_user=$(getent passwd | awk -F: '$3 >= 1000 && $3 < 65534 {print $1; exit}')
+    fi
+    
+    if [[ -n "$app_user" ]]; then
+        log_info "Setting ownership to user: $app_user"
+        
+        # Change ownership of app directory (excluding docker volumes)
+        chown -R "$app_user:$app_user" "$APP_DIR"
+        chown -R "$app_user:$app_user" "$BACKUP_DIR"
+        
+        # Keep .env secure but accessible
+        chmod 600 "$APP_DIR/.env"
+        chmod 600 "$APP_DIR/CREDENTIALS.txt" 2>/dev/null || true
+        
+        log "✓ Ownership set to '$app_user' for $APP_DIR"
+    else
+        log_warn "Could not detect non-root user, keeping root ownership"
+    fi
+}
+
 print_completion() {
     echo -e "\n${GREEN}"
     echo "╔═══════════════════════════════════════════════════════════════╗"
@@ -1590,6 +1623,7 @@ main() {
     setup_ssl
     optimize_performance
     create_management_scripts
+    fix_app_ownership
     
     # Done!
     print_completion
