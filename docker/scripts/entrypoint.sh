@@ -61,8 +61,14 @@ fi
 # Run database migrations (optional, uncomment if needed)
 # php artisan migrate --force
 
-# Create storage symlink
-php artisan storage:link
+# Create storage symlink (force recreate if not a valid symlink)
+if [ ! -L /var/www/html/public/storage ] || [ ! -e /var/www/html/public/storage ]; then
+    echo "Creating storage symlink..."
+    rm -rf /var/www/html/public/storage
+    php artisan storage:link
+else
+    echo "Storage symlink already exists and is valid."
+fi
 
 # Set proper permissions with SGID for www-data group write access
 chown -R www-data:www-data /var/www/html/storage
