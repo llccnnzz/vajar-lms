@@ -98,6 +98,14 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+        // Prevent editing users with Siswa or Guru roles
+        $userRole = $user->roles->first()?->name;
+        if (in_array($userRole, ['Siswa', 'Guru'])) {
+            return response()->json([
+                'message' => 'User dengan role Siswa atau Guru tidak dapat diedit dari halaman ini'
+            ], 403);
+        }
+
         $data = [
             'title' => 'Edit ' . getMenuLabel('users'),
             'mods' => 'user',
@@ -114,6 +122,14 @@ class UserController extends Controller
     public function update(UserRequest $request, User $user)
     {
         try {
+            // Prevent updating users with Siswa or Guru roles
+            $userRole = $user->roles->first()?->name;
+            if (in_array($userRole, ['Siswa', 'Guru'])) {
+                return response()->json([
+                    'message' => 'User dengan role Siswa atau Guru tidak dapat diedit dari halaman ini'
+                ], 403);
+            }
+
             // Only update name, email, username, and is_active
             // Role, userable_type, userable_id, and picture cannot be changed in edit mode
             $user->update($request->only('name', 'email', 'username', 'is_active'));
@@ -132,6 +148,14 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         try {
+            // Prevent deleting users with Siswa or Guru roles
+            $userRole = $user->roles->first()?->name;
+            if (in_array($userRole, ['Siswa', 'Guru'])) {
+                return response()->json([
+                    'message' => 'User dengan role Siswa atau Guru tidak dapat dihapus dari halaman ini'
+                ], 403);
+            }
+
             $path = public_path('storages/assets/images/users');
             if (file_exists($path.'/'.$user->picture) && $user->picture != 'default.png') {
                 File::delete($path.'/'.$user->picture);
@@ -158,6 +182,14 @@ class UserController extends Controller
     public function updateStatus(User $user)
     {
         try {
+            // Prevent updating status for users with Siswa or Guru roles
+            $userRole = $user->roles->first()?->name;
+            if (in_array($userRole, ['Siswa', 'Guru'])) {
+                return response()->json([
+                    'message' => 'Status user dengan role Siswa atau Guru tidak dapat diubah dari halaman ini'
+                ], 403);
+            }
+
             $newStatus = !$user->is_active;
 
             $user->update([
@@ -192,6 +224,17 @@ class UserController extends Controller
             $id = [];
             foreach ($request->hashid as $hashid) {
                 array_push($id, Hashids::decode($hashid));
+            }
+
+            // Check if any of the selected users have Siswa or Guru roles
+            $usersToDelete = User::whereIn('id', $id)->with('roles')->get();
+            foreach ($usersToDelete as $u) {
+                $userRole = $u->roles->first()?->name;
+                if (in_array($userRole, ['Siswa', 'Guru'])) {
+                    return response()->json([
+                        'message' => 'User dengan role Siswa atau Guru tidak dapat dihapus dari halaman ini'
+                    ], 403);
+                }
             }
 
             $user = User::whereIn('id', $id);

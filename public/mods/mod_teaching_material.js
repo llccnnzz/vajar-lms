@@ -1,18 +1,16 @@
-if (typeof typeDictionary === "undefined") {
-    var typeDictionary = null;
-}
+(function() {
+    // Destroy existing table if it exists
+    if ($.fn.DataTable.isDataTable('#dataTable')) {
+        $('#dataTable').DataTable().destroy();
+    }
 
-if (typeof table === "undefined") {
-    var table = null;
-}
+    var typeDictionary = {
+        file: ["file", "image", "video", "audio"],
+        link: ["youtube", "article"],
+        video_course: ["video_course"],
+    };
 
-typeDictionary = {
-    file: ["file", "image", "video", "audio"],
-    link: ["youtube", "article"],
-    video_course: ["video_course"],
-};
-
-table = initDataTable(
+    var table = initDataTable(
     "#dataTable",
     [
         {
@@ -566,4 +564,4 @@ $(document).ready(function () {
     }
 });
 
-
+})();
