@@ -96,8 +96,13 @@ initDataTable('#dataTable', [{
         data: 'hashid',
         sortable: false,
         searchable: false,
-        mRender: function (data) {
+        mRender: function (data, type, row) {
             var render = ``
+
+            // No action buttons for Siswa and Guru roles
+            if (row.role_name === 'Siswa' || row.role_name === 'Guru') {
+                return render
+            }
 
             if (userPermissions.includes('update-users')) {
                 render += `

@@ -12,6 +12,11 @@ typeDictionary = {
     video_course: ["video_course"],
 };
 
+// Check if DataTable is already initialized and destroy it before reinitializing
+if ($.fn.DataTable.isDataTable('#dataTable')) {
+    $('#dataTable').DataTable().destroy();
+}
+
 table = initDataTable(
     "#dataTable",
     [
