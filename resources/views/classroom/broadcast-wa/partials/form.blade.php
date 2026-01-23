@@ -4,7 +4,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="basic-competence-modal-title">Tambah Kompetensi Dasar Baru</h5>
+                    <h5 class="modal-title" id="basic-competence-modal-title">Tambah Pesan Siaran (Broadcast)</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <form action="{{ $action }}" id="basic-competence-form" method="post" data-request="ajax" enctype="multipart/form-data"

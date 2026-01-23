@@ -349,6 +349,13 @@ class StudentController extends Controller
     {
         try {
             $user = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first();
+            
+            if (!$user) {
+                return response()->json([
+                    'message' => 'User tidak ditemukan untuk siswa ini'
+                ], 404);
+            }
+
             if ($request->hasFile('file')) {
 
                 if ($user->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/users/'.$user->picture)) {
@@ -387,8 +394,7 @@ class StudentController extends Controller
         } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
-                'trace' => $e->getTrace()
-            ]);
+            ], 500);
         }
     }
 

@@ -66,13 +66,13 @@
                     <div class="col-6">
                         <div class="mb-3">
                             <label for="">Nomor Telp/Hp <span class="text-danger">*</span></label>
-                            <input type="text" name="phone_number" class="form-control" placeholder="Nomor Telp/Hp" autocomplete="off" value="{{ isset($values) ? $values->phone_number : '' }}">
+                            <input type="text" name="phone_number" id="phone_number" class="form-control" placeholder="Nomor Telp/Hp" autocomplete="off" value="{{ isset($values) ? old('phone_number', $values->phone_number) : old('phone_number') }}">
                         </div>
                     </div>
                 </div>
                 <div class="mb-3">
                     <label for="">Telp/Hp Orang Tua <span class="text-danger">*</span></label>
-                    <input type="text" name="parent_phone_number" class="form-control" placeholder="Nomor Telp/Hp Orang Tua" autocomplete="off" value="{{ isset($values) ? $values->parent_phone_number : '' }}">
+                    <input type="text" name="parent_phone_number" id="parent_phone_number" class="form-control" placeholder="Nomor Telp/Hp Orang Tua" autocomplete="off" value="{{ isset($values) ? old('parent_phone_number', $values->parent_phone_number) : old('parent_phone_number') }}">
                 </div>
                 <div class="mb-3">
                     <label for="">Alamat</label>
