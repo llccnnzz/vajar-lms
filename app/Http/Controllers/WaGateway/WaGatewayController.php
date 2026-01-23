@@ -10,7 +10,7 @@ class WaGatewayController extends Controller
     public function index()
     {
         $waDevice = Http::withHeaders([
-            'Authorization' => env('FONNTE_TOKEN'),
+            'Authorization' => getFonnteToken(),
         ])->post('https://api.fonnte.com/device');
 
         $data = [

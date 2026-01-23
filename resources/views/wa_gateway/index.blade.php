@@ -31,7 +31,7 @@
                 <div class="text-center">
                     <img src="{{ asset('assets/images/cell_phone.svg') }}" alt="" style="max-width: 300px; width: 100%;">
                     <h5 class="mt-4">Koneksi WA Gateway Terputus, silahkan sambungkan ulang</h5>
-                    <p>Pastikan token Fonnte sudah terisi dengan benar di file .env !</p>
+                    <p>Pastikan token Fonnte sudah terisi dengan benar di <strong>Pengaturan</strong> atau file .env !</p>
                     <a href="" class="btn btn-outline-primary mt-3">Reload</a>
                     <a href="https://md.fonnte.com/device" class="btn btn-primary mt-3" target="_blank">Sambungkan Perangkat</a>
                 </div>

@@ -125,7 +125,7 @@ class StudentPresenceController extends Controller
     private function sendAlertMessage($phoneNumber, $student, $presenceType, $attendanceStatus = null)
     {
         $numberCheck = Http::withHeaders([
-            'Authorization' => env('FONNTE_TOKEN'),
+            'Authorization' => getFonnteToken(),
         ])->post('https://api.fonnte.com/validate', [
             'target' => $phoneNumber,
             'countryCode' => '62'
@@ -135,7 +135,7 @@ class StudentPresenceController extends Controller
 
         if ($numberCheck && $numberCheck['status'] && !empty($numberCheck['registered'])) {
             Http::withHeaders([
-                'Authorization' => env('FONNTE_TOKEN'),
+                'Authorization' => getFonnteToken(),
             ])->post('https://api.fonnte.com/send', [
                 'target' => $phoneNumber,
                 'message' => $message,

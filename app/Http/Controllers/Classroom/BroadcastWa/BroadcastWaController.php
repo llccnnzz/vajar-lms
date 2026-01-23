@@ -56,7 +56,7 @@ class BroadcastWaController extends Controller
     {
         if (!is_null($phoneNumber)) {
             $numberCheck = Http::withHeaders([
-                'Authorization' => env('FONNTE_TOKEN'),
+                'Authorization' => getFonnteToken(),
             ])->post('https://api.fonnte.com/validate', [
                 'target' => $phoneNumber,
                 'countryCode' => '62'
@@ -64,7 +64,7 @@ class BroadcastWaController extends Controller
 
             if ($numberCheck && $numberCheck['status'] && !empty($numberCheck['registered'])) {
                 Http::withHeaders([
-                    'Authorization' => env('FONNTE_TOKEN'),
+                    'Authorization' => getFonnteToken(),
                 ])->post('https://api.fonnte.com/send', [
                     'target' => $phoneNumber,
                     'message' => $message,
