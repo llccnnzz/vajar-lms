@@ -1,3 +1,3 @@
 $(function() {
-    const ruangWaApi = 'https://app.ruangwa.id/api';
+    const fonnteApi = 'https://api.fonnte.com';
 });

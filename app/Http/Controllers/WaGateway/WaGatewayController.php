@@ -9,18 +9,14 @@ class WaGatewayController extends Controller
 {
     public function index()
     {
-
-        $waDevice = Http::asForm()->post('https://app.ruangwa.id/api/device', [
-            'token' => getSetting('ruang_wa_token'),
-        ]);
-
-        // return dd($waStatus->json());
+        $waDevice = Http::withHeaders([
+            'Authorization' => env('FONNTE_TOKEN'),
+        ])->post('https://api.fonnte.com/device');
 
         $data = [
             'title' => getMenuLabel('wa-gateway'),
             'mods' => 'wa_gateway',
             'waDevice' => $waDevice->json(),
-            // 'action' => route('announcements.update'),
         ];
 
         return view($this->defaultLayout('wa_gateway.index'), $data);
