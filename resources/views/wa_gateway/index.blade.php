@@ -10,18 +10,19 @@
 @section('content')
     <div class="row">
         <div class="col">
-            @if (!is_null($waDevice) && $waDevice['result'] == 'true')
+            @if (!is_null($waDevice) && isset($waDevice['status']) && $waDevice['status'] == true)
                 <div class="row mt-4">
                     <div class="col-md-6">
                         <div class="card">
                             <div class="card-body">
-                                <p>ID : {{ $waDevice['id'] }}</p>
-                                <p>Nomor Telephone : {{ $waDevice['phoneNumber'] }}</p>
-                                <p>ID Perangkat : {{ $waDevice['id_device'] }}</p>
-                                <p>Token : {{ $waDevice['token'] }}</p>
-                                <p>Expired : {{ date('d-m-Y H:i:s', strtotime($waDevice['expired'])) }}</p>
-                                <p>Status : <i class='bx bx-check-double text-success'></i> Terhubung</p>
-                                <a href="{{ url('https://app.ruangwa.id/devices/view/' . $waDevice['id_device'] . '/1') }}" target="_blank" class="btn btn-primary">Informasi Gateway</a>
+                                <p>Nomor Perangkat : {{ $waDevice['device'] ?? '-' }}</p>
+                                <p>Nama : {{ $waDevice['name'] ?? '-' }}</p>
+                                <p>Paket : {{ $waDevice['package'] ?? '-' }}</p>
+                                <p>Kuota : {{ $waDevice['quota'] ?? '-' }}</p>
+                                <p>Total Pesan : {{ $waDevice['messages'] ?? '-' }}</p>
+                                <p>Expired : {{ $waDevice['expired'] ?? '-' }}</p>
+                                <p>Status : @if(isset($waDevice['device_status']) && $waDevice['device_status'] == 'connect')<i class='bx bx-check-double text-success'></i> Terhubung @else <i class='bx bx-x text-danger'></i> Terputus @endif</p>
+                                <a href="https://md.fonnte.com/device" target="_blank" class="btn btn-primary">Kelola Perangkat</a>
                             </div>
                         </div>
                     </div>
@@ -30,12 +31,11 @@
                 <div class="text-center">
                     <img src="{{ asset('assets/images/cell_phone.svg') }}" alt="" style="max-width: 300px; width: 100%;">
                     <h5 class="mt-4">Koneksi WA Gateway Terputus, silahkan sambungkan ulang</h5>
-                    <p>Pastikan token sudah terisi dengan benar di pengaturan aplikasi !</p>
+                    <p>Pastikan token Fonnte sudah terisi dengan benar di file .env !</p>
                     <a href="" class="btn btn-outline-primary mt-3">Reload</a>
-                    <a href="https://app.ruangwa.id/devices" class="btn btn-primary mt-3" target="_blank">Sambungkan Perangkat</a>
+                    <a href="https://md.fonnte.com/device" class="btn btn-primary mt-3" target="_blank">Sambungkan Perangkat</a>
                 </div>
             @endif
         </div>
     </div>
-    {{-- @include('announcement.partials.form') --}}
 @endsection

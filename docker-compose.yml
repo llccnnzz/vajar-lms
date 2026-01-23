@@ -94,9 +94,8 @@ services:
       - HASHIDS_SALT=${HASHIDS_SALT}
       - HASHIDS_LENGTH=${HASHIDS_LENGTH:-10}
 
-      # WhatsApp Integration
-      - RUANG_WA_ACCESS_KEY=${RUANG_WA_ACCESS_KEY}
-      - RUANG_WA_USERNAME=${RUANG_WA_USERNAME}
+      # WhatsApp Integration (Fonnte)
+      - FONNTE_TOKEN=${FONNTE_TOKEN}
 
       # Notification Email
       - INACTIVE_NOTIFICATION_EMAIL=${INACTIVE_NOTIFICATION_EMAIL}
