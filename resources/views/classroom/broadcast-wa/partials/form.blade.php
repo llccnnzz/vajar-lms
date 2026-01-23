@@ -12,7 +12,7 @@
                     <div class="modal-body">
                         <div class="form-group">
                             <label for="">Pesan Broadcast</label>
-                            <textarea name="" id="" cols="30" rows="10" name="message" class="form-control"></textarea>
+                            <textarea id="broadcast-message" cols="30" rows="10" name="message" class="form-control" required></textarea>
                         </div>
                     </div>
                     <div class="modal-footer">

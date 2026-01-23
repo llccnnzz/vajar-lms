@@ -34,6 +34,9 @@ class BroadcastWaController extends Controller
 
     public function broadcast(Course $course, Request $request)
     {
+        $request->validate([
+            'message' => 'required|string|min:1',
+        ]);
 
         $students = $course->classGroup->studentClass()->with(['student'])->get();
 
