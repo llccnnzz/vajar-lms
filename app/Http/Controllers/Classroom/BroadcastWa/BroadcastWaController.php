@@ -55,16 +55,20 @@ class BroadcastWaController extends Controller
     private function sendMessage($phoneNumber, $message)
     {
         if (!is_null($phoneNumber)) {
-            $numberCheck = Http::asForm()->post('https://app.ruangwa.id/api/check_number', [
-                'token' => getSetting('ruang_wa_token'),
-                'number' => $phoneNumber
+            $numberCheck = Http::withHeaders([
+                'Authorization' => getFonnteToken(),
+            ])->post('https://api.fonnte.com/validate', [
+                'target' => $phoneNumber,
+                'countryCode' => '62'
             ])->json();
 
-            if ($numberCheck['result'] && $numberCheck['result'] == 'true' && $numberCheck['onwhatsapp'] == 'true') {
-                Http::asForm()->post('https://app.ruangwa.id/api/send_message', [
-                    'token' => getSetting('ruang_wa_token'),
-                    'number' => $phoneNumber,
+            if ($numberCheck && $numberCheck['status'] && !empty($numberCheck['registered'])) {
+                Http::withHeaders([
+                    'Authorization' => getFonnteToken(),
+                ])->post('https://api.fonnte.com/send', [
+                    'target' => $phoneNumber,
                     'message' => $message,
+                    'countryCode' => '62'
                 ]);
             }
         }

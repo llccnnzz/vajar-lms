@@ -124,18 +124,22 @@ class StudentPresenceController extends Controller
 
     private function sendAlertMessage($phoneNumber, $student, $presenceType, $attendanceStatus = null)
     {
-        $numberCheck = Http::asForm()->post('https://app.ruangwa.id/api/check_number', [
-            'token' => getSetting('ruang_wa_token'),
-            'number' => $phoneNumber
+        $numberCheck = Http::withHeaders([
+            'Authorization' => getFonnteToken(),
+        ])->post('https://api.fonnte.com/validate', [
+            'target' => $phoneNumber,
+            'countryCode' => '62'
         ])->json();
 
         $message = 'Yth bapak/ibu siswa atas nama *' . $student->name . '* dengan NIS *' . $student->identity_number . '* telah melakukan presensi *' . $presenceType . '* pada jam *' . Carbon::now()->format('H:i:s') . '*' . (!is_null($attendanceStatus) ? ' dengan status presensi *' . $this->getAttendanceStatusTranslation($attendanceStatus) . '*. Terima kasih' : '');
 
-        if ($numberCheck && $numberCheck['result'] && $numberCheck['onwhatsapp'] == 'true') {
-            Http::asForm()->post('https://app.ruangwa.id/api/send_message', [
-                'token' => getSetting('ruang_wa_token'),
-                'number' => $phoneNumber,
+        if ($numberCheck && $numberCheck['status'] && !empty($numberCheck['registered'])) {
+            Http::withHeaders([
+                'Authorization' => getFonnteToken(),
+            ])->post('https://api.fonnte.com/send', [
+                'target' => $phoneNumber,
                 'message' => $message,
+                'countryCode' => '62'
             ]);
         }
     }

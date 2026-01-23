@@ -163,8 +163,8 @@ class SettingSeeder extends Seeder
             [
                 'groups' => 'General',
                 'options' => 'ruang_wa_token',
-                'label' => 'WA Gateway Token',
-                'value' => 'jxTx5hfouAqqFndGV3ptinF4LgxP4WzJCqiJxieLu3HRXH8aNk',
+                'label' => 'Fonnte WA Gateway Token',
+                'value' => 'oS4KH7CXMxFWvNDkbcX5',
                 'is_default' => true,
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now()

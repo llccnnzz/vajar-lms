@@ -95,6 +95,27 @@ if (!function_exists('generateRandomName')) {
         }
     }
 
+    if (!function_exists('getFonnteToken')) {
+        /**
+         * Get Fonnte token from database setting first, fallback to .env
+         * Uses ruang_wa_token column for backward compatibility
+         * @return string|null
+         */
+        function getFonnteToken()
+        {
+            // Try to get from database first (using ruang_wa_token column)
+            $dbToken = getSetting('ruang_wa_token');
+            
+            // If database token exists and is not empty, use it
+            if (!empty($dbToken)) {
+                return $dbToken;
+            }
+            
+            // Fallback to .env
+            return env('FONNTE_TOKEN');
+        }
+    }
+
     if (!function_exists('getAuthPermissions')) {
         function getAuthPermissions()
         {
