@@ -469,7 +469,7 @@ const sendFormRequest = async (req, formData) => {
             "X-Requested-With": "XMLHttpRequest",
             "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
         },
-        body: generateFormBody(formData),
+        body: formData,
     });
 
     return {

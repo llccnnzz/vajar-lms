@@ -302,6 +302,7 @@ Route::middleware('maintenance')->group(function () {
                 Route::get('getData', [DetailStudentClassController::class, 'getData'])->name('student-classes.students.getData');
                 Route::get('getStudents', [DetailStudentClassController::class, 'getStudents'])->name('student-classes.students.getStudents');
                 Route::post('store', [DetailStudentClassController::class, 'store'])->middleware('can:create-student-classes')->name('student-classes.students.store');
+                Route::put('{studentClass}/update', [DetailStudentClassController::class, 'update'])->middleware('can:update-student-classes')->name('student-classes.students.update');
                 Route::post('multipleDelete', [DetailStudentClassController::class, 'multipleDelete'])->middleware('can:delete-student-classes')->name('student-classes.bulk-delete');
                 Route::delete('{studentClass}/delete', [DetailStudentClassController::class, 'destroy'])->middleware('can:delete-student-classes')->name('student-classes.students.delete');
             });

@@ -59,7 +59,7 @@ class StudentController extends Controller
         $studyYearId = $studyYear ? $studyYear->id : null;
         $activeClass = $student->classForStudyYear($studyYearId);
 
-        if (! $activeClass || ! $studyYearId) {
+        if (!$activeClass || !$studyYearId) {
             $assignments = collect([]);
         } else {
             $courseIds = Course::where('study_year_id', $studyYearId)
@@ -74,10 +74,10 @@ class StudentController extends Controller
                     $q->where('student_id', $student->id);
                 }
             ])
-            ->whereIn('course_id', $courseIds)
-            ->where('type', 'skill')
-            ->orderBy('created_at', 'desc')
-            ->get();
+                ->whereIn('course_id', $courseIds)
+                ->where('type', 'skill')
+                ->orderBy('created_at', 'desc')
+                ->get();
         }
 
         $data = [
@@ -98,7 +98,7 @@ class StudentController extends Controller
         $studyYearId = \getStudyYear() ? \getStudyYear()->id : null;
         $activeClass = $student->classForStudyYear($studyYearId);
 
-        if (! $activeClass || ! $studyYearId) {
+        if (!$activeClass || !$studyYearId) {
             $assignments = collect([]);
         } else {
             $courseIds = Course::where('study_year_id', $studyYearId)
@@ -113,10 +113,10 @@ class StudentController extends Controller
                     $q->where('student_id', $student->id);
                 }
             ])
-            ->whereIn('course_id', $courseIds)
-            ->where('type', 'knowledge')
-            ->orderBy('created_at', 'desc')
-            ->get();
+                ->whereIn('course_id', $courseIds)
+                ->where('type', 'knowledge')
+                ->orderBy('created_at', 'desc')
+                ->get();
         }
 
         $data = [
@@ -137,7 +137,7 @@ class StudentController extends Controller
         $studyYearId = \getStudyYear() ? \getStudyYear()->id : null;
         $activeClass = $student->classForStudyYear($studyYearId);
 
-        if (! $activeClass || ! $studyYearId) {
+        if (!$activeClass || !$studyYearId) {
             $quizzes = collect([]);
         } else {
             $courseIds = Course::where('study_year_id', $studyYearId)
@@ -149,12 +149,12 @@ class StudentController extends Controller
                 'course.subject',
                 'attempts' => function ($q) use ($student) {
                     $q->where('student_id', $student->id)
-                      ->orderBy('created_at', 'desc');
+                        ->orderBy('created_at', 'desc');
                 }
             ])
-            ->whereIn('course_id', $courseIds)
-            ->orderBy('created_at', 'desc')
-            ->get();
+                ->whereIn('course_id', $courseIds)
+                ->orderBy('created_at', 'desc')
+                ->get();
         }
 
         $data = [
@@ -246,24 +246,113 @@ class StudentController extends Controller
 
     public function store(StudentRequest $request)
     {
+        DB::beginTransaction();
         try {
+            // Check if student with same identity_number or email exists (including soft-deleted)
+            $existingStudent = Student::withTrashed()
+                ->where('identity_number', $request->identity_number)
+                ->orWhere('email', $request->email)
+                ->first();
+
+            if ($existingStudent) {
+                if ($existingStudent->trashed()) {
+                    // Restore soft-deleted student and update data
+                    $existingStudent->restore();
+
+                    // Handle file upload for restored student
+                    if ($request->hasFile('file')) {
+                        $filePicture = $request->file('file');
+                        $fileNameUser = 'users_' . rand(0, 999999999) . '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+                        $fileNameStudent = 'students_' . rand(0, 999999999) . '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+
+                        Storage::disk('public')->put('storages/assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                        Storage::disk('public')->put('storages/assets/images/students/' . $fileNameStudent, file_get_contents($filePicture));
+                    } else {
+                        $fileNameUser = 'default.png';
+                        $fileNameStudent = $existingStudent->picture ?: 'default.png';
+                    }
+
+                    // Update student data
+                    $existingStudent->update([
+                        'major_id' => Hashids::decode($request->major_id)[0],
+                        'identity_number' => $request->identity_number,
+                        'name' => $request->name,
+                        'gender' => $request->gender,
+                        'birthplace' => $request->birthplace,
+                        'birthdate' => $request->birthdate,
+                        'email' => $request->email,
+                        'phone_number' => $request->phone_number,
+                        'parent_phone_number' => $request->parent_phone_number,
+                        'picture' => $fileNameStudent,
+                        'address' => $request->address,
+                        'status' => true
+                    ]);
+
+                    // Check if user exists, if not create new one
+                    $user = User::withTrashed()
+                        ->where(['userable_type' => Student::class, 'userable_id' => $existingStudent->id])
+                        ->first();
+
+                    if ($user) {
+                        if ($user->trashed()) {
+                            $user->restore();
+                        }
+                        $user->update([
+                            'picture' => $fileNameUser,
+                            'name' => $request->name,
+                            'email' => $request->email,
+                            'username' => $request->identity_number,
+                            'password' => Hash::make($request->identity_number),
+                            'status' => true
+                        ]);
+                    } else {
+                        $user = User::create([
+                            'userable_type' => Student::class,
+                            'userable_id' => $existingStudent->id,
+                            'picture' => $fileNameUser,
+                            'name' => $request->name,
+                            'email' => $request->email,
+                            'username' => $request->identity_number,
+                            'password' => Hash::make($request->identity_number)
+                        ]);
+                        $user->assignRole('Siswa');
+                    }
+
+                    DB::commit();
+                    return response()->json([
+                        'message' => 'Data siswa berhasil dipulihkan dan diperbarui'
+                    ]);
+                } else {
+                    // Student exists and not deleted - return duplicate error
+                    DB::rollBack();
+                    return response()->json([
+                        'message' => 'Siswa dengan NISN atau email tersebut sudah terdaftar',
+                        'errors' => [
+                            'identity_number' => ['NISN sudah digunakan'],
+                            'email' => ['Email sudah digunakan']
+                        ]
+                    ], 422);
+                }
+            }
+
+            // Handle file upload for new student
             if ($request->hasFile('file')) {
                 $filePicture = $request->file('file');
-                $fileNameUser = 'users_'.rand(0, 999999999);
-                $fileNameStudent = 'students_'.rand(0, 999999999);
-                $fileNameUser .= '_'.rand(0, 9999999999).'.'.$filePicture->getClientOriginalExtension();
-                $fileNameStudent .= '_'.rand(0, 9999999999).'.'.$filePicture->getClientOriginalExtension();
+                $fileNameUser = 'users_' . rand(0, 999999999) . '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+                $fileNameStudent = 'students_' . rand(0, 999999999) . '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('storages/assets/images/users/'.$fileNameUser, file_get_contents($filePicture));
-                Storage::disk('public')->put('storages/assets/images/students/'.$fileNameStudent, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/students/' . $fileNameStudent, file_get_contents($filePicture));
             } else {
                 $fileNameUser = 'default.png';
                 $fileNameStudent = 'default.png';
             }
 
+            // Create new student
             $request->merge(['major_id' => Hashids::decode($request->major_id)[0], 'picture' => $fileNameStudent]);
             $student = Student::create($request->only('major_id', 'identity_number', 'name', 'gender', 'birthplace', 'birthdate', 'email', 'phone_number', 'parent_phone_number', 'picture', 'address'));
 
+            // Create user account for the student
             $user = User::create([
                 'userable_type' => Student::class,
                 'userable_id' => $student->id,
@@ -275,13 +364,28 @@ class StudentController extends Controller
             ]);
             $user->assignRole('Siswa');
 
+            DB::commit();
             return response()->json([
                 'message' => 'Data telah ditambahkan'
             ]);
-        } catch (Exception $e) {
+        } catch (QueryException $e) {
+            DB::rollBack();
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'message' => 'Data dengan NISN atau email tersebut sudah ada',
+                    'errors' => [
+                        'identity_number' => ['NISN mungkin sudah digunakan'],
+                        'email' => ['Email mungkin sudah digunakan']
+                    ]
+                ], 422);
+            }
             return response()->json([
-                'message' => $e->getMessage(),
-                'trace' => $e->getMessage()
+                'message' => 'Terjadi kesalahan database: ' . $e->getMessage()
+            ], 500);
+        } catch (Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
             ], 500);
         }
     }
@@ -349,7 +453,7 @@ class StudentController extends Controller
     {
         try {
             $user = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first();
-            
+
             if (!$user) {
                 return response()->json([
                     'message' => 'User tidak ditemukan untuk siswa ini'
@@ -358,21 +462,21 @@ class StudentController extends Controller
 
             if ($request->hasFile('file')) {
 
-                if ($user->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/users/'.$user->picture)) {
-                    Storage::disk('public')->delete('storages/assets/images/users/'.$user->picture);
+                if ($user->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/users/' . $user->picture)) {
+                    Storage::disk('public')->delete('storages/assets/images/users/' . $user->picture);
                 }
-                if ($student->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/students/'.$student->picture)) {
-                    Storage::disk('public')->delete('storages/assets/images/students/'.$student->picture);
+                if ($student->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/students/' . $student->picture)) {
+                    Storage::disk('public')->delete('storages/assets/images/students/' . $student->picture);
                 }
 
                 $filePicture = $request->file('file');
-                $fileNameUser = 'users_'.rand(0, 999999999);
-                $fileNameStudent = 'students_'.rand(0, 999999999);
-                $fileNameUser .= '_'.rand(0, 9999999999).'.'.$filePicture->getClientOriginalExtension();
-                $fileNameStudent .= '_'.rand(0, 9999999999).'.'.$filePicture->getClientOriginalExtension();
+                $fileNameUser = 'users_' . rand(0, 999999999);
+                $fileNameStudent = 'students_' . rand(0, 999999999);
+                $fileNameUser .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
+                $fileNameStudent .= '_' . rand(0, 9999999999) . '.' . $filePicture->getClientOriginalExtension();
 
-                Storage::disk('public')->put('storages/assets/images/users/'.$fileNameUser, file_get_contents($filePicture));
-                Storage::disk('public')->put('storages/assets/images/students/'.$fileNameStudent, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/users/' . $fileNameUser, file_get_contents($filePicture));
+                Storage::disk('public')->put('storages/assets/images/students/' . $fileNameStudent, file_get_contents($filePicture));
             } else {
                 $fileNameUser = $user->picture;
                 $fileNameStudent = $student->picture;
@@ -420,7 +524,7 @@ class StudentController extends Controller
         try {
             $Student->update(
                 [
-                    'status' => ! $Student->status
+                    'status' => !$Student->status
                 ],
             );
             return response()->json(
@@ -442,12 +546,12 @@ class StudentController extends Controller
             DB::beginTransaction();
             $user = User::where(['userable_type' => Student::class, 'userable_id' => $student->id])->first();
 
-            if ($student->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/students/'.$student->picture)) {
-                Storage::disk('public')->delete('storages/assets/images/students/'.$student->picture);
+            if ($student->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/students/' . $student->picture)) {
+                Storage::disk('public')->delete('storages/assets/images/students/' . $student->picture);
             }
 
-            if ($user && $user->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/users/'.$user->picture)) {
-                Storage::disk('public')->delete('storages/assets/images/users/'.$user->picture);
+            if ($user && $user->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/users/' . $user->picture)) {
+                Storage::disk('public')->delete('storages/assets/images/users/' . $user->picture);
             }
 
             if ($user) {
@@ -457,7 +561,7 @@ class StudentController extends Controller
             // Delete related studentClass records
             StudentClass::where('student_id', $student->id)->delete();
 
-            $student->delete();
+            $student->forceDelete();
             DB::commit();
             return response()->json([
                 'message' => 'Data telah dihapus'
@@ -488,14 +592,14 @@ class StudentController extends Controller
             $student = Student::whereIn('id', $id)->get();
 
             foreach ($student as $t) {
-                if ($t->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/students/'.$t->picture)) {
-                    Storage::disk('public')->delete('storages/assets/images/students/'.$t->picture);
+                if ($t->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/students/' . $t->picture)) {
+                    Storage::disk('public')->delete('storages/assets/images/students/' . $t->picture);
                 }
 
                 $user = User::where(['userable_type' => Student::class, 'userable_id' => $t->id])->first();
                 if ($user) {
-                    if ($user->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/users/'.$user->picture)) {
-                        Storage::disk('public')->delete('storages/assets/images/users/'.$user->picture);
+                    if ($user->picture != 'default.png' && Storage::disk('public')->exists('storages/assets/images/users/' . $user->picture)) {
+                        Storage::disk('public')->delete('storages/assets/images/users/' . $user->picture);
                     }
                     $user->delete();
                 }
@@ -504,7 +608,8 @@ class StudentController extends Controller
             // Delete related studentClass records
             StudentClass::whereIn('student_id', $id)->delete();
 
-            Student::destroy($id);
+            // Force delete each student to permanently remove from database
+            Student::whereIn('id', $id)->forceDelete();
             DB::commit();
             return response()->json([
                 'message' => 'Data telah dihapus'
@@ -560,7 +665,7 @@ class StudentController extends Controller
         $studyYearId = \getStudyYear() ? \getStudyYear()->id : null;
 
         $activeClass = $student->classForStudyYear($studyYearId);
-        if (! $activeClass) {
+        if (!$activeClass) {
             return collect([]);
         }
 
