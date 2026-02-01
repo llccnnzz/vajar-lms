@@ -52,7 +52,7 @@ class DetailStudentClassController extends Controller
                 return $data->student->status;
             })
             ->addColumn('shift', function ($data) {
-                return $data->shift->where('status', true)->first();
+                return $data->shift;
             })
             ->addColumn('hashid', function ($data) {
                 return Hashids::encode($data->id);
@@ -71,18 +71,30 @@ class DetailStudentClassController extends Controller
     public function store(ClassGroup $classGroup, Request $request)
     {
         try {
+            // Debug: Log request data
+            \Log::info('StudentClass store request', [
+                'shift_raw' => $request->shift,
+                'shift_decoded' => Hashids::decode($request->shift),
+                'hashid' => $request->hashid,
+                'all_request' => $request->all()
+            ]);
+
             if (empty($request->hashid)) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Harap isi siswa yang akan ditambahkan',
                 ], 500);
             } else {
+                $shiftId = Hashids::decode($request->shift)[0] ?? null;
+
+                \Log::info('Decoded shift ID', ['shift_id' => $shiftId]);
+
                 foreach ($request->hashid as $key => $value) {
                     StudentClass::create([
                         'class_group_id' => $classGroup->id,
                         'student_id' => Hashids::decode($value)[0],
                         'study_year_id' => \getStudyYear()->id,
-                        'shift_id' => Hashids::decode($request->shift)[0],
+                        'shift_id' => $shiftId,
                     ]);
                 }
 
@@ -96,6 +108,47 @@ class DetailStudentClassController extends Controller
                 'status' => false,
                 'message' => $e->getMessage(),
             ]);
+        }
+    }
+
+    public function update(ClassGroup $classGroup, StudentClass $studentClass, Request $request)
+    {
+        try {
+            $request->validate([
+                'shift' => 'required'
+            ]);
+
+            $shiftId = Hashids::decode($request->shift)[0] ?? null;
+
+            if (!$shiftId) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Shift tidak valid',
+                ], 422);
+            }
+
+            // Verify shift exists and is active
+            $shift = Shift::where('id', $shiftId)->where('status', true)->first();
+            if (!$shift) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Shift tidak ditemukan atau tidak aktif',
+                ], 404);
+            }
+
+            $studentClass->update([
+                'shift_id' => $shiftId
+            ]);
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Shift siswa berhasil diubah ke ' . $shift->name,
+            ]);
+        } catch (QueryException $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
+            ], 500);
         }
     }
 

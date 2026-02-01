@@ -18,10 +18,19 @@ class StudentImportSheets implements ToCollection, WithHeadingRow
     {
         foreach ($rows as $row) {
             if (isset($row['id_jurusan'])) {
-                $check = Student::where('identity_number', $row['nomor_identitas']);
+                // Check including soft-deleted records
+                $existingStudent = Student::withTrashed()
+                    ->where('identity_number', $row['nomor_identitas'])
+                    ->first();
 
-                if ($check->count() > 0) {
-                    $check->update([
+                if ($existingStudent) {
+                    // Restore if soft-deleted
+                    if ($existingStudent->trashed()) {
+                        $existingStudent->restore();
+                    }
+
+                    // Update student data
+                    $existingStudent->update([
                         'major_id' => $row['id_jurusan'],
                         'identity_number' => $row['nomor_identitas'],
                         'name' => $row['nama'],
@@ -32,8 +41,40 @@ class StudentImportSheets implements ToCollection, WithHeadingRow
                         'phone_number' => $row['nomor_telepon'],
                         'parent_phone_number' => $row['nomor_telepon_ortu'],
                         'address' => $row['alamat'],
+                        'status' => true
                     ]);
+
+                    // Ensure user exists and is active
+                    $user = User::withTrashed()
+                        ->where(['userable_type' => Student::class, 'userable_id' => $existingStudent->id])
+                        ->first();
+
+                    if ($user) {
+                        if ($user->trashed()) {
+                            $user->restore();
+                        }
+                        $user->update([
+                            'name' => $row['nama'],
+                            'email' => $row['email'],
+                            'username' => $row['nomor_identitas'],
+                            'password' => Hash::make($row['nomor_identitas']),
+                            'status' => true
+                        ]);
+                    } else {
+                        // Create user if doesn't exist
+                        $user = User::create([
+                            'userable_type' => Student::class,
+                            'userable_id' => $existingStudent->id,
+                            'picture' => 'default.png',
+                            'name' => $row['nama'],
+                            'email' => $row['email'],
+                            'username' => $row['nomor_identitas'],
+                            'password' => Hash::make($row['nomor_identitas'])
+                        ]);
+                        $user->assignRole('Siswa');
+                    }
                 } else {
+                    // Create new student
                     $student = Student::create([
                         'major_id' => $row['id_jurusan'],
                         'uid' => null,
@@ -49,6 +90,7 @@ class StudentImportSheets implements ToCollection, WithHeadingRow
                         'address' => $row['alamat'],
                     ]);
 
+                    // Create user for new student
                     $user = User::create([
                         'userable_type' => Student::class,
                         'userable_id' => $student->id,
