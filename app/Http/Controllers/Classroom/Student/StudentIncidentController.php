@@ -50,7 +50,17 @@ class StudentIncidentController extends Controller
     public function store(StudentIncidentRequest $request, Course $course)
     {
         try {
-            $request->merge(['course_id' => $course->id, 'student_id' => Hashids::decode($request->student)[0]]);
+            // Handle attitude_item array - convert to comma-separated string
+            $attitudeItem = $request->attitude_item;
+            if (is_array($attitudeItem)) {
+                $attitudeItem = implode(',', $attitudeItem);
+            }
+
+            $request->merge([
+                'course_id' => $course->id,
+                'student_id' => Hashids::decode($request->student)[0],
+                'attitude_item' => $attitudeItem
+            ]);
             $studentIncident = StudentIncident::create($request->only('course_id', 'student_id', 'incident', 'attitude_item', 'attitude_value', 'follow_up', 'date'));
             $user = User::where(['userable_type' => Student::class, 'userable_id' => $studentIncident->student_id])->first();
             Notification::create([
@@ -92,7 +102,17 @@ class StudentIncidentController extends Controller
     public function update(Course $course, StudentIncidentRequest $request, StudentIncident $studentIncident)
     {
         try {
-            $request->merge(['course_id' => $course->id, 'student_id' => Hashids::decode($request->student)[0]]);
+            // Handle attitude_item array - convert to comma-separated string
+            $attitudeItem = $request->attitude_item;
+            if (is_array($attitudeItem)) {
+                $attitudeItem = implode(',', $attitudeItem);
+            }
+
+            $request->merge([
+                'course_id' => $course->id,
+                'student_id' => Hashids::decode($request->student)[0],
+                'attitude_item' => $attitudeItem
+            ]);
             $studentIncident->update($request->only('course_id', 'student_id', 'incident', 'attitude_item', 'attitude_value', 'follow_up', 'date'));
             $user = User::where(['userable_type' => Student::class, 'userable_id' => $studentIncident->student_id])->first();
 
