@@ -310,44 +310,31 @@ APP_DEBUG=true
 APP_URL=http://localhost:8000
 ```
 
-#### Database (MySQL)
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=vajar_lms
-DB_USERNAME=root
-DB_PASSWORD=your_password
-```
+#### Database
+Konfigurasikan koneksi database MySQL di file `.env`:
+- Database driver (MySQL 8.0)
+- Host dan port
+- Nama database
+- Username dan password
 
-#### Mail Configuration
-```env
-MAIL_MAILER=smtp
-MAIL_HOST=smtp.mailtrap.io
-MAIL_PORT=2525
-MAIL_USERNAME=your_username
-MAIL_PASSWORD=your_password
-MAIL_FROM_ADDRESS="noreply@vajarlms.com"
-MAIL_FROM_NAME="${APP_NAME}"
-```
+#### Email
+Konfigurasikan SMTP untuk pengiriman email di file `.env`.
 
-#### WhatsApp Gateway (Fonnte)
-```env
-FONNTE_TOKEN=your_fonnte_token_here
-```
+#### Third-Party Services
+Konfigurasikan API key untuk layanan eksternal di file `.env`:
+- **WhatsApp Gateway** - Untuk broadcast pesan ke siswa/guru
+- **SendGrid** - Untuk email transactional (production)
 
-#### Hashids Configuration
-```env
-HASHIDS_SALT=your-random-secret-salt-here
-HASHIDS_LENGTH=10
-```
+#### Security
+Konfigurasikan security settings di file `.env`:
+- Hashids salt untuk secure URL encoding
+- Hashids length untuk panjang ID
 
 #### Image & PDF Processing
-```env
-IMAGE_DRIVER=imagick
-PDF_FONT_CACHE=/var/www/html/storage/fonts
-DOMPDF_ENABLE_REMOTE=true
-```
+Konfigurasikan image processing di file `.env`:
+- ImageMagick driver untuk PDF cover generation
+- PDF font cache path
+- DOMPDF remote file access
 
 ---
 
