@@ -24,7 +24,7 @@ class CreateTeachersTable extends Migration
             $table->string('birthplace')->nullable();
             $table->date('birthdate')->nullable();
             $table->string('address');
-            $table->year('year_of_entry');
+            $table->integer('year_of_entry');
             $table->string('picture')->default('default.png');
             $table->boolean('status')->default(true);
             $table->string('last_education')->nullable();

@@ -1,29 +1,85 @@
+# Laravel & PHP
+/vendor
 /node_modules
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+composer.lock
+package-lock.json
+
+# Build & Assets
 /public/hot
 /public/storage
+/public/build
+/public/mix-manifest.json
+npm-debug.log
+yarn-error.log
+build-output.log
+
+# Storage & Cache
+/storage/*.key
+/storage/app/*
+!/storage/app/.gitignore
+!/storage/app/public/
+/storage/framework/cache/*
+!/storage/framework/cache/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/testing/*
+!/storage/framework/testing/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+
+# User Uploads (keep default images)
 /public/storages/assets/images/users/*
 !/public/storages/assets/images/users/default.png
 /public/storages/assets/images/teachers/*
 !/public/storages/assets/images/teachers/default.png
 /public/storages/assets/images/students/*
 !/public/storages/assets/images/students/default.png
-/storage/*.key
-/vendor
-.env
-.env.backup
-.env.production
-.env.production.example
-.phpunit.result.cache
-docker-compose.override.yml
-Homestead.json
-Homestead.yaml
-npm-debug.log
-yarn-error.log
+
+# IDE & Editors
 /.idea
 /.vscode
-build-output.log
+/.fleet
+/.nova
+/.zed
+*.swp
+*.swo
+*~
+
+# Laravel Homestead
+Homestead.json
+Homestead.yaml
+docker-compose.override.yml
+
+# Project Specific
+/information-vajar-lms/
+/docs/*.pdf
+
+# Database
+*.sqlite
+*.sqlite-journal
+database.sqlite
+
+# Logs
 *.log
 
-# macOS
+# OS
 .DS_Store
-**/.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Backup files
+*.bak
+*.backup
+*~

@@ -13,13 +13,14 @@ class MakeEbookFileFieldsNullableInEbooksTable extends Migration
      */
     public function up()
     {
-        // Use raw SQL to alter columns to nullable (no doctrine/dbal needed)
-        DB::statement('ALTER TABLE ebooks MODIFY file_path VARCHAR(255) NULL');
-        DB::statement('ALTER TABLE ebooks MODIFY file_format VARCHAR(255) NULL');
-        DB::statement('ALTER TABLE ebooks MODIFY file_size DECIMAL(10,2) NULL');
-        DB::statement('ALTER TABLE ebooks MODIFY author VARCHAR(255) NULL');
-        DB::statement('ALTER TABLE ebooks MODIFY publisher VARCHAR(255) NULL');
-        DB::statement('ALTER TABLE ebooks MODIFY publication_year YEAR NULL');
+        Schema::table('ebooks', function (Blueprint $table) {
+            $table->string('file_path')->nullable()->change();
+            $table->string('file_format')->nullable()->change();
+            $table->decimal('file_size', 10, 2)->nullable()->change();
+            $table->string('author')->nullable()->change();
+            $table->string('publisher')->nullable()->change();
+            $table->integer('publication_year')->nullable()->change();
+        });
     }
 
     /**
@@ -29,12 +30,13 @@ class MakeEbookFileFieldsNullableInEbooksTable extends Migration
      */
     public function down()
     {
-        // Revert to NOT NULL
-        DB::statement('ALTER TABLE ebooks MODIFY file_path VARCHAR(255) NOT NULL');
-        DB::statement('ALTER TABLE ebooks MODIFY file_format VARCHAR(255) NOT NULL');
-        DB::statement('ALTER TABLE ebooks MODIFY file_size DECIMAL(10,2) NOT NULL');
-        DB::statement('ALTER TABLE ebooks MODIFY author VARCHAR(255) NOT NULL');
-        DB::statement('ALTER TABLE ebooks MODIFY publisher VARCHAR(255) NOT NULL');
-        DB::statement('ALTER TABLE ebooks MODIFY publication_year YEAR NOT NULL');
+        Schema::table('ebooks', function (Blueprint $table) {
+            $table->string('file_path')->nullable(false)->change();
+            $table->string('file_format')->nullable(false)->change();
+            $table->decimal('file_size', 10, 2)->nullable(false)->change();
+            $table->string('author')->nullable(false)->change();
+            $table->string('publisher')->nullable(false)->change();
+            $table->integer('publication_year')->nullable(false)->change();
+        });
     }
 }

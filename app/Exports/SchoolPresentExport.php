@@ -58,7 +58,7 @@ class SchoolPresentExport implements WithMultipleSheets
                         $q->where('class_group_id', $classGroupId);
                         $q->where('study_year_id', Hashids::decode($this->yearId)[0]);
                     })->with(['attendance' => function ($q) use ($month) {
-                        $q->where(DB::raw('MONTH(date)'), $month);
+                        $q->where(DB::raw('EXTRACT(MONTH FROM date)'), $month);
                         $q->where('type', 'school');
                     }])->get();
 
@@ -87,7 +87,7 @@ class SchoolPresentExport implements WithMultipleSheets
                 $q->whereIn('class_group_id', $decodedClassGroupIds);
                 $q->where('study_year_id', Hashids::decode($this->yearId)[0]);
             })->with(['attendance' => function ($q) use ($months) {
-                $q->whereIn(DB::raw('MONTH(date)'), $months);
+                $q->whereIn(DB::raw('EXTRACT(MONTH FROM date)'), $months);
                 $q->where('type', 'school');
             }])->get();
 

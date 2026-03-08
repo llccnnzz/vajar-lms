@@ -20,7 +20,7 @@ class CreateEbooksTable extends Migration
             $table->string('title');
             $table->string('author');
             $table->string('publisher');
-            $table->year('publication_year');
+            $table->integer('publication_year')->nullable();
             $table->string('cover_image')->nullable();
             $table->text('description')->nullable();
             $table->string('file_path'); // Path to ebook file in storage
